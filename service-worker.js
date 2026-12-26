@@ -50,6 +50,7 @@ const CORE_ASSETS = [
   './js/data/derin.js',
   './js/data/anlar.js',
   './js/data/etk-sor.js',
+  './js/data/akademi.js',
   './js/views/AnView.js',
   './js/data/tatil.js',
   './js/views/YazView.js',

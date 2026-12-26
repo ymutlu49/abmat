@@ -377,7 +377,10 @@ a.arac{text-decoration:none;color:inherit}
 .rhb-basamak em{font-style:normal;font-weight:600;font-size:var(--t-sm);color:var(--text2)}
 .rhb-islem{font-weight:700}
 .rhb-kanit{margin:1rem 0;color:var(--text2)}
-.rhb-kanit summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.rhb-kanit summary{min-height:44px;display:flex;align-items:center;gap:.5rem;font-weight:700;cursor:pointer;list-style:none}
+.rhb-kanit summary::-webkit-details-marker{display:none}
+.rhb-kanit summary::after{content:"+";font-size:1.2rem;line-height:1}
+.rhb-kanit[open] summary::after{content:"−"}
 .rhb-dug{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem}
 .rhb-uc{display:grid;grid-template-columns:repeat(auto-fit,minmax(4.6rem,1fr));gap:.5rem;margin:.4rem 0 .7rem}
 .rhb-uc .sec-dugme{padding:.4rem .3rem}
@@ -385,6 +388,21 @@ a.arac{text-decoration:none;color:inherit}
 .rhb-ic *+h2{margin-top:2.2rem}
 .rhb-ic :is(h2,h3)[id]{scroll-margin-top:90px}
 .rhb-kanit a{color:inherit;text-decoration:underline}
+.rhb-oku dl,.rhb-oyku dl{margin:.7rem 0}
+.rhb-oku dl>div{padding:.55rem 0;border-top:1px solid var(--border)}
+.rhb-oku dt{font-weight:700;font-size:var(--t-md)}
+.rhb-oku dd{margin:.1rem 0 0;font-size:var(--t-md);color:var(--text2)}
+.rhb-dene{background:var(--raised);border-left:5px solid var(--teal);border-radius:var(--r-md);padding:.8rem 1rem;margin:1rem 0}
+.rhb-ic .rhb-dene p{margin:.2rem 0 .6rem}
+.rhb-oku-ad{font-size:var(--t-xl);padding-right:2.6rem;text-wrap:balance}
+.rhb-oyku{border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);padding:1rem 1.1rem;margin:0 0 .9rem;line-height:1.55}
+.rhb-oyku h3{margin:0;font-size:var(--t-lg)}
+.rhb-oyku p{margin:.4rem 0;font-size:var(--t-md)}
+.rhb-oyku .yer{margin:.1rem 0 .5rem;font-size:var(--t-sm);color:var(--text2)}
+.rhb-oyku dl>div{display:flex;gap:.6rem;padding:.2rem 0;font-size:var(--t-md)}
+.rhb-oyku dt{flex:0 0 4.6rem;font-weight:700;color:var(--teal-d)}
+.rhb-oyku dd{margin:0}
+.rhb-oyku .son{font-weight:600;color:var(--text2)}
 .rhb-drn{border:1px solid var(--border);border-left:5px solid var(--teal);border-radius:var(--r-md);background:var(--surface);padding:.8rem 1rem;margin:.8rem 0}
 .rhb-drn-ust{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
 .rhb-ic .rhb-drn-tur{margin:0;font-size:var(--t-sm);font-weight:800;color:var(--teal-d)}

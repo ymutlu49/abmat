@@ -121,7 +121,7 @@ async function main() {
 
   // Çizim sınıfları (.og-*) tek yerde durur: uygulamanın css/oyun.css dosyasından site.css'e aktarılır
   const og = (await readFile(join(ROOT, 'css/oyun.css'), 'utf8')).split('\n').filter((l) => /^(:root\{--og|\.og[-{ >]|\.etk-cizim|\.rhb)/.test(l));
-  await appendFile(join(DIST, 'assets/css/site.css'), '\n/* css/oyun.css içinden */\n.etk-cizim,.rhb-ic{--text:var(--ink);--text2:var(--ink-2);--ff-body:var(--ff);--border:var(--line);--border2:var(--line-2);--amber-a:var(--amber-soft);--t-xs:.8rem;--t-sm:.95rem;--t-xl:1.3rem;--t-md:1rem;--t-lg:1.1rem;--r-md:14px;--teal:var(--green);--teal-d:var(--green-d);--teal-a:var(--green-50)}\n' + og.join('\n') + '\n');
+  await appendFile(join(DIST, 'assets/css/site.css'), '\n/* css/oyun.css içinden */\n.etk-cizim,.rhb-ic,.rhb-oyku{--text:var(--ink);--text2:var(--ink-2);--ff-body:var(--ff);--border:var(--line);--border2:var(--line-2);--amber-a:var(--amber-soft);--t-xs:.8rem;--t-sm:.95rem;--t-xl:1.3rem;--t-md:1rem;--t-lg:1.1rem;--r-md:14px;--teal:var(--green);--teal-d:var(--green-d);--teal-a:var(--green-50)}\n' + og.join('\n') + '\n.acc[open] .rhb-kanit:not([open]) summary::after{content:"+"}\n.acc .rhb-kanit summary{padding-inline:0}\n.rhb-dene .btn{background:var(--surface);border:1px solid var(--line-2)}\n');
 
   // 2a) Varlık sürümleme (cache-busting): site.css / site.js → içerik hash'li ad
   // Böylece her içerik değişiminde URL değişir; dosya eskimez (saklama süresi: web/_headers).

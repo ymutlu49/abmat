@@ -18,6 +18,7 @@ import { malzemeDuzeyi, aramaMetni } from './js/core/etkinlik-suz.js';
 import { writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ETK_CIZIM } from './js/data/etkinlik-cizim.js';
+import { AKADEMI, AKADEMI_BOLUM, OYKULER, okumaHtml, oykuHtml } from './js/data/akademi.js';
 import { MALZEME, malzemeler } from './js/data/malzeme.js';
 import { MALZEME_SET, SAYFA } from './malzeme-cizim.mjs';
 import { ETK_DUZEY, ETK_DIKKAT } from './js/data/etkinlik-duzey.js';
@@ -977,8 +978,8 @@ function hub() {
         <a class="card card-hover yatay" href="/aksam-sorulari"><div class="card__icon" aria-hidden="true">🌙</div><div><h3>Akşam Soruları</h3><p>Yatmadan önce kısa bir öykü ve üç yaş düzeyine birer soru.</p></div></a>
         <a class="card card-hover yatay" href="/yariyil-plani"><div class="card__icon" aria-hidden="true">❄️</div><div><h3>Yarıyıl Planı</h3><p>İki hafta, haftada üç gün, günde 10 dakika. Okuduğu sınıfa göre.</p></div></a>
         <a class="card card-hover yatay" href="/yaz-plani"><div class="card__icon" aria-hidden="true">☀️</div><div><h3>Yaz Planı</h3><p>Sekiz hafta, haftada üç gün, günde 10 dakika. Bitirdiği sınıfa göre.</p></div></a>
-        <a class="card card-hover yatay" href="/akademi"><div class="card__icon" aria-hidden="true">📖</div><div><h3>Ebeveyn Akademisi</h3><p>${ACADEMY.length} kısa okuma: kaygı, evde ortam, öğretmenle iş birliği.</p></div></a>
-        <a class="card card-hover yatay" href="/hikayeler"><div class="card__icon" aria-hidden="true">🌟</div><div><h3>Aile Öyküleri</h3><p>${STORIES.length} kurgusal örnek: farklı koşullarda evde matematik.</p></div></a>
+        <a class="card card-hover yatay" href="/akademi"><div class="card__icon" aria-hidden="true">📖</div><div><h3>Ebeveyn Akademisi</h3><p>${OKUMA.length} kısa okuma: kaygı, evde ortam, öğretmenle iş birliği.</p></div></a>
+        <a class="card card-hover yatay" href="/hikayeler"><div class="card__icon" aria-hidden="true">🌟</div><div><h3>Aile Öyküleri</h3><p>${OYKULER.length} kurgusal örnek: evde küçük bir soru nasıl sorulur?</p></div></a>
         <a class="card card-hover yatay" href="/diskalkuli"><div class="card__icon" aria-hidden="true">🔍</div><div><h3>Diskalkuli Rehberi</h3><p>Gözlem maddeleri, evde destek ve RAM süreci.</p></div></a>
         <a class="card card-hover yatay" href="/ozellikler"><div class="card__icon" aria-hidden="true">🧭</div><div><h3>Uygulamada neler var?</h3><p>Oyunlar, haftalık plan, öğretmen notu.</p></div></a>
         <a class="card card-hover yatay" href="/app/"><div class="card__icon" aria-hidden="true">📲</div><div><h3>Telefona ekleyin</h3><p>İnternet yokken de çalışır, yaptıklarınızı kaydeder.</p></div></a>
@@ -994,85 +995,17 @@ function hub() {
   });
 }
 
-/* ── EBEVEYN AKADEMİSİ ───────────────────────────────────────
-   Not: Bu içerik App.js içinde inline tanımlı (export edilmemiş);
-   buraya birebir kopyalandı. Güncellenirse iki yerde de değişmeli. */
-const ACADEMY = [
-  { emoji: '💡', title: 'Matematik Neden Önemli?', sub: 'Günlük hayattan örnekler', dur: '8 dk', level: 1,
-    text: `Matematik çocuğunuzun dünyayı anlamlandırma biçimidir — sınav notu değil. Mutfak, market ve park, sayıların ne işe yaradığını gösteren doğal ortamlardır. Evdeki matematik deneyimi ile çocuğun matematik başarısı arasında küçük ama olumlu bir ilişki vardır (Daucourt ve ark., 2021). Ebeveynin rolü öğretmek değil, merak ortamı oluşturmaktır. "Kaç tane?" ve ardından "Nasıl buldun?" diye sormak iyi bir başlangıçtır.` },
-  { emoji: '❤️', title: 'Kaygıyı Tanıyın', sub: 'Sizden çocuğunuza ne geçer?', dur: '10 dk', level: 1,
-    text: `Matematikten çekinmeniz, çocuğunuza zarar vereceğiniz anlamına gelmez. Bir çalışmada kaygılı ebeveynin sık ödev yardımı, çocuğun daha az öğrenmesiyle ilişkili bulundu (Maloney ve ark., 2015); daha büyük ve yeni bir çalışmada bu örüntü yinelenmedi (Poisall ve ark., 2026). Sizin değiştirebileceğiniz şey yardımın biçimidir: işi çocuğun elinden almadan, gerginleşince ara vererek yardım edin. Kendi kaygınızı çocuğunuza değil, bir not defterine söyleyin. "Ben de bazen matematikten çekiniyordum — ama birlikte bakalım" cümlesi, kaygıyı normalleştirir ve birlikteliği güçlendirir.` },
-  { emoji: '🌱', title: 'Cevabı Değil Soruyu Verin', sub: 'Çocuğa düşünecek alan bırakmak', dur: '12 dk', level: 2,
-    text: `Özerklik destekleyici ebeveyn, cevabı değil soruyu sunar. "Kaç tane?" yerine "Nasıl buldun?" sorusu, çocuğun düşünme sürecini görünür kılar. Ebeveynin özerklik desteği ile çocuğun okul başarısı arasında küçük ama olumlu bir ilişki vardır (Vasquez ve ark., 2016). Deneyin: Bu hafta doğru yanıtta da yanlış yanıtta da aynı soruyu sorun — "Nasıl buldun?" Sonra bekleyin ve çocuğun anlatmasına izin verin.` },
-  { emoji: '🏠', title: 'Ev Ortamı Nasıl Düzenlenmeli?', sub: 'Matematik köşesi oluşturun', dur: '8 dk', level: 2,
-    text: `Ailenin evde çocukla yaptığı öğrenme etkinlikleri, çocuğun okuldaki başarısıyla ilişkilidir (Melhuish ve ark., 2008). Pahalı materyallere gerek yok. Sayıları günlük hayatın içinde konuşmak için ders vermeniz gerekmez. Üç somut adım: (1) Sofrada takvimden gün sayın, (2) Markette fiyatları karşılaştırın, (3) Yatarken "bugün kaç tane... gördün?" diye sorun. Üçü de birkaç dakika sürer ve her hafta yinelenebilir.` },
-  { emoji: '🧘', title: 'Nefes Molası', sub: 'Matematik yaparken sakin kalmak', dur: '6 dk', level: 1,
-    text: `Çocuğunuzla matematik yaparken gerginleştiğinizde: Derin nefes alın (4 saniye), tutun (4 saniye), verin (6 saniye). Bu tekniği çocuğunuza da öğretin. Gerginken devam etmek zorunda değilsiniz: ara verin, sonra dönün.` },
-  { emoji: '📱', title: 'Teknolojiyi Akıllıca Kullanın', sub: 'Uygulamalar ve sınırlılıkları', dur: '10 dk', level: 2,
-    text: `Dijital matematik oyunları destekleyici olabilir ancak ebeveyn etkileşiminin yerini tutamaz. İyi bir sıra: önce somut deneyim, sonra sizin sorularınız, isterseniz en son dijital araç. Uygulama seçerken reklam, satın alma ve süre baskısı olmamasına bakın. Ekran başında çocuğun yanında olun ve ne yaptığını sorun.` },
-  { emoji: '🤝', title: 'Öğretmenle İş Birliği', sub: 'Köprü nasıl kurulur?', dur: '8 dk', level: 2,
-    text: `Okulların evde matematiği destekleyen uygulamaları, öğrencilerin matematik yeterliğiyle ilişkili bulunmuştur (Sheldon ve Epstein, 2005). Üç somut adım: (1) Dönem başında öğretmene sorun: hangi konular zor, evde nasıl destekleyebilirim? (2) Haftalık kısa not ile iletişimi sürdürün. (3) Çocuğun başarısını değil çabasını paylaşın.` },
-  { emoji: '🧭', title: 'Uzamsal Düşünme Neden Önemli?', sub: 'Şekil, konum ve zihinde döndürme', dur: '10 dk', level: 2,
-    text: `5 yaşındaki bir çocuğun zihinsel döndürme becerisi, 6 yaşındaki sayı doğrusu becerisiyle ilişkili bulundu (Gunderson ve ark., 2012). Blok oyunu, tangram, harita çizimi — bunların hepsi uzamsal düşünceyi besler. Uzamsal eğitimin matematik performansına katkısı küçük ama anlamlıdır (Hawes ve ark., 2022).` },
-  { emoji: '♻️', title: 'Her Bütçeye Uygun Matematik', sub: 'Fasulye, düğme ve kâğıtla', dur: '7 dk', level: 1,
-    text: `Pahalı materyale gerek yok: kuru bakliyat, gazete, yumurta kartonları, kapak ve düğmeler sayma, sınıflama, örüntü ve ölçme için yeterli. Malzemeden önce sizin ilginiz gelir: kısa ve sakin bir soru-cevap iyi bir başlangıçtır.` },
-  { emoji: '🎯', title: 'Değerlendirme ve RAM Süreci', sub: 'Ne zaman uzman desteği?', dur: '10 dk', level: 2,
-    text: `Diskalkulisi olan çocuklar ilkokuldan itibaren yaşıtlarının gerisinde kalabilir ve fark zamanla artabilir (Mutlu & Olkun, 2019). Bu yüzden destek beklemeden başlamalıdır. Süreç dört aşamada: (1) FARKINA VARMA — ebeveyn/öğretmen akranlara göre belirgin gerilik gözler. (2) İLK YÖNLENDİRME — sınıf öğretmeniyle konuşun, çocuğun günlük performansını kayıt altına aldırın. (3) RAM BAŞVURUSU — okulun yönlendirmesiyle ya da doğrudan veli olarak Rehberlik ve Araştırma Merkezi’ne (RAM) başvurabilirsiniz. Değerlendirme ücretsizdir. Randevu yolu, istenen belgeler ve süre değişebildiği için güncel bilgiyi bağlı olduğunuz RAM’den alın. (4) DESTEK PLANI — RAM kararına göre okulda destek eğitim odası ve bireyselleştirilmiş eğitim programı (BEP) planlanabilir. RAM eğitsel değerlendirme yapar; tıbbi tanıyı hekim koyar. Değerlendirme sayesinde çocuk ve aile yaşanan güçlüğü adlandırabilir, öğretmen desteği buna göre planlar. Kaynak: Gelişimsel Diskalkuli — Ebeveyn Rehber Kitabı.` },
-  { emoji: '🧱', title: 'Önce Nesne, Sonra Çizim, Sonra Sayı', sub: 'Yeni bir konuya nasıl başlanır?', dur: '12 dk', level: 2,
-    text: `Somut → Yarı-Somut → Soyut (CRA) sırası, öğrenme güçlüğü olan öğrencilerde işlem becerileri için kanıta dayalı bir uygulama kabul edilir (Bouck ve ark., 2018). Üç aşamada öğretim:\n\n1) SOMUT: Yeni bir kavramı her zaman gerçek nesnelerle başlatın — fasulye, mercimek, lego, kapak, parmak. Örnek: "5+3" için 5 fasulye + 3 fasulye birleştirip sayalım.\n\n2) YARI-SOMUT: Aynı kavram resimlerle modellenir. "5+3" için kağıda 5 daire + 3 daire çizin, birleştirip sayın. Çocuk hem nesneyi görsel olarak hatırlar hem soyuta köprü kurar.\n\n3) SOYUT: Yalnızca sembollerle çalışın: "5 + 3 = 8". Çocuk bu noktaya rahat hissetmeden geçmesin.\n\nÖnemli: Soyuta geçerken bir önceki aşamayı yanında bulundurun — fasulye ve çizimle birlikte semboller. Böylece çocuk takıldığında nesneye ya da çizime dönebilir. Kaynak: Gelişimsel Diskalkuli — Ebeveyn Rehber Kitabı; Bruner, 1966.` },
-  { emoji: '🧠', title: 'Adımları Aklında Tutamıyorsa', sub: 'Çalışma belleğine evde destek', dur: '10 dk', level: 2,
-    text: `Çalışma belleği, beynin "anlık not defteri"dir — bir bilgiyi (örn. 27) zihinde tutarken aynı anda başka bir şey yapma yeteneği (üzerine 8 ekleme). Araştırmalar diskalkulik çocuklarda bu belleğin akranlarından zayıf olduğunu gösteriyor (Geary ve ark., 2012). Bu yüzden çocuk basit gibi görünen işlemleri bile yapmakta zorlanır — sayıyı hatırlayamaz, ortada unutur.\n\nNe yapabilirsiniz?\n\n• İŞLEMİ GÖRSELLEŞTİRİN: "27 + 8" için 27’yi kağıda yazın, çocuk üzerine eklesin — bellek yükü dışarı çıkar.\n\n• PARÇALA: Tek bir uzun işlem yerine küçük parçalara bölün: "Önce 27 + 3 = 30, sonra +5 = 35".\n\n• PARMAKLA SAYMAYI DESTEKLEYİN: Diskalkulili çocuklar için parmak bir tercih değil, çalışma belleğinin yedeği. Engellemeyin.\n\n• TEKRARLAYIN: Aynı tür problemi 4-5 farklı bağlamda yapın (mutfak, market, oyun). Tekrar, öğrenileni pekiştirir.\n\n• ZAMAN BASKISI YAPMAYIN: Süre baskısı çalışma belleğini daha da daraltır. "Düşünmen için zamanın var" deyin.\n\nKaynak: Baddeley (2003), Geary ve ark. (2012); Gelişimsel Diskalkuli — Ebeveyn Rehber Kitabı.` },
-];
-
-const STORIES = [
-  { emoji: '👩‍🍳', family: 'Erzurum — 2 çocuk', age: '36-48 ay', label: 'Sabırlı Başlangıç',
-    story: 'Mutfakta pirinç tanelerini sayarken başladık. İlk hafta 5’e kadar sayabiliyordu. Üç ay sonra 30’a kadar kolayca sayıyor, çorapları, kapakları kendi kendine grupluyor.',
-    lesson: 'Kısa ama sık anlar işe yarar.', tag: 'Sayma ve Günlük Hayat' },
-  { emoji: '👨‍🔧', family: 'Ankara — 1 çocuk', age: '2. Sınıf', label: 'Market Keşfi',
-    story: 'Fişleri birlikte kontrol etmeye başladık. Bir gün marketten 3 TL hata buldu. O günden beri aile muhasebecimiz oldu. Artık fişi o istiyor.',
-    lesson: 'Gerçek bir iş, çocuğa sayılar için bir neden verir.', tag: 'Market Matematiği' },
-  { emoji: '👩‍🎓', family: 'İzmir — 3 çocuk', age: '48-60 ay', label: 'Farklı Hızlar',
-    story: 'Üç çocuğum var, üçü de farklı hızda öğreniyor. Ölçme etkinliklerinde herkes aynı masada farklı şeyler keşfetti. En küçüğü kardeşini izleyerek öğrendi.',
-    lesson: 'Aynı masada herkes kendi düzeyinde çalışabilir.', tag: 'Ölçme ve Aile' },
-  { emoji: '👨‍👩‍👧', family: 'Konya — 1 çocuk', age: '1. Sınıf', label: 'Malzeme Değil, Dikkat',
-    story: 'Tahta oyuncaklar yoktu. Kuru fasulyeyle saydık, gazete kesimleriyle şekil yaptık. Yan yana oturmak yetti.',
-    lesson: 'Pahalı araca gerek yok — merak her evde var.', tag: 'Her Bütçeye Uygun' },
-  { emoji: '👩‍💼', family: 'İstanbul — Çalışan ebeveyn', age: '3. Sınıf', label: '5 Dakika Yeter',
-    story: 'Sabah 5 dakikam vardı. Takvime baktık, haftaya kaç gün kaldı. Akşam 5 dakika: fişi kontrol ettik. Bir dönem sonra soruları o sormaya başladı.',
-    lesson: 'Kısa ama düzenli olması yeter.', tag: 'Zaman Yönetimi' },
-  { emoji: '👴', family: 'Trabzon — Büyükbaba', age: 'Okul öncesi', label: 'Kuşaklar Arası',
-    story: 'Torunumla bahçede sebze yetiştirdik. Büyüme günlüğü tuttuk, her gün cetvel koyduk. Ben matematik bilmiyorum ama sayıları ve ölçmeyi öğrettim. İkimiz de öğrendik.',
-    lesson: 'Matematiği bilmek zorunda değilsiniz — merak etmeniz yeterli.', tag: 'Doğa ve Nesil' },
-  { emoji: '👩‍👦', family: 'Diyarbakır — 2 çocuk', age: '1. ve 3. Sınıf', label: 'Dil Köprüsü',
-    story: 'Evde Kürtçe konuşuyoruz, okulda Türkçe matematik öğreniyorlar. Sayıları her iki dilde birlikte saydık. Mutfakta ölçerken iki dilli konuştuk. Matematik dili ne olursa olsun aynı — bu bizi çok rahatlattı.',
-    lesson: 'Evde hangi dili konuşuyorsanız matematiği o dilde konuşabilirsiniz.', tag: 'Çok Dilli Aile' },
-  { emoji: '👨‍👩‍👦‍👦', family: 'Van — 4 çocuk', age: 'Okul öncesi ve 2. Sınıf', label: 'Kış Matematiği',
-    story: "Van’ın kışı uzun, çok dışarı çıkamıyoruz. Pencereden kar tanelerini saydık, sobanın odunlarını grupladık, yemek tariflerini ölçeklendirdik. Ev zaten bir matematik laboratuvarıymış.",
-    lesson: 'Her koşulda, her evde matematik var — görmek yeterli.', tag: 'Ev Ortamı' },
-];
-
-const para = (text) => escH(text).split(/\n\n+/).map((p) => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
+/* ── EBEVEYN AKADEMİSİ ve AİLE ÖYKÜLERİ ── içerik: js/data/akademi.js (uygulama ile ortak) */
+const OKUMA = AKADEMI.filter((m) => !m.isSpecial);
 
 /* ── EBEVEYN AKADEMİSİ sayfası ───────────────────────────────── */
 function academy() {
-  const LV = { 1: 'Başlangıç', 2: 'Orta · İleri', 3: 'İleri' };
-  const byLevel = { 1: [], 2: [], 3: [] };
-  for (const l of ACADEMY) (byLevel[l.level] || (byLevel[l.level] = [])).push(l);
-
-  const sections = [1, 2, 3].map((lvl) => {
-    const items = byLevel[lvl] || [];
-    if (!items.length) return '';
-    const cards = items.map((l) => `<details class="acc">
-      <summary><span>${l.emoji} ${escH(l.title)} <span class="muted" style="font-weight:600">· ${escH(l.sub)}</span></span></summary>
-      <div class="acc-body">
-        <div class="flex wrap gap" style="margin-bottom:.7rem"><span class="pill">${escH(l.dur)}</span></div>
-        <div class="prose">${para(l.text)}</div>
-      </div>
-    </details>`).join('\n');
-    return `<section class="section" style="padding-block:1.6rem"><div class="container container--narrow">
-      <div class="sb-sec"><h2>${lvl === 1 ? 'Buradan başlayın' : 'Devam edin'}</h2></div>
-      <div class="mt-3">${cards}</div></div></section>`;
-  }).join('\n');
+  const dug = ([ad, , url]) => (url ? `<a class="btn btn-soft btn-sm" href="${url}">${escH(ad)} →</a>` : '');
+  const sections = AKADEMI_BOLUM.map((ad, i) => `<section class="section" style="padding-block:1.6rem"><div class="container container--narrow">
+      <div class="sb-sec"><h2>${ad}</h2></div>
+      <div class="mt-3">${OKUMA.filter((m) => m.bolum === i).map((m) => `<details class="acc" id="${m.id}">
+        <summary><span><span aria-hidden="true">${m.emoji}</span> ${escH(m.title)} <span class="muted" style="font-weight:600">· ${escH(m.sub)}</span></span></summary>
+        <div class="acc-body">${okumaHtml(m, dug)}</div></details>`).join('\n')}</div></div></section>`).join('\n');
 
   const body = `
   <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)">
@@ -1080,7 +1013,7 @@ function academy() {
       <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Ebeveyn Akademisi</nav>
       <div class="section-head" style="margin:1rem 0 0;max-width:820px">
         <h1>Ebeveyn Akademisi</h1>
-        <p class="lead">Çocuğunuza matematiği sevdiren ebeveyn olmanın kısa okumaları. İstediğinizden başlayın.</p>
+        <p class="lead">Bir dakikalık ${OKUMA.length} okuma. Her birinin sonunda yapılacak tek bir iş var.</p>
       </div>
     </div>
   </section>
@@ -1098,15 +1031,15 @@ function academy() {
   </section>
   <section class="section section--raised">
     <div class="container cta-band"><div class="card">
-      <h2>Uygulamada ilerlemeyi kaydedin</h2>
-      <p class="mt-2">Tamamladığınız dersleri işaretleyin, kişisel öneriler alın.</p>
+      <h2>Okuduğunuzu bu akşam deneyin</h2>
+      <p class="mt-2">Uygulama çocuğunuzun yaşına göre tek bir soru önerir. Kayıt istemez.</p>
       <div class="hero-cta jcc mt-3"><a class="btn btn-ondark btn-lg" href="/app/">Uygulamayı Aç →</a><a class="btn btn-outline-dark btn-lg" href="/ebeveyn">Pratik rehber</a></div>
     </div></div>
   </section>`;
 
   return page({
-    title: 'Ebeveyn Akademisi — Evde Matematik Mikro-Dersleri | ABMATO',
-    desc: 'Matematik kaygısı, otonomi desteği, CRA yaklaşımı, çalışma belleği ve RAM süreci üzerine kısa, kanıt temelli ebeveyn dersleri. Tamamen ücretsiz.',
+    title: 'Ebeveyn Akademisi — Evde Matematik İçin Kısa Okumalar | ABMATO',
+    desc: 'Yanıtı değil soruyu vermek, matematikten çekinmek, öğretmenle konuşmak, RAM’a başvurmak: ebeveynler için bir dakikalık okumalar. Ücretsiz.',
     canonical: SITE + '/akademi',
     body,
   });
@@ -1114,13 +1047,7 @@ function academy() {
 
 /* ── BAŞARI HİKAYELERİ sayfası ───────────────────────────────── */
 function storiesPage() {
-  const cards = STORIES.map((s) => `<article class="card reveal">
-    <div class="story__loc">${s.emoji} ${escH(s.family)} · ${escH(s.age)}</div>
-    <h3 style="margin:.35rem 0 .55rem">${escH(s.label)}</h3>
-    <p style="font-style:italic;color:var(--ink-2);line-height:1.6">“${escH(s.story)}”</p>
-    <div class="note note--green mt-2" style="padding:.7rem .9rem"><span class="ni" aria-hidden="true">💡</span><div><strong>Çıkarım:</strong> ${escH(s.lesson)}</div></div>
-    <div class="mt-2"><span class="tag">${escH(s.tag)}</span></div>
-  </article>`).join('\n');
+  const cards = OYKULER.map(oykuHtml).join('\n');
 
   const body = `
   <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)">
@@ -1128,9 +1055,9 @@ function storiesPage() {
       <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Aile Öyküleri</nav>
       <div class="section-head" style="margin:1rem 0 0;max-width:820px">
         <h1>Aile öyküleri</h1>
-        <p class="lead">Farklı bütçe, dil ve zaman koşullarındaki aileler matematiği günlük hayata nasıl katabilir? Bu kısa öyküler fikir vermek için yazıldı.</p>
+        <p class="lead">Sofrada, durakta, bahçede bir soru nasıl sorulur, nasıl beklenir? Sekiz kısa konuşma.</p>
       </div>
-      <div class="note note--amber reveal" style="max-width:820px"><span class="ni" aria-hidden="true">📌</span><div>Bu öyküler <strong>kurgusaldır</strong>; gerçek kişileri anlatmaz. Alan çalışmalarından (Muir 2012; Skwarchuk 2009; Knapp ve ark. 2017) esinlenmiştir.</div></div>
+      <div class="note note--amber reveal" style="max-width:820px"><span class="ni" aria-hidden="true">📌</span><div>Bu öyküler <strong>kurgusaldır</strong>; gerçek kişileri anlatmaz.</div></div>
     </div>
   </section>
   <section class="section">
@@ -1138,15 +1065,15 @@ function storiesPage() {
   </section>
   <section class="section section--green">
     <div class="container container--narrow text-center">
-      <h2>Sıradaki hikaye sizinki olsun</h2>
-      <p class="lead" style="margin-inline:auto">Bugün 5 dakika ayırın ve size uyan bir etkinlikle başlayın.</p>
-      <div class="hero-cta jcc mt-3"><a class="btn btn-ondark btn-lg" href="/etkinlikler">İlk etkinliği seçin →</a><a class="btn btn-outline-dark btn-lg" href="/app/">Uygulamayı Aç</a></div>
+      <h2>Sıradaki öykü sizin evden</h2>
+      <p class="lead" style="margin-inline:auto">Şu an ne yapıyorsunuz? O işin içinden bir soru seçin.</p>
+      <div class="hero-cta jcc mt-3"><a class="btn btn-ondark btn-lg" href="/gunun-ani">Bir soru seçin →</a><a class="btn btn-outline-dark btn-lg" href="/app/">Uygulamayı Aç</a></div>
     </div>
   </section>`;
 
   return page({
     title: 'Aile Öyküleri — Kurgusal Örnekler | ABMATO',
-    desc: "Farklı bütçe, dil ve zaman koşullarında evde matematik için 8 kurgusal aile öyküsü.",
+    desc: "Sofrada, durakta, bahçede matematik sorusu nasıl sorulur? Sekiz kısa, kurgusal aile konuşması.",
     canonical: SITE + '/hikayeler',
     body,
   });

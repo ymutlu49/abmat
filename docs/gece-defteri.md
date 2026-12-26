@@ -62,3 +62,12 @@ Dayanak: `reports/gece-arastirmasi/2-konu-ogretimi.md`.
 - Yayımda js modülleri tek pakette toplanıyor (`esbuild`, `build-site.mjs` 3a). Yayım geçişinde eksik dosyaya rastlama olasılığı da dosya sayısıyla birlikte düşüyor.
 - Ğ ğ İ Ş ş harfleri için 34 KB’lık dosya iniyordu; beş harflik 3 KB’lık dosya ayrıldı. Site de bundan yararlanıyor.
 - Bırakılan: etkinlik ve oyun verisini ekran ekran bölmek. Ana ekran ikisini de istiyor; kazanç az, bozma olasılığı yüksek.
+
+### 7. tur (02.00–02.45) — Okulda nasıl, yanıt verince, Akademi
+- **“Okulda nasıl öğretiliyor?”a 17 konu daha** (sayıyı parçalama, ölçme, saat, kesir, alan, açı, birim çevirme…). Sıra ve sınır programdan: 3. sınıfa kadar kesir yazımı yok, alan birim kareyle, açıölçer yok. **Öğretmen okumadı.**
+- **Etkinlikte “Yanıt verince” kutusu:** doğruysa, yanlışsa, susarsa, “bilmiyorum” derse ne söylenir? Her etkinlikte aynı duran genel sorular kalktı.
+- Hafta kartı hiç oynanmamış haftada “0 gün” yazmıyor.
+- **Akademi yeniden yazıldı.** Beş cümlelik metinlerin üstünde “12 dk” yazıyordu; “özerklik destekleyici”, “yarı-somut”, “diskalkulik” gibi sözler vardı. Şimdi 10 okuma var; her biri bir dakikalık ve tek bir işle kapanıyor. O işin ekranı bir dokunuş ötede. Dayanak: tek başına bilgi metni evdeki matematiği değiştirmiyor (Mues 2025); hazır soru konuşmayı artırıyor (Eason 2026, özet).
+- **Künyeler:** Akademi’deki 10 kaynağın DOI’si Crossref’ten, bulguları PubMed ya da OpenAlex özetinden karşılaştırıldı (Vasquez’in özeti OpenAlex’te yok; ifade eski metinden korundu). Her kaynağın yanında sınırı yazıyor.
+- **Aile öyküleri** başarı anlatmıyor, sekiz kısa konuşma gösteriyor: soru, bekleme, yanıt. Yine kurgusal. **Kürtçe iki cümleyi ana dili Kürtçe olan biri okumalı.**
+- Uygulama ile site artık aynı dosyayı kullanıyor (`js/data/akademi.js`); iki kopya birbirinden ayrılmıştı.
