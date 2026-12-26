@@ -4,12 +4,14 @@ const { chromium } = require('playwright'); const H = process.argv[2] || 'http:/
   const yeni = async (yas, ek = {}, w = 390, koyu) => { const c = await b.newContext({ viewport:{ width:w, height:844 }, serviceWorkers:'block' }), p = await c.newPage(); p.on('pageerror', (e) => hata.push(yas + ' ' + e.message)); p.on('console', (m) => m.type() === 'error' && hata.push(m.text()));
     await p.goto(H + '/app/'); await p.waitForFunction(() => window.App); await p.addStyleTag({ content:'*{animation:none!important;transition:none!important}' });
     await p.evaluate(([yas, ek, koyu]) => { App._parent = { name:'Ela', onboardingComplete:true, badges:[], children:[{ id:'c1', name:'Deniz', ageGroup:yas, completedActivities:[], ...ek }] }; App._childId = 'c1'; App._storage.set('parent', App._parent); if(koyu) document.body.classList.add('a11y-contrast', 'a11y-dark'); App.show('dashboard'); }, [yas, ek, koyu]); return p; };
+  const oyna = (p) => p.evaluate(() => App.show('games'));
   const tasma = (p) => p.evaluate(() => document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('.view.active *')].some((e) => e.offsetParent && e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('svg')));
   const tam = async (p, ad) => { const h = await p.evaluate(() => Math.min(4200, (document.querySelector('.view.active .page') || document.body).scrollHeight + 130)); const v = p.viewportSize(); await p.setViewportSize({ width:v.width, height:h }); await p.waitForTimeout(120); await p.screenshot({ path:`/tmp/abmato-ekran/yol-${ad}.png` }); await p.setViewportSize(v); };
   const is = async (yas, ek, mod, w, koyu) => { const p = await yeni(yas, ek, w, koyu), ad = `${yas}${ek.programYas || ''} ${mod}`;
-    t(ad + ' davet', await p.locator('#dash-body .yol-davet').count() === 1);
+    t(ad + ' bugün başlangıç', /Nereden başlayalım/.test(await p.innerText('[data-bugun=oyun]')));
+    await oyna(p); t(ad + ' davet', await p.locator('#games-body .yol-davet').count() === 1);
     if(mod === 'dogru') await tam(p, 'ana-' + yas);
-    await p.locator('#dash-body .yol-davet button').click();
+    await p.locator('#games-body .yol-davet button').click();
     const iz = [];
     for(let i = 0; i < 8; i++){
       const q = await p.evaluate(() => { const o = App._oyun, t = o.L[o.i]; return { tip:t.tip, kod:o.kod, yas:o.yas, dogru:t.dogru, cevap:t.cevap, n:t.cift?.length || t.oge?.length || t.ogeler?.length, yer:t.oge?.map((x) => x[1]) }; }); iz.push(q.kod + (q.yas || ''));
@@ -27,8 +29,8 @@ const { chromium } = require('playwright'); const H = process.argv[2] || 'http:/
     await p.locator('.modal-footer-row .btn-primary').click(); t(ad + ' oyun', await p.evaluate(() => App._activeView === 'oyun' && !App._oyun.basla)); await p.evaluate(() => App._oyunGeri()); t(ad + ' geri', await p.evaluate(() => App._activeView) === 'yol'); await p.context().close(); };
   const G = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
   const dolu = async () => { const kay = { 'MAT.2.1.2':{ n:3, son:G(14), b:{ a:[6, 5], b:[6, 6] }, t:1, s:[[4, 5, G(20)], [5, 5, G(16)], [5, 5, G(14)]] }, 'MAT.2.2.1':{ n:2, son:G(1), b:{ a:[4, 1], b:[4, 1] }, s:[[1, 4, G(3)], [1, 4, G(1)]] }, 'MAT.2.2.2':{ n:1, son:G(2), b:{ a:[2, 2], b:[2, 1] }, s:[[3, 4, G(2)]] }, 'MAT.2.1.5':{ n:4, son:G(3), b:{ a:[8, 7] } }, 'MAT.9.9.9':{ n:1, son:G(1), b:{} } };
-    for(const [w, k] of [[390, 0], [320, 1]]){ const { 'MAT.9.9.9':_, ...temiz } = kay, p = await yeni('grade_2', { ciktiOyun:temiz }, w, k); t('dolu ana öneri', await p.locator('#dash-body .yol-oneri').count() === 3);
-      console.log(await p.evaluate(() => [...document.querySelectorAll('#dash-body .yol-oneri')].map((e) => e.dataset.tur + ': ' + e.innerText.replace(/\n+/g, ' / ')).join('\n'))); t('dolu taşma ' + w, !(await tasma(p)));
+    for(const [w, k] of [[390, 0], [320, 1]]){ const { 'MAT.9.9.9':_, ...temiz } = kay, p = await yeni('grade_2', { ciktiOyun:temiz }, w, k); await oyna(p); t('dolu ana öneri', await p.locator('#games-body .yol-oneri').count() === 3);
+      console.log(await p.evaluate(() => [...document.querySelectorAll('#games-body .yol-oneri')].map((e) => e.dataset.tur + ': ' + e.innerText.replace(/\n+/g, ' / ')).join('\n'))); t('dolu taşma ' + w, !(await tasma(p)));
       await tam(p, 'ana-dolu-' + w); await p.evaluate(() => App._yolAc()); t('durumlar', await p.evaluate(() => ['rahat', 'surer', 'zor'].every((x) => document.querySelector('.yol-tas.' + x)))); t('harita taşma ' + w, !(await tasma(p))); t('menü', await p.evaluate(() => [...document.querySelectorAll('.nav-btn.active')].filter((e) => e.offsetParent).map((e) => e.innerText.trim())[0]) === 'Gelişim'); await tam(p, 'harita-' + w);
       await p.locator('.yol-tas.zor').first().click(); await p.screenshot({ path:`/tmp/abmato-ekran/yol-konu-dolu-${w}.png` });
       await p.evaluate(() => { App._closeModal(); App.show('activities'); }); const A = ['u01', 'o07', 'g09', 'p13', 'u16', 'o01', 'u20', 'k10'];

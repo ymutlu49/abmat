@@ -661,8 +661,9 @@ function aksamSorulari() {
 
 /* ── TAKILDIĞINIZDA ─────────────────────────────────────────── */
 function rehberSayfa() {
+  const masa = (y) => `<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="/app/#masa=${y}">🧮 Masada göster</a>`;
   const bolum = (b) => `<section id="${b.id}" class="rhb-ic mt-4" style="scroll-margin-top:90px"><h2>${b.ikon} ${b.ad}</h2>${b.sinifli
-    ? REHBER_SINIF.filter(([k]) => b.id !== 'okul' || k !== 'oo').map(([k, ad], i) => `<h3 class="mt-3" id="${b.id}-${k}">${ad}</h3>${rehberHtml(b.id, k, oyunLink).replace(/<p class="rhb-giris">.*?<\/p>/s, (m) => i ? '' : m)}`).join('')
+    ? REHBER_SINIF.filter(([k]) => b.id !== 'okul' || k !== 'oo').map(([k, ad], i) => `<h3 class="mt-3" id="${b.id}-${k}">${ad}</h3>${rehberHtml(b.id, k, oyunLink, masa).replace(/<p class="rhb-giris">.*?<\/p>/s, (m) => i ? '' : m)}`).join('')
     : rehberHtml(b.id, '1', oyunLink)}</section>`;
   return page({
     title: 'Matematikte Takıldığınızda: Ödev, Yanlışlar, Çarpım Tablosu | ABMATO',

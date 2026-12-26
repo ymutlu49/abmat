@@ -19,7 +19,7 @@ const kontrast = (p, sec) => p.evaluate((sec) => {
     await p.evaluate((k) => localStorage.setItem('matevde_v2:parent', JSON.stringify(k)), kayit); await p.goto(HOST + '/app/?x'); await p.waitForFunction(() => window.App?._activeView);
     await p.evaluate((k) => { App._parent = k; App.show('dashboard'); if(App._activeView !== 'dashboard') throw Error('pano'); }, kayit);
     if(koyu) await p.evaluate(() => document.body.classList.add('a11y-contrast', 'a11y-dark'));
-    await p.locator('#dash-body .satir:has-text("Bu yanlış ne anlatıyor")').click();
+    await p.locator('#dash-body .arac:has-text("Bu yanlış ne")').click();
     t(ad('sınıf kendiliğinden'), (await p.innerText('.rhb-sinif [aria-pressed="true"]')) === '2. sınıf');
     for(const id of ['odev', 'okul', 'yanlis', 'tablo', 'sevmiyor']) for(const s of ['oo', '1', '2', '3', '4']){
       await p.evaluate(([id, s]) => { App._rehberSinif = s; App._rehberAc(id); document.querySelectorAll('#rehber-body details').forEach((d) => d.open = true); }, [id, s]);
@@ -29,7 +29,7 @@ const kontrast = (p, sec) => p.evaluate((sec) => {
       if(id !== 'okul' && id !== 'yanlis') break;
     }
     await p.evaluate(() => { App._rehberSinif = '2'; App._rehberAc('yanlis'); document.querySelector('#rehber-body details').open = true; });
-    await p.locator('#rehber-body details[open] .btn').click(); t(ad('oyun açıldı'), await p.evaluate(() => App._activeView) === 'oyun');
+    await p.locator('#rehber-body details[open] .btn:has-text("🎮")').click(); t(ad('oyun açıldı'), await p.evaluate(() => App._activeView) === 'oyun');
     await p.evaluate(() => App.show('strategies')); t(ad('11 yol'), await p.locator('#strategies-body [onclick*="_strategyOpen"]').count() === 11);
     for(const id of ['make10', 'think_add', 'add_up', 'shift', 'double_mul', 'known_mul', 'reverse_mul']){ await p.evaluate((id) => App._strategyOpen(id), id); const m = await p.innerText('#strategies-body'); t(ad(id), !/undefined|NaN/.test(m) && /= \?/.test(m)); }
     await p.goto(HOST + '/takildiginizda.html'); await p.waitForTimeout(200); await p.evaluate(() => document.querySelectorAll('details').forEach((d) => d.open = true));

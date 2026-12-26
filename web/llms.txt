@@ -12,6 +12,9 @@
   ebeveyn-çocuk matematik etkinlikleri; her etkinlik indirilebilir PDF ile.
 - **{{OYUN}} okul oyunu:** Programdaki her öğrenme çıktısı için kısa, süresiz ve puansız bir
   oyun; her süreç bileşenine ayrı soru (uygulamada, Maarif Modeli sayfalarından açılır).
+- **Matematik Masası:** Dokunarak kullanılan sekiz araç (onluk kart, sayı doğrusu, onluk taban
+  blokları, terazi, çarpma karesi, kesir şeritleri, saat, para): https://abmato.com/app/#masa
+- **Sayı Yolu:** Aynı telefonda 2–4 kişiyle oynanan sayı yolu oyunu: https://abmato.com/app/#sayi-yolu
 - **Kolay ve zor hâl:** Her etkinliğin yanında, çocuğa zor ya da kolay geldiğinde ne
   yapılacağını söyleyen birer cümle.
 - **{{AKSAM}} akşam sorusu:** Yatmadan önce okunacak kısa öyküler; her birinde üç yaş

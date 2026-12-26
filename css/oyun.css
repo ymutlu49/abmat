@@ -323,3 +323,31 @@ a.arac{text-decoration:none;color:inherit}
 .rhb-islem{font-weight:700}
 .rhb-kanit{margin:1rem 0;color:var(--text2)}
 .rhb-kanit summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.rhb-dug{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem}
+
+/* ── Bugün, Oyna ── */
+.bugun .baslik-satir{margin-top:.4rem}
+.bugun .baslik-satir span{font-size:var(--t-sm);font-weight:700;color:var(--muted);text-align:right}
+.bugun .gunun,.bugun .aksam-kart{margin-bottom:.6rem}
+.bugun .satir small{font-weight:700}
+.satir.tamam{background:var(--teal-a)}
+.birlikte{margin:1.1rem 0}
+.birlikte .arac{background:var(--amber-a);border-color:transparent;min-height:112px}
+.birlikte .arac>span{font-size:1.9rem}
+.arac.kisa{min-height:88px}
+.okul-hafta{margin-top:1.3rem}
+.okul-hafta .prog-hafta{border:0;padding:0;margin:0;background:none}
+.cip-sira{display:flex;gap:.5rem;flex-wrap:wrap}
+.oyun-izgara{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem}
+.oyun-kutu{position:relative;display:flex;flex-direction:column;align-items:center;gap:.35rem;min-height:104px;padding:.75rem .35rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);font-family:inherit;color:var(--text);cursor:pointer;text-align:center}
+.oyun-kutu span{font-size:1.9rem;line-height:1.15}
+.oyun-kutu strong{font-size:var(--t-sm);line-height:1.25;overflow-wrap:anywhere}
+.oyun-kutu b{position:absolute;top:5px;right:8px;color:var(--teal-d)}
+.cocuk-bas{font-size:1.7rem;font-weight:900;text-align:center;margin:.3rem 0 1rem}
+.cocuk-iki{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:.7rem}
+.cocuk-iki button{border:0;border-radius:var(--r-lg);min-height:132px;color:#fff;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;cursor:pointer}
+.cocuk-iki span{font-size:3rem;line-height:1.1}.cocuk-iki strong{font-size:1.2rem}
+.oyun-izgara.cocuk{grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:1rem}
+.cocuk .oyun-kutu{border:0;color:#fff;min-height:124px;justify-content:center;border-radius:var(--r-lg)}
+.cocuk .oyun-kutu span{font-size:2.6rem}.cocuk .oyun-kutu strong{font-size:1.05rem}.cocuk .oyun-kutu b{color:#fff}
+@media(max-width:350px){.oyun-izgara{grid-template-columns:1fr 1fr}}

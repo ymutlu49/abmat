@@ -16,13 +16,7 @@ export class AksamView extends BaseView {
     return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) % Q.length;
   }
   static baslik(){ const q = Q[this.bugun()]; return `Bu akşamın öyküsü: ${q.ad}`; }
-  static kart(app){
-    const q = Q[this.bugun()];
-    return `<section class="aksam-kart" aria-label="Bu akşamın sorusu">
-      <small>Bu akşamın sorusu · 3 dk</small>
-      <div><span aria-hidden="true">${q.ikon}</span><div><h2>${q.ad}</h2><p>${app._esc(q.oyku)}</p></div></div>
-      <button class="btn btn-block" onclick="App._aksamAc()">Soruyu aç</button></section>`;
-  }
+  static ozet(){ const q = Q[this.bugun()]; return { ikon:q.ikon, ad:q.ad, alt:q.oyku }; }
   static ac(app, id){
     const i = id ? Q.findIndex((q) => q.id === id) : this.bugun();
     app._aksam = i < 0 ? this.bugun() : i;
@@ -42,7 +36,7 @@ export class AksamView extends BaseView {
       return `<section class="aksam-soru${i === benim ? ' benim' : ''}">
         <h2>${AKSAM_DUZEY[i][0]}${i === benim && c ? ` <small>${app._esc(c.name)} için</small>` : ''}</h2>
         <div class="aksam-s"><p>${app._esc(s)}</p>${ses(s)}</div>
-        <details class="aksam-yanit"><summary>Yanıtı göster</summary><p><strong>${app._esc(yanit)}</strong></p><p>${app._esc(nasil)}</p></details>
+        <details class="aksam-yanit" ontoggle="this.open && App._bugunIsle('aksam')"><summary>Yanıtı göster</summary><p><strong>${app._esc(yanit)}</strong></p><p>${app._esc(nasil)}</p></details>
         ${ProgramView.bag(app, prog, { hepsi:true })}</section>`;
     };
     el.innerHTML = `

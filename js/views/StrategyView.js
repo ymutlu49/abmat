@@ -178,6 +178,9 @@ const STRATEGIES = [
   },
 ];
 
+/** Yolun Matematik Masası'ndaki başlangıç durumu (yazımı: js/data/masa.js) */
+const MASADA = { make10:'onluk:8,5', doubles:'onluk:6,7', count_on:'dogru:20,9', think_add:'onluk:9,3', add_up:'dogru:100,68', shift:'dogru:100,45', double_mul:'alan:4,6', known_mul:'alan:6,8,1', reverse_mul:'alan:4,5' };
+
 export class StrategyView extends BaseView {
   static all(){ return STRATEGIES; }
   static get(id){ return STRATEGIES.find(s => s.id === id); }
@@ -243,6 +246,7 @@ export class StrategyView extends BaseView {
               ${s.practice.items.map((x) => `<span class="chip" style="font-size:var(--t-md);padding:.5rem .7rem;font-weight:800;font-feature-settings:'tnum'">${typeof x === 'string' ? x : `${x[0]} + ${x[1]} = ?`}</span>`).join('')}
             </div>
           ` : ''}
+          ${MASADA[s.id] ? `<button class="btn btn-soft btn-block" style="margin-bottom:.85rem" onclick="App._masaKisa('${MASADA[s.id]}')">🧮 Masada göster</button>` : ''}
 
           <div style="background:var(--amber-a);border-radius:var(--r-md);padding:.7rem .9rem;border:1px solid var(--border)">
             <strong style="color:var(--orange-d);font-size:var(--t-md)">İpucu</strong>

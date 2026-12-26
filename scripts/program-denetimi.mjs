@@ -10,6 +10,7 @@ import { SB_MODULLER } from '../js/skill-bridge/data.js';
 import { ICERIK_PROG, bagCoz } from '../js/data/icerik-curriculum.js';
 import { MATH_TALK_EXTENDED } from '../js/data/math-talk-extended.js';
 import { bilesenListesi } from '../js/core/tymm.js';
+import { MASA, YOLLAR } from '../js/data/masa.js';
 import { VELI_DILI, VELI_DILI_YAS } from '../js/data/tymm-veli-dili.js';
 
 /** İçerik bağını (icerik-curriculum yazımı) denetler; hata listesi döner. */
@@ -78,7 +79,8 @@ export function programDenetimi(){
   };
   bag('yörünge', Object.keys(HOME_TRAJ.trajectories), TRAJ_PROG);
   for(const m of SB_MODULLER) if(ICERIK_PROG[m.id] === undefined) hata.push(`Beceri Köprüsü ${m.id}: program bağı yok`);
-  const icerik = [...Object.entries(ICERIK_PROG), ...MATH_TALK_EXTENDED.map((t) => [`soru “${t.soru}”`, t.prog || '?'])];
+  const icerik = [...Object.entries(ICERIK_PROG), ...MATH_TALK_EXTENDED.map((t) => [`soru “${t.soru}”`, t.prog || '?']),
+    ...Object.entries(MASA).map(([k, x]) => ['masa ' + k, x.prog]), ...Object.entries(YOLLAR).map(([k, x]) => ['Sayı Yolu ' + k, x.prog])];
   for(const [ad, p] of icerik) hata.push(...bagHatasi(ad, p));
   // Etkinliklerde süreç bileşenleri: harfler geçerli mi, etkinliksiz bileşen var mı?
   const ilBil = new Set();

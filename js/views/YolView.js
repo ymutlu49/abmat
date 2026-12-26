@@ -59,12 +59,10 @@ export class YolView extends BaseView {
       <span><small class="yol-tur">${a ? `Etkinlik · ${a.dur} dk` : 'Oyun · 3–5 dk'}</small><strong>${app._esc(a ? a.title : OYUN[x.kod].ad)}</strong><small>${app._esc(veliDili(x.kod, x.yas))}</small><small class="yol-neden">${x.neden}</small></span></button>`;
   }
   /** Ana sayfa bölümü. `yedek`: oyun kaydı yokken ya da azken eklenen etkinlik kartları. */
-  static kart(app, gorunen, yedek){
-    const c = app._getChild(), L = YolService.oneriler(app, 3, gorunen);
-    L.forEach((x) => x.etkinlik && gorunen.add(x.etkinlik));
-    return `<div class="baslik-satir"><h2>${L.length ? 'Sıradaki adımlar' : 'Bunları da deneyebilirsiniz'}</h2><button class="baglanti" onclick="App.show('${L.length ? 'yol' : 'activities'}')">${L.length ? 'Harita' : 'Tümü'} →</button></div>
-      ${c.baslangic || YolService.oynadi(c) ? '' : this.#davet()}
-      <div class="etk-liste">${L.map((x) => this.#oneri(app, x)).join('')}${yedek(Math.max(0, 2 - L.length))}</div>`;
+  static kart(app){
+    const c = app._getChild(), L = YolService.oneriler(app, 3), yeni = !c.baslangic && !YolService.oynadi(c);
+    return `<div class="baslik-satir"><h2>${yeni ? 'İlk oyun' : 'Sıradaki adımlar'}</h2><button class="baglanti" onclick="App.show('yol')">Harita →</button></div>
+      ${yeni ? this.#davet() : `<div class="etk-liste">${L.map((x) => this.#oneri(app, x)).join('') || '<p class="prog-not">Şimdilik sırada bekleyen konu yok. Aşağıdan yeni bir oyun seçin.</p>'}</div>`}`;
   }
 
   /* ── Konu ayrıntısı ─────────────────────────────────────── */

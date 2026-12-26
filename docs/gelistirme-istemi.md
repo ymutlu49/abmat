@@ -62,6 +62,7 @@ Sayılarla zorlanan çocuk için yardım vardır, ama **tanı konmaz**. Uzmana y
 | Parça | Ne | Nerede |
 |---|---|---|
 | Etkinlik (151) | Adımlar, süre, malzeme, kolay/zor hâli, güvenlik notu, çizim | `js/data/activities.js`, `etkinlik-duzey.js`, `etkinlik-cizim.js` |
+| Matematik Masası (8 araç), Sayı Yolu (4 yol) | Araçların soruları, program bağı, adres yazımı | `js/data/masa.js`, `js/views/MasaView.js`, `SayiYoluView.js` |
 | Okul oyunu (124) | Her öğrenme çıktısına bir oyun; her süreç bileşeni sorulur | `js/data/oyunlar*.js`, `oyun-cekirdek.js`, `oyun-gorsel.js`, `oyun-ipucu.js`; `js/views/OyunView.js` |
 | Öğrenme yolu | Başlangıç oyunu, sıradaki konu, karışık tekrar, gerekçeli öneri | `js/services/YolService.js`, `js/views/YolView.js` |
 | Akşam sorusu (48) | Öykü ve üç düzeyde soru | `js/data/aksam-sorulari.js` |
@@ -131,13 +132,14 @@ Güç: ●●● birden çok deneme ya da meta-analiz · ●● tek iyi deneme y
 - [ ] Oyunların süreç bileşeni eşlemesi: iki kodlayıcı, uyum oranı.
 
 **B. Ailenin geri dönmesi**
-- [ ] Ana sayfa tek öneriyle başlasın; öbürleri "başka" altında dursun. Bugünkü sayfa uzun.
+- [x] Ana sayfa "Bugün" kartıyla başlıyor: bir etkinlik, bir oyun, bir akşam öyküsü; biri yeter.
 - [ ] Hatırlatma bir alışkanlığa bağlansın ("yemekten sonra"), etkinliğin adını taşısın.
 - [ ] Atölye sonrası dört hafta küçük grupla deneme (yaklaşık 60 aile): kaç aile ikinci, üçüncü, dördüncü hafta döndü, dönmeyeni ne durdurdu?
 
 **C. İçerik boşlukları**
 - [ ] Eşitlik: akşam sorularına altı denge öyküsü eklendi; elle yapılan bir terazi etkinliği ve malzemesi de olsun (MAT.1.2.3, 2.2.6, 3.2.8, 4.2.9).
-- [ ] Sayı doğrusu: 0–10, 0–20, 0–100, 0–1, 0–2; her tahminden sonra doğru yer gösterilsin.
+- [x] Matematik Masası (sekiz araç) ve Sayı Yolu (2–4 kişilik kutu oyunu).
+- [ ] Masadaki sayı doğrusuna 0–1 ve 0–2 aralığı; sayı doğrusu oyunu: 0–10, 0–20, 0–100, 0–1, 0–2; her tahminden sonra doğru yer gösterilsin.
 - [ ] Sözel problem yapıları: değişen, birleşen, karşılaştırılan. "Toplam görünce topla" öğretilmesin.
 - [ ] 1. sınıfa başlarken, yaz planı (8 hafta, haftada 3 gün, 10 dakika), çabuk bitiren çocuk (derine inme).
 - [ ] 1. sınıf problem çözme ve okul öncesi ölçme etkinliği az. En az 15 malzemesiz, en çok 5 dakikalık etkinlik: yol, sıra, market.

@@ -6,6 +6,9 @@
 
 import { BaseView } from './BaseView.js';
 import { OyunView } from './OyunView.js';
+import { BugunView } from './BugunView.js';
+
+const RENK = ['#14627F', '#95501F', '#6B3FA0', '#1F6B62', '#A8322D', '#2A6E2E'];
 
 export class KidsModeView extends BaseView {
   static render(app){
@@ -13,32 +16,14 @@ export class KidsModeView extends BaseView {
     if(!el) return;
     document.body.classList.add('kids-mode');
     el.innerHTML = `
-      <div style="background:var(--dolgu);color:#fff;border-radius:var(--r-lg);padding:1.4rem;margin-bottom:1rem;text-align:center">
-        <div style="font-size:3rem;margin-bottom:.3rem">🌟</div>
-        <h2 style="color:#fff;margin:0;font-size:1.6rem">Hadi Oynayalım!</h2>
-        <p style="color:#fff;margin-top:.4rem;font-size:1rem">Bir oyun seç</p>
+      <h1 class="cocuk-bas">Hadi oynayalım!</h1>
+      <div class="cocuk-iki">
+        <button style="background:#A8322D" onclick="App.show('sayiyolu')"><span aria-hidden="true">🎲</span><strong>Sayı Yolu</strong></button>
+        <button style="background:#14627F" onclick="App._masaAc()"><span aria-hidden="true">🧮</span><strong>Masa</strong></button>
       </div>
-
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:1rem">
-        ${[
-          { id: 'mag', icon: '⚖️', title: 'Hangisi Büyük?', renk: '#14627F' },
-          { id: 'ssub', icon: '🎲', title: 'Bir Bakışta Kaç?', renk: '#95501F' },
-          { id: 'corsi', icon: '🧠', title: 'Hafıza Blokları', renk: '#6B3FA0' },
-          { id: 'nl', icon: '📏', title: 'Sayı Doğrusu', renk: '#1F6B62' },
-          { id: 'fact', icon: '🧩', title: 'Toplama Kartları', renk: '#A8322D' },
-          { id: 'sub', icon: '🎯', title: 'Kaç Nokta?', renk: '#2A6E2E' },
-        ].map(g => `
-          <button onclick="App._kidsPlay('${g.id}')"
-            style="background:${g.renk};color:#fff;border:none;border-radius:var(--r-lg);padding:1.4rem .7rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.5rem;-webkit-tap-highlight-color:transparent;box-shadow:0 4px 12px rgba(0,0,0,.15);font-family:var(--ff-body);min-height:120px"
-            ontouchstart="this.style.transform='scale(.96)'"
-            ontouchend="this.style.transform=''">
-            <span style="font-size:2.5rem">${g.icon}</span>
-            <strong style="font-size:1rem;line-height:1.2;text-align:center">${g.title}</strong>
-          </button>
-        `).join('')}
-      </div>
-
-      <button class="satir" style="background:var(--surface)" onclick="App._okulOyunlari('${OyunView.varsayilan(app)}')"><span aria-hidden="true">🎒</span><span><strong>Okul oyunları</strong><small>Daha çok oyun</small></span></button>
+      <div class="oyun-izgara cocuk">${BugunView.siradakiOyunlar(app, 6).map((x, i) => OyunView.kutu(app, x.kod, x.yas, RENK[i])).join('')}
+        ${[['mag', '⚖️', 'Hangisi Büyük?'], ['ssub', '🎲', 'Bir Bakışta Kaç?'], ['nl', '📏', 'Sayı Doğrusu'], ['corsi', '🧠', 'Hafıza Blokları'], ['fact', '🧩', 'Toplama Kartları'], ['sub', '🎯', 'Kaç Nokta?']].map(([id, ikon, ad], i) => `<button class="oyun-kutu" style="background:${RENK[(i + 3) % 6]}" onclick="App._kidsPlay('${id}')"><span aria-hidden="true">${ikon}</span><strong>${ad}</strong></button>`).join('')}</div>
+      <button class="satir" onclick="App._okulOyunlari('${OyunView.varsayilan(app)}')"><span aria-hidden="true">🎒</span><span><strong>Bütün oyunlar</strong></span></button>
 
       <div style="text-align:center;margin-top:1.5rem">
         <button class="btn btn-soft btn-sm" onclick="App._kidsExit()" style="font-size:.9rem">

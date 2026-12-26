@@ -65,6 +65,11 @@ export class OyunView extends BaseView {
     const d = app._getChild()?.ciktiOyun?.[oyunAnahtar(kod, yas)];
     return `<button class="satir" onclick="App._okulOyunu('${kod}'${yas ? `,'${yas}'` : ''})"><span aria-hidden="true">${OYUN[kod].ikon}</span><span><strong>${OYUN[kod].ad}</strong><small>${app._esc(veliDili(kod, yas))}</small></span>${d ? '<b class="oy-ok" aria-label="Oynandı">✓</b>' : ''}</button>`;
   }
+  /** Küçük kutu: ikon ve ad */
+  static kutu(app, kod, yas, renk = ''){
+    const d = app._getChild()?.ciktiOyun?.[oyunAnahtar(kod, yas)];
+    return `<button class="oyun-kutu" ${renk ? `style="background:${renk}"` : ''} onclick="App._okulOyunu('${kod}'${yas ? `,'${yas}'` : ''})"><span aria-hidden="true">${OYUN[kod].ikon}</span><strong>${OYUN[kod].ad}</strong>${d ? '<b aria-label="Oynandı">✓</b>' : ''}</button>`;
+  }
   static #liste(app, el){
     const sel = app._oyunSinif || this.varsayilan(app), oo = OO_YASLAR.includes(sel);
     const btn = (k, ad) => `<button class="prog-sec" aria-pressed="${sel === k}" onclick="App._oyunSinifSec('${k}')">${ad}</button>`;
@@ -216,7 +221,7 @@ export class OyunView extends BaseView {
         if(o.sonuclar) YolView.kaydet(app, o.sonuclar); else this.#kur(o);
       } else {
         o.i++;
-        if(o.i < o.L.length) this.#kur(o); else this.#kaydet(app);
+        if(o.i < o.L.length) this.#kur(o); else { this.#kaydet(app); app._bugunIsle?.('oyun', o.karisik ? null : { tur:'yeni', kod:o.kod, yas:o.yas }); }
       }
       this.#ciz(app, '#oy-soru');
       document.getElementById('oyun-body')?.scrollTo?.(0, 0);
