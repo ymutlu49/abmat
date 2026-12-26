@@ -31,6 +31,7 @@ const APP_ITEMS = [
   'manifest.json',
   'service-worker.js',
   'css',
+  'fonts',
   'js',
   'icons',
 ];

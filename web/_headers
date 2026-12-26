@@ -14,6 +14,10 @@
 /assets/js/*
   Cache-Control: public, max-age=31536000, immutable
 
+# Yazı tipi dosyaları değişmez; yenisi yeni adla eklenir
+/app/fonts/*.woff2
+  Cache-Control: public, max-age=31536000, immutable
+
 # Görseller sürümsüz — makul cache (değişirse 1 günde yayılır)
 /assets/img/*
   Cache-Control: public, max-age=86400

@@ -3,7 +3,6 @@
  * Strateji:
  *   - Statik varlıklar (CSS, JS, fontlar): cache-first
  *   - HTML (index): network-first, offline fallback cache
- *   - Google Fonts: cache-first (immutable)
  *
  * Sürüm kontrolü: CACHE_NAME'yi yeni deploy'da güncelle.
  */
@@ -18,6 +17,14 @@ const CORE_ASSETS = [
   './index.html',
   './offline.html',
   './manifest.json',
+  './fonts/fonts.css',
+  './fonts/nunito-latin-wght-normal.woff2',
+  './fonts/nunito-latin-ext-wght-normal.woff2',
+  './fonts/nunito-extra-wght-normal.woff2',
+  './fonts/dm-mono-latin-400-normal.woff2',
+  './fonts/dm-mono-latin-ext-400-normal.woff2',
+  './fonts/dm-mono-latin-500-normal.woff2',
+  './fonts/dm-mono-latin-ext-500-normal.woff2',
   './css/tokens.css',
   './css/base.css',
   './css/components.css',
@@ -129,23 +136,6 @@ self.addEventListener('fetch', (event) => {
           if (offline) return offline;
           return new Response('Offline', { status: 503, statusText: 'Offline' });
         })
-    );
-    return;
-  }
-
-  // Google Fonts — cache-first (immutable)
-  if (url.origin.includes('fonts.googleapis.com') || url.origin.includes('fonts.gstatic.com')) {
-    event.respondWith(
-      caches.match(request).then((cached) => {
-        return (
-          cached ||
-          fetch(request).then((response) => {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-            return response;
-          })
-        );
-      })
     );
     return;
   }
