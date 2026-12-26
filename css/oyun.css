@@ -1,6 +1,6 @@
 /* ABMATO — Öğrenme çıktısı oyunları: çizimler (.og-*) ve oyun ekranı (.oy-*) */
 :root{--og-a:#2E7D32;--og-b:#C4682F;--og-m:#E3B04B;--og-su:#5BA7C7;--og-cizgi:#37433C;--og-bos:#FFFFFF}
-body.a11y-dark{--og-a:#6CC071;--og-b:#EE9A63;--og-m:#E8C16C;--og-su:#6DB9DA;--og-cizgi:#D5DDD6;--og-bos:#18201B}
+body.a11y-contrast.a11y-dark{--og-a:#6CC071;--og-b:#EE9A63;--og-m:#E8C16C;--og-su:#6DB9DA;--og-cizgi:#D5DDD6;--og-bos:#18201B}
 
 .og{display:block;width:100%;height:auto;margin:0 auto;overflow:visible}
 .og-a{fill:var(--og-a)}.og-b{fill:var(--og-b)}.og-m{fill:var(--og-m)}.og-su{fill:var(--og-su)}
@@ -149,3 +149,15 @@ body.a11y-dark{--og-a:#6CC071;--og-b:#EE9A63;--og-m:#E8C16C;--og-su:#6DB9DA;--og
 .og-pul{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;width:28px;margin:0 auto}
 .og-pul i{width:8px;height:8px;border-radius:50%;background:var(--og-a)}
 @media (max-width:360px){.og-tablo th{font-size:.7rem;padding:.3rem .15rem}.og-tablo td{padding:.35rem .15rem}}
+.prog-bag-ac{margin-top:.4rem;font-size:var(--t-sm)}
+.prog-bag-ac>summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--teal-d);cursor:pointer}
+.prog-bag-ac>summary::after{content:'▾';margin-left:.35rem}
+.prog-bag-ac[open]>summary::after{content:'▴'}
+.prog-bag-ac+.btn{margin-top:.6rem}
+.prog-bag,.prog-bag ul{list-style:none;padding:0;margin:0}
+.prog-bag>li{padding:.45rem 0 .6rem;line-height:1.45;font-size:var(--t-sm)}
+.prog-bag>li+li{border-top:1px solid var(--border)}
+.prog-bag small{display:block;color:var(--muted);font-weight:600}
+.prog-bag ul{margin:.25rem 0 0 .6rem;font-size:var(--t-xs);color:var(--muted)}
+.soru{flex-wrap:wrap}
+.soru .prog-bag-ac{flex:1 0 100%;margin-top:-.2rem}

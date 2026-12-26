@@ -10,6 +10,8 @@
 ══════════════════════════════════════════════════════════ */
 
 import { BaseView } from './BaseView.js';
+import { ProgramView } from './ProgramView.js';
+import { ICERIK_PROG } from '../data/icerik-curriculum.js';
 
 const STAGES = [
   {
@@ -111,6 +113,7 @@ export class EmbodiedNumberLineView extends BaseView {
         </p>
       </div>
 
+      ${ProgramView.bag(app, ICERIK_PROG['yer-dogrusu'])}
       <button class="btn btn-primary btn-block" onclick="App._embodiedComplete()">Bu etkinliği yaptık ✓</button>
     `;
   }

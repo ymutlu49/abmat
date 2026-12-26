@@ -1,6 +1,6 @@
 /* ABMATO — Beceri Köprüsü: Veri katmanı
    Modül tanımları ve ENUMlar (Saf veri, side-effect yok)
-   Program bağı: js/data/activity-curriculum.js → SB_PROG */
+   Program bağı: js/data/icerik-curriculum.js */
 
 const SB_BOLUM = Object.freeze({
   GIRIS:           'giris',

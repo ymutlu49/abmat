@@ -45,6 +45,7 @@ import { A11ySettingsView } from './views/A11ySettingsView.js';
 import { KidsModeView } from './views/KidsModeView.js';
 import { AdminPanelView } from './views/AdminPanelView.js';
 import { AboutView } from './views/AboutView.js';
+import { ICERIK_PROG } from './data/icerik-curriculum.js';
 import { OyunView } from './views/OyunView.js';
 import { ProgramView } from './views/ProgramView.js';
 
@@ -351,16 +352,16 @@ class MatEvdeApp {
 
     // ── Sayı Sohbeti Konuşma Kartları ──────────────────────────
     this._sayiSohbetiKartlari = [
-      { id:'mt01', context:'🚗 Araçta', prompt:'Kaç tane kırmızı araba geçti?', concept:'Sayma & Dikkat', ageMin: AgeGroup.PRESCHOOL },
-      { id:'mt02', context:'🛒 Markette', prompt:'Hangi kutu daha ağır? Nasıl anlarsın?', concept:'Ölçme tahmini', ageMin: AgeGroup.PRESCHOOL },
-      { id:'mt03', context:'🍽️ Yemekte', prompt:'Herkes için kaçar tabak lazım?', concept:'Çarpmanın temeli', ageMin: AgeGroup.G1 },
-      { id:'mt04', context:'⏰ Günlük', prompt:'Okula kaç dakika kaldı?', concept:'Zaman & Çıkarma', ageMin: AgeGroup.G1 },
-      { id:'mt05', context:'🌡️ Hava', prompt:'Dün 15°C, bugün 22°C. Ne kadar ısındı?', concept:'Fark hesaplama', ageMin: AgeGroup.G2 },
-      { id:'mt06', context:'🧺 Çamaşır', prompt:'Bu çoraplar kaç çift?', concept:'Eşleştirme & çift', ageMin: AgeGroup.PRESCHOOL },
-      { id:'mt07', context:'🏗️ Etraf', prompt:'Bu pencere kaç tuğla geniş?', concept:'Ölçme & birim', ageMin: AgeGroup.G1 },
-      { id:'mt08', context:'🌙 Yatmadan', prompt:'Bugün kaç farklı şey saydın?', concept:'Serbest sayma', ageMin: AgeGroup.PRESCHOOL },
-      { id:'mt09', context:'🍕 Yemekte', prompt:'Bu pizzayı 4 kişiye nasıl böleriz?', concept:'Kesirler & paylaşım', ageMin: AgeGroup.G1 },
-      { id:'mt10', context:'📦 Paket', prompt:'Bu kutu içine kaç elma sığar sence?', concept:'Tahmin & uzamsal', ageMin: AgeGroup.PRESCHOOL },
+      { id:'mt01', context:'🚗 Araçta', prompt:'Kaç tane kırmızı araba geçti?', concept:'Sayma & Dikkat', ageMin: AgeGroup.PRESCHOOL, prog:'MAB.1@48-60:ç' },
+      { id:'mt02', context:'🛒 Markette', prompt:'Hangi kutu daha ağır? Nasıl anlarsın?', concept:'Ölçme tahmini', ageMin: AgeGroup.PRESCHOOL, prog:'MAB.4@48-60:d 1.1.8:a' },
+      { id:'mt03', context:'🍽️ Yemekte', prompt:'Herkes için kaçar tabak lazım?', concept:'Çarpmanın temeli', ageMin: AgeGroup.G1, prog:'MAB.5@60-72:a 2.2.4:b' },
+      { id:'mt04', context:'⏰ Günlük', prompt:'Okula kaç dakika kaldı?', concept:'Zaman & Çıkarma', ageMin: AgeGroup.G1, prog:'3.1.14:b' },
+      { id:'mt05', context:'🌡️ Hava', prompt:'Dün 15°C, bugün 22°C. Ne kadar ısındı?', concept:'Fark hesaplama', ageMin: AgeGroup.G2, prog:'2.2.2:b' },
+      { id:'mt06', context:'🧺 Çamaşır', prompt:'Bu çoraplar kaç çift?', concept:'Eşleştirme & çift', ageMin: AgeGroup.PRESCHOOL, prog:'MAB.4@48-60:d 3.1.5:a' },
+      { id:'mt07', context:'🏗️ Etraf', prompt:'Bu pencere kaç tuğla geniş?', concept:'Ölçme & birim', ageMin: AgeGroup.G1, prog:'1.1.8:b' },
+      { id:'mt08', context:'🌙 Yatmadan', prompt:'Bugün kaç farklı şey saydın?', concept:'Serbest sayma', ageMin: AgeGroup.PRESCHOOL, prog:'MAB.1@48-60:ç' },
+      { id:'mt09', context:'🍕 Yemekte', prompt:'Bu pizzayı 4 kişiye nasıl böleriz?', concept:'Kesirler & paylaşım', ageMin: AgeGroup.G1, prog:'MAB.5@60-72:c 2.1.7:a' },
+      { id:'mt10', context:'📦 Paket', prompt:'Bu kutu içine kaç elma sığar sence?', concept:'Tahmin & uzamsal', ageMin: AgeGroup.PRESCHOOL, prog:'MAB.4@48-60:a 1.1.7:b' },
     ];
 
     // ── Kaygı Nefes Seansı ──────────────────────────────────
@@ -449,7 +450,7 @@ class MatEvdeApp {
   }
 
   back(){
-    if(this._ob && this._ob.step > 0){ this._ob.step--; this._renderOb(); return; }
+    if(this._activeView === 'onboarding' && this._ob?.step > 0){ this._ob.step--; this._renderOb(); return; }
     this._navHistory = this._navHistory || [];
     if(this._navHistory.length > 0){
       const prev = this._navHistory.pop();
@@ -1577,6 +1578,7 @@ class MatEvdeApp {
               ${(b.mathQuestions||[]).length ? `
                 <details class="bolum" style="margin:0"><summary><span aria-hidden="true">💬</span><span>${b.forParents?'Üzerine düşünün':b.mathQuestions.length+' soru önerisi'}</span></summary>
                   <div><ul class="sorular">${b.mathQuestions.map(q=>`<li>${q}</li>`).join('')}</ul></div></details>` : ''}
+              ${b.forParents ? '' : ProgramView.bag(this, ICERIK_PROG[b.id])}
               ${b.link ? `<a href="${b.link}" target="_blank" rel="noopener noreferrer" class="btn btn-soft btn-block" style="margin-top:.8rem;text-decoration:none;font-size:var(--t-sm)" onclick="return App._openExternal('${b.link}', event)">${b.linkLabel || '📖 Yayınevi Sayfası →'}</a>` : ''}
               ${this._editBar(b.id,'book')}
             </div>
@@ -2466,6 +2468,9 @@ class MatEvdeApp {
         <button class="satir" onclick="App.show('embodied')"><span aria-hidden="true">🚶</span><span><strong>Yer Sayı Doğrusu</strong><small>Yere çizin, yürüyerek sayın</small></span></button>
         <button class="satir" onclick="App.show('strategies')"><span aria-hidden="true">🛠️</span><span><strong>Stratejiler</strong><small>10’a tamamlama, ikileme, üzerine sayma</small></span></button>
       </div>
+      <details class="bolum" style="margin-top:.8rem"><summary><span aria-hidden="true">🎓</span><span>Bu oyunların okuldaki karşılığı</span></summary><div>
+        ${[['Hangisi Büyük?','oyun-magnitude'],['Bir Bakışta Kaç?','oyun-struct'],['Kaç Nokta?','oyun-sub'],['Sayı Doğrusu','oyun-nl'],['Toplama Kartları','oyun-fact'],['Yer Sayı Doğrusu','yer-dogrusu']].map(([ad,k]) => `<h3 style="font-size:var(--t-md);margin:.7rem 0 .1rem">${ad}</h3>${ProgramView.bagListe(this, ICERIK_PROG[k])}`).join('')}
+        <p class="prog-not">Hafıza Blokları sırayı akılda tutma oyunudur; matematik programında doğrudan bir karşılığı yoktur.</p></div></details>
       <div class="baslik-satir"><h2>Oyunlardan notlar</h2></div>
       <div class="etk-liste">
         <button class="satir" onclick="App.show('subtype')"><span aria-hidden="true">🧭</span><span><strong>Nerede takılıyor?</strong><small>Oyunlardan toplanan notlar, tanı değildir</small></span></button>

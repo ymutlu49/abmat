@@ -20,6 +20,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generateContent } from './generate-content.mjs';
 import { programDenetimi } from './scripts/program-denetimi.mjs';
+import { oyunDenetimi } from './scripts/oyun-denetimi.mjs';
+import { ACTIVITIES } from './js/data/activities.js';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const DIST = join(ROOT, 'dist');
@@ -71,6 +73,9 @@ async function main() {
   const { hata } = programDenetimi();
   if (hata.length) throw new Error('Program denetimi:\n- ' + hata.join('\n- '));
   log('program ilişkilendirmesi denetlendi');
+  const oyun = oyunDenetimi(20);
+  if (oyun.hata.length) throw new Error('Oyun denetimi:\n- ' + oyun.hata.join('\n- '));
+  log(`${oyun.oyun} oyun, ${oyun.bilesen} süreç bileşeni denetlendi`);
 
   // 1) Temiz dist/
   if (existsSync(DIST)) await rm(DIST, { recursive: true, force: true });
@@ -124,10 +129,14 @@ async function main() {
     html = cleanUrls(html
       .replace(/<!--\s*#head\s*-->/g, partials.head)
       .replace(/<!--\s*#header\s*-->/g, partials.header)
-      .replace(/<!--\s*#footer\s*-->/g, partials.footer));
+      .replace(/<!--\s*#footer\s*-->/g, partials.footer))
+      .replace(/\{\{ETKINLIK\}\}/g, ACTIVITIES.length)
+      .replace(/\{\{OYUN\}\}/g, oyun.oyun);
     for (const [from, to] of Object.entries(assetMap)) html = html.split(from).join(to);
     await writeFile(file, html, 'utf8');
   }
+  const llms = join(DIST, 'llms.txt');
+  await writeFile(llms, (await readFile(llms, 'utf8')).replace(/\{\{ETKINLIK\}\}/g, ACTIVITIES.length).replace(/\{\{OYUN\}\}/g, oyun.oyun), 'utf8');
   await rm(partialsDir, { recursive: true, force: true });
   log(htmlFiles.length + ' sayfa: ortak parça + temiz URL');
 
@@ -142,6 +151,30 @@ async function main() {
     copied++;
   }
   log(`uygulama → dist/app/ kopyalandı (${copied} öğe)`);
+
+  // Yalnız site üretiminde kullanılan veri uygulamaya gitmez
+  for (const f of ['activity-trajectory.js', 'home-trajectory.js']) await rm(join(appOut, 'js/data', f));
+
+  // 3b) js/ ve css/ içerik özetli klasöre taşınır: yayım sırasında eski ve yeni dosyalar birbirine karışmaz,
+  //     service worker sürümü de kendiliğinden değişir (service-worker.js içindeki elle yazılan sürüm yalnız yerelde kullanılır).
+  const dosyalar = [];
+  const topla = async (d) => { for (const e of (await readdir(d, { withFileTypes: true })).sort((a, b) => (a.name < b.name ? -1 : 1))) { const f = join(d, e.name); if (e.isDirectory()) await topla(f); else dosyalar.push(f); } };
+  for (const k of ['css', 'js']) await topla(join(appOut, k));
+  const ozet = createHash('sha256');
+  for (const f of [...dosyalar, join(appOut, 'index.html'), join(appOut, 'service-worker.js')]) ozet.update(f.slice(appOut.length)).update(await readFile(f));
+  const surum = ozet.digest('hex').slice(0, 10), yeni = `s/${surum}`;
+  await mkdir(join(appOut, 's', surum), { recursive: true });
+  for (const k of ['css', 'js']) await rename(join(appOut, k), join(appOut, 's', surum, k));
+  for (const f of ['index.html', 'offline.html']) {
+    const p = join(appOut, f);
+    await writeFile(p, (await readFile(p, 'utf8')).replace(/(href|src)="(css|js)\//g, `$1="${yeni}/$2/`), 'utf8');
+  }
+  const sw = join(appOut, 'service-worker.js'), swEski = await readFile(sw, 'utf8');
+  const swYeni = swEski.replace(/'\.\/(css|js)\//g, `'./${yeni}/$1/`).replace(/const CACHE_VERSION = '[^']*'/, `const CACHE_VERSION = '${surum}'`);
+  if (!swYeni.includes(`CACHE_VERSION = '${surum}'`)) throw new Error('service-worker.js: CACHE_VERSION bulunamadı');
+  for (const f of dosyalar) { const g = '.' + f.slice(appOut.length).replaceAll('\\', '/'); if (/\.(js|css)$/.test(g) && !swEski.includes(`'${g}'`)) throw new Error(`service-worker.js CORE_ASSETS içinde yok: ${g}`); }
+  await writeFile(sw, swYeni, 'utf8');
+  log('uygulama dosyaları sürümlendi: ' + yeni);
 
   // 4) Build damgası
   await writeFile(

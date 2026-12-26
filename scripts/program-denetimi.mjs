@@ -1,12 +1,15 @@
 /* Maarif Modeli ilişkilendirmesinin denetimi — build sırasında çalışır; hata varsa derleme durur.
    Kapsam dökümü için: node scripts/program-denetimi.mjs --dokum */
 import { ACTIVITIES } from '../js/data/activities.js';
-import { ACT_PROG, TRAJ_PROG, SB_PROG, programKodlari, programLink } from '../js/data/activity-curriculum.js';
+import { ACT_PROG, TRAJ_PROG, programKodlari, programLink } from '../js/data/activity-curriculum.js';
 import { ACT_TRAJ } from '../js/data/activity-trajectory.js';
 import { HOME_TRAJ } from '../js/data/home-trajectory.js';
 import { TYMM_IL_OUTCOMES } from '../js/data/tymm-ilkokul-outcomes.js';
 import { TYMM_OO_OUTCOMES, OO_HARF } from '../js/data/tymm-okuloncesi-outcomes.js';
 import { SB_MODULLER } from '../js/skill-bridge/data.js';
+import { ICERIK_PROG, bagCoz } from '../js/data/icerik-curriculum.js';
+import { MATH_TALK_EXTENDED } from '../js/data/math-talk-extended.js';
+import { bilesenListesi } from '../js/core/tymm.js';
 import { VELI_DILI, VELI_DILI_YAS } from '../js/data/tymm-veli-dili.js';
 
 export function programDenetimi(){
@@ -62,7 +65,23 @@ export function programDenetimi(){
     }
   };
   bag('yörünge', Object.keys(HOME_TRAJ.trajectories), TRAJ_PROG);
-  bag('Beceri Köprüsü', SB_MODULLER.map((m) => m.id), SB_PROG);
+  for(const m of SB_MODULLER) if(ICERIK_PROG[m.id] === undefined) hata.push(`Beceri Köprüsü ${m.id}: program bağı yok`);
+  const icerik = [...Object.entries(ICERIK_PROG), ...MATH_TALK_EXTENDED.map((t) => [`soru “${t.soru}”`, t.prog || '?'])];
+  for(const [ad, p] of icerik) for(const { kod, yas, harf } of bagCoz(p)){
+    if(!(yas ? OO.get(kod)?.yas[yas] : IL.has(kod))){ hata.push(`${ad}: ${kod} ${yas || ''} programda yok`); continue; }
+    const B = bilesenListesi(kod, yas).map((b) => b.harf);
+    if(B.length && !harf.length) hata.push(`${ad}: ${kod} için süreç bileşeni yazılmamış`);
+    for(const h of harf) if(!B.includes(h)) hata.push(`${ad}: ${kod}.${h} programda yok`);
+  }
+  // Etkinliklerde süreç bileşenleri: harfler geçerli mi, etkinliksiz bileşen var mı?
+  const ilBil = new Set();
+  for(const a of ACTIVITIES) for(const [kod, L] of Object.entries(programLink(a.id)?.bil || {})){
+    const B = bilesenListesi(kod).map((b) => b.harf);
+    if(B.length && !L.length) hata.push(`${a.id}: ${kod} için süreç bileşeni yazılmamış`);
+    for(const h of L){ if(!B.includes(h)) hata.push(`${a.id}: ${kod}.${h} programda yok`); ilBil.add(kod + '.' + h); }
+  }
+  for(const o of IL.values()) for(const b of bilesenListesi(o.code)) if(!ilBil.has(o.code + '.' + b.harf)) hata.push(`${o.code}.${b.harf}: etkinliği yok`);
+  for(const o of OO.values()) for(const y in o.yas) for(const b of bilesenListesi(o.code, y)) if(!ooKap[y]?.[o.code + '.' + b.harf]) hata.push(`${y} ay ${o.code}.${b.harf}: etkinliği yok`);
   const bos = [...IL.keys()].filter((k) => !tum[k]);
   if(bos.length) hata.push(`etkinliği olmayan ilkokul çıktıları: ${bos.join(' ')}`);
   return { hata, ana, tum, ooKap, IL, OO };

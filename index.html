@@ -420,5 +420,9 @@
   <nav class="bottom-nav" id="bnav-6"></nav>
 </div>
 
-<script type="module" src="js/main.js"></script>
+<script>
+/* Yayım anında dosyalardan biri henüz gelmemişse sayfa birkaç kez kendiliğinden yenilenir. */
+function _yeniden(){ try { var n = +sessionStorage.getItem('_yuk') || 0; if(n < 3){ sessionStorage.setItem('_yuk', n + 1); setTimeout(function(){ location.reload(); }, 2500 * (n + 1)); } } catch(e) {} }
+</script>
+<script type="module" src="js/main.js" onload="try{sessionStorage.removeItem('_yuk')}catch(e){}" onerror="_yeniden()"></script>
 </html>

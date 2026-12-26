@@ -412,28 +412,6 @@ export const TRAJ_PROG = {
 };
 
 /* ── Beceri Köprüsü modülleri ↔ program ──────────────────────── */
-export const SB_PROG = {
-  'sb-giris':      { oo:'', il:'' },
-  'sb-sayma1':     { oo:'MAB.1', il:'1.1.1 1.1.2' },
-  'sb-sayma2':     { oo:'MAB.1', il:'1.1.5 2.1.4' },
-  'sb-subitizing': { oo:'MAB.1', il:'1.1.2' },
-  'sb-beslik':     { oo:'MAB.1 MAB.5', il:'1.1.2 1.2.4' },
-  'sb-onluk':      { oo:'MAB.1 MAB.5', il:'1.1.2 1.2.2 1.2.4' },
-  'sb-yuzluk':     { oo:'', il:'1.1.5 2.1.3 2.1.4' },
-  'sb-onceson':    { oo:'MAB.1', il:'1.1.1 2.1.3' },
-  'sb-basamak1':   { oo:'MAB.1', il:'1.1.1 1.1.2' },
-  'sb-basamak2':   { oo:'', il:'2.1.1 2.1.2 3.1.1 3.1.2' },
-  'sb-on-islem':   { oo:'MAB.5 MAB.6', il:'1.2.1 1.2.2' },
-  'sb-yirmi':      { oo:'', il:'1.2.2' },
-  'sb-cikarma1':   { oo:'', il:'1.2.1 1.2.4' },
-  'sb-cikarma2':   { oo:'', il:'1.2.2 2.2.2' },
-  'sb-buyuk-islem':{ oo:'', il:'2.2.2 3.2.1' },
-  'sb-zorlanma':   { oo:'', il:'1.2.2' },
-  'sb-olgular1':   { oo:'', il:'1.2.2 2.2.2' },
-  'sb-olgular2':   { oo:'', il:'1.2.2 2.2.2' },
-  'sb-sozel1':     { oo:'', il:'1.2.1 2.2.1' },
-  'sb-sozel2':     { oo:'', il:'2.2.1 3.2.6 3.2.7' },
-};
 export const programKodlari = (p) => ({
   oo:p?.oo ? [...new Set(p.oo.split(' ').map((k) => k.split('.').slice(0, 2).join('.')))] : [],
   il:kodlar(p?.il),

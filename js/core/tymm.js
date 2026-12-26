@@ -11,7 +11,8 @@
 import { TYMM_IL_OUTCOMES } from '../data/tymm-ilkokul-outcomes.js';
 import { TYMM_OO_OUTCOMES, OO_YASLAR, OO_HARF } from '../data/tymm-okuloncesi-outcomes.js';
 import { VELI_DILI, VELI_DILI_YAS } from '../data/tymm-veli-dili.js';
-import { ACT_PROG, TRAJ_PROG, SB_PROG, programLink, programKodlari } from '../data/activity-curriculum.js';
+import { ICERIK_PROG, bagCoz } from '../data/icerik-curriculum.js';
+import { ACT_PROG, TRAJ_PROG, programLink, programKodlari } from '../data/activity-curriculum.js';
 
 /** Okul öncesi programındaki matematik alan becerileri */
 export const OO_BECERI = Object.freeze({
@@ -78,4 +79,4 @@ export function etkinlikHarfleri(id, code, yas){
   return !l ? [] : yas ? (l.oo[yas] || []).filter((x) => x.code === code).map((x) => x.harf) : l.bil[code] || [];
 }
 
-export { TYMM_IL_OUTCOMES, TYMM_OO_OUTCOMES, OO_YASLAR, OO_HARF, TRAJ_PROG, SB_PROG, programLink, programKodlari };
+export { TYMM_IL_OUTCOMES, TYMM_OO_OUTCOMES, OO_YASLAR, OO_HARF, TRAJ_PROG, programLink, programKodlari, ICERIK_PROG, bagCoz };

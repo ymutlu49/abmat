@@ -11,6 +11,8 @@
 ══════════════════════════════════════════════════════════ */
 
 import { BaseView } from './BaseView.js';
+import { ProgramView } from './ProgramView.js';
+import { ICERIK_PROG } from '../data/icerik-curriculum.js';
 
 const STRATEGIES = [
   {
@@ -175,6 +177,7 @@ export class StrategyView extends BaseView {
             <p style="font-size:var(--t-sm);line-height:1.55;margin-top:.3rem">${s.parentTip}</p>
           </div>
 
+          ${ProgramView.bag(app, ICERIK_PROG['str-' + s.id])}
           <button class="btn btn-primary btn-block" style="margin-top:.85rem" onclick="App._strategyComplete('${s.id}')">Bu yolu denedik ✓</button>
         </div>
       </div>

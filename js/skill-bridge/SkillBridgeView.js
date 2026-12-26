@@ -1,6 +1,6 @@
 /* ABMATO — Beceri Köprüsü: SkillBridgeView */
 
-import { SB_PROG, programKodlari, veliDili } from '../core/tymm.js';
+import { ICERIK_PROG, bagCoz, bilesenListesi, veliDili } from '../core/tymm.js';
 
 class SkillBridgeView {
   #container;
@@ -248,14 +248,15 @@ class SkillBridgeView {
   }
 
   #renderProgram(id) {
-    const { oo, il } = programKodlari(SB_PROG[id]);
-    const kodlar = [...oo, ...il];
-    if (!kodlar.length) return '';
+    const L = bagCoz(ICERIK_PROG[id]);
+    if (!L.length) return '';
     return `
       <div class="sb-section">
         <h4>Okuldaki karşılığı</h4>
         <ul style="margin:.3rem 0 0 1.1rem;line-height:1.55">
-          ${kodlar.map((k) => `<li>${veliDili(k)} <span class="sb-muted">${k.startsWith('MAB') ? 'Okul öncesi' : k[4] + '. sınıf'} · ${k}</span></li>`).join('')}
+          ${L.map(({ kod, yas, harf }) => `<li>${veliDili(kod, yas)} <span class="sb-muted">${yas ? yas.replace('-', '–') + ' ay' : kod[4] + '. sınıf'} · ${kod}</span>
+            ${harf.length ? `<span class="sb-muted" style="display:block;font-size:var(--t-xs)">${bilesenListesi(kod, yas).filter((b) => harf.includes(b.harf)).map((b) => `${b.harf}) ${b.metin}`).join('<br>')}</span>` : ''}
+            <button class="sb-btn sb-btn-ghost" style="margin:.35rem 0 .6rem" onclick="App._okulOyunu('${kod}'${yas ? `,'${yas}'` : ''})">🎮 Oyunu aç</button></li>`).join('')}
         </ul>
         <p class="sb-muted" style="font-size:var(--t-xs);margin-top:.4rem">Maarif Modeli programları (MEB, 2026). Bağı ABMATO ekibi kurmuştur.</p>
       </div>

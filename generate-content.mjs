@@ -15,13 +15,14 @@
 import { writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ACTIVITIES } from './js/data/activities.js';
+import { OYUN } from './js/data/oyunlar.js';
 import { SB_MODULLER, SB_BOLUM_META } from './js/skill-bridge/data.js';
 import { MATH_TALK_CONTEXTS, MATH_TALK_EXTENDED, ROUTINE_TRIGGERS } from './js/data/math-talk-extended.js';
 import { HOME_TRAJ } from './js/data/home-trajectory.js';
 import { ACT_TRAJ } from './js/data/activity-trajectory.js';
 import {
   OO_YASLAR, OO_HARF, unitsByGrade, getOutcomesByAge, getOutcomesByGrade, getOutcomeByCode, activitiesForOutcome,
-  ooBilesen, veliDili, programLink, programKodlari, TRAJ_PROG, SB_PROG,
+  ooBilesen, veliDili, programLink, TRAJ_PROG, programKodlari, ICERIK_PROG, bagCoz, bilesenListesi, etkinlikHarfleri,
 } from './js/core/tymm.js';
 
 const SITE = 'https://abmato.com';
@@ -228,29 +229,27 @@ const ciktiHref = (code, y = '60-72') => code.startsWith('MAB')
 const PROG_NOT = `<p class="muted mt-3" style="font-size:.9rem">Resmî metinler: MEB, <a href="https://tegm.meb.gov.tr/meb_iys_dosyalar/2026_09/6aa835279ca66960762489_Okul_%C3%96ncesi_EP_TTKB.pdf" rel="noopener">Okul Öncesi Eğitim Programı (2026)</a> ve <a href="https://tymm.meb.gov.tr/assets/pdf/ilkokul-matematik-dersi_20260902_111356_122.pdf" rel="noopener">İlkokul Matematik Dersi Öğretim Programı (2026)</a>. Aile diliyle yazılan anlatımlar ve etkinliklerle kurulan bağ ABMATO ekibine aittir; MEB onayı değildir.</p>`;
 const etkLink = (id) => { const a = ACT_BY_ID.get(id); return `<a class="tag" href="/etkinlikler/${id}" style="text-decoration:none;font-size:.88rem;padding:.4rem .7rem">${a.emoji} ${escH(a.title)}</a>`; };
 
-function ilCikti(o) {
-  const acts = activitiesForOutcome(o.code);
-  return `<details class="acc" id="${o.code}"><summary><span>${escH(veliDili(o.code))} <span class="muted" style="font-weight:600">· ${acts.length} etkinlik</span></span></summary>
+const oyunHref = (code, y) => `/app/#oyun=${code}${y ? '@' + y : ''}`;
+const oyunLink = (code, y) => OYUN[code] ? `<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="${oyunHref(code, y)}">🎮 Oyunu aç: ${escH(OYUN[code].ad)}</a>` : '';
+/** Bir öğrenme çıktısı: oyunu, programdaki metni ve her süreç bileşeninin etkinlikleri */
+function cikti(o, y) {
+  const acts = activitiesForOutcome(o.code, y), B = bilesenListesi(o.code, y);
+  const harf = new Map(acts.map((x) => [x.id, etkinlikHarfleri(x.id, o.code, y)]));
+  return `<details class="acc" id="${o.code}${y ? '-' + y : ''}"><summary><span>${escH(veliDili(o.code, y))} <span class="muted" style="font-weight:600">· ${acts.length} etkinlik, 1 oyun</span></span></summary>
       <div class="acc-body">
-        <div class="flex wrap gap">${acts.map((x) => etkLink(x.id)).join('')}</div>
+        <p>${oyunLink(o.code, y)}</p>
         <p class="mt-3"><strong>${o.code}</strong> ${escH(o.title)}</p>
-        ${o.bullets.length ? `<ul class="prose" style="list-style:none;padding-left:0">${o.bullets.map((b) => `<li>${escH(b)}</li>`).join('')}</ul>` : ''}
+        ${B.length ? B.map((b) => `<p class="mt-3">${b.harf}) ${escH(b.metin)}</p><div class="flex wrap gap mt-2">${acts.filter((x) => (harf.get(x.id) || []).includes(b.harf)).map((x) => etkLink(x.id)).join('')}</div>`).join('')
+    : `<div class="flex wrap gap mt-2">${acts.map((x) => etkLink(x.id)).join('')}</div>`}
       </div></details>`;
 }
-function ooCikti(o, y) {
-  const acts = activitiesForOutcome(o.code, y);
-  return `<details class="acc" id="${o.code}-${y}"><summary><span>${escH(veliDili(o.code, y))} <span class="muted" style="font-weight:600">· ${acts.length} etkinlik</span></span></summary>
-      <div class="acc-body">
-        <div class="flex wrap gap">${acts.map((x) => etkLink(x.id)).join('')}</div>
-        <p class="mt-3"><strong>${o.code}</strong> ${escH(o.title)}</p>
-        <ul class="prose" style="list-style:none;padding-left:0">${o.yas[y].map((b, i) => `<li>${OO_HARF[i]}) ${escH(b)}</li>`).join('')}</ul>
-      </div></details>`;
-}
+/** Etkinlik dışındaki içeriklerin (modül, soru) program bağı */
+const bagListe = (prog) => `<ul class="prose">${bagCoz(prog).map(({ kod, yas, harf }) => `<li>${escH(veliDili(kod, yas))} <a href="${ciktiHref(kod, yas)}" style="white-space:nowrap">${yas ? yasAd(yas) : kod[4] + '. sınıf'} · ${kod}</a>${harf.length ? `<br><span class="muted" style="font-size:.88rem">${bilesenListesi(kod, yas).filter((b) => harf.includes(b.harf)).map((b) => `${b.harf}) ${escH(b.metin)}`).join(' ')}</span>` : ''}<br><a href="${oyunHref(kod, yas)}">🎮 Oyunu aç</a></li>`).join('')}</ul>`;
 function maarifSayfa(p) {
   const nav = PROG_SAYFA.map((x) => `<a class="btn ${x === p ? 'btn-primary' : 'btn-ghost'}" href="/maarif-modeli/${x.slug}"${x === p ? ' aria-current="page"' : ''}>${x.ad}</a>`).join('');
   const bolumler = p.g
-    ? unitsByGrade(p.g).map((u) => `<div class="mt-4"><h2 style="font-size:1.35rem">${u.no}. ${u.ad} <span class="muted" style="font-size:.95rem;font-weight:600">· ${u.saat} ders saati</span></h2><div class="mt-2">${u.outcomes.map(ilCikti).join('')}</div></div>`).join('')
-    : OO_YASLAR.map((y) => `<div class="mt-4"><h2 style="font-size:1.35rem">${yasAd(y)}</h2><div class="mt-2">${getOutcomesByAge(y).map((o) => ooCikti(o, y)).join('')}</div></div>`).join('');
+    ? unitsByGrade(p.g).map((u) => `<div class="mt-4"><h2 style="font-size:1.35rem">${u.no}. ${u.ad} <span class="muted" style="font-size:.95rem;font-weight:600">· ${u.saat} ders saati</span></h2><div class="mt-2">${u.outcomes.map((o) => cikti(o)).join('')}</div></div>`).join('')
+    : OO_YASLAR.map((y) => `<div class="mt-4"><h2 style="font-size:1.35rem">${yasAd(y)}</h2><div class="mt-2">${getOutcomesByAge(y).map((o) => cikti(o, y)).join('')}</div></div>`).join('');
   const n = p.g ? getOutcomesByGrade(p.g).length : 13;
   const body = `
   <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)">
@@ -258,7 +257,7 @@ function maarifSayfa(p) {
       <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/maarif-modeli">Maarif Modeli</a> › ${p.ad}</nav>
       <div class="section-head" style="margin:1rem 0 0">
         <h1>${p.ad} matematik programı ve evde destek</h1>
-        <p class="lead">${n} öğrenme çıktısı, aile diliyle. Birini açın; programdaki metni ve evde yapabileceğiniz etkinlikleri görün.</p>
+        <p class="lead">${n} öğrenme çıktısı, aile diliyle. Birini açın; programdaki metni ve evde yapabileceğiniz etkinlikleri ve oyununu görün.</p>
       </div>
       <nav class="flex wrap gap mt-3" aria-label="Yaş ve sınıf">${nav}</nav>
     </div>
@@ -279,7 +278,7 @@ function maarifHub() {
   const kart = PROG_SAYFA.map((p) => {
     const n = p.g ? getOutcomesByGrade(p.g).length : 13;
     const e = ACTIVITIES.filter((a) => a.ageGroups.includes(p.g ? `grade_${p.g}` : 'preschool')).length;
-    return `<a class="card card-hover" href="/maarif-modeli/${p.slug}"><h2 style="font-size:1.3rem">${p.ad}</h2><p>${n} öğrenme çıktısı · ${e} etkinlik</p><p class="muted">${p.g ? unitsByGrade(p.g).length + ' bölüm, işleniş sırasıyla' : '36–48, 48–60 ve 60–72 ay ayrı ayrı'}</p></a>`;
+    return `<a class="card card-hover" href="/maarif-modeli/${p.slug}"><h2 style="font-size:1.3rem">${p.ad}</h2><p>${n} öğrenme çıktısı, her biri için bir oyun · ${e} etkinlik</p><p class="muted">${p.g ? unitsByGrade(p.g).length + ' bölüm, işleniş sırasıyla' : '36–48, 48–60 ve 60–72 ay ayrı ayrı'}</p></a>`;
   }).join('\n');
   const body = `
   <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)">
@@ -287,7 +286,7 @@ function maarifHub() {
       <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › Maarif Modeli</nav>
       <div class="section-head" style="margin:1rem 0 0;max-width:820px">
         <h1>Okulda ne öğreniliyor, evde ne yapabilirsiniz?</h1>
-        <p class="lead">Türkiye Yüzyılı Maarif Modeli’nin okul öncesi ve ilkokul matematik programları, aile diliyle. Her öğrenme çıktısının yanında evde yapılacak etkinlikler var.</p>
+        <p class="lead">Türkiye Yüzyılı Maarif Modeli’nin okul öncesi ve ilkokul matematik programları, aile diliyle. Her öğrenme çıktısının yanında evde yapılacak etkinlikler ve kısa bir oyun var.</p>
       </div>
     </div>
   </section>
@@ -312,11 +311,12 @@ function etkinlikProgram(a) {
   const l = programLink(a.id);
   if (!l) return '';
   const satirlar = [];
+  const bilOz = (k) => { const h = etkinlikHarfleri(a.id, k) || [], B = bilesenListesi(k).filter((b) => h.includes(b.harf)); return B.length ? `<br><span class="muted" style="font-size:.88rem">${B.map((b) => `${b.harf}) ${escH(b.metin)}`).join(' ')}</span>` : ''; };
   for (const [y, L] of Object.entries(l.oo)) {
-    satirlar.push([yasAd(y), [...new Set(L.map((x) => x.code))].map((k) => `<li>${escH(veliDili(k, y))} <a href="${ciktiHref(k, y)}">${k}</a><br><span class="muted" style="font-size:.88rem">${L.filter((x) => x.code === k).map((x) => `${x.harf}) ${escH(ooBilesen(k, y, x.harf))}`).join(' ')}</span></li>`).join('')]);
+    satirlar.push([yasAd(y), [...new Set(L.map((x) => x.code))].map((k) => `<li>${escH(veliDili(k, y))} <a href="${ciktiHref(k, y)}">${k}</a><br><span class="muted" style="font-size:.88rem">${L.filter((x) => x.code === k).map((x) => `${x.harf}) ${escH(ooBilesen(k, y, x.harf))}`).join(' ')}</span><br><a href="${oyunHref(k, y)}">🎮 Oyunu aç</a></li>`).join('')]);
   }
   for (const s of [1, 2, 3, 4]) {
-    const li = (k, ek) => `<li>${escH(veliDili(k))} <a href="${ciktiHref(k)}">${k}</a>${ek}</li>`;
+    const li = (k, ek) => `<li>${escH(veliDili(k))} <a href="${ciktiHref(k)}">${k}</a>${ek}${bilOz(k)}<br><a href="${oyunHref(k)}">🎮 Oyunu aç</a></li>`;
     const f = (L) => L.filter((k) => k.startsWith(`MAT.${s}.`));
     const html = f(l.ana).map((k) => li(k, '')).join('') + f(l.destek).map((k) => li(k, ' <span class="muted">(destekler)</span>')).join('')
       + l.kopru.filter((k) => k.sinif === s).map(({ code }) => { const h = getOutcomeByCode(code).grade; return li(code, ` <span class="muted">(${h}. sınıf konusu${h > s ? 'na hazırlık' : 'nun tekrarı'})</span>`); }).join('');
@@ -403,7 +403,7 @@ function activityDetail(a, prev, next) {
   });
 }
 
-const sbProgram = (id) => { const p = programKodlari(SB_PROG[id]), k = [...p.oo, ...p.il]; return k.length ? `<p class="mt-3"><strong>Okuldaki karşılığı:</strong></p><ul class="prose">${kodListesi(k)}</ul>` : ''; };
+const sbProgram = (id) => ICERIK_PROG[id] ? `<details class="mt-3"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:800;color:var(--green-d)">Okuldaki karşılığı ▾</summary>${bagListe(ICERIK_PROG[id])}</details>` : '';
 
 /* ── BECERİ KÖPRÜSÜ ──────────────────────────────────────────── */
 function skillBridge() {
@@ -481,6 +481,7 @@ function mathTalk() {
     const cards = items.map((t) => `<div class="talk-card">
       <div class="talk-q">${escH(t.soru)}</div>
       <div class="talk-why">${escH(t.age.replace('-', '–'))} yaş · ${escH(t.neden || t.kategori)}</div>
+      ${t.prog ? `<details class="mt-2"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:800;font-size:.9rem;color:var(--green-d)">Okuldaki karşılığı ▾</summary>${bagListe(t.prog)}</details>` : ''}
     </div>`).join('\n');
     return `<section class="section" style="padding-block:1.8rem">
       <div class="container">

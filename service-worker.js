@@ -4,7 +4,8 @@
  *   - Statik varlıklar (CSS, JS, fontlar): cache-first
  *   - HTML (index): network-first, offline fallback cache
  *
- * Sürüm kontrolü: CACHE_NAME'yi yeni deploy'da güncelle.
+ * Sürüm: build-site.mjs yayımda CACHE_VERSION'ı ve js/css yollarını dosya özetinden kendisi yazar.
+ * Yeni bir js/css dosyası CORE_ASSETS'e eklenmezse derleme durur.
  */
 
 const CACHE_VERSION = 'v16';
@@ -41,6 +42,7 @@ const CORE_ASSETS = [
   './js/data/tymm-veli-dili.js',
   './js/data/activity-curriculum.js',
   './js/data/math-talk-extended.js',
+  './js/data/icerik-curriculum.js',
   './js/data/oyun-gorsel.js',
   './js/data/oyun-cekirdek.js',
   './js/data/oyunlar-1-2.js',

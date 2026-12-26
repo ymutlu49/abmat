@@ -2,8 +2,10 @@
 import { TYMM_IL_OUTCOMES } from '../js/data/tymm-ilkokul-outcomes.js';
 import { TYMM_OO_OUTCOMES, OO_HARF } from '../js/data/tymm-okuloncesi-outcomes.js';
 import { OYUN, turlar } from '../js/data/oyunlar.js';
+import { fileURLToPath } from 'node:url';
 
-const H = 'abcçdefgğh', N = Number(process.argv[2]) || 60, hata = new Map(), tip = {};
+const H = 'abcçdefgğh';
+let N = 60, hata = new Map(), tip = {};
 const ekle = (k, m) => hata.set(`${k}: ${m}`, (hata.get(`${k}: ${m}`) || 0) + 1);
 const duz = (s) => String(s).replace(/<[^>]*>/g, '').trim();
 function tur(k, x){
@@ -29,10 +31,19 @@ function denetle(kod, yas, bek){
   const var_ = Object.keys(t); for(const h of bek) if(!t[h]) ekle(ad, `${h} bileşeni için tur yok`); for(const h of var_) if(!bek.includes(h)) ekle(ad, `${h} bileşeni programda yok`);
   for(const h of var_) for(let i = 0; i < N; i++) try { tur(`${ad} ${h}`, t[h]()); } catch(e){ ekle(`${ad} ${h}`, e.message); }
 }
-let bil = 0;
-for(const o of TYMM_IL_OUTCOMES){ const n = o.bullets.length; bil += n || 1; denetle(o.code, null, n ? [...H].slice(0, n) : ['-']); }
-for(const o of TYMM_OO_OUTCOMES) for(const y in o.yas){ bil += o.yas[y].length; denetle(o.code, y, [...OO_HARF].slice(0, o.yas[y].length)); }
-for(const k in OYUN) if(![...TYMM_IL_OUTCOMES, ...TYMM_OO_OUTCOMES].some((o) => o.code === k)) ekle(k, 'programda yok');
-if(hata.size){ console.error('HATA:'); for(const [k, n] of hata) console.error(`- ${k} (${n})`); process.exit(1); }
-console.log(`✓ Oyun denetimi: ${Object.keys(OYUN).length} oyun, ${bil} bileşen, her biri ${N} kez üretildi, hata yok`);
-if(process.argv.includes('--dokum')) console.log(tip);
+/** Bütün oyunları `n` kez üretip denetler: { hata:[…], oyun, bilesen, tip } */
+export function oyunDenetimi(n = 60){
+  N = n; hata = new Map(); tip = {};
+  let bil = 0;
+  for(const o of TYMM_IL_OUTCOMES){ const b = o.bullets.length; bil += b || 1; denetle(o.code, null, b ? [...H].slice(0, b) : ['-']); }
+  for(const o of TYMM_OO_OUTCOMES) for(const y in o.yas){ bil += o.yas[y].length; denetle(o.code, y, [...OO_HARF].slice(0, o.yas[y].length)); }
+  for(const k in OYUN) if(![...TYMM_IL_OUTCOMES, ...TYMM_OO_OUTCOMES].some((o) => o.code === k)) ekle(k, 'programda yok');
+  return { hata:[...hata].map(([k, m]) => `${k} (${m})`), oyun:Object.keys(OYUN).length, bilesen:bil, tip };
+}
+
+if(process.argv[1] === fileURLToPath(import.meta.url)){
+  const n = Number(process.argv[2]) || 60, s = oyunDenetimi(n);
+  if(s.hata.length){ console.error('HATA:\n- ' + s.hata.join('\n- ')); process.exit(1); }
+  console.log(`✓ Oyun denetimi: ${s.oyun} oyun, ${s.bilesen} bileşen, her biri ${n} kez üretildi, hata yok`);
+  if(process.argv.includes('--dokum')) console.log(s.tip);
+}

@@ -5,6 +5,7 @@
 ══════════════════════════════════════════════════════════ */
 
 import { BaseView } from './BaseView.js';
+import { ProgramView } from './ProgramView.js';
 import { MATH_TALK_CONTEXTS, MATH_TALK_EXTENDED } from '../data/math-talk-extended.js';
 
 const YASLAR = [['3-5','3–5 yaş'], ['5-7','5–7 yaş'], ['7-10','7–10 yaş']];
@@ -13,7 +14,7 @@ const YAS = { preschool:'3-5', grade_1:'5-7', grade_2:'7-10', grade_3:'7-10', gr
 export class MathTalkExtView extends BaseView {
   static #sorular(app){
     return [...MATH_TALK_EXTENDED, ...(app._sayiSohbetiKartlari || []).map(k => ({
-      ctx:'her', age:YAS[k.ageMin] || '3-5', kategori:(k.concept || '').toLocaleLowerCase('tr-TR'), soru:k.prompt }))];
+      ctx:'her', age:YAS[k.ageMin] || '3-5', kategori:(k.concept || '').toLocaleLowerCase('tr-TR'), soru:k.prompt, prog:k.prog }))];
   }
 
   static #liste(app){
@@ -45,7 +46,7 @@ export class MathTalkExtView extends BaseView {
       <div class="secenek sar" aria-label="Yaş">${d('Tüm yaşlar', !age, 'App._mtFilterAge(null)')}${YASLAR.map(([k, ad]) => d(ad, age === k, `App._mtFilterAge('${k}')`)).join('')}</div>
       ${L.length ? yerler.map(c => [c, L.filter(t => t.ctx === c.id)]).filter(([, l]) => l.length).map(([c, l]) => `
         <div class="baslik-satir"><h2>${c.emoji} ${c.ad}</h2></div>
-        <div class="etk-liste">${l.map(t => `<div class="soru"><p>${app._esc(t.soru)}<small>${age ? '' : t.age.replace('-', '–') + ' yaş · '}${app._esc(t.kategori)}</small></p>${app._a11y ? app._a11y.ttsButton(t.soru, { label:'🔊' }) : ''}</div>`).join('')}</div>`).join('')
+        <div class="etk-liste">${l.map(t => `<div class="soru"><p>${app._esc(t.soru)}<small>${age ? '' : t.age.replace('-', '–') + ' yaş · '}${app._esc(t.kategori)}</small></p>${app._a11y ? app._a11y.ttsButton(t.soru, { label:'🔊' }) : ''}${ProgramView.bag(app, t.prog, { hepsi:true })}</div>`).join('')}</div>`).join('')
         : '<div class="kutu"><p>Bu seçimde soru yok. Başka bir yaş ya da yer seçin.</p></div>'}
       <button class="btn btn-soft btn-block" style="margin-top:1.4rem" onclick="App._markSayiSohbetiUsed()">Bugün bir soru sorduk ✓</button>`;
   }

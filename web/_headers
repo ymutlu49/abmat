@@ -11,6 +11,9 @@
 /assets/css/*
   Cache-Control: public, max-age=31536000, immutable
 
+/app/s/*
+  Cache-Control: public, max-age=31536000, immutable
+
 /assets/js/*
   Cache-Control: public, max-age=31536000, immutable
 

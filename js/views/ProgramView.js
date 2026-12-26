@@ -12,6 +12,7 @@ import {
   activitiesForOutcome, etkinlikHarfleri, bilesenListesi, ooBilesen, programLink, veliDili,
 } from '../core/tymm.js';
 import { OYUN } from '../data/oyunlar.js';
+import { bagCoz } from '../data/icerik-curriculum.js';
 
 const GRADE = { grade_1:1, grade_2:2, grade_3:3, grade_4:4 };
 const yasAd = (y) => y.replace('-', '–') + ' ay';
@@ -81,6 +82,18 @@ export class ProgramView extends BaseView {
   static oyunDugmesi(app, kod, yas){
     const arg = `'${kod}'${yas ? `,'${yas}'` : ''}`;
     return `<button class="prog-etk oyun" onclick="App._okulOyunu(${arg})"><span aria-hidden="true">${OYUN[kod].ikon}</span><span>${OYUN[kod].ad}</span><span>Oyna ▸</span></button>`;
+  }
+
+  /* ── Etkinlik dışındaki içerikler (soru, kitap, strateji, oyun) ── */
+  /** Çocuğun sınıfına / yaşına uyan bağlar; uyan yoksa ya da hepsi istenirse tümü. */
+  static bagListe(app, prog, { hepsi = false } = {}){
+    const c = app._getChild(), g = GRADE[c?.ageGroup], L = bagCoz(prog);
+    const uyan = hepsi || !c ? L : L.filter((x) => g ? x.kod.startsWith(`MAT.${g}.`) : x.yas && (!c.programYas || x.yas === c.programYas));
+    return `<ul class="prog-bag">${(uyan.length ? uyan : L).map(({ kod, yas, harf }) => `<li><strong>${app._esc(veliDili(kod, yas))}</strong> <small>${yas ? yasAd(yas) : kod[4] + '. sınıf'} · ${kod}</small>
+      ${harf.length ? `<ul>${bilesenListesi(kod, yas).filter((b) => harf.includes(b.harf)).map((b) => `<li>${b.harf}) ${app._esc(b.metin)}</li>`).join('')}</ul>` : ''}${this.oyunDugmesi(app, kod, yas)}</li>`).join('')}</ul>`;
+  }
+  static bag(app, prog, o){
+    return prog ? `<details class="prog-bag-ac"><summary>Okuldaki karşılığı</summary>${this.bagListe(app, prog, o)}</details>` : '';
   }
 
   /* ── Ana sayfa: bu hafta ────────────────────────────────── */

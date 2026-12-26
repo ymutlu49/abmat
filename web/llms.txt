@@ -8,8 +8,10 @@
 
 - **Maarif Modeli (2026) bağı:** Okul öncesi ve ilkokul matematik öğrenme çıktıları, aile
   diliyle ve etkinlikleriyle: https://abmato.com/maarif-modeli (bağı ABMATO ekibi kurmuştur)
-- **119 evde etkinlik:** Günlük malzemelerle yapılan, adım adım anlatılan
+- **{{ETKINLIK}} evde etkinlik:** Günlük malzemelerle yapılan, adım adım anlatılan
   ebeveyn-çocuk matematik etkinlikleri; her etkinlik indirilebilir PDF ile.
+- **{{OYUN}} okul oyunu:** Programdaki her öğrenme çıktısı için kısa, süresiz ve puansız bir
+  oyun; her süreç bileşenine ayrı soru (uygulamada, Maarif Modeli sayfalarından açılır).
 - **Öğrenme yörüngeleri temeli:** Tüm içerik Clements–Sarama öğrenme yörüngeleri
   omurgasına (20 yörünge · 223 düzey) bağlıdır; Maarif Modeli (2026) programlarıyla ilişkilendirilmiştir.
 - **Evde destek / ADIM Adım 6:** NuMap'in ADIM/BÖP müdahale sihirbazına ev
