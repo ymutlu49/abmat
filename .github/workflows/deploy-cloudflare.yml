@@ -3,8 +3,8 @@ name: Deploy to Cloudflare Pages (abmato.com)
 # main'e her push'ta abmato.com (Cloudflare Pages projesi: abmato) otomatik güncellenir.
 # Gerekli depo sırları (Settings → Secrets and variables → Actions):
 #   CLOUDFLARE_API_TOKEN   — "Cloudflare Pages: Edit" izinli API token
-#   CLOUDFLARE_ACCOUNT_ID  — Cloudflare hesap kimliği
-# Sırlar girilmemişse derleme yapılır, dağıtım adımı uyarıyla atlanır (iş akışı yeşil kalır).
+#   CLOUDFLARE_ACCOUNT_ID  — Cloudflare hesap kimliği (isteğe bağlı; yoksa anahtardan bulunur)
+# Anahtar girilmemişse derleme yapılır, dağıtım adımı uyarıyla atlanır (iş akışı yeşil kalır).
 
 on:
   push:
@@ -30,13 +30,35 @@ jobs:
       - run: npm ci
       # build-site.mjs → dist/ (136 içerik sayfası + 109 etkinlik PDF'i; font: Liberation Sans yedeği)
       - run: npm run build
+      # Yalnız anahtar zorunlu. Hesap kimliği gizli değildir: "Secrets" ya da "Variables"
+      # altında olabilir; hiç yoksa anahtarın eriştiği hesaplardan "abmato" projesi olan seçilir.
       - id: cf
-        run: echo "enabled=${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}" >> "$GITHUB_OUTPUT"
-      - if: steps.cf.outputs.enabled != 'true'
-        run: echo "::warning::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID tanımlı değil — abmato.com dağıtımı atlandı."
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          echo "enabled=false" >> "$GITHUB_OUTPUT"
+          if [ -z "$TOKEN" ]; then
+            [ -n "$ACCOUNT" ] && echo "::notice::CLOUDFLARE_ACCOUNT_ID bulundu."
+            echo "::warning::CLOUDFLARE_API_TOKEN bulunamadı (Repository secrets) — abmato.com dağıtımı atlandı."
+            exit 0
+          fi
+          api() { curl -sS -H "Authorization: Bearer $TOKEN" "https://api.cloudflare.com/client/v4/$1"; }
+          if [ -z "$ACCOUNT" ]; then
+            for id in $(api accounts | jq -r '.result[]?.id'); do
+              if [ "$(api "accounts/$id/pages/projects/abmato" | jq -r '.success')" = "true" ]; then ACCOUNT="$id"; break; fi
+            done
+          fi
+          if [ -z "$ACCOUNT" ]; then
+            echo "::error::Anahtar var, ama erişebildiği bir hesapta abmato projesi bulunamadı. CLOUDFLARE_ACCOUNT_ID ekleyin ya da anahtarın 'Cloudflare Pages: Edit' iznini kontrol edin."
+            exit 1
+          fi
+          echo "::add-mask::$ACCOUNT"
+          echo "account=$ACCOUNT" >> "$GITHUB_OUTPUT"
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
       - if: steps.cf.outputs.enabled == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          accountId: ${{ steps.cf.outputs.account }}
           command: pages deploy dist --project-name abmato --branch main
