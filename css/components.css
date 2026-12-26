@@ -573,6 +573,15 @@
 .ritim .var b{background:var(--dolgu);border-color:var(--teal-d);color:#fff}
 .ritim .bugun{color:var(--text)}
 .ritim .bugun b{border:2px solid var(--teal-d)}
+/* Etkinlik süzgeçleri: hızlı düğmeler, kardeş seçimi, sayı satırı */
+.hizli{margin-bottom:.6rem}
+.kardes{background:var(--raised);border:1px solid var(--border);border-radius:var(--r-md);padding:.75rem .85rem .2rem;margin-bottom:.75rem}
+.kardes .kaynak{display:block;margin-top:.7rem;font-size:var(--t-sm);line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+.suz-ad{margin-top:0}
+.kardes p:not(.suz-ad){font-size:var(--t-sm);line-height:1.5;color:var(--text2);margin-bottom:.6rem}
+.etk-sayi{display:flex;align-items:center;flex-wrap:wrap;gap:0 .9rem;min-height:44px;margin-bottom:.35rem}
+.etk-sayi p{flex:1 1 9rem;font-size:var(--t-sm);color:var(--muted);font-weight:700;line-height:1.4}
+.etk-sayi .baglanti{min-height:44px}
 .suz-ad{font-size:var(--t-sm);font-weight:800;margin:.7rem 0 .35rem}
 .konu{display:grid;grid-template-columns:1fr auto;gap:.3rem .6rem;padding:.65rem 0;border-top:1px solid var(--border);font-size:var(--t-md)}
 .konu:first-child{border-top:0}

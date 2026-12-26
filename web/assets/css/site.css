@@ -420,6 +420,7 @@ strong { font-weight: 800; color: var(--ink); }
 .fsearch { width:100%; max-width:520px; font:inherit; font-size:1rem; padding:.7rem 1rem; border:1.5px solid var(--line-2); border-radius:var(--r-pill); background:#fff; color:var(--ink); }
 .fsearch:focus { outline:none; border-color:var(--green-l); box-shadow:0 0 0 3px var(--green-50); }
 .fchips { display:flex; flex-wrap:wrap; gap:.4rem; }
+.fchips[hidden] { display:none; }
 .fchip { font:inherit; font-size:.92rem; font-weight:700; cursor:pointer; min-height:44px; padding:.4rem .95rem; border-radius:var(--r-pill); border:1.5px solid var(--line); background:#fff; color:var(--ink-2); transition:var(--t); }
 .fchip:hover { border-color:var(--green-l); }
 .fchip.is-active { background:var(--green-d); color:#fff; border-color:var(--green-d); }

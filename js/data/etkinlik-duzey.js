@@ -213,7 +213,17 @@ export const ETK_DUZEY = {
 const KUCUK = 'Nohut, düğme, boncuk gibi küçük parçalar boğulma tehlikesi taşır. 3 yaşından küçük bir çocuk varsa ortada bırakmayın; oyun bitince toplayın.';
 const OCAK = 'Ocak ve fırın yetişkinin işidir. Sıcak tencereye çocuk yaklaşmasın.';
 const KESICI = 'Keserken yanında olun; sert kartonu siz kesin. Raptiyeyi siz takın.';
+const KUCUK_ZAR = 'Zar küçük çocuklar için boğulma tehlikesidir. 3 yaşından küçük bir çocuk varsa ortada bırakmayın; oyun bitince kaldırın.';
 export const ETK_DIKKAT = {
+  // küçük parça
+  a09:KUCUK_ZAR, a13:KUCUK, a14:'Tohumları ağza ya da buruna götürmesin. Toprağa dokununca elleri yıkayın.', s01:KUCUK, g04:KUCUK_ZAR, g05:KUCUK_ZAR, o03:KUCUK_ZAR,
+  o04:KUCUK, o05:KUCUK, o08:KUCUK, o14:KUCUK, q02:KUCUK, q09:KUCUK, r08:KUCUK, u09:KUCUK, u12:KUCUK, u16:KUCUK, u31:KUCUK, k12:KUCUK,
+  // makas, bıçak, ip, hareket
+  s05:'Keserken yanında olun; ucu küt makas kullanın.', g02:'Keserken yanında olun; ucu küt makas kullanın.', o01:'Keserken yanında olun; ucu küt makas kullanın.', u04:'Keserken yanında olun; ucu küt makas kullanın.', u10:'Keserken yanında olun; ucu küt makas kullanın.', u23:'Keserken yanında olun; ucu küt makas kullanın.', u25:'Keserken yanında olun; ucu küt makas kullanın.',
+  k06:'Meyveyi ya da ekmeği siz kesin; çocuk nereden kesileceğini göstersin.', u26:'Bıçağı siz kullanın; çocuk nereden kesileceğini göstersin.',
+  u03:'İpi siz kesin. İpi boyna dolamasın; oyun bitince kaldırın.', u21:'İpi boyna dolamasın; oyun bitince kaldırın.',
+  r06:'Merdivende el ele tutuşun, yavaş olun.', f05:'Yeri boşaltın; çorapla kaymasın.', p05:'Zıplarken çevresi boş olsun; çorapla kaymasın.',
+  k07:'Çocuk otururken yesin, yanında olun. Küçük çocuğa bütün üzüm ve kuruyemiş vermeyin; üzümü uzunlamasına dörde bölün.',
   k01:OCAK, k02:OCAK, k13:OCAK + ' Çiğ yumurtaya dokununca elleri yıkayın.',
   k04:'Çiğ yumurtaya dokununca elleri sabunla yıkayın. Yumurta alerjisi varsa kapak ya da top kullanın.',
   k05:'Meyveyi siz doğrayın, mikseri siz çalıştırın. Süt, muz ve çilek alerjisine dikkat edin.',

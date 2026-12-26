@@ -5,6 +5,8 @@
 ═══════════════════════════════════════════════════════════ */
 
 // ── Çekirdek sabitler ─────────────────────────────────────
+import { ETK_KAYNAK } from './data/etkinlik-kaynak.js';
+import { suzer, ararBulur, malzemeDuzeyi } from './core/etkinlik-suz.js';
 import { AgeGroup, AnxietyLevel, ParentingStyle, Category } from './core/constants.js';
 
 // ── Servisler ─────────────────────────────────────────────
@@ -68,6 +70,10 @@ import { ROUTINE_TRIGGERS, pickRandomTalk } from './data/math-talk-extended.js';
 const PROFIL_GEREK = new Set(['dashboard','progress','profile','planner','teacher','yol']);
 const KIDS_VIEWS = new Set(['kids','oyun','masa','sayiyolu','magnitude','struct-sub','corsi','fact','splash','onboarding']);
 
+/* Etkinlikler ekranının süzgeçleri */
+const SUZ_BOS = () => ({ category:null, anxOnly:false, favOnly:false, yeniOnly:false, context:null, difficulty:null, searchTerm:'', sure:null, malzeme:null, kardesAc:false, kardes:null });
+const MLZ_AD = ['Malzemesiz', 'Kâğıt kalem yeter'];
+
 class MatEvdeApp {
   constructor(){
     this._storage   = new StorageService();
@@ -110,7 +116,7 @@ class MatEvdeApp {
     this._ob = { step:0, name:'', email:'', childName:'', ageGroup:'', style:'autonomy', anxiety:{}, resources:[] };
 
     // Filter state
-    this._filter = { category:null, anxOnly:false, favOnly:false, context:null, difficulty:null, searchTerm:'' };
+    this._filter = SUZ_BOS();
 
     this._AGLabels = {
       [AgeGroup.PRESCHOOL]:'Okul Öncesi (3-6 yaş)',
@@ -940,8 +946,8 @@ class MatEvdeApp {
       ${this._renderWeeklyRhythmCard(this._streakSvc.getWeeklyProgress())}
       ${RehberView.kart()}
       <details class="bolum okul-hafta"${this._okulAcik ? ' open' : ''} ontoggle="App._okulAcik=this.open"><summary><span aria-hidden="true">🎒</span><span>Bu hafta okulda<small>Konular, evde yapılacaklar ve oyunları</small></span></summary><div>${hafta}</div></details>
-      <div class="baslik-satir"><h2>Neredesiniz?</h2></div>
-      <div class="cip-sira">${Object.entries(this._CtxLabels).map(([k,[icon,label]]) => `<button class="sec-dugme" onclick="App._selectContext('${k}')"><span aria-hidden="true">${icon}</span> ${label}</button>`).join('')}</div>
+      <div class="baslik-satir"><h2>Şimdi ne yapalım?</h2></div>
+      <div class="cip-sira"><button class="sec-dugme" onclick="App._suzAc({sure:10})"><span aria-hidden="true">⏱️</span> 10 dakikam var</button><button class="sec-dugme" onclick="App._suzAc({malzeme:0})"><span aria-hidden="true">🤲</span> Malzemesiz</button><button class="sec-dugme" onclick="App._suzAc({});App._kardesAc()"><span aria-hidden="true">👧👦</span> Kardeşlerle</button>${Object.entries(this._CtxLabels).map(([k,[icon,label]]) => `<button class="sec-dugme" onclick="App._selectContext('${k}')"><span aria-hidden="true">${icon}</span> ${label}</button>`).join('')}</div>
       <div class="baslik-satir"><h2>Araçlar</h2></div>
       <div class="araclar">
         ${arac('💬','Sayı sohbeti','Hazır sorular','mtext')}
@@ -963,11 +969,10 @@ class MatEvdeApp {
 
   _selectContext(ctx){
     // Activities sayfasına git, context filtresi ile
-    this._filter.context = ctx;
-    this._filter.category = null;
-    this._filter.anxOnly = false;
-    this.show('activities');
+    this._suzAc({ context:ctx });
   }
+  /** Etkinlikler ekranını verilen süzgeçle açar; öncekiler temizlenir. */
+  _suzAc(f){ this._filter = { ...SUZ_BOS(), ...f }; this.show('activities'); }
 
   /* ══════════════════════════════════════════════
      MAARİF MODELİ — bkz. js/views/ProgramView.js
@@ -1021,6 +1026,8 @@ class MatEvdeApp {
     if(ms || location.hash === '#sayi-yolu'){ history.replaceState(history.state, '', location.pathname + location.search); ms ? this._masaKisa(ms[1] || '') : this.show('sayiyolu'); return; }
     const r = /^#rehber(?:=([a-z]+))?$/.exec(location.hash);
     if(r){ history.replaceState(history.state, '', location.pathname + location.search); this._rehberAc(r[1] || null); return; }
+    const e = /^#etkinlik=([a-z]\d{2})$/.exec(location.hash); // siteden “Uygulamada aç”
+    if(e && this._repo.byId(e[1])){ history.replaceState(history.state, '', location.pathname + location.search); this._suzAc({}); this._openActivity(e[1]); return; }
     const m = /^#oyun=([A-Z]{3}\.[\d.]+)(?:@([\d-]+))?$/.exec(location.hash);
     if(!m) return;
     history.replaceState(history.state, '', location.pathname + location.search);
@@ -1460,36 +1467,47 @@ class MatEvdeApp {
     const all = c ? this._repo.byAgeGroup(c.ageGroup) : this._repo.all();
     const done = new Set(c?.completedActivities||[]);
     const favs = this._getFavorites();
-    const t = (f.searchTerm||'').trim().toLocaleLowerCase('tr-TR');
+    const t = (f.searchTerm||'').trim(), kar = this._kardesler(), kim = kar.find(k=>k.k===f.kardes);
+    if(f.kardes && !kim) f.kardes = null;
     const liste = all.filter(a =>
       (!f.category || a.category===f.category)
       && (!f.anxOnly || a.anxFriendly)
       && (!f.context || (a.context||[]).includes(f.context))
       && (!f.difficulty || a.difficulty===f.difficulty)
       && (!f.favOnly || favs.includes(a.id))
-      && (!t || [a.title, a.desc||'', ...(a.tags||[]), ...(a.materials||[])].join(' ').toLocaleLowerCase('tr-TR').includes(t))
+      && (!f.yeniOnly || !done.has(a.id))
+      && suzer(a, { sure:f.sure, malzeme:f.malzeme, kardes:kim?.yas })
+      && (!t || ararBulur(a, t))
     );
     const yakin = new Map(liste.map(a=>[a.id, ProgramView.yakinlik(c, a)]));
     liste.sort((a,b)=>(done.has(a.id)-done.has(b.id)) || (yakin.get(a.id)-yakin.get(b.id))); // yapılanlar sona, programa yakın olanlar öne
 
     // Süzgeç değişince liste baştan başlar
-    const anahtar = JSON.stringify([f, c?.id]);
+    const anahtar = JSON.stringify([f, c?.id]); this._actListe = liste.map(a=>a.id);
     if(anahtar !== this._actKey){ this._actKey = anahtar; this._actN = 12; }
 
     const d = (ad, secili, is) => `<button class="sec-dugme" aria-pressed="${!!secili}" onclick="${is}">${ad}</button>`;
-    const ek = [f.context && this._CtxLabels[f.context]?.[1], f.difficulty && this._DiffLabels[f.difficulty], f.favOnly && 'Favoriler', f.anxOnly && 'Baskısız'].filter(Boolean);
+    const ek = [f.sure && `${f.sure} dk’ya kadar`, MLZ_AD[f.malzeme], kim && (kim.id ? `${this._esc(kim.ad)} ile` : `kardeşi ${kim.ad}`), f.context && this._CtxLabels[f.context]?.[1], f.difficulty && this._DiffLabels[f.difficulty], f.yeniOnly && 'Yapmadıklarımız', f.favOnly && 'Favoriler', f.anxOnly && 'Baskısız'].filter(Boolean);
     const btn = document.getElementById('act-filter-btn');
     if(btn) btn.textContent = ek.length ? `Süzgeç (${ek.length})` : 'Süzgeç';
 
     document.getElementById('act-body').innerHTML=`
       <input class="input" type="search" placeholder="Etkinlik ya da malzeme ara" aria-label="Etkinlik ya da malzeme ara" value="${this._esc(f.searchTerm||'')}" oninput="App._search(this.value)" style="margin-bottom:.7rem">
+      <div class="secenek sar hizli" role="group" aria-label="Hızlı süzgeçler">
+        ${d('10 dakika', f.sure===10, "App._suz('sure',10)")}
+        ${d('Malzemesiz', f.malzeme===0, "App._suz('malzeme',0)")}
+        ${d('Kardeşlerle', f.kardesAc, 'App._kardesAc()')}
+      </div>
+      ${f.kardesAc ? `<div class="kardes"><p class="suz-ad" id="kardes-ad">${this._esc(c?.name||'Çocuğunuz')} kiminle oynayacak?</p><div class="secenek sar" role="group" aria-labelledby="kardes-ad">${kar.map(k=>d(this._esc(k.ad), f.kardes===k.k, `App._suz('kardes','${k.k}')`)).join('')}</div>
+        ${kim && liste.length<6 ? `<p>Yaşları uzak olunca ortak etkinlik azalır. <button class="baglanti" onclick="App.show('sayiyolu')">Sayı Yolu</button> birlikte oynanabilir; küçüğün sorularını siz okuyun.</p>` : ''}</div>` : ''}
       <div class="secenek" id="act-kat">
         ${d('Tümü', !f.category, 'App._clearCatFilter()')}
         ${Object.entries(this._CatLabels).filter(([k])=>all.some(a=>a.category===k)).map(([k,v])=>d(v, f.category===k, `App._setCatFilter('${k}')`)).join('')}
       </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:.6rem;min-height:40px;margin-bottom:.35rem">
-        <p style="font-size:var(--t-sm);color:var(--muted);font-weight:700" role="status">${liste.length} etkinlik${ek.length ? ' · '+ek.join(', ') : c && !t ? ' · okuldaki konulara yakın olanlar önce' : ''}</p>
-        ${ek.length||f.category||t ? `<button class="baglanti" onclick="App._clearFilters()">Temizle</button>` : ''}
+      <div class="etk-sayi">
+        <p role="status">${liste.length} etkinlik${ek.length ? ' · '+ek.join(', ') : c && !t ? ' · okuldaki konulara yakın olanlar önce' : ''}</p>
+        ${liste.length>1 ? `<button class="baglanti" onclick="App._birSec()"><span aria-hidden="true">🎲</span> Birini seç</button>` : ''}
+        ${ek.length||f.category||f.kardesAc||t ? `<button class="baglanti" onclick="App._clearFilters()">Temizle</button>` : ''}
       </div>
       ${liste.length ? `<div class="etk-liste">${liste.slice(0,this._actN).map(a=>this._actCard(a, done.has(a.id))).join('')}</div>`
         : `<div class="kutu" style="text-align:center"><h3>Uygun etkinlik bulunamadı</h3><p>Aramayı kısaltın ya da süzgeçleri temizleyin.</p></div>`}
@@ -1499,12 +1517,16 @@ class MatEvdeApp {
     if(secili && f.category) secili.parentNode.scrollLeft = secili.offsetLeft - 60;
 
     document.getElementById('act-filter-panel').innerHTML=`
+      <p class="suz-ad">Ne kadar vaktiniz var?</p>
+      <div class="secenek sar">${[5,10,15].map(n=>d(`${n} dakika`, f.sure===n, `App._suz('sure',${n})`)).join('')}</div>
+      <p class="suz-ad">Elinizde ne var?</p>
+      <div class="secenek sar">${MLZ_AD.map((ad,i)=>d(ad, f.malzeme===i, `App._suz('malzeme',${i})`)).join('')}</div>
       <p class="suz-ad">Nerede?</p>
       <div class="secenek sar">${Object.entries(this._CtxLabels).map(([k,[,ad]])=>d(ad, f.context===k, `App._setContextFilter('${k}')`)).join('')}</div>
       <p class="suz-ad">Zorluk</p>
       <div class="secenek sar">${Object.entries(this._DiffLabels).map(([k,ad])=>d(ad, f.difficulty===k, `App._setDifficultyFilter('${k}')`)).join('')}</div>
       <p class="suz-ad">Yalnız bunlar</p>
-      <div class="secenek sar">${d(`Favorilerim (${favs.length})`, f.favOnly, 'App._toggleFavFilter()')}${d('Baskısız etkinlikler', f.anxOnly, 'App._toggleAnxFilter()')}</div>
+      <div class="secenek sar">${d('Yapmadıklarımız', f.yeniOnly, "App._suz('yeniOnly',true)")}${d(`Favorilerim (${favs.length})`, f.favOnly, 'App._toggleFavFilter()')}${d('Baskısız etkinlikler', f.anxOnly, 'App._toggleAnxFilter()')}</div>
       <button class="btn btn-primary btn-block" onclick="App.toggleFilter()">${liste.length} etkinliği göster</button>
     `;
   }
@@ -1516,8 +1538,30 @@ class MatEvdeApp {
     document.querySelectorAll('#act-body .etk')[ilk]?.focus({ preventScroll:true });
   }
   _clearFilters(){
-    Object.assign(this._filter, { category:null, anxOnly:false, context:null, difficulty:null, favOnly:false, searchTerm:'' });
+    this._filter = SUZ_BOS();
     this._renderActs();
+  }
+  /** Süzgeci açar; aynı değere yeniden basınca kapatır. */
+  _suz(ad, v){
+    const f = this._filter, odak = document.activeElement?.closest('#act-body, #act-filter-panel') && document.activeElement.textContent;
+    f[ad] = f[ad]===v ? SUZ_BOS()[ad] : v; this._renderActs();
+    if(odak) [...document.querySelectorAll('#act-body .sec-dugme, #act-filter-panel .sec-dugme')].find(x=>x.offsetParent && x.textContent===odak)?.focus({ preventScroll:true });
+  }
+  _kardesAc(){
+    const f = this._filter, L = this._kardesler(); f.kardesAc = !f.kardesAc;
+    f.kardes = f.kardesAc && (L.filter(k=>k.id).length===1 ? L[0].k : null) || null; // tek kardeş kayıtlıysa sorulmaz
+    this._renderActs(); document.querySelector(f.kardesAc ? '.kardes .sec-dugme' : '.hizli .sec-dugme:last-child')?.focus({ preventScroll:true });
+  }
+  /** Birlikte oynayabilecek çocuklar: önce profildeki öbür çocuklar, sonra yaş seçenekleri. */
+  _kardesler(){
+    const c = this._getChild(), B = (this._parent?.children||[]).filter(x=>x.id!==c?.id).map(x=>({ k:x.id, id:x.id, ad:x.name, yas:x.ageGroup }));
+    return [...B, ...Object.keys(this._AGLabels).filter(y=>y!==c?.ageGroup && !B.some(x=>x.yas===y)).map(y=>({ k:y, ad:this._AGLabels[y], yas:y }))];
+  }
+  /** Listeden birini açar: karar veremeyen aile için. Yapılmamışlar önce gelir. */
+  _birSec(){
+    const done = new Set(this._getChild()?.completedActivities||[]), L = this._actListe||[], Y = L.filter(id=>!done.has(id));
+    const H = (Y.length ? Y : L).filter((id,i,A)=>A.length<2 || id!==this._sonSec); if(!H.length) return;
+    this._openActivity(this._sonSec = H[Math.floor(Math.random()*H.length)]);
   }
   _setContextFilter(k){ this._filter.context = this._filter.context===k ? null : k; this._renderActs(); }
 
@@ -1879,7 +1923,7 @@ class MatEvdeApp {
 
   _actCard(activity, isDone){
     if(isDone===undefined){ const c=this._getChild(); isDone=(c?.completedActivities||[]).includes(activity.id); }
-    const bilgi = [isDone?'✓ Yaptınız':'', activity.dur+' dk', this._CatLabels[activity.category], this._DiffLabels[activity.difficulty]].filter(Boolean).join(' · ');
+    const bilgi = [isDone?'✓ Yaptınız':'', activity.dur+' dk', malzemeDuzeyi(activity)===0 && 'Malzemesiz', this._CatLabels[activity.category], this._DiffLabels[activity.difficulty]].filter(Boolean).join(' · ');
     return `<div><button class="etk${isDone?' etk-bitti':''}" onclick="App._openActivity('${activity.id}')">
         <span class="etk-ikon" aria-hidden="true">${activity.emoji}</span>
         <span class="etk-ic"><strong>${activity.title}</strong><span>${activity.desc}</span><small>${bilgi}</small></span>
@@ -1888,7 +1932,15 @@ class MatEvdeApp {
 
   /** Aynı etkinliğin kolay ve zor hâli */
   _duzeyKutusu(id){
-    const d = ETK_DUZEY[id];
+    const d = ETK_DUZEY[id], c = this._getChild(), k = d && this._filter.kardes && this._activeView==='activities' && this._kardesler().find(x=>x.k===this._filter.kardes);
+    if(k && c){ // kardeşlerle: kolay hâl küçüğe, zor hâl büyüğe
+      const Y = Object.keys(this._AGLabels), ad = (x) => this._esc(x), ben = c.name, o = k.id ? k.ad : 'Kardeşi';
+      const esit = k.yas===c.ageGroup, [kucuk, buyuk] = Y.indexOf(k.yas) < Y.indexOf(c.ageGroup) ? [o, ben] : [ben, o];
+      return `<div class="duzey iki-cocuk"><h3>İkisiyle birlikte</h3>${esit
+        ? `<p><strong>Zorlanana</strong>${d[0]}</p><p><strong>Kolay gelene</strong>${d[1]}</p>`
+        : `<p><strong>${ad(kucuk)} için</strong>${d[0]}</p><p><strong>${ad(buyuk)} için</strong>${d[1]}</p><p><strong>Sıra</strong>Önce küçük olan söylesin. Büyük olan yanıtı vermesin, “Nasıl buldun?” diye sorsun.</p>`}
+        ${k.id ? `<label class="iki-isaret"><input type="checkbox" id="kardes-yapti" checked> <span>${ad(k.ad)} için de yapıldı sayılsın</span></label>` : ''}</div>`;
+    }
     return d ? `<div class="duzey"><p><strong>Zor geldiyse</strong>${d[0]}</p><p><strong>Kolay geldiyse</strong>${d[1]}</p></div>` : '';
   }
 
@@ -1923,7 +1975,7 @@ class MatEvdeApp {
       <div class="kutu" style="background:var(--amber-a)"><h3>💡 İpucu</h3><p>${a.tip}</p></div>
       ${this._duzeyKutusu(id)}
       ${this._renderQuestionPrompts(a)}
-      ${kucuk('🧠','Neden işe yarar?',this._factFor(a))}
+      ${kucuk('🧠','Neden işe yarar?',this._factFor(a)+(ETK_KAYNAK[id]?`<small class="kaynak">Etkinliğin kaynağı: ${this._esc(ETK_KAYNAK[id])}</small>`:''))}
       ${ProgramView.activityBox(this, a)}
       <label for="etk-not" style="font-size:var(--t-md);font-weight:800;display:block;margin:1.1rem 0 .4rem">Gözlem notunuz <span style="font-weight:600;color:var(--muted)">(isterseniz)</span></label>
       <textarea id="etk-not" class="input" placeholder="Nasıl geçti? Çocuğunuz ne söyledi?" style="min-height:84px;resize:vertical" oninput="App._saveNote('${id}',this.value)">${this._esc(App._getNote(id)||'')}</textarea>
@@ -1942,7 +1994,7 @@ class MatEvdeApp {
         <button class="btn btn-soft" onclick="App._shareActivityOnWhatsApp('${id}')" aria-label="WhatsApp’ta paylaş" title="WhatsApp’ta paylaş" style="flex:0 0 auto;min-width:48px">
           <span aria-hidden="true">📤</span>
         </button>
-        ${done
+        ${!c ? `<button class="btn btn-primary" onclick="App._closeModal();App.beginFree()">Çocuğuma göre öner</button>` : done
           ? `<button class="btn btn-soft" onclick="App._complete('${id}')">✓ Yeniden yaptık</button>`
           : `<button class="btn btn-primary" onclick="App._complete('${id}')" aria-label="Etkinliği tamamla">✓ Tamamladım</button>`
         }
@@ -2004,6 +2056,8 @@ class MatEvdeApp {
       a.desc,
       '',
       `⏱ ${a.dur} dk · ${catLabel}`,
+      `🧺 Gerekenler: ${a.materials.join(', ')}`,
+      ...(ETK_DIKKAT[id] ? [`⚠️ Dikkat: ${ETK_DIKKAT[id]}`] : []),
       '',
       '📝 *Nasıl yapılır?*',
       ...a.steps.map((s, i) => `${i+1}. ${s}`),
@@ -2030,6 +2084,9 @@ class MatEvdeApp {
   _complete(id){
     const p=this._parent; if(!p) return;
     const child=this._getChild(); if(!child) return;
+    const iki = document.getElementById('kardes-yapti')?.checked && this._filter.kardes; // birlikte yapan kardeş
+    const kr = iki && p.children.find(x=>x.id===iki && !(x.completedActivities||[]).includes(id));
+    if(kr){ kr.completedActivities = [...(kr.completedActivities||[]), id]; this._storage.set('parent', p); }
     if((child.completedActivities||[]).includes(id)){ // yeniden yapılan etkinlik de haftaya sayılır
       this._bugunIsle('etkinlik', id); this._closeModal(); this._toast('Yeniden yaptınız, haftanıza eklendi ✓','ok');
       if(this._activeView==='dashboard') this._renderDash(); else if(this._activeView==='progress') this.show('progress');

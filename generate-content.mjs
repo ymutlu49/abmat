@@ -12,6 +12,8 @@
      /icerik                 → içerik merkezi (hub)
    ═══════════════════════════════════════════════════════════════ */
 
+import { ETK_KAYNAK } from './js/data/etkinlik-kaynak.js';
+import { malzemeDuzeyi, aramaMetni } from './js/core/etkinlik-suz.js';
 import { writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ETK_CIZIM } from './js/data/etkinlik-cizim.js';
@@ -99,17 +101,17 @@ const yasOzet = (gs) => {
 /* ── ETKİNLİKLER: kütüphane (filtreli) ───────────────────────── */
 function activitiesIndex() {
   const cards = ACTIVITIES.map((a) => {
-    const text = escA([a.title, a.desc, (a.tags || []).join(' ')].join(' ').toLowerCase());
+    const text = escA(aramaMetni(a));
     const ages = a.ageGroups.join(' ');
     const at = ACT_TRAJ[a.id];
     const trajKeys = at ? at.traj.map((t) => t.traj).join(' ') : '';
-    return `<div class="ac-card-wrap" data-cat="${a.category}" data-age="${ages}" data-traj="${trajKeys}" data-text="${text}">
+    return `<div class="ac-card-wrap" data-cat="${a.category}" data-age="${ages}" data-traj="${trajKeys}" data-dur="${a.dur}" data-mlz="${malzemeDuzeyi(a)}" data-text="${text}">
       <a class="ac-card" href="/etkinlikler/${a.id}">
         <span class="ac-emoji" aria-hidden="true">${a.emoji}</span>
         <span class="ac-cat">${escH(CAT[a.category]?.ad || a.category)}</span>
         <h3>${escH(a.title)}</h3>
         <p>${escH(a.desc)}</p>
-        <div class="ac-meta">${yasOzet(a.ageGroups)} · ${a.dur} dk</div>
+        <div class="ac-meta">${yasOzet(a.ageGroups)} · ${a.dur} dk${malzemeDuzeyi(a) ? '' : ' · malzemesiz'}</div>
       </a>
       <a class="ac-pdf" href="/etkinlikler/${a.id}.pdf" download title="Bu etkinliği PDF indir" aria-label="PDF indir">PDF</a>
     </div>`;
@@ -146,6 +148,17 @@ function activitiesIndex() {
           <button type="button" class="fchip fchip-age" data-filter-age="grade_2">2. Sınıf</button>
           <button type="button" class="fchip fchip-age" data-filter-age="grade_3">3. Sınıf</button>
           <button type="button" class="fchip fchip-age" data-filter-age="grade_4">4. Sınıf</button>
+        </div>
+        <div class="fchips" role="group" aria-label="Kolay bul">
+          <span class="fchips-label">Kolay bul</span>
+          <button type="button" class="fchip" data-hizli="sure" aria-pressed="false">10 dakikaya kadar</button>
+          <button type="button" class="fchip" data-hizli="mlz0" aria-pressed="false">Malzemesiz</button>
+          <button type="button" class="fchip" data-hizli="mlz1" aria-pressed="false">Kâğıt kalem yeter</button>
+          <button type="button" class="fchip" data-hizli="kardes" aria-pressed="false" aria-controls="ac-kardes">Kardeşlerle</button>
+        </div>
+        <div class="fchips" id="ac-kardes" role="group" aria-label="Kardeşinin yaşı" hidden>
+          <span class="fchips-label">Kardeşi</span>
+          ${[['preschool', 'Okul Öncesi'], ['grade_1', '1. Sınıf'], ['grade_2', '2. Sınıf'], ['grade_3', '3. Sınıf'], ['grade_4', '4. Sınıf']].map(([k, ad]) => `<button type="button" class="fchip" data-filter-kardes="${k}">${ad}</button>`).join('')}
         </div>
         <details class="suz"><summary>Konuya göre daralt</summary><div>
         <div class="fchips" role="group" aria-label="Konu">
@@ -187,14 +200,23 @@ ${cards}
     var search=document.getElementById('ac-search'), count=document.getElementById('ac-count'), empty=document.getElementById('ac-empty');
     var trajSel=document.getElementById('ac-traj');
     var cat='all', age='all', traj='all', limit=24, more=document.getElementById('ac-more');
+    var H={}, kardes='';
+    function sade(s){ return (s||'').toLocaleLowerCase('tr-TR').replace(/[çğıöşüâîû]/g, function(h){ return 'cgiosuaiu'['çğıöşüâîû'.indexOf(h)]; }); }
+    document.querySelectorAll('[data-hizli]').forEach(function(b){ b.addEventListener('click', function(){
+      var k=b.getAttribute('data-hizli'); H[k]=!H[k];
+      if(H[k] && k==='mlz0') H.mlz1=false; if(H[k] && k==='mlz1') H.mlz0=false;
+      document.querySelectorAll('[data-hizli]').forEach(function(x){ var v=!!H[x.getAttribute('data-hizli')]; x.classList.toggle('is-active', v); x.setAttribute('aria-pressed', v); });
+      document.getElementById('ac-kardes').hidden=!H.kardes; limit=24; apply(); }); });
     function apply(){
-      var q=(search.value||'').trim().toLowerCase(), n=0;
+      var q=sade(search.value).trim().split(/\\s+/), n=0;
       cards.forEach(function(c){
         var okCat = cat==='all' || c.getAttribute('data-cat')===cat;
         var okAge = age==='all' || c.getAttribute('data-age').split(' ').indexOf(age)>-1;
         var okTraj = traj==='all' || (c.getAttribute('data-traj')||'').split(' ').indexOf(traj)>-1;
-        var okText = !q || c.getAttribute('data-text').indexOf(q)>-1;
-        var show = okCat && okAge && okTraj && okText;
+        var A = c.getAttribute('data-age').split(' ');
+        var okText = q.every(function(x){ return c.getAttribute('data-text').indexOf(x)>-1; });
+        var okHiz = (!H.sure || +c.getAttribute('data-dur')<=10) && (!H.mlz0 || c.getAttribute('data-mlz')==='0') && (!H.mlz1 || c.getAttribute('data-mlz')<'2') && (!H.kardes || kardes==='' || A.indexOf(kardes)>-1);
+        var show = okCat && okAge && okTraj && okText && okHiz;
         if(show) n++;
         c.style.display = show && n<=limit ? '' : 'none';
       });
@@ -210,6 +232,7 @@ ${cards}
       });
     }
     bind('[data-filter-cat]', function(b){ cat=b.getAttribute('data-filter-cat'); });
+    bind('[data-filter-kardes]', function(b){ kardes=b.getAttribute('data-filter-kardes'); });
     bind('[data-filter-age]', function(b){ age=b.getAttribute('data-filter-age'); });
     if(trajSel)trajSel.addEventListener('change', function(){ traj=trajSel.value; apply(); });
     search.addEventListener('input', function(){ limit=24; apply(); }); more.addEventListener('click', function(){ limit+=24; apply(); }); apply();
@@ -394,10 +417,11 @@ function activityDetail(a, prev, next) {
 
       <div class="hero-cta mt-4">
         <a class="btn btn-ghost btn-lg" href="/etkinlikler/${a.id}.pdf" download><span aria-hidden="true">⬇</span> PDF olarak indir</a>
-        <a class="btn btn-primary btn-lg" href="/app/">Uygulamada aç →</a>
+        <a class="btn btn-primary btn-lg" href="/app/#etkinlik=${a.id}">Uygulamada aç →</a>
         <a class="btn btn-ghost btn-lg" href="/etkinlikler">← Tüm etkinlikler</a>
       </div>
       <p class="muted mt-2" style="font-size:.85rem">Yazdırılabilir A4 etkinlik kartı — malzeme, adımlar ve ipucu tek sayfada.</p>
+      ${ETK_KAYNAK[a.id] ? `<p class="muted mt-2" style="font-size:.85rem;overflow-wrap:anywhere">Etkinliğin kaynağı: ${escH(ETK_KAYNAK[a.id])}</p>` : ''}
 
       <nav class="prevnext mt-4" aria-label="Etkinlikler arası gezinme">
         ${prev ? `<a href="/etkinlikler/${prev.id}" class="pn"><span class="muted">← Önceki</span><strong>${prev.emoji} ${escH(prev.title)}</strong></a>` : '<span></span>'}

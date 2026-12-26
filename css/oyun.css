@@ -179,6 +179,10 @@ body.a11y-contrast.a11y-dark{--og-a:#6CC071;--og-b:#EE9A63;--og-m:#E8C16C;--og-s
 
 /* ── Etkinliğin kolay ve zor hâli ── */
 .duzey{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.6rem;margin-bottom:1.1rem}
+.iki-cocuk{background:var(--teal-a);border-radius:var(--r-lg);padding:.9rem}
+.iki-cocuk h3{grid-column:1/-1;font-size:var(--t-lg);margin:0}
+.iki-isaret{grid-column:1/-1;display:flex;align-items:center;gap:.6rem;min-height:44px;font-size:var(--t-md);font-weight:700;cursor:pointer}
+.iki-isaret input{width:24px;height:24px;flex:0 0 auto;accent-color:var(--teal-d)}
 .duzey p{padding:.8rem .95rem;border:1px solid var(--border2);border-radius:var(--r-md);background:var(--surface);font-size:var(--t-md);line-height:1.5}
 .duzey strong{display:block;font-size:var(--t-sm);margin-bottom:.2rem;color:var(--teal-d)}
 
