@@ -23,6 +23,7 @@ import { programDenetimi } from './scripts/program-denetimi.mjs';
 import { oyunDenetimi } from './scripts/oyun-denetimi.mjs';
 import { problemDenetimi } from './scripts/problem-denetimi.mjs';
 import { duzeyDenetimi } from './scripts/duzey-denetimi.mjs';
+import { yazDenetimi } from './scripts/yaz-denetimi.mjs';
 import { ACTIVITIES } from './js/data/activities.js';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -79,6 +80,8 @@ async function main() {
   if (oyun.hata.length) throw new Error('Oyun denetimi:\n- ' + oyun.hata.join('\n- '));
   const problem = problemDenetimi(40);
   if (problem.length) throw new Error('Problem denetimi:\n- ' + problem.slice(0, 20).join('\n- '));
+  const yaz = yazDenetimi();
+  if (yaz.length) throw new Error('Yaz planı denetimi:\n- ' + yaz.join('\n- '));
   const duzey = duzeyDenetimi();
   if (duzey.hata.length) throw new Error('Düzey denetimi:\n- ' + duzey.hata.join('\n- '));
   log(`${duzey.soru} akşam sorusu ve kolay/zor hâller denetlendi`);
@@ -99,14 +102,10 @@ async function main() {
   const contentRoutes = await generateContent(DIST);
   log(contentRoutes.length + ' içerik sayfası üretildi (uygulama verisinden)');
 
-  // İçerik PDF'leri (her etkinlik için indirilebilir A4) — pdfkit varsa
-  try {
-    const { generatePdfs } = await import('./generate-pdfs.mjs');
-    const r = await generatePdfs(DIST);
-    if (r && r.individual) log(r.individual + ' etkinlik PDF üretildi (tek tek indirilebilir)');
-  } catch (e) {
-    log('⚠ PDF üretimi atlandı: ' + (e && e.message));
-  }
+  // PDF'ler. Hata derlemeyi durdurur: eksik PDF'li site yayımlanmasın (yayında eski sürüm kalır)
+  const { generatePdfs } = await import('./generate-pdfs.mjs');
+  const pdf = await generatePdfs(DIST);
+  log(pdf.individual + ' etkinlik PDF’i, malzemeler, atölye ve yaz planı üretildi');
 
   // Çizim sınıfları (.og-*) tek yerde durur: uygulamanın css/oyun.css dosyasından site.css'e aktarılır
   const og = (await readFile(join(ROOT, 'css/oyun.css'), 'utf8')).split('\n').filter((l) => /^(:root\{--og|\.og[-{ >]|\.etk-cizim|\.rhb)/.test(l));

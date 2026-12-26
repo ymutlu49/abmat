@@ -1,0 +1,76 @@
+/* ABMATO — Sekiz haftalık yaz planı. Çocuğun bitirdiği sınıfa göre: haftada üç gün, günde yaklaşık 10 dakika.
+   Her haftanın bir konusu var; üç gün aynı konuya üç yoldan bakar:
+     e  : 1. gün “Elle”         hazır etkinlik (js/data/activities.js), 5–15 dakika
+     o  : 2. gün “Oyunla”       öğrenme çıktısı oyunu (js/data/oyunlar.js)
+     d… : 3. gün “Yazın içinde” yolda, sofrada, parkta küçük iş. Tatile gitmek gerekmez.
+          yap: ebeveyne · sor: çocuğa · y: ne düşünülür · dk: güvenlik · prog: program bağı · h: sonucu denetleyen işlem
+   Denetim: scripts/yaz-denetimi.mjs. Eşleme ve metinler ABMATO’nundur. */
+export const YAZ_SINIF = [
+  { k:'oo', ad:'Okul öncesi', slug:'okul-oncesi', yeni:'1. sınıfa' },
+  { k:'1', ad:'1. sınıf', slug:'1-sinif', yeni:'2. sınıfa' },
+  { k:'2', ad:'2. sınıf', slug:'2-sinif', yeni:'3. sınıfa' },
+  { k:'3', ad:'3. sınıf', slug:'3-sinif', yeni:'4. sınıfa' },
+  { k:'4', ad:'4. sınıf', slug:'4-sinif', yeni:'5. sınıfa' },
+];
+export const YAZ_GUN = [['e', 'Elle', 'Hazır etkinlik'], ['o', 'Oyunla', 'Uygulamadaki oyun'], ['d', 'Yazın içinde', 'Yolda, sofrada, parkta']];
+export const YAZ_HAFTA = 8;
+
+export const YAZ = {
+  oo:[
+    { ad:'Sayarak başlayalım', e:'r06', o:'MAB.1', i:'🚗', d:'Geçeni Say', yap:'Pencereden ya da duraktan bakın. Geçen her araba için bir parmak açın.', sor:'Kaç araba geçti? Bir tane daha geçerse kaç olur?', y:'Yeniden baştan saymadan “bir fazlasını” söylemesi güzel bir adımdır.', dk:'Açık pencerede yanında durun. Durakta yoldan uzak bekleyin.', prog:'MAB.1@60-72:çd' },
+    { ad:'Şekil avı', e:'v53', o:'MAB.10', i:'🪧', d:'Tabela Avı', yap:'Yürürken tabelalara bakın. Üçgen, daire ve dikdörtgen arayın.', sor:'Kaç köşesi var? Üçgen olduğunu nereden anladın?', y:'Üç köşesi, üç kenarı olan her şekil üçgendir. Ters duran da.', dk:'Yolda elinden tutun, tabelaya kaldırımdan bakın.', prog:'MAB.10@60-72:a' },
+    { ad:'Artınca, azalınca', e:'v45', o:'MAB.5', i:'🍅', d:'Tabakta Ne Kaldı?', yap:'Tabağa 6 dilim domates koyun. İki dilimi birlikte yiyin.', sor:'Şimdi kaç dilim kaldı? Nasıl buldun?', y:'4 dilim kaldı. Saymak da olur, parmakla göstermek de.', prog:'MAB.5@60-72:b', h:'6-2' },
+    { ad:'Sırada ne var?', e:'r04', o:'MAB.4', i:'🍂', d:'Taş, Yaprak, Taş', yap:'Yerden iri taşlar ve yapraklar toplayın. Taş, yaprak, taş, yaprak diye dizin.', sor:'Sırada ne var? Şimdi sen başka bir sıra kur.', y:'Kendi kurduğu sıranın kuralını size anlatsın.', dk:'Avucu dolduran taşlar seçin; küçük taş boğulma tehlikesi taşır.', prog:'MAB.4@60-72:bç' },
+    { ad:'Bir yol bulalım', e:'r02', o:'MAB.7', i:'🧺', d:'Eksik Bardak', yap:'Sofraya üç kişi oturun. Masaya bilerek iki bardak koyun.', sor:'Herkese yeter mi? Ne yapabiliriz?', y:'Bardak getirmek de, sırayla içmek de çözümdür. İkisini de deneyin.', prog:'MAB.5@60-72:a MAB.7@60-72:ab' },
+    { ad:'Nerede?', e:'s04', o:'MAB.3', i:'🗺️', d:'Parkın Krokisi', yap:'Evden parka giden yolu kâğıda çizin: ev, bakkal, park. Kroki onda dursun, yolu o göstersin.', sor:'Şimdi krokinin neresindeyiz? Sonra neyi göreceğiz?', y:'Çizim düzgün olmasa da olur; sıra doğru olsun.', dk:'Yolun karşısına yalnız elinizden tutarak geçsin.', prog:'MAB.9@60-72:e MAB.3@60-72:d' },
+    { ad:'Parçalar ve bütün', e:'k06', o:'MAB.2', i:'🍁', d:'Yaprak Yapbozu', yap:'Yere düşmüş büyük bir yaprağı üç parçaya yırtın. Parçaları yan yana getirip yeniden yaprak yapsın.', sor:'Bir parçayı sakladım. Nerenin parçası eksik?', y:'Önce eksik yeri göstersin, sonra parçayı koysun. Kâğıtla da olur.', dk:'Bilmediğiniz bitkiye dokunmasın; sonra ellerini yıkasın.', prog:'MAB.2@60-72:acç' },
+    { ad:'Topla, ayır, anlat', e:'v54', o:'MAB.12', i:'🎒', d:'Yaz Torbası', yap:'Yazın biriktirdiklerini ortaya dökün: yaprak, bilet, kapak, taş. Benzeyenleri yan yana koysun.', sor:'Neye göre ayırdın? En çok hangisinden var?', y:'Renge, boya ya da türe göre ayırabilir. Hepsi doğrudur.', dk:'Küçük parçaları küçük kardeşten uzak tutun.', prog:'MAB.11@60-72:ç MAB.13@60-72:b' },
+  ],
+  1:[
+    { ad:'Önce tahmin et', e:'v02', o:'MAT.1.1.7', i:'🌳', d:'Kaç Ağaç?', yap:'Parkta ya da sokakta durun. Görünen ağaçları önce tahmin etsin, sonra saysın.', sor:'Tahminin az mıydı, çok muydu? Nasıl düşündün?', y:'Sayı tutmasa da olur. Neye bakarak tahmin ettiğini anlatsın.', prog:'1.1.7:abc' },
+    { ad:'Toplamanın kolay yolu', e:'f02', o:'MAT.1.2.2', i:'🛍️', d:'Poşete Ekle', yap:'Bir poşete 8 domates koyun. Yoksa 8 kapak da olur. Üstüne 5 tane daha ekleyin.', sor:'Kaç tane oldu? Hepsini baştan saymadan bul.', y:'13 tane. 8’den sonra 9, 10, 11, 12, 13 diye sürdürebilir. 2 ekleyip 10 yapmak, sonra 3 eklemek de olur.', prog:'1.2.2:b', h:'8+5' },
+    { ad:'Eşit ne demek?', e:'v05', o:'MAT.1.2.3', i:'🍽️', d:'İki Tabak Eşit Olsun', yap:'Bir tabağa 5, öbürüne 3 kayısı koyun.', sor:'İki tabakta da aynı sayıda olsun. Ne yaparsın?', y:'Az olana 2 ekler ya da çok olandan 1 tane aktarır. İki yol da doğru.', dk:'Kayısının çekirdeğini siz çıkarın.', prog:'1.1.4:a 1.2.1:a', h:'5-3' },
+    { ad:'Şekiller sokakta', e:'k09', o:'MAT.1.3.5', i:'🏘️', d:'Sokakta Şekil Avı', yap:'Yürürken kapı, pencere ve tabelalara bakın. Üçgen, kare, dikdörtgen ve daire arayın.', sor:'Bu kare mi, dikdörtgen mi? Nereden anladın?', y:'Karenin dört kenarı da eşittir. Kenarları karışlayarak denetleyin.', dk:'Kaldırımda durup bakın.', prog:'1.3.4:ab' },
+    { ad:'Onar onar', e:'p05', o:'MAT.1.1.5', i:'👟', d:'Adım Say', yap:'Yürürken adımlarını saysın. Her 10 adımda siz bir parmak açın.', sor:'Kaç parmağım açık? Kaç adım attık?', y:'5 parmak açıksa 50 adım: 10, 20, 30, 40, 50.', prog:'1.1.5', h:'5*10' },
+    { ad:'Geriye sar', e:'v03', o:'MAT.1.2.4', i:'🚌', d:'Durakta Kaç Kişi Vardı?', yap:'Durakta ya da evde anlatın: “Durakta 8 kişi vardı. Otobüs geldi, 5 kişi kaldı.”', sor:'Otobüse kaç kişi bindi? Nasıl denetleriz?', y:'3 kişi bindi. 5 ile 3’ü toplayınca yine 8 eder.', prog:'1.2.1:a 1.2.4:ab', h:'8-5' },
+    { ad:'Ne kadar uzun?', e:'k03', o:'MAT.1.1.8', i:'🌤️', d:'Gölgemin Boyu', yap:'Akşamüstü gölgesinin boyunu ayakkabıyla ölçün. Bir saat sonra bir daha ölçün.', sor:'Önce tahmin et: gölgen uzadı mı, kısaldı mı?', y:'Akşama doğru gölge uzar. Kaç ayakkabı uzadığını saysın.', dk:'Öğle sıcağında ölçmeyin.', prog:'1.1.8:abc' },
+    { ad:'Sor, say, göster', e:'v08', o:'MAT.1.4.1', i:'🍑', d:'En Sevilen Yaz Meyvesi', yap:'Beş kişiye en sevdiği yaz meyvesini sorsun. Her cevap için bir çizgi çeksin.', sor:'En çok hangisi çıktı? Bunu bir bakışta nereden görüyoruz?', y:'Çizgiler alt alta ve düzgünse kimin çok olduğu hemen görünür.', prog:'1.4.1:çdf' },
+  ],
+  2:[
+    { ad:'Onluk ve birlik', e:'v09', o:'MAT.2.1.2', i:'🚙', d:'Plaka Avı', yap:'Park etmiş bir arabanın plakasına bakın. Son iki rakamı bir sayı yapın, örneğin 62.', sor:'Kaç onluk, kaç birlik var? Rakamlar yer değişirse ne olur?', y:'62: 6 onluk, 2 birlik. Yer değişince 26 olur, küçülür.', dk:'Plakaya kaldırımdan bakın.', prog:'2.1.2:ab 2.1.3' },
+    { ad:'Zihinden topla', e:'u02', o:'MAT.2.2.2', i:'🧺', d:'Pazar Hesabı', yap:'Pazarda iki etiket seçin. Yoksa siz söyleyin: domates 35 lira, biber 20 lira.', sor:'İkisi aşağı yukarı kaç lira? Şimdi tam hesapla.', y:'55 lira. Önce onlukları toplamak kolaydır: 30 + 20 = 50, 5 daha.', prog:'2.2.2:abcç', h:'35+20' },
+    { ad:'Döner, adı kalır', e:'v24', o:'MAT.2.3.4', i:'🔺', d:'Toprağa Çizilen Üçgen', yap:'Toprağa, kuma ya da kâğıda bir üçgen çizin. Çocuk karşı tarafa geçip bir daha baksın.', sor:'Ters durunca hâlâ üçgen mi? Neden?', y:'Üç kenarı, üç köşesi değişmedi. Yönü değişse de üçgendir.', prog:'2.3.4:abc' },
+    { ad:'Topla, topla, çarp', e:'v18', o:'MAT.2.2.4', i:'🛞', d:'Kaç Tekerlek?', yap:'Park etmiş 5 araba bulun. Yoksa oyuncak arabaları dizin.', sor:'Hepsinin kaç tekerleği var? Kaçar kaçar saydın?', y:'20 tekerlek: 4, 8, 12, 16, 20. Bu, 5 × 4 demektir.', dk:'Arabaların arasına girmeyin; kaldırımdan sayın.', prog:'2.2.4:ab 2.1.4:b', h:'5*4' },
+    { ad:'Kaç bardak eder?', e:'k08', o:'MAT.2.3.5', i:'🪴', d:'Çiçek Sulama', yap:'Boş bir kap seçin. Kaç bardak su alacağını tahmin etsin. Bardakla doldurun, sonra çiçekleri sulayın.', sor:'Kaç bardak aldı? Tahminin ne kadar yakındı?', y:'Daha küçük bir bardakla ölçseydi sayı büyürdü. Nedenini konuşun.', dk:'Dökülen suyu hemen silin; ıslak yer kaydırır.', prog:'2.3.5:abc' },
+    { ad:'Saat ve takvim', e:'k02', o:'MAT.2.1.9', i:'📅', d:'Kaç Hafta Kaldı?', yap:'Beklediği bir gün seçsin: doğum günü, yolculuk, okulun ilk günü. Takvimde işaretleyin.', sor:'O güne kaç hafta, kaç gün var?', y:'Hafta hafta atlayın, kalan günleri tek tek sayın.', prog:'2.1.9' },
+    { ad:'Bütün, yarım, çeyrek', e:'k06', o:'MAT.2.1.7', i:'👣', d:'Yolun Yarısı', yap:'Kapıdan bir ağaca kadar adımlayın. Örneğin 20 adım çıksın. Sonra yolun yarısında dursun.', sor:'Yarısında olduğunu nereden anladın? Çeyreği nerede olurdu?', y:'20 adımın yarısı 10 adım, çeyreği 5 adımdır. İki çeyrek bir yarım eder.', dk:'Araç geçmeyen bir yer seçin.', prog:'2.1.7:ab', h:'20/2' },
+    { ad:'Yazdan bir problem', e:'v16', o:'MAT.2.2.1', i:'👨‍👩‍👧‍👦', d:'Sofrada Kaç Kişiydik?', yap:'Kalabalık bir sofrayı hatırlayın: “Sofrada 12 kişiydik, 5’i çocuktu.” Sayıları kendi ailenize göre değiştirin.', sor:'Kaç büyük vardı? Bu hikâyeden başka hangi soru çıkar?', y:'7 büyük. Çizerek ya da geriye sayarak bulabilir.', prog:'2.2.1:abe', h:'12-5' },
+  ],
+  3:[
+    { ad:'En yakın yüzlük', e:'v26', o:'MAT.3.1.3', i:'🛣️', d:'Yol Tabelası', yap:'Yolda bir uzaklık tabelası bulun. Yoksa 384 kilometreyi konuşun.', sor:'384 hangi yüzlüğe daha yakın? Nereden anladın?', y:'400’e yakın. 350’yi geçince üstteki yüzlük daha yakındır.', prog:'3.1.3:bcç' },
+    { ad:'Çarpım yolları', e:'v18', o:'MAT.3.2.3', i:'🏢', d:'Apartmanın Pencereleri', yap:'Bir apartmana bakın: kaç kat var, her katta kaç pencere? Örneğin 6 kat, 8 pencere.', sor:'Tek tek saymadan kaç pencere var? Nasıl buldun?', y:'48 pencere. 5 kat 40 eder, bir kat daha 8.', prog:'3.2.3:bç', h:'6*8' },
+    { ad:'Pay ile payda', e:'u15', o:'MAT.3.1.11', i:'🍉', d:'Dilimin Kaçta Kaçı?', yap:'Bir karpuz dilimini siz 8 eş parçaya bölün. Çocuk 3 parça yesin.', sor:'Dilimin kaçta kaçını yedin? Kaçta kaçı kaldı?', y:'3/8 yedi, 5/8 kaldı. Altta bütündeki eş parça sayısı yazar.', dk:'Bıçağı siz kullanın, çekirdekleri ayıklayın.', prog:'3.1.10:ab 3.1.11:ab', h:'8-3' },
+    { ad:'Ne kadar sürer?', e:'v29', o:'MAT.3.1.14', i:'🚶', d:'Yolun Süresi', yap:'Evden çıkarken saate bakın, kaç dakika süreceğini tahmin etsin. Varınca yeniden bakın.', sor:'Tahminin ne kadar yakındı? Dönüş için ne dersin?', y:'İkinci tahmin birincisinden yakın çıkarsa nedenini konuşun.', prog:'3.1.14:abc' },
+    { ad:'Artanı ne yapalım?', e:'w07', o:'MAT.3.2.6', i:'🚐', d:'Pikniğe Kaç Araba?', yap:'Sorun: “Pikniğe 18 kişi gideceğiz. Bir arabaya 5 kişi sığıyor.”', sor:'Kaç araba gerekir? Artan kişileri ne yapalım?', y:'4 araba. 3 araba 15 kişi alır, 3 kişi kalır; onlara da araba gerekir.', prog:'3.2.6:bef', h:'Math.ceil(18/5)' },
+    { ad:'Çevresini dolaş', e:'v32', o:'MAT.3.3.4', i:'👣', d:'Halının Çevresi', yap:'Bir halının, çimenin ya da oyun alanının çevresini adımlayın. Önce tahmin etsin.', sor:'Bir tur kaç adım? Bütün kenarları adımlamak gerekir mi?', y:'Dikdörtgende karşılıklı kenarlar eşittir. Yan yana iki kenarı bilmek yeter.', prog:'3.3.4:abc' },
+    { ad:'Aynı para, başka yol', e:'v13', o:'MAT.3.1.16', i:'🍦', d:'Dondurma Parası', yap:'Dondurmacıda ya da evde oynayın: iki dondurma 90 lira.', sor:'90 lirayı hangi paralarla verebiliriz? Başka bir yol bul.', y:'50 + 20 + 20 = 90. 50 + 20 + 10 + 10 da olur.', prog:'3.1.16:abc', h:'50+20+20' },
+    { ad:'Sor, topla, göster', e:'v08', o:'MAT.3.4.1', i:'🌡️', d:'Beş Günün Sıcaklığı', yap:'Telefonda beş günün hava tahminine bakın. Sıcaklıkları yazsın; her gün için noktalar koysun.', sor:'En sıcak gün hangisi? En serin günle arasında kaç derece var?', y:'Noktalar üst üste dizilince fark saymadan görünür.', prog:'3.4.1:çdef' },
+  ],
+  4:[
+    { ad:'Büyük sayılar', e:'v11', o:'MAT.4.1.3', i:'🏙️', d:'Nüfus Tabelası', yap:'Bir köy ya da ilçe girişinde nüfus tabelasını okusun. Yoksa 6480 sayısını konuşun.', sor:'Bu sayıyı oku. Hangi binliğe daha yakın?', y:'6480 sayısı 6000’e daha yakın. 6500’ü geçseydi 7000’e yakın olurdu.', prog:'4.1.1:c 4.1.3:c' },
+    { ad:'Parçala, kolaylaştır', e:'v20', o:'MAT.4.2.1', i:'🛒', d:'Üç Etiket', yap:'Pazarda üç etiket seçin. Yoksa 45, 30 ve 55 lirayı kullanın.', sor:'Aklından topla. Önce hangi ikisini toplamak kolay?', y:'45 + 55 = 100, sonra 30: 130 lira. Sıra değişse de sonuç aynı.', prog:'4.2.1:ab', h:'45+30+55' },
+    { ad:'Aynı yer, başka ad', e:'v37', o:'MAT.4.1.7', i:'🫓', d:'Pidenin Yarısı', yap:'Bir pideyi siz 8 eş parçaya bölün. Çocuk yarısını bir tabağa ayırsın.', sor:'Kaç parça koydun? 1/2 ile 4/8 aynı mı?', y:'4 parça koydu. 1/2 = 4/8: miktar aynı, adı başka.', dk:'Kesme işini siz yapın; sıcaksa soğumasını bekleyin.', prog:'4.1.7:abc', h:'8/2' },
+    { ad:'Açı avı', e:'p11', o:'MAT.4.3.7', i:'🛝', d:'Parkta Açı Avı', yap:'Parkta kaydırağa, merdivene, dallara bakın. Bir kâğıdın köşesi dik açı ölçünüz olsun.', sor:'Bu açı dik açıdan dar mı, geniş mi?', y:'Kâğıdın köşesine sığıyorsa dar, taşıyorsa geniş açıdır.', prog:'4.3.7:abcç' },
+    { ad:'Önce çiz, sonra çöz', e:'w05', o:'MAT.4.2.7', i:'🚍', d:'Yolculuk Planı', yap:'Sorun: “240 kilometre yolumuz var. 150 kilometre gittik. Kalan yolun yarısında mola vereceğiz.”', sor:'Molaya kaç kilometre kaldı? Önce neyi bulmalıyız?', y:'Önce kalan yol: 240 − 150 = 90. Yarısı 45 kilometre. Yolu bir şerit gibi çizmek işi kolaylaştırır.', prog:'4.2.7:abce', h:'(240-150)/2' },
+    { ad:'Kaç tane kaplar?', e:'v33', o:'MAT.4.3.4', i:'🧺', d:'Piknik Örtüsü', yap:'Bir örtü serin. Üstünü kaç defterin kaplayacağını tahmin etsin, sonra denesin.', sor:'Kaç sıra oldu, her sırada kaç defter var?', y:'Hepsini dizmek gerekmez: bir sıra ile bir sütun yeter.', prog:'4.3.4:abc' },
+    { ad:'Kesirle hesap', e:'v39', o:'MAT.4.1.11', i:'🚰', d:'Şişede Ne Kaldı?', yap:'Bir şişeye dört eş aralık işaretleyin. Üçüne kadar su doldurun, bir aralık kadar için.', sor:'3/4 doluydu, 1/4 içtik. Ne kadar kaldı?', y:'2/4 kaldı, yani şişenin yarısı.', prog:'4.1.11:ab 4.1.12:b', h:'3-1' },
+    { ad:'Kesin mi, olabilir mi?', e:'p12', o:'MAT.4.4.1', i:'🚕', d:'Sıradaki Araba', yap:'Durakta ya da pencerede bekleyin. Sıradaki araba için cümle kurun: “Kırmızı olacak.” “Tekerleği olacak.” “Uçacak.”', sor:'Hangisi kesin, hangisi olabilir, hangisi imkânsız? Üç cümle de sen kur.', y:'Tekerleği olması kesin. Kırmızı olabilir. Uçması imkânsız.', dk:'Durakta yoldan uzak bekleyin, pencereyi kapalı tutun.', prog:'4.4.1' },
+  ],
+};
+
+/** Yaz planının ana sayfada görünme zamanı: 1 Haziran – 15 Eylül */
+export const yazMi = (d = new Date()) => { const g = (d.getMonth() + 1) * 100 + d.getDate(); return g >= 601 && g <= 915; };
+/** Oyunun yaşı: okul öncesi planı 60–72 ay düzeyindedir */
+export const yazYas = (k) => k === 'oo' ? '60-72' : undefined;
+/** Planın dayanağı: söz değil, sınır */
+export const YAZ_DAYANAK = 'Bir araştırmada 3–9. sınıftan 263 çocuğun bir bölümüne yazın evde kullanılacak bir matematik programı verildi. Programla birlikte bilgisayar da alan çocuklar evde matematikle daha çok uğraştıklarını bildirdi; başarı testlerinde ise fark bulunmadı (Lynch ve Kim, 2017). Bu yüzden başarı sözü vermiyoruz. Kâğıt ödevi yerine kısa ve birlikte yapılan işler seçtik; ne soracağınızı da yazdık.';

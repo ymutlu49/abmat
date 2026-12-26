@@ -22,6 +22,7 @@ import { MALZEME_SET, SAYFA } from './malzeme-cizim.mjs';
 import { ETK_DUZEY, ETK_DIKKAT } from './js/data/etkinlik-duzey.js';
 import { BOLUM, REHBER_SINIF, rehberHtml } from './js/data/rehber.js';
 import { AKSAM_SORULARI, AKSAM_DUZEY } from './js/data/aksam-sorulari.js';
+import { YAZ, YAZ_SINIF, YAZ_DAYANAK, yazYas } from './js/data/yaz.js';
 import { ACTIVITIES } from './js/data/activities.js';
 import { OYUN } from './js/data/oyunlar.js';
 import { mesajlar, HATIRLATMA, ATOLYE } from './ogretmen-icerik.mjs';
@@ -704,6 +705,57 @@ function rehberSayfa() {
   });
 }
 
+/* ── YAZ PLANI ──────────────────────────────────────────────── */
+const yazBaslik = (x) => x.k === 'oo' ? '1. sınıfa başlayacaklar' : `${x.ad}ı bitirenler`;
+const yazUst = (yer, h1, lead, ek = '') => `
+  <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)"><div class="container container--narrow">
+    <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › ${yer ? '<a href="/yaz-plani">Yaz planı</a> › ' + yer : '<a href="/icerik">İçerik</a> › Yaz planı'}</nav>
+    <div class="section-head" style="margin:1rem 0 0"><h1>${h1}</h1><p class="lead">${lead}</p></div>${ek}
+  </div></section>`;
+const yazNav = (s) => `<nav class="flex wrap gap mt-3" aria-label="Çocuğunuzun bitirdiği sınıf">${YAZ_SINIF.map((x) => `<a class="btn ${s && x !== s ? 'btn-ghost' : 'btn-primary'}" href="/yaz-plani/${x.slug}"${x === s ? ' aria-current="page"' : ''}>${x.ad}</a>`).join('')}</nav>`;
+function yazHub() {
+  return page({
+    title: 'Yaz Planı: Sekiz Hafta, Günde 10 Dakika Matematik | ABMATO',
+    desc: 'Okul öncesi ve 1–4. sınıf için sekiz haftalık yaz matematik planı. Haftada üç gün, günde yaklaşık 10 dakika: bir etkinlik, bir oyun, yolda ya da sofrada bir küçük iş. Ücretsiz, yazdırılabilir.',
+    canonical: SITE + '/yaz-plani',
+    body: `${yazUst('', 'Sekiz haftalık yaz planı', 'Haftada üç gün, günde yaklaşık 10 dakika. Çocuğunuzun bitirdiği sınıfı seçin.', yazNav())}
+  <section class="section"><div class="container container--narrow">
+    <h2>Bir hafta nasıl geçer?</h2>
+    <div class="steps mt-3">
+      <div class="step"><div class="step__n">1</div><div><h3>Elle</h3><p>Evdeki eşyalarla kısa bir etkinlik. Adımları hazır.</p></div></div>
+      <div class="step"><div class="step__n">2</div><div><h3>Oyunla</h3><p>Aynı konunun oyununu telefonda birlikte oynarsınız.</p></div></div>
+      <div class="step"><div class="step__n">3</div><div><h3>Yazın içinde</h3><p>Yolda, sofrada, parkta küçük bir iş. Çocuğunuza soracağınız cümle yazılı.</p></div></div>
+    </div>
+    <h2 class="mt-4">Aklınızda olsun</h2>
+    <ul class="prose mt-2"><li>Kâğıt ödevi yok, tatile gitmek de gerekmez.</li><li>Günlerin sırası sizin. Kaçırdığınız günü telafi etmeyin, kaldığınız yerden sürdürün.</li><li>Yanlış bulursa önce “Nasıl buldun?” deyin.</li><li>Yarıyıl tatilinde de kullanılır: bir önceki sınıfın planından iki hafta seçin.</li></ul>
+    <div class="note note--green mt-4"><span class="ni" aria-hidden="true">🔎</span><div><strong>Neden böyle bir plan?</strong> ${YAZ_DAYANAK} <a href="https://doi.org/10.3102/0162373716662339" rel="noopener">Araştırmanın künyesi</a></div></div>
+  </div></section>`,
+  });
+}
+function yazSayfa(s) {
+  const kucuk = 'style="font-size:.88rem;font-weight:700;color:var(--ink-2);margin:0"';
+  const hafta = (x, i) => { const a = ACT_BY_ID.get(x.e); return `<article class="card mt-3" id="hafta-${i + 1}" style="scroll-margin-top:90px">
+      <p ${kucuk}>${i + 1}. hafta</p><h2 style="font-size:1.35rem">${escH(x.ad)}</h2>
+      <div class="mt-3"><p ${kucuk}>Elle · ${a.dur} dk</p><p>${etkLink(x.e)}</p></div>
+      <div class="mt-3"><p ${kucuk}>Oyunla · 3–5 dk</p><p>${oyunLink(x.o, yazYas(s.k))}</p></div>
+      <div class="mt-3" style="border-top:1px solid var(--line);padding-top:.9rem"><p ${kucuk}>Yazın içinde</p><h3 style="font-size:1.12rem"><span aria-hidden="true">${x.i}</span> ${escH(x.d)}</h3>
+        <p class="mt-2">${escH(x.yap)}</p><p style="font-weight:700;font-size:1.05rem">“${escH(x.sor)}”</p><p class="muted">${escH(x.y)}</p>${x.dk ? `<p><strong>Dikkat:</strong> ${escH(x.dk)}</p>` : ''}
+        <details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--green-d)">Okuldaki karşılığı ▾</summary>${bagListe(x.prog)}</details></div>
+    </article>`; };
+  return page({
+    title: `${s.k === 'oo' ? '1. Sınıfa Başlayacaklar' : s.ad.replace('sınıf', 'Sınıf') + 'ı Bitirenler'} için Yaz Matematik Planı | ABMATO`,
+    desc: `${yazBaslik(s)} için sekiz haftalık yaz matematik planı: ${YAZ[s.k].slice(0, 4).map((x) => x.ad.replace(/[?,]/g, '').toLocaleLowerCase('tr')).join(', ')} ve dahası. Haftada üç gün, günde yaklaşık 10 dakika.`,
+    canonical: `${SITE}/yaz-plani/${s.slug}`,
+    body: `${yazUst(s.ad, `Yaz planı: ${yazBaslik(s)}`, 'Haftada üç gün, günde yaklaşık 10 dakika. Kâğıt ödevi yok.', `<div class="hero-cta mt-3"><a class="btn btn-primary btn-lg" href="/app/#yaz-plani=${s.k}">Uygulamada aç →</a><a class="btn btn-ghost btn-lg" href="/yaz-plani/${s.slug}.pdf"><span aria-hidden="true">⬇</span> Yazdır (PDF)</a></div>`)}
+  <section class="section" style="padding-block:1.2rem 2.4rem"><div class="container container--narrow">
+    ${s.k === 'oo' ? '<div class="note note--green"><span class="ni" aria-hidden="true">🌱</span><div>Bu plan 60–72 aylık, 1. sınıfa başlayacak çocuğa göre. Çocuğunuz daha küçükse haftada yalnız “Elle” gününü yapın.</div></div>' : ''}
+    ${YAZ[s.k].map(hafta).join('')}
+    <p class="mt-4"><strong>Sıra sizin.</strong> Günleri istediğiniz gibi değiştirin. Kaçırdığınız günü telafi etmeyin, kaldığınız yerden sürdürün.</p>
+    <h2 class="mt-4" style="font-size:1.2rem">Başka bir sınıf</h2>${yazNav(s)}
+    <p class="muted mt-4" style="font-size:.9rem">Program bağlarını ABMATO ekibi kurmuştur; MEB onayı değildir.</p></div></section>`,
+  });
+}
+
 /* ── İÇERİK MERKEZİ (hub) ────────────────────────────────────── */
 function hub() {
   const body = `
@@ -726,6 +778,7 @@ function hub() {
         <a class="card card-hover yatay" href="/sayi-sohbeti"><div class="card__icon" aria-hidden="true">💬</div><div><h3>Sayı Sohbeti</h3><p>Mutfakta, yolda, markette sorabileceğiniz ${MATH_TALK_EXTENDED.length} soru.</p></div></a>
         <a class="card card-hover yatay" href="/takildiginizda"><div class="card__icon" aria-hidden="true">🛟</div><div><h3>Takıldığınızda</h3><p>Ödev, anlaşılmayan problem, sık yanlışlar, çarpım tablosu.</p></div></a>
         <a class="card card-hover yatay" href="/aksam-sorulari"><div class="card__icon" aria-hidden="true">🌙</div><div><h3>Akşam Soruları</h3><p>Yatmadan önce kısa bir öykü ve üç yaş düzeyine birer soru.</p></div></a>
+        <a class="card card-hover yatay" href="/yaz-plani"><div class="card__icon" aria-hidden="true">☀️</div><div><h3>Yaz Planı</h3><p>Sekiz hafta, haftada üç gün, günde 10 dakika. Bitirdiği sınıfa göre.</p></div></a>
         <a class="card card-hover yatay" href="/akademi"><div class="card__icon" aria-hidden="true">📖</div><div><h3>Ebeveyn Akademisi</h3><p>${ACADEMY.length} kısa okuma: kaygı, evde ortam, öğretmenle iş birliği.</p></div></a>
         <a class="card card-hover yatay" href="/hikayeler"><div class="card__icon" aria-hidden="true">🌟</div><div><h3>Aile Öyküleri</h3><p>${STORIES.length} kurgusal örnek: farklı koşullarda evde matematik.</p></div></a>
         <a class="card card-hover yatay" href="/diskalkuli"><div class="card__icon" aria-hidden="true">🔍</div><div><h3>Diskalkuli Rehberi</h3><p>Gözlem maddeleri, evde destek ve RAM süreci.</p></div></a>
@@ -1028,6 +1081,10 @@ export async function generateContent(DIST) {
   routes.push('/takildiginizda');
   await write('aksam-sorulari.html', aksamSorulari());
   routes.push('/aksam-sorulari');
+  await mkdir(join(DIST, 'yaz-plani'), { recursive: true });
+  await write('yaz-plani.html', yazHub());
+  routes.push('/yaz-plani');
+  for (const s of YAZ_SINIF) { await write(`yaz-plani/${s.slug}.html`, yazSayfa(s)); routes.push(`/yaz-plani/${s.slug}`); }
   await write('akademi.html', academy());
   routes.push('/akademi');
   await write('hikayeler.html', storiesPage());

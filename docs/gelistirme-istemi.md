@@ -69,6 +69,7 @@ Sayılarla zorlanan çocuk için yardım vardır, ama **tanı konmaz**. Uzmana y
 | Hikâye Problemleri (7 öbek, 26 tür) | Sorulan yere göre türler, sınıf sınırları, şerit resmi, beş soruluk alıştırma; çıktı oyunlarını da besler | `js/data/problem.js`, `js/views/ProblemView.js`, `scripts/problem-denetimi.mjs` |
 | Sayı Doğrusu oyunu (5 aralık) | 0–10, 0–20, 0–100; kesirler için 0–1 (3. sınıf) ve 0–2 (4. sınıf). Altı tur, puan ve süre yok; her tahminden sonra doğru yer ve nedeni | `js/data/sayi-dogrusu.js`, `js/views/SayiDogrusuView.js`, `denemeler/dogru.cjs` |
 | Öğrenme yolu | Başlangıç oyunu, sıradaki konu, karışık tekrar, gerekçeli öneri | `js/services/YolService.js`, `js/views/YolView.js` |
+| Yaz planı (5 × 8 hafta) | Bitirdiği sınıfa göre; haftada bir etkinlik, bir oyun, bir “yazın içinde” işi (40 özgün iş). Gün sayacı yok, atlanan haftaya dönülmez; dört sayfalık PDF | `js/data/yaz.js`, `js/views/YazView.js`, `scripts/yaz-denetimi.mjs`, `denemeler/yaz.cjs`, `/yaz-plani` |
 | Akşam sorusu (48) | Öykü ve üç düzeyde soru | `js/data/aksam-sorulari.js` |
 | Takıldığınızda | Ödev, anlaşılmayan problem, okulun yolu, sık yanlışlar, çarpım tablosu, "sevmiyorum" | `js/data/rehber.js`, `js/views/RehberView.js`, `/takildiginizda` |
 | Stratejiler (11) | Zihinden işlem yolları | `js/views/StrategyView.js` |
@@ -110,6 +111,8 @@ Güç: ●●● birden çok deneme ya da meta-analiz · ●● tek iyi deneme y
 | İnsan eşliği kur | Kolaylaştırıcılı grup kullanımı artırdı [11] | ●● | Tanzanya, ergen ebeveynleri |
 | Kaygılı ebeveyn ödevde geri dursun | Kaygı ve sık yardım birlikte: daha az ilerleme [12] | ● | İlişki bulgusu |
 | Ev etkisini abartma | Ev çalışmalarında ortalama g ≈ 0,19–0,26 [13] | ●●● | İlkokulda kanıt daha zayıf |
+| Yaz planında kâğıt ödevi olmasın, ne sorulacağı yazılı olsun, başarı sözü verilmesin | Evde yaz matematik programı: bilgisayar da alan grupta bildirilen uğraşma arttı, başarıda fark yok; alıştırma kâğıtları az tamamlandı [16] | ●● | 263 çocuk, 3–9. sınıf, ABD, çevrimiçi program |
+| “Yaz unutmasını önler” deme | Yaz kaybı bulgularının bir bölümü yinelenmedi [17] | ● | Yalnız özet okundu |
 
 **Asıl sorun içerik azlığı değildir.** Benzer bir matematik uygulamasında 3. sınıfa gelindiğinde ailelerin %97'si haftada birden az kullanıyordu [14]. Yeni özellik eklemeden önce sor: bu, ailenin ikinci hafta dönmesine yardım eder mi?
 
@@ -146,7 +149,9 @@ Güç: ●●● birden çok deneme ya da meta-analiz · ●● tek iyi deneme y
 - [x] Masadaki sayı doğrusuna 0–1 ve 0–2 aralığı; sayı doğrusu oyunu: 0–10, 0–20, 0–100, 0–1, 0–2; her tahminden sonra doğru yer gösterilsin.
 - [x] Sözel problem yapıları: değişen, birleşen, karşılaştırılan, eş gruplar, kat, birkaç adımlı (`problem.js`). "Fazla görünce topla" öğretilmez.
 - [ ] Problem türleri için sınıf öğretmeni okuması ve çocuklarla deneme; türlere ayırma için kaynak eklenmesi.
-- [ ] 1. sınıfa başlarken, yaz planı (8 hafta, haftada 3 gün, 10 dakika), çabuk bitiren çocuk (derine inme).
+- [x] Yaz planı: 8 hafta, haftada 3 gün, yaklaşık 10 dakika; uygulama, site, PDF.
+- [ ] Yaz planını sınıf öğretmeni okusun; ilk yazın sonunda kaç ailenin kaçıncı haftaya geldiği sorulsun.
+- [ ] 1. sınıfa başlarken, çabuk bitiren çocuk (derine inme).
 - [ ] 1. sınıf problem çözme ve okul öncesi ölçme etkinliği az. En az 15 malzemesiz, en çok 5 dakikalık etkinlik: yol, sıra, market.
 - [x] Süzgeçler: süre, malzemesiz, kardeşlerle. (“Okumadan” yapılmadı.)
 - [ ] Birbirine çok yakın etkinlikler ayrıştırılsın ya da birleştirilsin: g09/p04, o06/q05, o20/q03, m01/q07.
@@ -200,3 +205,5 @@ Okuma düzeyi: (T) tam metin ya da ilgili bölümleri, (Ö) özet, (N) ekibin ö
 13. Nelson ve ark. (2024). https://doi.org/10.3102/00346543231156182 (N); Daucourt ve ark. (2021), PMC8634776 (N)
 14. Schaeffer ve ark. (2018). https://doi.org/10.1037/xge0000490 (T)
 15. MEB (2026). İlkokul Matematik Dersi Öğretim Programı. https://tymm.meb.gov.tr/assets/pdf/ilkokul-matematik-dersi_20260902_111356_122.pdf (ilgili bölümler)
+16. Lynch ve Kim (2017). https://doi.org/10.3102/0162373716662339 (T)
+17. Workman, von Hippel ve Merry (2023). https://doi.org/10.15195/v10.a8 (Ö)

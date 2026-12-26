@@ -46,6 +46,8 @@ const CORE_ASSETS = [
   './js/data/math-talk-extended.js',
   './js/data/aksam-sorulari.js',
   './js/data/rehber.js',
+  './js/data/yaz.js',
+  './js/views/YazView.js',
   './js/data/masa.js',
   './js/views/MasaView.js',
   './js/views/SayiYoluView.js',

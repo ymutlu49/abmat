@@ -16,6 +16,8 @@ import { ATOLYE, masaEtkinlik } from './ogretmen-icerik.mjs';
 import { MALZEME } from './js/data/malzeme.js';
 import { MALZEME_SET, SAYFA, sayfaPdf, sayfaSvg } from './malzeme-cizim.mjs';
 import { ACTIVITIES } from './js/data/activities.js';
+import { YAZ, YAZ_SINIF } from './js/data/yaz.js';
+import { OYUN } from './js/data/oyunlar.js';
 
 // Yazı tipi depodadır (Nunito, OFL): çıktı her makinede aynıdır. Kaynak: Google Fonts Nunito, 420 ve 800 kalınlık; ✓ ✗ ▢ → işaretleri eklendi.
 const YAZI = Object.fromEntries([['reg', 'regular'], ['bold', 'bold']].map(([k, d]) => [k, fileURLToPath(new URL(`./pdf-yazi/pdf-nunito-${d}.ttf`, import.meta.url))]));
@@ -285,6 +287,75 @@ async function malzemePdf(L, ad, adres, outPath) {
   drawFooters(doc, sol, W, adres);
   await finalize(doc, outPath);
 }
+/* Yaz planı: 1. sayfa buzdolabı çizelgesi, 2. sayfa “Yazın içinde” işleri, ardından “Elle” etkinlikleri */
+async function yazPdf(s, outPath) {
+  const L = YAZ[s.k], doc = newDoc(`Yaz planı: ${s.ad} — ABMATO`), adres = `abmato.com/yaz-plani/${s.slug}`;
+  const ML = 40, W = doc.page.width - 80, ALT = doc.page.height - 56;
+  const baslik = (t, alt) => {
+    doc.page.margins.bottom = 0;
+    logoMark(doc, ML, 36, 30);
+    doc.font('bold').fontSize(18).fillColor(INK).text(t, ML + 40, 35, { width: W - 100, lineBreak: false });
+    doc.font('reg').fontSize(10.5).fillColor(INK2).text(alt, ML + 40, 58, { width: W - 100, lineBreak: false });
+  };
+  // 1. sayfa
+  baslik(s.k === 'oo' ? '1. sınıfa başlayacaklar için yaz planı' : `${s.ad}ı bitirenler için yaz planı`, 'Haftada üç gün, günde yaklaşık 10 dakika. Yaptığınızı işaretleyin.');
+  doc.image(await qrFor(`${SITE}/yaz-plani/${s.slug}`), ML + W - 52, 30, { width: 52 });
+  const G = [118, 132, 132, W - 382], X = G.map((_, i) => ML + G.slice(0, i).reduce((t, g) => t + g, 0));
+  let y = 96;
+  doc.rect(ML, y, W, 24).fill(GREEN);
+  ['Hafta', 'Elle', 'Oyunla', 'Yazın içinde'].forEach((t, i) => doc.font('bold').fontSize(10.5).fillColor('#fff').text(t, X[i] + 8, y + 6, { lineBreak: false }));
+  y += 24; const h = 70;
+  L.forEach((x, i) => {
+    const a = ACTIVITIES.find((b) => b.id === x.e);
+    if (i % 2) doc.rect(ML, y, W, h).fill('#F6FAF6');
+    doc.font('bold').fontSize(9).fillColor(GREEN2).text(`${i + 1}. hafta`, X[0] + 8, y + 12, { lineBreak: false });
+    doc.font('bold').fontSize(11).fillColor(INK).text(x.ad, X[0] + 8, y + 25, { width: G[0] - 14 });
+    [[a.title, `${a.dur} dk`], [OYUN[x.o].ad, '3–5 dk'], [x.d, '2. sayfada']].forEach(([t, alt], j) => {
+      const x0 = X[j + 1] + 8, w = G[j + 1] - 36;
+      doc.roundedRect(x0, y + 13, 15, 15, 3).lineWidth(1.2).strokeColor(GREEN2).stroke();
+      doc.font('bold').fontSize(10).fillColor(INK).text(clean(t), x0 + 21, y + 13, { width: w });
+      doc.font('reg').fontSize(8.5).fillColor(MUT).text(alt, x0 + 21, doc.y + 1, { width: w });
+      if (doc.y > y + h) throw new Error(`Yaz çizelgesi taşıyor: ${s.k}/${i + 1} ${t}`);
+    });
+    y += h;
+  });
+  doc.rect(ML, 96, W, 24 + h * L.length).lineWidth(0.8).strokeColor(LINE).stroke();
+  y += 14;
+  doc.font('bold').fontSize(10.5).fillColor(GREEN).text('Sorun, bekleyin, dinleyin.', ML, y, { lineBreak: false });
+  doc.font('reg').fontSize(10).fillColor(INK2).text('Yanlış bulursa önce “Nasıl buldun?” deyin. Günlerin sırası sizin. Kaçırdığınız günü telafi etmeyin, kaldığınız yerden sürdürün. Etkinliklerin adımları 3. sayfada başlıyor. Oyunlar telefonda: karekodu okutun.', ML, y + 15, { width: W });
+  // 2. sayfa
+  doc.addPage(); baslik('Yazın içinde: sekiz küçük iş', 'Yolda, sofrada, parkta. Tatile gitmek gerekmez.');
+  const kw = (W - 14) / 2, kh = (ALT + 2 - 86 - 3 * 8) / 4;
+  const ic = { width: kw - 24 };
+  const parcalar = (x, i, o) => [['bold', 8.5, GREEN2, `${i + 1}. hafta · ${x.ad}`, 0], ['bold', 12.5 * o, INK, x.d, 1], ['reg', 10 * o, INK2, x.yap, 4], ['bold', 10 * o, GREEN, `“${x.sor}”`, 5], ['reg', 9.5 * o, INK2, x.y, 5],
+    ...(x.dk ? [['reg', 9 * o, '#6D4A17', 'Dikkat: ' + x.dk, 5]] : [])].map(([f, b, r, m, u]) => [f, b, r, clean(m), u]);
+  const boyu = (P) => P.reduce((t, [f, b, , m, u]) => t + u + doc.font(f).fontSize(b).heightOfString(m, ic), 18);
+  const olcek = [1.12, 1.08, 1.04, 1].find((o) => L.every((x, i) => boyu(parcalar(x, i, o)) <= kh)); // sekiz kutuya da sığan en büyük yazı
+  if (!olcek) throw new Error(`Yaz işi kutusu taşıyor: ${s.k}`);
+  L.forEach((x, i) => {
+    const kx = ML + (i % 2) * (kw + 14), ky = 86 + Math.floor(i / 2) * (kh + 8);
+    doc.roundedRect(kx, ky, kw, kh, 8).lineWidth(0.9).strokeColor(LINE).stroke();
+    let py = ky + 9;
+    for (const [f, b, r, m, u] of parcalar(x, i, olcek)) { doc.font(f).fontSize(b).fillColor(r).text(m, kx + 12, py + u, ic); py = doc.y; }
+  });
+  // 3. sayfa ve sonrası
+  const etk = () => { doc.addPage(); baslik('Elle: sekiz etkinlik', 'Evdeki eşyalarla. Kolay ve zor hâlleri sitede.'); return 92; };
+  let ey = etk();
+  L.forEach((x, i) => {
+    const a = ACTIVITIES.find((b) => b.id === x.e), ic = { width: W - 24 }, dk = ETK_DIKKAT[a.id];
+    const parca = [['bold', 8.5, GREEN2, `${i + 1}. hafta · ${a.dur} dk`, 0], ['bold', 12.5, INK, clean(a.title), 1], ['reg', 9.5, MUT, clean((a.materials || []).join(' · ')), 1],
+      ...a.steps.map((t, n) => ['reg', 10, INK2, `${n + 1}. ${clean(t)}`, 3]), ...(dk ? [['reg', 9, '#6D4A17', 'Dikkat: ' + clean(dk), 4]] : [])].filter((p) => p[3]);
+    const boy = 20 + parca.reduce((t, [f, b, , m, u]) => t + u + doc.font(f).fontSize(b).heightOfString(m, ic), 0);
+    if (ey + boy > ALT) ey = etk();
+    doc.roundedRect(ML, ey, W, boy, 8).lineWidth(0.9).strokeColor(LINE).stroke();
+    let py = ey + 10;
+    for (const [f, b, r, m, u] of parca) { doc.font(f).fontSize(b).fillColor(r).text(m, ML + 12, py + u, ic); py = doc.y; }
+    ey += boy + 10;
+  });
+  drawFooters(doc, ML, W, adres);
+  await finalize(doc, outPath);
+}
+
 export async function generatePdfs(DIST) {
   // Yalnızca bireysel (tek etkinlik) PDF'ler — toplu/kategori indirme bilinçli olarak yok.
   const dir = join(DIST, 'etkinlikler');
@@ -293,6 +364,8 @@ export async function generatePdfs(DIST) {
   for (const a of ACTIVITIES) { await activityPdf(a, join(dir, `${a.id}.pdf`)); n++; }
   await mkdir(join(DIST, 'ogretmenler'), { recursive: true });
   await atolyePdf(join(DIST, 'ogretmenler', 'aile-atolyesi.pdf'));
+  await mkdir(join(DIST, 'yaz-plani'), { recursive: true });
+  for (const x of YAZ_SINIF) await yazPdf(x, join(DIST, 'yaz-plani', x.slug + '.pdf'));
   const mdir = join(DIST, 'malzemeler');
   await mkdir(mdir, { recursive: true });
   for (const key of Object.keys(MALZEME)) {
