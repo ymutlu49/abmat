@@ -6,8 +6,10 @@
      dist/            → web/ (yeni kurumsal web sitesi: abmato.com/)
      dist/app/        → mevcut PWA uygulaması (abmato.com/app/)
 
-   Build adımı YOK; bu betik yalnızca dosyaları kopyalayıp
-   Cloudflare Pages'e yüklenebilir tek bir klasör (dist/) üretir.
+   Dosyaları kopyalar, uygulamanın js modüllerini birkaç pakette toplar
+   (esbuild; zayıf bağlantıda yüzden fazla istek yerine birkaç istek) ve
+   yüklenebilir tek bir klasör (dist/) üretir. Kaynakta paketleme yoktur:
+   depo kökü bir sunucuyla açıldığında uygulama olduğu gibi çalışır.
 
    Kullanım:
      node build-site.mjs
@@ -18,6 +20,7 @@ import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { build as paketle } from 'esbuild';
 import { generateContent } from './generate-content.mjs';
 import { programDenetimi } from './scripts/program-denetimi.mjs';
 import { oyunDenetimi } from './scripts/oyun-denetimi.mjs';
@@ -175,6 +178,25 @@ async function main() {
   // Yalnız site üretiminde kullanılan veri uygulamaya gitmez
   for (const f of ['activity-trajectory.js', 'home-trajectory.js']) await rm(join(appOut, 'js/data', f));
 
+  // 3a) js modülleri paketlenir. import() ile çağrılan ekranlar ayrı parça olur, gerekince iner.
+  //     Yeni bir modül service-worker.js listesine yazılmadıysa derleme durur (liste kaynaktan çalışırken de kullanılır).
+  const jsKok = join(appOut, 'js'), swKaynak = await readFile(join(appOut, 'service-worker.js'), 'utf8');
+  const pak = await paketle({ entryPoints:[join(jsKok, 'main.js')], bundle:true, splitting:true, format:'esm', target:'es2020', charset:'utf8', minifyWhitespace:true, minifySyntax:true, outdir:join(appOut, 'paket'), chunkNames:'p-[name]-[hash]', metafile:true, logLevel:'warning' });
+  for (const g of Object.keys(pak.metafile.inputs)) { const y = '.' + join(process.cwd(), g).slice(appOut.length).replaceAll('\\', '/'); if (!swKaynak.includes(`'${y}'`)) throw new Error(`service-worker.js CORE_ASSETS içinde yok: ${y}`); }
+  const cikti = Object.entries(pak.metafile.outputs).map(([k, v]) => ({ ad:k.split('/').pop(), v }));
+  const ana = cikti.find((x) => x.ad === 'main.js'), onceden = new Set();
+  const izle = (x) => { for (const i of x.v.imports) if (i.kind === 'import-statement') { const ad = i.path.split('/').pop(); if (!onceden.has(ad)) { onceden.add(ad); izle(cikti.find((c) => c.ad === ad)); } } };
+  izle(ana);
+  // Veri modülleri kalır (denemeler okur); öbürleri paketin içindedir
+  for (const e of await readdir(jsKok)) if (!['data', 'core'].includes(e)) await rm(join(jsKok, e), { recursive:true });
+  for (const { ad } of cikti) await rename(join(appOut, 'paket', ad), join(jsKok, ad));
+  await rm(join(appOut, 'paket'), { recursive:true });
+  const swIlk = swKaynak.replace(/^ *'\.\/js\/.*\n/gm, '').replace(/( *'\.\/icons\/icon\.svg',)/, `${cikti.map(({ ad }) => `  './js/${ad}',`).join('\n')}\n$1`);
+  await writeFile(join(appOut, 'service-worker.js'), swIlk, 'utf8');
+  const ix = join(appOut, 'index.html');
+  await writeFile(ix, (await readFile(ix, 'utf8')).replace(/(?=<link rel="stylesheet" href="css\/tokens\.css">)/, ['main.js', ...onceden].map((ad) => `<link rel="modulepreload" href="js/${ad}">\n`).join('')), 'utf8');
+  log(`js paketlendi: ${cikti.map(({ ad, v }) => `${ad.replace(/-[A-Z0-9]{8}\.js$/, '')} ${Math.round(v.bytes / 1024)}`).join(' · ')} KB`);
+
   // 3b) js/ ve css/ içerik özetli klasöre taşınır: yayım sırasında eski ve yeni dosyalar birbirine karışmaz,
   //     service worker sürümü de kendiliğinden değişir (service-worker.js içindeki elle yazılan sürüm yalnız yerelde kullanılır).
   const dosyalar = [];
@@ -192,7 +214,7 @@ async function main() {
   const sw = join(appOut, 'service-worker.js'), swEski = await readFile(sw, 'utf8');
   const swYeni = swEski.replace(/'\.\/(css|js)\//g, `'./${yeni}/$1/`).replace(/const CACHE_VERSION = '[^']*'/, `const CACHE_VERSION = '${surum}'`);
   if (!swYeni.includes(`CACHE_VERSION = '${surum}'`)) throw new Error('service-worker.js: CACHE_VERSION bulunamadı');
-  for (const f of dosyalar) { const g = '.' + f.slice(appOut.length).replaceAll('\\', '/'); if (/\.(js|css)$/.test(g) && !swEski.includes(`'${g}'`)) throw new Error(`service-worker.js CORE_ASSETS içinde yok: ${g}`); }
+  for (const f of dosyalar) { const g = '.' + f.slice(appOut.length).replaceAll('\\', '/'); if (/\.css$/.test(g) && !swEski.includes(`'${g}'`)) throw new Error(`service-worker.js CORE_ASSETS içinde yok: ${g}`); }
   await writeFile(sw, swYeni, 'utf8');
   log('uygulama dosyaları sürümlendi: ' + yeni);
 

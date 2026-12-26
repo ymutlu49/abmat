@@ -48,3 +48,17 @@ Dayanak: `reports/gece-arastirmasi/2-konu-ogretimi.md`.
 - **İşlemler satır ortasında bölünmüyor** (`js/core/islem.js`): “5 + 3 = 6 + 2” tek parça duruyor ya da yalnız “=” önünden kırılıyor. Uygulama ve site aynı işlevi kullanıyor.
 - `yanlis` denemesi koyu görünümü yanlış anahtarla açıyordu; gerçekte açık görünümü deniyormuş. Düzeltildi.
 - Sınırlar: ölçme sırası yalnız uzunluk için sınanmış; öbürleri çıkarım. **Öğretmen okumadı, çocukla denenmedi.**
+
+### 6. tur (02.00–02.30) — Yavaş bağlantıda ilk açılış
+Ölçüm: 360 px ekran, yavaşlatılmış işlemci, sıkıştırmalı yerel sunucu; servis işçisi kapalı (ilk kez gelen aile).
+
+| Bağlantı | Önce | Sonra |
+|---|---|---|
+| Yavaş 3G | 16,8 sn | 10,4 sn |
+| Hızlı 3G | 5,4 sn | 3,1 sn |
+| 4G | 1,8 sn | 0,7 sn |
+
+- 108 istek 14’e, 641 KB 469 KB’a indi. İlk çizim zaten 1,6 saniyeydi; değişen, düğmelerin çalışmaya başladığı an.
+- Yayımda js modülleri tek pakette toplanıyor (`esbuild`, `build-site.mjs` 3a). Yayım geçişinde eksik dosyaya rastlama olasılığı da dosya sayısıyla birlikte düşüyor.
+- Ğ ğ İ Ş ş harfleri için 34 KB’lık dosya iniyordu; beş harflik 3 KB’lık dosya ayrıldı. Site de bundan yararlanıyor.
+- Bırakılan: etkinlik ve oyun verisini ekran ekran bölmek. Ana ekran ikisini de istiyor; kazanç az, bozma olasılığı yüksek.

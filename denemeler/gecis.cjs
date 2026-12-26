@@ -27,23 +27,23 @@ const ESKI = 'public, max-age=31536000, immutable';
   const ilkte = (...K) => (y, n) => n === 1 && K.some((k) => y.endsWith(k));
   await Promise.all([
     dene('sorunsuz', () => false, async (p, s, yuk) => { await p.goto(s.adres + '/app/'); t('sorunsuz açılır', await acik(p) && yuk() === 1 && !(await p.locator('#acilis-not').count())); }),
-    ...[['yeni ayar', undefined], ['eski ayarla saklanmış', ESKI]].map(([ad, sakla]) => dene(ad, ilkte('js/data/derin.js', 'js/main.js', 'js/core/tymm.js', 'css/oyun.css'), async (p, s, yuk) => {
+    ...[['yeni ayar', undefined], ['eski ayarla saklanmış', ESKI]].map(([ad, sakla]) => dene(ad, ilkte('js/main.js', 'css/masa.css', 'css/oyun.css'), async (p, s, yuk) => {
       await p.goto(s.adres + '/app/#derine-inme=1'); t(`${ad}: açılır`, await acik(p)); await p.waitForTimeout(2500);
       t(`${ad}: döngüye girmez (${yuk()})`, yuk() <= 4 && await p.evaluate(() => !sessionStorage.getItem('_yuk'))); t(`${ad}: uyarı kalmaz`, !(await p.locator('#acilis-not').count()));
       t(`${ad}: biçem gelir`, await p.evaluate(() => [...document.styleSheets].some((x) => /oyun\.css/.test(x.href) && x.cssRules.length > 20))); t(`${ad}: istenen ekran`, await p.locator('#derin-kart [data-derin]').count() === 1);
     }, { sakla })),
-    // Canlıda ölçülenden çok daha kötü: ilk 400 istekte her 4 istekten biri bulunamaz
-    dene('karışık geçiş', (y, n, top) => /\.(js|css)$/.test(y) && top < 400 && top % 4 === 3, async (p, s, yuk) => { await p.goto(s.adres + '/app/'); const ac = await acik(p); t(`karışık geçişte açılır (${ac}, ${s.eksik} eksik, ${yuk()} yükleme)`, ac && s.eksik > 15); }, { sakla:ESKI }),
-    dene('hiç gelmezse', (y) => y.endsWith('js/App.js'), async (p, s, yuk) => {
+    // Canlıda ölçülenden çok daha kötü: ilk 40 istekte her iki dosyadan biri bulunamaz
+    dene('karışık geçiş', (y, n, top) => /\.(js|css)$/.test(y) && top < 40 && top % 2 === 1, async (p, s, yuk) => { await p.goto(s.adres + '/app/'); const ac = await acik(p); t(`karışık geçişte açılır (${ac}, ${s.eksik} eksik, ${yuk()} yükleme)`, ac && s.eksik > 3); }, { sakla:ESKI }),
+    dene('hiç gelmezse', (y) => y.endsWith('js/main.js'), async (p, s, yuk) => {
       await p.goto(s.adres + '/app/'); await p.waitForSelector('#acilis-not'); t('bekleyin der', /birkaç saniye/.test(await p.innerText('#acilis-not')));
       await p.waitForSelector('#acilis-not button', { timeout:45000 }); const y = yuk(); await p.screenshot({ path:'/tmp/abmato-ekran/gecis.png' }); await p.waitForTimeout(3000);
       t('açıkça söyler', /açılamadı/.test(await p.innerText('#acilis-not')) && (await p.locator('#acilis-not button').boundingBox()).height >= 44); t('durur', yuk() === y);
       s.yok = () => false; await p.click('#acilis-not button'); t('düzelince düğmeyle açılır', await acik(p));
     }, { sakla:ESKI }),
     dene('site', ilkte('.css'), async (p, s) => { await p.goto(s.adres + '/hakkinda'); await p.waitForTimeout(3000); t('sitede biçem gelir', s.eksik > 0 && await p.evaluate(() => [...document.styleSheets].filter((x) => x.href && x.cssRules.length > 0).length) === 2 && await p.evaluate(() => getComputedStyle(document.body).fontFamily.includes('Nunito'))); }),
-    dene('çevrimdışı', (y, n) => /js\/data\/(yaz|derin)\.js$/.test(y) && n === 1, async (p, s) => {
+    dene('çevrimdışı', (y, n) => /(js\/main\.js|css\/masa\.css)$/.test(y) && n === 1, async (p, s) => {
       await p.goto(s.adres + '/app/'); t('servis işçisiyle açılır', await acik(p)); await p.evaluate(() => navigator.serviceWorker.ready.then(() => 1)); // kurulum, yani önbellek, bitince hazır olur
-      const ek = await p.evaluate(async () => { const k = (await caches.keys()).find((x) => x.startsWith('abmat-')), L = (await (await caches.open(k)).keys()).map((r) => r.url); return { n:L.length, yok:['yaz.js', 'derin.js', 'App.js'].filter((d) => !L.some((u) => u.endsWith('/' + d))) }; }); t(`çevrimdışı kopya eksiksiz ${JSON.stringify(ek)}`, !ek.yok.length && ek.n > 100);
+      const ek = await p.evaluate(async () => { const k = (await caches.keys()).find((x) => x.startsWith('abmat-')), L = (await (await caches.open(k)).keys()).map((r) => r.url); return { n:L.length, yok:['main.js', 'masa.css', 'oyun.css', 'nunito-tr-wght-normal.woff2'].filter((d) => !L.some((u) => u.endsWith('/' + d))) }; }); t(`çevrimdışı kopya eksiksiz ${JSON.stringify(ek)}`, !ek.yok.length && ek.n > 14);
     }, { sakla:ESKI, isci:'allow' }),
   ]);
   t('“bulunamadı” uzun saklanmaz', KURAL.filter(([k]) => /css|js|\/s\//.test(k)).length === 3 && KURAL.filter(([k]) => /css|js|\/s\//.test(k)).every(([, v]) => !/immutable/.test(v) && +/max-age=(\d+)/.exec(v)[1] <= 3600));

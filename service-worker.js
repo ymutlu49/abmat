@@ -5,7 +5,7 @@
  *   - HTML (index): network-first, offline fallback cache
  *
  * Sürüm: build-site.mjs yayımda CACHE_VERSION'ı ve js/css yollarını dosya özetinden kendisi yazar.
- * Yeni bir js/css dosyası CORE_ASSETS'e eklenmezse derleme durur.
+ * Yeni bir js/css dosyası CORE_ASSETS'e eklenmezse derleme durur. Yayımda js satırlarının yerine paket adları yazılır.
  */
 
 const CACHE_VERSION = 'v16';
@@ -20,12 +20,9 @@ const CORE_ASSETS = [
   './manifest.json',
   './fonts/fonts.css',
   './fonts/nunito-latin-wght-normal.woff2',
-  './fonts/nunito-latin-ext-wght-normal.woff2',
+  './fonts/nunito-tr-wght-normal.woff2',
   './fonts/nunito-extra-wght-normal.woff2',
-  './fonts/dm-mono-latin-400-normal.woff2',
-  './fonts/dm-mono-latin-ext-400-normal.woff2',
   './fonts/dm-mono-latin-500-normal.woff2',
-  './fonts/dm-mono-latin-ext-500-normal.woff2',
   './css/tokens.css',
   './css/base.css',
   './css/components.css',

@@ -80,7 +80,7 @@ Sayılarla zorlanan çocuk için yardım vardır, ama **tanı konmaz**. Uzmana y
 | Öğretmenler | Haftalık ileti, 40 dakikalık atölye | `ogretmen-icerik.mjs` |
 | Program görünümü | Çıktı → etkinlik, oyun, soru | `js/core/tymm.js`, `js/views/ProgramView.js` |
 
-**Mimari.** Çatısız ES modülleri, çevrimdışı çalışan uygulama (PWA), veri `localStorage` içinde (`matevde_v2:`). Site aynı veri dosyalarından üretilir: `build-site.mjs`, `generate-content.mjs`, `generate-pdfs.mjs`. Bir metin tek yerde durur; uygulama ve site aynı dosyayı okur. Yeni js/css dosyası `service-worker.js` içindeki `CORE_ASSETS` listesine eklenir, yoksa derleme durur. Koyu görünüm `body.a11y-contrast.a11y-dark` ile açılır.
+**Mimari.** Çatısız ES modülleri (yayımda `esbuild` bunları tek pakette toplar; kaynak kod olduğu gibi de çalışır), çevrimdışı çalışan uygulama (PWA), veri `localStorage` içinde (`matevde_v2:`). Site aynı veri dosyalarından üretilir: `build-site.mjs`, `generate-content.mjs`, `generate-pdfs.mjs`. Bir metin tek yerde durur; uygulama ve site aynı dosyayı okur. Yeni js/css dosyası `service-worker.js` içindeki `CORE_ASSETS` listesine eklenir, yoksa derleme durur. Koyu görünüm `body.a11y-contrast.a11y-dark` ile açılır.
 
 **Yayım geçişi.** `main`e gönderilen sürüm bütün sunuculara birkaç dakikada yayılır. O arada bir dosya “bulunamadı” dönebilir. `web/_headers` bu yanıtı en çok bir saat saklatır (`immutable` yazılmaz); `index.html` içindeki `_yeniden` eksik dosyaları önbelleği atlayarak ister. Denemesi: `denemeler/gecis.cjs`. Canlı denetime iki üç dakika sonra başlayın.
 
