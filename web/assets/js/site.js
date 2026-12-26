@@ -75,3 +75,16 @@
   window.addEventListener('hashchange', ac);
   ac();
 })();
+
+/* Hazır mesajı kopyala */
+(function () {
+  if (!navigator.clipboard) return;
+  document.querySelectorAll('[data-kopyala]').forEach(function (b) {
+    var ad = b.textContent;
+    b.hidden = false;
+    b.addEventListener('click', function () {
+      navigator.clipboard.writeText(b.getAttribute('data-kopyala')).then(function () { b.textContent = 'Kopyalandı ✓'; }, function () { b.textContent = 'Kopyalanamadı, metni seçin'; })
+        .then(function () { setTimeout(function () { b.textContent = ad; }, 2500); });
+    });
+  });
+})();

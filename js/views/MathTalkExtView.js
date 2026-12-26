@@ -25,7 +25,10 @@ export class MathTalkExtView extends BaseView {
 
   static rastgele(app){
     const L = this.#liste(app), simdi = document.getElementById('mt-random-q')?.textContent;
-    const aday = L.filter(t => t.soru !== simdi);
+    // Yaş seçimi çocuğun kendi yaşıysa öne çıkan soru sınıfına göre seçilir (7–10 yaş 2. sınıf için geniş kalıyor)
+    const c = app._getChild(), { ctx, age } = app._mtFilter, kendi = c && age === YAS[c.ageGroup];
+    const uygun = kendi ? this.#sorular(app).filter(t => (!ctx || t.ctx === ctx) && t.prog && ProgramView.uygun(c, t.prog)) : [];
+    const aday = (uygun.length > 1 ? uygun : L).filter(t => t.soru !== simdi);
     return (aday.length ? aday : L)[Math.floor(Math.random() * (aday.length || L.length))]?.soru || '';
   }
 

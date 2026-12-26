@@ -12,6 +12,7 @@ import { createWriteStream, existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ETK_DUZEY } from './js/data/etkinlik-duzey.js';
+import { ATOLYE, masaEtkinlik } from './ogretmen-icerik.mjs';
 import { ACTIVITIES } from './js/data/activities.js';
 
 // Font: Windows'ta Arial; Linux/CI (GitHub Actions, Cloudflare build) ve macOS'ta ilk bulunan
@@ -198,6 +199,71 @@ async function activityPdf(a, outPath) {
   await finalize(doc, outPath);
 }
 
+/* Aile atölyesi: plan · davet ve ev kartları · masa kartları */
+async function atolyePdf(outPath) {
+  const doc = newDoc('Aile matematik atölyesi — ABMATO');
+  doc.registerFont('reg', FONT_REG); doc.registerFont('bold', FONT_BOLD);
+  const ML = doc.page.margins.left, W = doc.page.width - ML - doc.page.margins.right;
+  const baslik = (t, alt) => {
+    logoMark(doc, ML, 50, 30);
+    doc.font('bold').fontSize(20).fillColor(INK).text(t, ML + 42, 50, { width: W - 42 });
+    doc.font('reg').fontSize(11).fillColor(INK2).text(alt, ML + 42, doc.y + 2, { width: W - 42 });
+    doc.y = Math.max(doc.y, 84) + 8;
+  };
+  const maddeler = (L) => {
+    for (const m of L) {
+      const y = doc.y;
+      doc.font('reg').fontSize(10.5).fillColor(GREEN2).text('•', ML + 2, y, { lineBreak: false });
+      doc.fillColor(INK2).text(m, ML + 14, y, { width: W - 14 });
+      doc.moveDown(0.25);
+    }
+  };
+
+  baslik('40 dakikalık aile atölyesi', ATOLYE.amac);
+  heading(doc, 'AKIŞ', ML);
+  for (const [dk, ad, ne] of ATOLYE.akis) {
+    const y = doc.y;
+    doc.font('bold').fontSize(10.5).fillColor(GREEN2).text(`${dk} dk`, ML, y, { width: 60 });
+    doc.font('bold').fillColor(INK).text(ad, ML + 66, y, { width: W - 66 });
+    doc.font('reg').fillColor(INK2).text(ne, ML + 66, doc.y, { width: W - 66 });
+    doc.moveDown(0.45);
+  }
+  heading(doc, 'HAZIRLIK', ML); maddeler(ATOLYE.hazirlik);
+  heading(doc, 'DİKKAT EDİN', ML); maddeler(ATOLYE.dikkat);
+  heading(doc, 'BİR HAFTA SONRA', ML); doc.font('reg').fontSize(10.5).fillColor(INK2).text(ATOLYE.son, ML, doc.y, { width: W });
+
+  doc.addPage(); baslik('Davet ve ev kartları', 'Daveti düzenleyip gönderin. Ev kartlarını kesip her aileye bir tane verin.');
+  box(doc, ML, doc.y, W, ATOLYE.davet, LEAF, INK); doc.y += 14;
+  const kh = 148, kw = (W - 14) / 2, y0 = doc.y;
+  for (let i = 0; i < 6; i++) {
+    const x = ML + (i % 2) * (kw + 14), y = y0 + Math.floor(i / 2) * (kh + 12);
+    doc.roundedRect(x, y, kw, kh, 8).dash(4, { space: 3 }).lineWidth(0.8).strokeColor(MUT).stroke().undash();
+    doc.font('bold').fontSize(12.5).fillColor(GREEN).text('Evde birlikte 10 dakika', x + 12, y + 12, { width: kw - 24 });
+    doc.font('reg').fontSize(9.5).fillColor(INK2).text('Seçtiğimiz etkinlik:', x + 12, y + 36).text('Günümüz ve saatimiz:', x + 12, y + 68);
+    for (const c of [60, 92]) doc.moveTo(x + 12, y + c).lineTo(x + kw - 12, y + c).lineWidth(0.6).strokeColor(MUT).stroke();
+    doc.font('bold').fontSize(9.5).fillColor(INK).text('Sorun, bekleyin, dinleyin.', x + 12, y + 100, { width: kw - 72 });
+    doc.font('reg').fillColor(INK2).text('Yanlış bulursa: “Nasıl buldun?”\nabmato.com', x + 12, y + 113, { width: kw - 72 });
+    doc.image(await qrFor(SITE + '/app/'), x + kw - 56, y + kh - 52, { width: 42 });
+  }
+
+  for (const [ad, L] of ATOLYE.masalar) {
+    doc.addPage(); baslik(`Masa kartları: ${ad}`, 'Kesin, her masaya birini koyun.');
+    const h = 160, ust = doc.y;
+    for (const [i, id] of L.entries()) {
+      const a = masaEtkinlik(id), y = ust + i * (h + 8), w = W - 90;
+      doc.roundedRect(ML, y, W, h, 8).dash(4, { space: 3 }).lineWidth(0.8).strokeColor(MUT).stroke().undash();
+      doc.font('bold').fontSize(13).fillColor(GREEN).text(clean(a.title), ML + 12, y + 10, { width: w });
+      doc.font('reg').fontSize(10).fillColor(MUT).text(clean((a.materials || []).join(' · ')), ML + 12, doc.y + 1, { width: w });
+      doc.moveDown(0.3);
+      a.steps.forEach((s, k) => { doc.font('reg').fontSize(10.8).fillColor(INK2).text(`${k + 1}. ${clean(s)}`, ML + 12, doc.y, { width: w }); });
+      if (doc.y > y + h - 6) throw new Error(`Atölye masa kartı taşıyor: ${id}`);
+      doc.image(await qrFor(`${SITE}/etkinlikler/${id}`), ML + W - 66, y + 14, { width: 52 });
+    }
+  }
+  drawFooters(doc, ML, W, 'abmato.com/ogretmenler/aile-atolyesi');
+  await finalize(doc, outPath);
+}
+
 export async function generatePdfs(DIST) {
   if (!existsSync(FONT_REG)) {
     console.warn('  ⚠ PDF atlandı: Arial fontu bulunamadı (' + FONT_REG + ')');
@@ -208,6 +274,8 @@ export async function generatePdfs(DIST) {
   await mkdir(dir, { recursive: true });
   let n = 0;
   for (const a of ACTIVITIES) { await activityPdf(a, join(dir, `${a.id}.pdf`)); n++; }
+  await mkdir(join(DIST, 'ogretmenler'), { recursive: true });
+  await atolyePdf(join(DIST, 'ogretmenler', 'aile-atolyesi.pdf'));
   return { individual: n };
 }
 

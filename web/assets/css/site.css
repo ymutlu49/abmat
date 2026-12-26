@@ -489,3 +489,12 @@ h1 + .lead, h2 + .lead { margin-top:.7rem; }
   .grid .card:not(.yatay) > .card__icon { grid-row:1 / span 6; margin:0; }
   .grid .card:not(.yatay):has(> .card__icon) > :not(.card__icon) { grid-column:2; }
 }
+
+/* Öğretmen mesajları */
+.mesajlar { display:grid; gap:.8rem; }
+.mesaj { background:var(--green-50); border:1px solid var(--line); border-radius:var(--r); padding:1.1rem 1.2rem; }
+.mesaj p { margin-bottom:.9rem; line-height:1.6; overflow-wrap:anywhere; }
+.mesaj .btn { font-size:.92rem; padding:.6rem .8rem; min-height:44px; flex:0 1 auto; white-space:nowrap; }
+@media (max-width:520px) { .mesaj .gap { gap:.5rem; } .mesaj .btn { flex:1 1 auto; font-size:.88rem; padding:.6rem .5rem; } }
+.step__dk { flex:0 0 74px; font-weight:800; color:var(--green-d); font-size:1.1rem; }
+.step__dk small { font-weight:600; margin-left:.2rem; }

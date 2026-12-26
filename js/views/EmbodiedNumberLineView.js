@@ -30,8 +30,8 @@ const STAGES = [
     baslik: 'Beden ile Tanıma (5 dk)',
     icon: '🚶',
     adimlar: [
-      'Çocuk 0\'dan başlasın. "1\'e gel" deyin — yürüsün.',
-      '"Şimdi 5\'e git" — çocuk büyük adımlarla orta noktaya gitsin.',
+      'Çocuk 0’dan başlasın. "1’e gel" deyin — yürüsün.',
+      '"Şimdi 5’e git" — çocuk büyük adımlarla orta noktaya gitsin.',
       '"6 ile 7 arasında dur" — kademe kavrama.',
       'Her durakta "neredesin?" sorun, çocuk söylesin.',
     ],
@@ -53,9 +53,9 @@ const STAGES = [
     icon: '📐',
     adimlar: [
       'Çizgiyi yeniden çizin: 0 ve 100 uçlara, 50 orta.',
-      '10\'ar aralıklarla işaretleyin (10, 20, 30...).',
+      '10’ar aralıklarla işaretleyin (10, 20, 30...).',
       '"23 nerede?" gibi sorular sorun. Çocuk 20 ile 30 arası bir noktaya gitsin.',
-      'Çocuk 23\'ü bulduktan sonra "neden orada?" deyin — referans noktalarını söyletin.',
+      'Çocuk 23’ü bulduktan sonra "neden orada?" deyin — referans noktalarını söyletin.',
     ],
   },
   {
@@ -64,8 +64,8 @@ const STAGES = [
     icon: '🔄',
     adimlar: [
       'Bu etkinlik haftada 2-3 kez tekrarlanmalı.',
-      'Her seferinde "yeni kural" ekleyin: tek sayılar, çift sayılar, 5\'in katları.',
-      'İleri seviye: "5+3 nerededir?" → çocuk 5\'e gidip 3 adım daha atar.',
+      'Her seferinde "yeni kural" ekleyin: tek sayılar, çift sayılar, 5’in katları.',
+      'İleri seviye: "5+3 nerededir?" → çocuk 5’e gidip 3 adım daha atar.',
       'Sayı doğrusunu tahta veya kâğıda da çizin — böylece adımlar çizime dönüşür.',
     ],
   },

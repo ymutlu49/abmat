@@ -21,7 +21,7 @@ const PATTERNS = {
     5: [[25,25],[75,25],[50,50],[25,75],[75,75]],
     6: [[25,20],[75,20],[25,50],[75,50],[25,80],[75,80]],
   },
-  frame: { // 5'lik / 10'luk çerçeve (max 10)
+  frame: { // 5’lik / 10’luk çerçeve (max 10)
     // Her sayı için sabit grid pozisyonu
     max: 10,
   },

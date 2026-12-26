@@ -15,6 +15,7 @@ export class AksamView extends BaseView {
   static bugun(d = new Date()){
     return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) % Q.length;
   }
+  static baslik(){ const q = Q[this.bugun()]; return `Bu akşamın öyküsü: ${q.ad}`; }
   static kart(app){
     const q = Q[this.bugun()];
     return `<section class="aksam-kart" aria-label="Bu akşamın sorusu">

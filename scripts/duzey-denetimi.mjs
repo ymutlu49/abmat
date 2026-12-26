@@ -4,6 +4,8 @@ import { ETK_DUZEY } from '../js/data/etkinlik-duzey.js';
 import { AKSAM_SORULARI } from '../js/data/aksam-sorulari.js';
 import { YOL_KODLARI, oyunKomsu } from '../js/data/oyun-yollari.js';
 import { OYUN } from '../js/data/oyunlar.js';
+import { mesajlar, ATOLYE, masaEtkinlik } from '../ogretmen-icerik.mjs';
+import { getOutcomesByGrade, getOutcomesByAge, OO_YASLAR } from '../js/core/tymm.js';
 import { bagHatasi } from './program-denetimi.mjs';
 
 export function duzeyDenetimi(){
@@ -13,6 +15,10 @@ export function duzeyDenetimi(){
   for(const k of YOL_KODLARI) if(!OYUN[k]) hata.push(`oyun yolu: ${k} oyunu yok`);
   for(const k in OYUN) if(!YOL_KODLARI.includes(k) && k !== 'MAT.4.4.1') hata.push(`${k}: oyun yolunda yeri yok`);
   for(const k of YOL_KODLARI) for(const x of Object.values(oyunKomsu(k, k.startsWith('MAB') ? '60-72' : undefined))) if(x && x.kod === k && !x.yas) hata.push(`${k}: kendine bağlı`);
+  // Öğretmen mesajları: her çıktının mesajı var, eksik alan yok, WhatsApp'ta okunacak uzunlukta
+  for(const M of [...[1, 2, 3, 4].map((g) => mesajlar(getOutcomesByGrade(g))), ...OO_YASLAR.map((y) => mesajlar(getOutcomesByAge(y), y))])
+    for(const m of M) if(/undefined|null/.test(m.metin) || !m.ad || m.metin.length > 900) hata.push(`mesaj ${m.kod}: eksik ya da uzun (${m.metin.length})`);
+  for(const [ad, L] of ATOLYE.masalar) for(const id of L) if(!masaEtkinlik(id)) hata.push(`atölye ${ad}: ${id} yok`);
   const gor = new Set();
   for(const q of AKSAM_SORULARI){
     if(gor.has(q.id) || !/^q-[a-z-]+$/.test(q.id)) hata.push(`${q.id}: kimlik yinelenmiş ya da geçersiz`);

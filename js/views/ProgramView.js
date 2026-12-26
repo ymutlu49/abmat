@@ -84,6 +84,23 @@ export class ProgramView extends BaseView {
     return `<button class="prog-etk oyun" onclick="App._okulOyunu(${arg})"><span aria-hidden="true">${OYUN[kod].ikon}</span><span>${OYUN[kod].ad}</span><span>Oyna ▸</span></button>`;
   }
 
+  /* ── Yakınlık: listeler çocuğun sınıfına göre sıralansın ── */
+  /** 0 okulda işlenen tema · 1 sınıfının ana konusu · 2 destekler · 3 ötekiler */
+  static yakinlik(c, a){
+    const l = c && programLink(a.id), g = GRADE[c?.ageGroup];
+    if(!l) return 3;
+    if(!g) return c.programYas && l.oo[c.programYas]?.length ? 1 : Object.keys(l.oo).length ? 2 : 3;
+    const benim = (L) => L.some((k) => k.startsWith(`MAT.${g}.`));
+    const u = c.programUnite && unitsByGrade(g).find((x) => x.id === c.programUnite);
+    if(u && u.outcomes.some((o) => l.ana.includes(o.code))) return 0;
+    return benim(l.ana) ? 1 : benim(l.destek) ? 2 : 3;
+  }
+  /** Sorunun konusu çocuğun sınıfında ya da bir önceki sınıfta mı? */
+  static uygun(c, prog){
+    const g = GRADE[c?.ageGroup];
+    return !g || !prog || bagCoz(prog).some((x) => x.yas ? g === 1 : +x.kod[4] === g || +x.kod[4] === g - 1);
+  }
+
   /* ── Etkinlik dışındaki içerikler (soru, kitap, strateji, oyun) ── */
   /** Çocuğun sınıfına / yaşına uyan bağlar; uyan yoksa ya da hepsi istenirse tümü. */
   static bagListe(app, prog, { hepsi = false } = {}){

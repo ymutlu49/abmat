@@ -20,13 +20,13 @@ export const MATH_TALK_EXTENDED = Object.freeze([
   { ctx: 'kitchen', age: '3-5', kategori: 'karşılaştırma', soru: 'Hangi bardakta daha çok su var?', neden: 'Hacim sezgisi', prog:'MAB.4@48-60:d' },
   { ctx: 'kitchen', age: '3-5', kategori: 'sıralama', soru: 'Önce ne, sonra ne yaptık?', neden: 'Süreç + sıralama', prog:'MAB.8@48-60:a' },
   { ctx: 'kitchen', age: '5-7', kategori: 'kesir', soru: 'Bu elmayı 4 kişiye nasıl bölelim?', neden: 'Eşit paylaşım', prog:'MAB.5@60-72:c 2.1.7:a' },
-  { ctx: 'kitchen', age: '7-10', kategori: 'ölçme', soru: 'Bardağın 3\'te 2\'si ne kadar?', neden: 'Kesir uygulaması', prog:'3.1.11:ab' },
+  { ctx: 'kitchen', age: '7-10', kategori: 'ölçme', soru: 'Bardağın 3’te 2’si ne kadar?', neden: 'Kesir uygulaması', prog:'3.1.11:ab' },
   { ctx: 'kitchen', age: '5-7', kategori: 'tahmin', soru: 'Sence kaç kaşık şeker var?', neden: 'Tahmin + doğrulama', prog:'MAB.4@60-72:a 1.1.7:b' },
   { ctx: 'kitchen', age: '7-10', kategori: 'oran', soru: 'Tarif 4 kişilik; 6 kişilik için ne yaparız?', neden: 'Oran orantı', prog:'4.2.7:b' },
   { ctx: 'kitchen', age: '7-10', kategori: 'zaman', soru: 'Saat kaçta yemek hazır olur?', neden: 'Süre hesabı', prog:'3.1.12' },
 
   // ─── BANYO ──────────────────────────────────────
-  { ctx: 'bath', age: '3-5', kategori: 'sayma', soru: 'Diş fırçalarken 10\'a kadar sayalım mı?', neden: 'Sayma akıcılığı', prog:'MAB.1@48-60:a' },
+  { ctx: 'bath', age: '3-5', kategori: 'sayma', soru: 'Diş fırçalarken 10’a kadar sayalım mı?', neden: 'Sayma akıcılığı', prog:'MAB.1@48-60:a' },
   { ctx: 'bath', age: '3-5', kategori: 'şekil', soru: 'Banyoda kaç kare görüyorsun? (fayanslar)', neden: 'Geometri farkındalığı', prog:'MAB.9@48-60:a' },
   { ctx: 'bath', age: '5-7', kategori: 'ölçme', soru: 'Suyu doldurmak ne kadar sürdü?', neden: 'Süre kavramı', prog:'MAB.4@60-72:a 3.1.14:a' },
   { ctx: 'bath', age: '5-7', kategori: 'kesir', soru: 'Şampuanın yarısı bitti — ne kadar kaldı?', neden: 'Kesir gözlemi', prog:'MAB.2@60-72:b 2.1.7:b' },
@@ -59,7 +59,7 @@ export const MATH_TALK_EXTENDED = Object.freeze([
   { ctx: 'play', age: '3-5', kategori: 'sayma', soru: 'Bu yapı kaç bloktan oluşuyor?', neden: 'Geometri + sayma', prog:'MAB.1@48-60:ç' },
   { ctx: 'play', age: '5-7', kategori: 'oyun', soru: 'İki zar atsak toplam en çok kaç gelebilir? Deneyelim mi?', neden: 'Toplama + tahmin', prog:'MAB.4@60-72:e 1.2.2:b' },
   { ctx: 'play', age: '5-7', kategori: 'strateji', soru: 'Bu oyunu kazanmak için en iyi yol nedir?', neden: 'Mantıksal düşünme', prog:'MAB.7@60-72:a' },
-  { ctx: 'play', age: '7-10', kategori: 'koordinat', soru: '"3 sağa, 2 yukarı" git — nereye varacaksın?', neden: 'Uzamsal koordinat', prog:'1.3.1:b 2.3.6:c' },
+  { ctx: 'play', age: '7-10', kategori: 'koordinat', soru: '“3 sağa, 2 yukarı” git — nereye varacaksın?', neden: 'Uzamsal koordinat', prog:'1.3.1:b 2.3.6:c' },
   { ctx: 'play', age: '7-10', kategori: 'olasılık', soru: 'Parayı 10 kez atsak sence kaç kez yazı gelir? Deneyelim mi?', neden: 'Olasılık sezgisi', prog:'4.4.1' },
 ]);
 

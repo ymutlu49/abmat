@@ -5,7 +5,7 @@
 
    Kontrat:
      - render(app) → #breathing-body içine innerHTML yazar
-     - onclick'ler global `App.xxx()` çağırmaya devam eder
+     - onclick’ler global `App.xxx()` çağırmaya devam eder
      - Tüm bağımlılıklar app instance üzerinden okunur
 ══════════════════════════════════════════════════════════ */
 

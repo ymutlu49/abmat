@@ -16,6 +16,8 @@
   yapılacağını söyleyen birer cümle.
 - **{{AKSAM}} akşam sorusu:** Yatmadan önce okunacak kısa öyküler; her birinde üç yaş
   düzeyine birer soru ve yanıtı: https://abmato.com/aksam-sorulari
+- **Öğretmenler için:** Her öğrenme çıktısına hazır aile mesajı, kısa hatırlatmalar ve 40
+  dakikalık aile atölyesi planı: https://abmato.com/ogretmenler
 - **Öğrenme yörüngeleri temeli:** Tüm içerik Clements–Sarama öğrenme yörüngeleri
   omurgasına (20 yörünge · 223 düzey) bağlıdır; Maarif Modeli (2026) programlarıyla ilişkilendirilmiştir.
 - **Evde destek / ADIM Adım 6:** NuMap'in ADIM/BÖP müdahale sihirbazına ev

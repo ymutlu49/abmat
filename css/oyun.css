@@ -205,3 +205,28 @@ body.a11y-contrast.a11y-dark{--og-a:#6CC071;--og-b:#EE9A63;--og-m:#E8C16C;--og-s
 .aksam-yanit p{font-size:var(--t-md);line-height:1.55;margin-bottom:.5rem}
 .aksam-yanit p strong{font-size:var(--t-lg)}
 .aksam-not{font-size:var(--t-md);line-height:1.6;color:var(--text2);margin:.4rem 0 1.2rem}
+
+/* ── Takvim hatırlatması, bildirim, profil ── */
+.ritim-ek{display:flex;align-items:center;gap:.6rem;width:100%;min-height:48px;margin-top:.9rem;padding:.4rem 0 0;border:0;border-top:1px solid var(--border2);background:none;font:inherit;font-size:var(--t-sm);font-weight:700;color:var(--text);text-align:left;cursor:pointer}
+.ritim-ek span:nth-child(2){flex:1}
+.ritim-ek span:last-child{color:var(--teal-d);font-weight:800}
+.takvim h2{font-size:1.35rem;margin-bottom:.4rem;padding-right:3rem}
+.takvim p{font-size:var(--t-md);line-height:1.55;color:var(--text2)}
+.takvim fieldset{border:0;padding:0;margin:1.1rem 0}
+.takvim legend,.takvim-saat{font-size:var(--t-md);font-weight:800;margin-bottom:.5rem}
+.takvim-gun{display:grid;grid-template-columns:repeat(7,1fr);gap:.3rem}
+.takvim-gun input{position:absolute;opacity:0;width:1px;height:1px}
+.takvim-gun span{display:grid;place-items:center;min-height:48px;border:1px solid var(--alan);border-radius:var(--r-sm);font-size:var(--t-sm);font-weight:700;cursor:pointer}
+.takvim-gun input:checked+span{background:var(--dolgu);border-color:var(--dolgu);color:#fff}
+.takvim-gun input:focus-visible+span{outline:3px solid var(--teal);outline-offset:2px}
+.takvim-saat{display:flex;align-items:center;gap:.8rem}
+.takvim-saat .input{flex:1;max-width:160px}
+.takvim .takvim-uyari{min-height:1.5em;color:var(--danger);font-weight:700}
+.takvim .btn{margin-bottom:.6rem}
+.takvim .takvim-not{font-size:var(--t-sm)}
+.yeni{font-style:normal;font-size:var(--t-xs);font-weight:800;color:var(--teal-d);background:var(--teal-a);border-radius:var(--r-full);padding:.1rem .5rem;margin-left:.3rem}
+.prof-ust{display:flex;gap:1rem;align-items:flex-start;margin-bottom:1.3rem}
+.prof-ust>span{flex:0 0 56px;height:56px;border-radius:50%;background:var(--dolgu);color:#fff;display:grid;place-items:center;font-size:1.6rem;font-weight:800}
+.prof-ust h1{font-size:1.5rem;line-height:1.25}
+.prof-ust p{font-size:var(--t-md);color:var(--text2);line-height:1.5}
+body.a11y-contrast.a11y-dark input[type="time"]{color-scheme:dark}

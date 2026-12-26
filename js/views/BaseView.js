@@ -1,10 +1,10 @@
 /* ══════════════════════════════════════════════════════════
    ABMATO — BaseView
    View kontrolcüsü için minimal arayüz. Her view şunu sağlamalı:
-     - static render(app)  : tek sorumluluk, DOM'a HTML yazar
+     - static render(app)  : tek sorumluluk, DOM’a HTML yazar
      - opsiyonel static mount(app) : event binding / post-render işi
-   App.js'den çağrıldığında 'this' App instance'ıdır.
-   Mevcut inline-onclick pattern'i korunur: butonlar hâlâ
+   App.js’den çağrıldığında 'this' App instance'ıdır.
+   Mevcut inline-onclick pattern’i korunur: butonlar hâlâ
    global `App.xxx()` çağırabilir; yalnızca render mantığı taşınır.
    Bu, 4562 satırlık App.js monolitinin kademeli bölünmesi için
    sıfır-risk giriş noktasıdır.

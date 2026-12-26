@@ -1,7 +1,7 @@
 /* ══════════════════════════════════════════════════════════
    ABMATO — StrategyView
    Diskalkuli için kanıt-temelli strateji modülleri:
-     • make10        — 10'a tamamlama (toplama olgu hatırlama)
+     • make10        — 10’a tamamlama (toplama olgu hatırlama)
      • doubles       — İkilemeler ve neredeyse ikilemeler
      • finger_count  — Yapılandırılmış parmak sayma (5-6 yaş)
      • chunking      — Çalışma belleği için parçalama
@@ -18,16 +18,16 @@ const STRATEGIES = [
   {
     id: 'make10',
     emoji: '🔟',
-    title: '10\'a Tamamlama',
+    title: '10’a Tamamlama',
     sub: 'Toplamları ezberlemeden bulma',
     target: 'fact_retrieval',
     age: '6-9 yaş',
-    why: 'Çocuk 8+5 sorusunu, 8+2+3 olarak parçalayıp önce 10\'a, sonra 13\'e ulaşır. Böylece her toplamı ayrı ayrı ezberlemesi gerekmez.',
+    why: 'Çocuk 8+5 sorusunu, 8+2+3 olarak parçalayıp önce 10’a, sonra 13’e ulaşır. Böylece her toplamı ayrı ayrı ezberlemesi gerekmez.',
     evidence: 'Fuson (1992).',
     steps: [
-      { eylem: 'Onluk çerçeve (10\'luk yumurta kartonu) çıkarın. Üst sıra 5, alt sıra 5.', ipucu: 'Sayıyı önce görsün, sonra yazsın.' },
+      { eylem: 'Onluk çerçeve (10’luk yumurta kartonu) çıkarın. Üst sıra 5, alt sıra 5.', ipucu: 'Sayıyı önce görsün, sonra yazsın.' },
       { eylem: 'Çocuğa "8 + 5 = ?" sorusunu yazın. 8 boncuğu çerçeveye yerleştirin (üst sıra dolu, alt sırada 3).', ipucu: 'Soruyu görsel olarak temsil edin.' },
-      { eylem: '"5\'i nasıl bölelim ki 10\'a tamamlayalım?" diye sorun. Çocuk 2+3 olduğunu görsün.', ipucu: 'Cevabı söylemeyin — çocuk 5\'in 2 ve 3\'e bölünebileceğini fark etsin.' },
+      { eylem: '"5’i nasıl bölelim ki 10’a tamamlayalım?" diye sorun. Çocuk 2+3 olduğunu görsün.', ipucu: 'Cevabı söylemeyin — çocuk 5’in 2 ve 3’e bölünebileceğini fark etsin.' },
       { eylem: '2 boncuğu üst sıraya, 3 boncuğu alt sıraya yerleştirin. "Şimdi 10 ve 3 var = 13" deyin.', ipucu: 'Sonra 8 + 5 = 13 diye yazın.' },
       { eylem: '6+7, 9+4, 8+6 ile tekrarlayın. Her seferinde önce çerçeve, sonra zihin.', ipucu: '5 örnek sonra çerçeveyi kaldırın — zihinsel görselleştirme yeterli.' },
     ],
@@ -65,7 +65,7 @@ const STRATEGIES = [
       { eylem: 'Çocuğun her iki elini düz tutmasını sağlayın. "Bu beş, bu da beş, toplam on" deyin.', ipucu: 'Beşi bir bütün olarak görsün.' },
       { eylem: '"3 göster" deyin. Sol elden 3 parmak. "Şimdi 2 daha ekle". Toplamı parmaklara bakarak söylesin.', ipucu: 'Parmaktan parmağa geçişi gösterin.' },
       { eylem: 'Sol el = ilk sayı, sağ el = eklenen. Toplam = açık parmak sayısı. Bu kuralı tekrarlayın.', ipucu: 'Hep aynı düzeni kullanın.' },
-      { eylem: '"5\'ten büyük" sayılarda: 7 = "tam el (5) + 2 parmak".', ipucu: 'Beşi saydırmadan, tam el olarak gösterin.' },
+      { eylem: '"5’ten büyük" sayılarda: 7 = "tam el (5) + 2 parmak".', ipucu: 'Beşi saydırmadan, tam el olarak gösterin.' },
     ],
     practice: { type: 'finger', items: [[3,2],[4,3],[5,4],[6,2],[3,5]] },
     parentTip: 'Parmakla saymak geride kalmak değildir. Çocuk 8 yaşında da parmağını kullanabilir; yasaklamayın.',
@@ -74,14 +74,14 @@ const STRATEGIES = [
     id: 'count_on',
     emoji: '➕',
     title: 'Büyükten Saymaya Başla',
-    sub: '3+8, "8\'den başlayıp 3 ekle" mantığı',
+    sub: '3+8, "8’den başlayıp 3 ekle" mantığı',
     target: 'fact_retrieval',
     age: '5-7 yaş',
-    why: 'Toplamada büyük sayıdan başlamak sayma adımını azaltır. 8+3 için 1\'den 11\'e saymak yerine 8 → 9, 10, 11 demek (3 adım).',
+    why: 'Toplamada büyük sayıdan başlamak sayma adımını azaltır. 8+3 için 1’den 11’e saymak yerine 8 → 9, 10, 11 demek (3 adım).',
     evidence: 'Carpenter & Moser (1984); Geary (2011).',
     steps: [
-      { eylem: '3+8 sorusunda "hangi sayı daha büyük?" diye sorun. Çocuk 8\'i seçsin.', ipucu: 'Karar vermeyi çocuğa bırakın.' },
-      { eylem: '"8\'den başlayalım. 8... 9, 10, 11. Demek ki 3+8=11" sürecini sesli yapın.', ipucu: 'Parmak veya boncukla destekleyin.' },
+      { eylem: '3+8 sorusunda "hangi sayı daha büyük?" diye sorun. Çocuk 8’i seçsin.', ipucu: 'Karar vermeyi çocuğa bırakın.' },
+      { eylem: '"8’den başlayalım. 8... 9, 10, 11. Demek ki 3+8=11" sürecini sesli yapın.', ipucu: 'Parmak veya boncukla destekleyin.' },
       { eylem: 'Tersini deneyin: 1+9. Çocuk büyüğünden başlasın: 9, 10. Cevap 10.', ipucu: '"Başlamak için en kolay yer neresi?" sorun.' },
     ],
     practice: { type: 'count_on', items: [[2,9],[3,8],[1,7],[4,6],[3,5]] },
@@ -98,7 +98,7 @@ const STRATEGIES = [
     evidence: 'Raghubar ve ark. (2010).',
     steps: [
       { eylem: '47+28 işlemini alt alta yazın: birler birlerin, onlar onların altına gelsin.', ipucu: 'Sütunları renklendirebilirsiniz.' },
-      { eylem: 'Önce birler: 7+8=15. "5 yaz, 1 elde." 1\'i onlar sütununun üstüne koyun.', ipucu: 'Eldeyi farklı renkle yazın.' },
+      { eylem: 'Önce birler: 7+8=15. "5 yaz, 1 elde." 1’i onlar sütununun üstüne koyun.', ipucu: 'Eldeyi farklı renkle yazın.' },
       { eylem: 'Sonra onlar: 4+2+1 (elde) = 7. Cevap: 75.', ipucu: 'Adımları seslendirin.' },
       { eylem: '3-4 örnek tekrarlayın. Kademeli olarak yazma yükünü azaltın (önce sütun, sonra zihinsel).', ipucu: 'Süre tutmayın.' },
     ],

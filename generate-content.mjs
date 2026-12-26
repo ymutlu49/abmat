@@ -18,6 +18,7 @@ import { ETK_DUZEY } from './js/data/etkinlik-duzey.js';
 import { AKSAM_SORULARI, AKSAM_DUZEY } from './js/data/aksam-sorulari.js';
 import { ACTIVITIES } from './js/data/activities.js';
 import { OYUN } from './js/data/oyunlar.js';
+import { mesajlar, HATIRLATMA, ATOLYE } from './ogretmen-icerik.mjs';
 import { SB_MODULLER, SB_BOLUM_META } from './js/skill-bridge/data.js';
 import { MATH_TALK_CONTEXTS, MATH_TALK_EXTENDED, ROUTINE_TRIGGERS } from './js/data/math-talk-extended.js';
 import { HOME_TRAJ } from './js/data/home-trajectory.js';
@@ -525,6 +526,75 @@ function mathTalk() {
   });
 }
 
+/* ── ÖĞRETMENLER ─────────────────────────────────────────────── */
+const mesajKutu = (metin) => `<div class="mesaj"><p>${escH(metin).replace(/\*([^*\n]+)\*/g, '<strong>$1</strong>').replace(/https:\/\/\S+/g, (u) => `<a href="${u.replace(SITE, '')}">${u.replace('https://', '')}</a>`).replace(/\n/g, '<br>')}</p>
+      <div class="flex wrap gap"><a class="btn btn-primary" href="https://wa.me/?text=${encodeURIComponent(metin)}" target="_blank" rel="noopener">WhatsApp’ta gönder</a><button class="btn btn-ghost" type="button" data-kopyala="${escA(metin)}" hidden>Metni kopyala</button></div></div>`;
+const ogretmenUst = (yer, h1, lead, nav = '') => `
+  <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)">
+    <div class="container container--narrow">
+      <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › ${yer ? '<a href="/ogretmenler">Öğretmenler</a> › ' + yer : 'Öğretmenler'}</nav>
+      <div class="section-head" style="margin:1rem 0 0"><h1>${h1}</h1><p class="lead">${lead}</p></div>${nav}
+    </div>
+  </section>`;
+function ogretmenHub() {
+  return page({
+    title: 'Öğretmenler İçin: Haftalık Aile Mesajları ve Aile Atölyesi | ABMATO',
+    desc: 'Sınıf ve okul öncesi öğretmenleri için hazır haftalık aile mesajları, kısa hatırlatmalar ve 40 dakikalık aile matematik atölyesi planı. Ücretsiz, giriş gerekmez.',
+    canonical: SITE + '/ogretmenler',
+    body: `${ogretmenUst('', 'Aileye haftada iki kısa mesaj', 'Sınıfta hangi konuyu işliyorsanız mesajı hazır: evde bir etkinlik, bir oyun, bir akşam öyküsü. Kopyalayın ya da sınıf grubunuza gönderin.')}
+  <section class="section"><div class="container container--narrow">
+    <h2>1. Haftanın mesajı</h2>
+    <p class="mt-2">Hafta başında gönderin. Sınıfınızı seçin, işlediğiniz konuyu bulun.</p>
+    <nav class="flex wrap gap mt-3" aria-label="Yaş ve sınıf">${PROG_SAYFA.map((x) => `<a class="btn btn-primary" href="/ogretmenler/${x.slug}">${x.ad}</a>`).join('')}</nav>
+    <h2 class="mt-4">2. Hafta ortası hatırlatması</h2>
+    <p class="mt-2">Kısa olsun, tek bir şey istesin. Her hafta birini gönderin.</p>
+    <div class="mesajlar mt-3">${HATIRLATMA.map(mesajKutu).join('')}</div>
+    <h2 class="mt-4">3. Aile atölyesi</h2>
+    <p class="mt-2">Dönem başında bir kez, 40 dakika. Planı, masa kartları ve davet metni hazır.</p>
+    <p class="mt-3"><a class="btn btn-primary" href="/ogretmenler/aile-atolyesi">Atölye planını aç</a></p>
+    <div class="note note--green mt-4"><span class="ni" aria-hidden="true">🔎</span><div><strong>Neden iki mesaj?</strong> 758 okul öncesi çocukla yapılan bir araştırmada, yalnız malzeme verilen ailelerin çocuklarında fark görülmedi. Malzemeye hatırlatma eklenince altı ay sonunda çocukların matematik puanı daha yüksekti; sonuç istatistiksel olarak sınırdaydı (<a href="https://bfi.uchicago.edu/working-paper/boosting-parent-child-math-engagement-and-preschool-childrens-math-skills-evidence-from-an-rct-with-low-income-families/" rel="noopener">MPACT çalışması</a>). ABMATO’nun mesajları henüz bir araştırmayla sınanmadı.</div></div>
+    <p class="muted mt-3" style="font-size:.92rem">Mesajı siz gönderirsiniz; ABMATO kimsenin telefon numarasını istemez ve görmez.</p>
+  </div></section>`,
+  });
+}
+function ogretmenSayfa(p) {
+  const nav = `<nav class="flex wrap gap mt-3" aria-label="Yaş ve sınıf">${PROG_SAYFA.map((x) => `<a class="btn ${x === p ? 'btn-primary' : 'btn-ghost'}" href="/ogretmenler/${x.slug}"${x === p ? ' aria-current="page"' : ''}>${x.ad}</a>`).join('')}</nav>`;
+  const bolum = (ad, ek, L, y) => `<div class="mt-4"><h2 style="font-size:1.35rem">${ad}${ek}</h2><div class="mt-2">${L.map((m) => `<details class="acc" id="${m.kod}${y ? '-' + y : ''}"><summary><span>${escH(m.ad)}</span></summary><div class="acc-body">${mesajKutu(m.metin)}<p class="muted" style="font-size:.88rem"><a href="${ciktiHref(m.kod, y)}">${m.kod}</a></p></div></details>`).join('')}</div></div>`;
+  let govde;
+  if (p.g) {
+    const M = new Map(mesajlar(unitsByGrade(p.g).flatMap((u) => u.outcomes)).map((m) => [m.kod, m]));
+    govde = unitsByGrade(p.g).map((u) => bolum(`${u.no}. ${u.ad}`, ` <span class="muted" style="font-size:.95rem;font-weight:600">· ${u.saat} ders saati</span>`, u.outcomes.map((o) => M.get(o.code)))).join('');
+  } else govde = OO_YASLAR.map((y) => bolum(yasAd(y), '', mesajlar(getOutcomesByAge(y), y), y)).join('');
+  return page({
+    title: `${p.ad} Matematik: Haftalık Aile Mesajları | ABMATO`,
+    desc: `${p.ad} matematik konuları için sınıf grubuna gönderilecek hazır aile mesajları: evde bir etkinlik, birlikte bir oyun, bir akşam öyküsü.`,
+    canonical: `${SITE}/ogretmenler/${p.slug}`,
+    body: `${ogretmenUst(p.ad, `${p.ad}: haftanın mesajı`, 'İşlediğiniz konuyu açın, mesajı sınıf grubunuza gönderin. Bir konu iki hafta sürüyorsa ikinci hafta yalnız hatırlatma gönderin.', nav)}
+  <section class="section" style="padding-block:1.2rem 2.4rem"><div class="container container--narrow">${govde}
+    <p class="muted mt-4" style="font-size:.9rem">Konuların etkinliklerle bağını ABMATO ekibi kurmuştur; MEB onayı değildir.</p></div></section>`,
+  });
+}
+function atolyeSayfa() {
+  const liste = (L) => `<ul class="prose mt-2">${L.map((x) => `<li>${escH(x)}</li>`).join('')}</ul>`;
+  return page({
+    title: 'Aile Matematik Atölyesi: 40 Dakikalık Plan | ABMATO',
+    desc: 'Okulda ailelerle yapılacak 40 dakikalık matematik atölyesi: akış, dört masa, davet metni ve yazdırılabilir masa kartları.',
+    canonical: SITE + '/ogretmenler/aile-atolyesi',
+    body: `${ogretmenUst('Aile atölyesi', '40 dakikalık aile atölyesi', escH(ATOLYE.amac), '<p class="mt-3"><a class="btn btn-primary btn-lg" href="/ogretmenler/aile-atolyesi.pdf" download><span aria-hidden="true">⬇</span> Planı ve kartları indir (PDF)</a></p>')}
+  <section class="section"><div class="container container--narrow">
+    <h2>Akış</h2>
+    <div class="steps mt-3">${ATOLYE.akis.map(([dk, ad, ne]) => `<div class="step"><div class="step__dk">${dk}<small>dk</small></div><div><h3>${ad}</h3><p>${escH(ne)}</p></div></div>`).join('')}</div>
+    <h2 class="mt-4">Hazırlık</h2>${liste(ATOLYE.hazirlik)}
+    <h2 class="mt-4">Masalar</h2>
+    <p class="mt-2">Sınıfınıza uyan dörtlüyü seçin.</p>
+    ${ATOLYE.masalar.map(([ad, L]) => `<h3 class="mt-3">${ad}</h3><div class="flex wrap gap mt-2">${L.map(etkLink).join('')}</div>`).join('')}
+    <h2 class="mt-4">Dikkat edin</h2>${liste(ATOLYE.dikkat)}
+    <h2 class="mt-4">Davet metni</h2><div class="mt-2">${mesajKutu(ATOLYE.davet)}</div>
+    <h2 class="mt-4">Bir hafta sonra</h2><p class="mt-2">${escH(ATOLYE.son)}</p>
+  </div></section>`,
+  });
+}
+
 /* ── AKŞAM SORULARI ──────────────────────────────────────────── */
 function aksamSorulari() {
   const ozet = 'style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:800;color:var(--green-d)"';
@@ -620,7 +690,7 @@ const ACADEMY = [
   { emoji: '🧱', title: 'Önce Nesne, Sonra Çizim, Sonra Sayı', sub: 'Yeni bir konuya nasıl başlanır?', dur: '12 dk', level: 2,
     text: `Somut → Yarı-Somut → Soyut (CRA) sırası, öğrenme güçlüğü olan öğrencilerde işlem becerileri için kanıta dayalı bir uygulama kabul edilir (Bouck ve ark., 2018). Üç aşamada öğretim:\n\n1) SOMUT: Yeni bir kavramı her zaman gerçek nesnelerle başlatın — fasulye, mercimek, lego, kapak, parmak. Örnek: "5+3" için 5 fasulye + 3 fasulye birleştirip sayalım.\n\n2) YARI-SOMUT: Aynı kavram resimlerle modellenir. "5+3" için kağıda 5 daire + 3 daire çizin, birleştirip sayın. Çocuk hem nesneyi görsel olarak hatırlar hem soyuta köprü kurar.\n\n3) SOYUT: Yalnızca sembollerle çalışın: "5 + 3 = 8". Çocuk bu noktaya rahat hissetmeden geçmesin.\n\nÖnemli: Soyuta geçerken bir önceki aşamayı yanında bulundurun — fasulye ve çizimle birlikte semboller. Böylece çocuk takıldığında nesneye ya da çizime dönebilir. Kaynak: Gelişimsel Diskalkuli — Ebeveyn Rehber Kitabı; Bruner, 1966.` },
   { emoji: '🧠', title: 'Adımları Aklında Tutamıyorsa', sub: 'Çalışma belleğine evde destek', dur: '10 dk', level: 2,
-    text: `Çalışma belleği, beynin "anlık not defteri"dir — bir bilgiyi (örn. 27) zihinde tutarken aynı anda başka bir şey yapma yeteneği (üzerine 8 ekleme). Araştırmalar diskalkulik çocuklarda bu belleğin akranlarından zayıf olduğunu gösteriyor (Geary ve ark., 2012). Bu yüzden çocuk basit gibi görünen işlemleri bile yapmakta zorlanır — sayıyı hatırlayamaz, ortada unutur.\n\nNe yapabilirsiniz?\n\n• İŞLEMİ GÖRSELLEŞTİRİN: "27 + 8" için 27'yi kağıda yazın, çocuk üzerine eklesin — bellek yükü dışarı çıkar.\n\n• PARÇALA: Tek bir uzun işlem yerine küçük parçalara bölün: "Önce 27 + 3 = 30, sonra +5 = 35".\n\n• PARMAKLA SAYMAYI DESTEKLEYİN: Diskalkulili çocuklar için parmak bir tercih değil, çalışma belleğinin yedeği. Engellemeyin.\n\n• TEKRARLAYIN: Aynı tür problemi 4-5 farklı bağlamda yapın (mutfak, market, oyun). Tekrar, öğrenileni pekiştirir.\n\n• ZAMAN BASKISI YAPMAYIN: Süre baskısı çalışma belleğini daha da daraltır. "Düşünmen için zamanın var" deyin.\n\nKaynak: Baddeley (2003), Geary ve ark. (2012); Gelişimsel Diskalkuli — Ebeveyn Rehber Kitabı.` },
+    text: `Çalışma belleği, beynin "anlık not defteri"dir — bir bilgiyi (örn. 27) zihinde tutarken aynı anda başka bir şey yapma yeteneği (üzerine 8 ekleme). Araştırmalar diskalkulik çocuklarda bu belleğin akranlarından zayıf olduğunu gösteriyor (Geary ve ark., 2012). Bu yüzden çocuk basit gibi görünen işlemleri bile yapmakta zorlanır — sayıyı hatırlayamaz, ortada unutur.\n\nNe yapabilirsiniz?\n\n• İŞLEMİ GÖRSELLEŞTİRİN: "27 + 8" için 27’yi kağıda yazın, çocuk üzerine eklesin — bellek yükü dışarı çıkar.\n\n• PARÇALA: Tek bir uzun işlem yerine küçük parçalara bölün: "Önce 27 + 3 = 30, sonra +5 = 35".\n\n• PARMAKLA SAYMAYI DESTEKLEYİN: Diskalkulili çocuklar için parmak bir tercih değil, çalışma belleğinin yedeği. Engellemeyin.\n\n• TEKRARLAYIN: Aynı tür problemi 4-5 farklı bağlamda yapın (mutfak, market, oyun). Tekrar, öğrenileni pekiştirir.\n\n• ZAMAN BASKISI YAPMAYIN: Süre baskısı çalışma belleğini daha da daraltır. "Düşünmen için zamanın var" deyin.\n\nKaynak: Baddeley (2003), Geary ve ark. (2012); Gelişimsel Diskalkuli — Ebeveyn Rehber Kitabı.` },
 ];
 
 const STORIES = [
@@ -646,7 +716,7 @@ const STORIES = [
     story: 'Evde Kürtçe konuşuyoruz, okulda Türkçe matematik öğreniyorlar. Sayıları her iki dilde birlikte saydık. Mutfakta ölçerken iki dilli konuştuk. Matematik dili ne olursa olsun aynı — bu bizi çok rahatlattı.',
     lesson: 'Evde hangi dili konuşuyorsanız matematiği o dilde konuşabilirsiniz.', tag: 'Çok Dilli Aile' },
   { emoji: '👨‍👩‍👦‍👦', family: 'Van — 4 çocuk', age: 'Okul öncesi ve 2. Sınıf', label: 'Kış Matematiği',
-    story: "Van'ın kışı uzun, çok dışarı çıkamıyoruz. Pencereden kar tanelerini saydık, sobanın odunlarını grupladık, yemek tariflerini ölçeklendirdik. Ev zaten bir matematik laboratuvarıymış.",
+    story: "Van’ın kışı uzun, çok dışarı çıkamıyoruz. Pencereden kar tanelerini saydık, sobanın odunlarını grupladık, yemek tariflerini ölçeklendirdik. Ev zaten bir matematik laboratuvarıymış.",
     lesson: 'Her koşulda, her evde matematik var — görmek yeterli.', tag: 'Ev Ortamı' },
 ];
 
@@ -888,6 +958,13 @@ export async function generateContent(DIST) {
     await write(`maarif-modeli/${p.slug}.html`, maarifSayfa(p));
     routes.push(`/maarif-modeli/${p.slug}`);
   }
+
+  await mkdir(join(DIST, 'ogretmenler'), { recursive: true });
+  await write('ogretmenler.html', ogretmenHub());
+  routes.push('/ogretmenler');
+  for (const p of PROG_SAYFA) { await write(`ogretmenler/${p.slug}.html`, ogretmenSayfa(p)); routes.push(`/ogretmenler/${p.slug}`); }
+  await write('ogretmenler/aile-atolyesi.html', atolyeSayfa());
+  routes.push('/ogretmenler/aile-atolyesi');
 
   await mkdir(join(DIST, 'etkinlikler'), { recursive: true });
   for (let i = 0; i < ACTIVITIES.length; i++) {

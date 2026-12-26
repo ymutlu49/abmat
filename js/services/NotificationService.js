@@ -8,7 +8,7 @@ class NotificationService {
   addNotif(notif){
     const all = this.getAll();
     const n = { id:crypto.randomUUID(), ...notif, date:new Date().toISOString(), read:false };
-    this._s.set('notifications', [n, ...all]);
+    this._s.set('notifications', [n, ...all].slice(0, 20)); // eskiler birikmesin
     return n;
   }
 
@@ -26,8 +26,8 @@ class NotificationService {
 
   _defaults(){
     return [
-      { id:'n1', emoji:'📚', title:'Bu haftanın önerisi', text:'Bu hafta "Mutfakta Sayıyoruz" etkinliğini denediniz mi?', date:new Date(Date.now()-3600000).toISOString(), read:false },
-      { id:'n2', emoji:'🎉', title:'Hoş geldiniz', text:'Ana sayfadaki etkinlikle başlayabilirsiniz. Beş on dakika yeter.', date:new Date(Date.now()-86400000).toISOString(), read:false },
+      { id:'n1', emoji:'📚', title:'Akşam sorusu', text:'Yatmadan önce kısa bir öykü ve tek bir soru. Üç dakika sürer.', hedef:'aksam', date:new Date(Date.now()-3600000).toISOString(), read:false },
+      { id:'n2', emoji:'🎉', title:'Hoş geldiniz', text:'Ana sayfadaki etkinlikle başlayabilirsiniz. Beş on dakika yeter.', hedef:'dashboard', date:new Date(Date.now()-86400000).toISOString(), read:false },
     ];
   }
 }

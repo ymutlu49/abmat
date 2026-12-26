@@ -57,6 +57,7 @@ const CORE_ASSETS = [
   './js/services/RecommendationEngine.js',
   './js/services/BadgeEngine.js',
   './js/services/TeacherMessageService.js',
+  './js/services/TakvimService.js',
   './js/services/PlannerService.js',
   './js/services/NotificationService.js',
   './js/services/StreakService.js',
