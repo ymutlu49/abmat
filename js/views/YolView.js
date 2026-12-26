@@ -11,6 +11,7 @@ import { YolService, ALAN, anahtar } from '../services/YolService.js';
 import { OYUN } from '../data/oyunlar.js';
 import { oyunKomsu } from '../data/oyun-yollari.js';
 import { DerinView } from './DerinView.js';
+import { BasamakView } from './BasamakView.js';
 import { OO_YASLAR, unitsByGrade, activitiesForOutcome, veliDili } from '../core/tymm.js';
 
 const yasAd = (y) => y.replace('-', '–') + ' ay';
@@ -77,7 +78,7 @@ export class YolView extends BaseView {
       <p class="yol-ne">${app._esc(veliDili(kod, yas))}</p>
       <p class="yol-hal"><i class="yol-im ${h}" aria-hidden="true">${HAL[h][0]}</i><span><b>${HAL[h][1]}.</b> ${d ? `${d.n} kez oynadınız${g > 0 ? `, en son ${g} gün önce` : ', en son bugün'}.${son ? ` Son oyunda ${son[1]} sorudan ${son[0]} tanesi ilk denemede oldu.` : ''}${d.n === 1 ? ' Tek oyun pek bir şey söylemez; başka bir gün yeniden bakın.' : ''}` : ''}</span></p>
       ${etk.length ? `<h3 class="prog-baslik">Evde, ekransız</h3>${etk.map(({ a }) => `<button class="prog-etk" onclick="App._openActivity('${a.id}')"><span aria-hidden="true">${a.emoji}</span><span>${app._esc(a.title)}</span><span>${done.has(a.id) ? '✓' : a.dur + ' dk'}</span></button>`).join('')}` : ''}
-      ${h === 'rahat' && !yas ? DerinView.dugme(kod) : ''}
+      ${h === 'rahat' && !yas ? DerinView.dugme(kod) : BasamakView.bag(app, kod)}
       ${once || sonra ? `<h3 class="prog-baslik">Aynı konunun devamı</h3><div class="oy-yollar"><div>${kom(once, 'Biraz daha kolayı')}${kom(sonra, 'Bir adım ilerisi')}</div></div>` : ''}</div>`,
     `<div class="modal-footer-row"><button class="btn btn-ghost" onclick="App._closeModal()">Kapat</button><button class="btn btn-primary" onclick="App._closeModal();App._okulOyunu(${arg(kod, yas)})">Oyunu oyna</button></div>`);
   }

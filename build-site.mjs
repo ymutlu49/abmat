@@ -175,9 +175,6 @@ async function main() {
   }
   log(`uygulama → dist/app/ kopyalandı (${copied} öğe)`);
 
-  // Yalnız site üretiminde kullanılan veri uygulamaya gitmez
-  for (const f of ['activity-trajectory.js', 'home-trajectory.js']) await rm(join(appOut, 'js/data', f));
-
   // 3a) js modülleri paketlenir. import() ile çağrılan ekranlar ayrı parça olur, gerekince iner.
   //     Yeni bir modül service-worker.js listesine yazılmadıysa derleme durur (liste kaynaktan çalışırken de kullanılır).
   const jsKok = join(appOut, 'js'), swKaynak = await readFile(join(appOut, 'service-worker.js'), 'utf8');

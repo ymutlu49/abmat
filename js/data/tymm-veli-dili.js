@@ -90,7 +90,7 @@ export const VELI_DILI = Object.freeze({
   'MAT.3.3.2':'Şekilleri kenar sayısına göre gruplar ve adlandırır.',
   'MAT.3.3.3':'Cetvel gibi araçlarla şekil ve cisim çizer.',
   'MAT.3.3.4':'Bir şeklin çevresini tahmin eder ve ölçer.',
-  'MAT.3.3.5':'Sıvı miktarını litre ve mililitreyle tahmin edip ölçer.',
+  'MAT.3.3.5':'Sıvı miktarını litre ve yarım litreyle tahmin edip ölçer.',
   'MAT.3.3.6':'Kare gibi şekillerin birden çok simetri doğrusunu bulur.',
   'MAT.3.3.7':'Yarısı verilen simetrik şekli tamamlar.',
   'MAT.3.3.8':'Yönergeyi (kodu) izleyerek simetrik şekli tamamlar.',

@@ -1158,7 +1158,7 @@ function evdeDestekTrajectory(key) {
   <section class="section section--raised"><div class="container cta-band"><div class="card">
     <h2>Nereden başlayacağınızı bilmiyor musunuz?</h2>
     <p class="mt-2">Rahat yaptığı bir basamaktan başlayın, sırayla ilerleyin. Takıldığı yer şimdilik çalışacağınız yerdir.</p>
-    <div class="hero-cta jcc mt-3"><a class="btn btn-ondark btn-lg" href="/app/">Uygulamayı Aç →</a><a class="btn btn-outline-dark btn-lg" href="/evde-destek">Bütün konular</a></div>
+    <div class="hero-cta jcc mt-3"><a class="btn btn-ondark btn-lg" href="/app/#basamak=${key}">Uygulamada işaretleyin →</a><a class="btn btn-outline-dark btn-lg" href="/evde-destek">Bütün konular</a></div>
   </div></div></section>`;
   return page({
     title: `${t.name} — Evde Destek Etkinlikleri | ABMATO`,

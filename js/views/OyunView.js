@@ -20,6 +20,7 @@ import { ProblemView } from './ProblemView.js';
 import { RehberView } from './RehberView.js';
 import { oyunKomsu } from '../data/oyun-yollari.js';
 import { DerinView } from './DerinView.js';
+import { BasamakView } from './BasamakView.js';
 import {
   OO_YASLAR, unitsByGrade, getOutcomesByAge, activitiesForOutcome, bilesenListesi, etkinlikHarfleri, veliDili,
 } from '../core/tymm.js';
@@ -400,7 +401,7 @@ export class OyunView extends BaseView {
         ${soru.length ? `<p>${soru.length} sorunun ${ilk === soru.length ? 'hepsi' : ilk ? `${ilk} tanesi` : 'hiçbiri'} ilk denemede ${ilk ? 'oldu' : 'olmadı; yeniden denediniz'}.${birlikte ? ` ${birlikte} soruya birlikte baktınız.` : ''}</p>` : ''}
         ${B.length ? `<details class="oy-bil-ac"><summary>Programdaki maddeler ▾</summary><ul class="oy-bil">${B.map((b) => `<li><span>${b.harf}) ${app._esc(b.metin)}</span><small>${durum(b.harf)}</small></li>`).join('')}</ul></details>` : ''}
         <p class="prog-not">Tek bir oyun çocuğun ne bildiğini göstermez. Maddeler Maarif Modeli programından (${o.kod}), eşleme ABMATO’dandır.</p></div>
-      ${etk.length ? `<h3 class="prog-baslik">Ekransız devam edin</h3>${etk.map(({ a }) => `<button class="prog-etk" onclick="App._openActivity('${a.id}')"><span aria-hidden="true">${a.emoji}</span><span>${app._esc(a.title)}</span><span>${done.has(a.id) ? '✓' : a.dur + ' dk'}</span></button>`).join('')}` : ''}`}
+      ${etk.length ? `<h3 class="prog-baslik">Ekransız devam edin</h3>${etk.map(({ a }) => `<button class="prog-etk" onclick="App._openActivity('${a.id}')"><span aria-hidden="true">${a.emoji}</span><span>${app._esc(a.title)}</span><span>${done.has(a.id) ? '✓' : a.dur + ' dk'}</span></button>`).join('')}` : ''}${soru.length && ilk < soru.length / 2 ? BasamakView.bag(app, o.kod) : ''}`}
     </div>`);
     el.querySelector('#oy-soru')?.focus({ preventScroll:true });
   }

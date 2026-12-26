@@ -66,6 +66,7 @@ import { YolService } from './services/YolService.js';
 import { YolView } from './views/YolView.js';
 import { YazView } from './views/YazView.js';
 import { BirinciView } from './views/BirinciView.js';
+import { BasamakView } from './views/BasamakView.js';
 import { birinciMi } from './data/birinci.js';
 import { AnView } from './views/AnView.js';
 import { ANLAR } from './data/anlar.js';
@@ -400,6 +401,11 @@ class MatEvdeApp {
     if(this._bekci) return; this._bekci = true;
     window.addEventListener('popstate', () => {
       if(history.state?.abmato) return; // ileri tuşu
+      if(location.hash.length > 1){ // uygulama açıkken takvim, karekod ya da site bağlantısına dokunuldu
+        this._siteden = null; this._closeModal(); this._adresAc();
+        if(location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+        return;
+      }
       const kok = this._activeView === 'splash' || this._activeView === 'dashboard' && !this._kidsMode?.isOn();
       if(this._sitedenMi()) return history.back();
       if(document.querySelector('.modal-overlay')){ this._closeModal(); if(!kok) this._bekciKoy(); return; }
@@ -474,7 +480,7 @@ class MatEvdeApp {
       // PWA install banner — sadece splash/dashboard'da görünmesi gerekir
       this._maybeShowInstallBanner?.();
       // Sayfa başlığını güncelle
-      const titles = {'dashboard': 'ABMATO — Bugün', 'activities': 'ABMATO — Etkinlikler', 'learn': 'ABMATO — Akademi', 'progress': 'ABMATO — Gelişim', 'planner': 'ABMATO — Planlayıcı', 'teacher': 'ABMATO — Öğretmen Köprüsü', 'skill': 'ABMATO — Beceri Köprüsü', 'books': 'ABMATO — Kitap & Sayı Sohbeti', 'mathtalk': 'ABMATO — Sayı Sohbeti', 'dyscalculia': 'ABMATO — Diskalkuli Bilgi', 'tymm': 'ABMATO — Okulda Ne Öğreniliyor?', 'games': 'ABMATO — Oyna', 'oyun': 'ABMATO — Okul Oyunları', 'spatial': 'ABMATO — Uzamsal Düşünme', 'breathing': 'ABMATO — Nefes Egzersizi', 'profile': 'ABMATO — Profil', 'sms': 'ABMATO — Haftalık Görev', 'stories': 'ABMATO — Başarı Hikâyeleri', 'notifications': 'ABMATO — Bildirimler', 'magnitude': 'ABMATO — Hangisi Büyük?', 'struct-sub': 'ABMATO — Yapılı Sayma', 'corsi': 'ABMATO — Hafıza Blokları', 'fact': 'ABMATO — Aralıklı Tekrar', 'yol': 'ABMATO — Öğrenme Haritası', 'strategies': 'ABMATO — Stratejiler', 'subtype': 'ABMATO — Alt-Tip Profili', 'embodied': 'ABMATO — Yer Sayı Doğrusu', 'mtext': 'ABMATO — Sayı Sohbeti', 'aksam': 'ABMATO — Akşam Sorusu', 'rehber': 'ABMATO — Takıldığınızda', 'birinci': 'ABMATO — 1. Sınıfa Başlarken', 'derin': 'ABMATO — Derine İnme', 'an': 'ABMATO — Günün Anı', 'yaz': 'ABMATO — Tatil Planı', 'masa': 'ABMATO — Matematik Masası', 'sayiyolu': 'ABMATO — Sayı Yolu', 'problem': 'ABMATO — Hikâye Problemleri', 'sayidogrusu': 'ABMATO — Sayı Doğrusu', 'errreport': 'ABMATO — Hata Deseni', 'a11y': 'ABMATO — Erişilebilirlik', 'kids': 'ABMATO — Çocuk Modu', 'admin': 'ABMATO — Yönetici Paneli', 'about': 'ABMATO — Hakkında'};
+      const titles = {'basamak': 'ABMATO — Hangi Basamakta?', 'dashboard': 'ABMATO — Bugün', 'activities': 'ABMATO — Etkinlikler', 'learn': 'ABMATO — Akademi', 'progress': 'ABMATO — Gelişim', 'planner': 'ABMATO — Planlayıcı', 'teacher': 'ABMATO — Öğretmen Köprüsü', 'skill': 'ABMATO — Beceri Köprüsü', 'books': 'ABMATO — Kitap & Sayı Sohbeti', 'mathtalk': 'ABMATO — Sayı Sohbeti', 'dyscalculia': 'ABMATO — Diskalkuli Bilgi', 'tymm': 'ABMATO — Okulda Ne Öğreniliyor?', 'games': 'ABMATO — Oyna', 'oyun': 'ABMATO — Okul Oyunları', 'spatial': 'ABMATO — Uzamsal Düşünme', 'breathing': 'ABMATO — Nefes Egzersizi', 'profile': 'ABMATO — Profil', 'sms': 'ABMATO — Haftalık Görev', 'stories': 'ABMATO — Başarı Hikâyeleri', 'notifications': 'ABMATO — Bildirimler', 'magnitude': 'ABMATO — Hangisi Büyük?', 'struct-sub': 'ABMATO — Yapılı Sayma', 'corsi': 'ABMATO — Hafıza Blokları', 'fact': 'ABMATO — Aralıklı Tekrar', 'yol': 'ABMATO — Öğrenme Haritası', 'strategies': 'ABMATO — Stratejiler', 'subtype': 'ABMATO — Alt-Tip Profili', 'embodied': 'ABMATO — Yer Sayı Doğrusu', 'mtext': 'ABMATO — Sayı Sohbeti', 'aksam': 'ABMATO — Akşam Sorusu', 'rehber': 'ABMATO — Takıldığınızda', 'birinci': 'ABMATO — 1. Sınıfa Başlarken', 'derin': 'ABMATO — Derine İnme', 'an': 'ABMATO — Günün Anı', 'yaz': 'ABMATO — Tatil Planı', 'masa': 'ABMATO — Matematik Masası', 'sayiyolu': 'ABMATO — Sayı Yolu', 'problem': 'ABMATO — Hikâye Problemleri', 'sayidogrusu': 'ABMATO — Sayı Doğrusu', 'errreport': 'ABMATO — Hata Deseni', 'a11y': 'ABMATO — Erişilebilirlik', 'kids': 'ABMATO — Çocuk Modu', 'admin': 'ABMATO — Yönetici Paneli', 'about': 'ABMATO — Hakkında'};
       if(titles[name]) document.title = titles[name];
     }
     const renders = {
@@ -509,6 +515,7 @@ class MatEvdeApp {
       rehber:()=>RehberView.render(this),
       yaz:()=>YazView.render(this),
       birinci:()=>BirinciView.render(this),
+      basamak:()=>BasamakView.render(this),
       derin:()=>DerinView.render(this),
       an:()=>AnView.render(this),
       masa:()=>MasaView.render(this),
@@ -839,6 +846,8 @@ class MatEvdeApp {
     if(dr){ history.replaceState(history.state, '', location.pathname + location.search); this._derinAc(dr[1]); return; }
     const an = /^#an=([a-z]+)$/.exec(location.hash); // takvim hatırlatması ve site bağlantısı
     if(an && ANLAR[an[1]]){ history.replaceState(history.state, '', location.pathname + location.search); this._anAc(an[1]); return; }
+    const bs = /^#basamak(?:=([a-z0-9]+))?$/.exec(location.hash);
+    if(bs){ history.replaceState(history.state, '', location.pathname + location.search); this._basamakAc(bs[1]); return; }
     if(location.hash === '#birinci-sinif'){ history.replaceState(history.state, '', location.pathname + location.search); this.show('birinci'); return; }
     const r = /^#rehber(?:=([a-z]+))?$/.exec(location.hash);
     if(r){ history.replaceState(history.state, '', location.pathname + location.search); this._rehberAc(r[1] || null); return; }
@@ -875,6 +884,10 @@ class MatEvdeApp {
   _derinSinif(g){ DerinView.sinif(this, g); }
   _derinKonustuk(k){ DerinView.konustuk(this, k); }
   _birinciSec(id, d){ BirinciView.sec(this, id, d); }
+  _basamakAc(k = null){ this._closeModal(); BasamakView.ac(this, k); this.show('basamak'); document.getElementById('basamak-body')?.scrollTo?.(0, 0); }
+  _basamakSec(n){ return BasamakView.sec(this, n); }
+  _basamakAdim(d){ return BasamakView.adim(this, d); }
+  _basamakDegistir(){ this._basamakDegis = true; BasamakView.render(this).then(() => document.querySelector('.bsm-s[aria-pressed="true"]')?.focus()); }
   _yazIsaret(is){ YazView.isaret(this, is); }
   _yazGit(is){ YazView.git(this, is); }
   _bugunKarisik(){ const x = BugunView.plan(this)?.o; if(!x?.konular) return this.show('yol'); this._a11y?.stop?.(); this._oyunListeden = false; OyunView.acKarisik(this, x.konular); this.show('oyun'); }
@@ -2129,6 +2142,8 @@ class MatEvdeApp {
         <div class="etk-liste">${oyn.slice(0,5).map(([k,d])=>{ const [kod,yas] = k.split('@'), g = YolService.gun(d.son), a = `'${kod}'${yas ? `,'${yas}'` : ''}`;
           return `<button class="satir" onclick="App._yolKonu(${a})"><span aria-hidden="true">${OYUN[kod].ikon}</span><span><strong>${OYUN[kod].ad}</strong><small>${d.n > 1 ? d.n + ' kez · ' : ''}${g <= 0 ? 'bugün' : g === 1 ? 'dün' : g + ' gün önce'}</small></span></button>`; }).join('')}</div>` : ''}
 
+      ${BasamakView.gelisim(this)}
+
       ${yeni.length ? `<div class="baslik-satir"><h2>${done.length ? 'Henüz denemediğiniz konular' : 'Konulara göz atın'}</h2></div>
         <div class="secenek sar">${yeni.map(k=>`<button class="sec-dugme" onclick="App._katAc('${k}')">${this._CatEmoji[k]} ${this._CatLabels[k]}</button>`).join('')}</div>` : ''}
 
@@ -2689,6 +2704,7 @@ class MatEvdeApp {
     if(eklenen.length) G.push(['Diğer', eklenen]);
     document.getElementById('learn-body').innerHTML=`
       <p style="font-size:var(--t-md);color:var(--text2);line-height:1.6">Bir dakikalık okumalar ve rehberler. İstediğinizden başlayın.</p>
+      <div class="etk-liste" style="margin-top:.9rem">${BasamakView.kart()}</div>
       <div class="baslik-satir"><h2>Takıldığınızda</h2></div>${RehberView.liste()}
       <div class="baslik-satir"><h2>Okula geçiş</h2></div>${BirinciView.satir()}
       <div class="baslik-satir"><h2>Çabuk kavradıysa</h2></div>${DerinView.satir()}
@@ -3025,7 +3041,7 @@ ${this._canEdit()?`
     // Sub-view'lar için aktif nav item tespiti
     const navMap = {
       'tymm':'learn','stories':'learn',
-      'books':'learn','mtext':'learn','aksam':'dashboard','rehber':'learn','yaz':'activities','birinci':'learn','derin':'learn','an':'dashboard','dyscalculia':'learn',
+      'books':'learn','mtext':'learn','aksam':'dashboard','rehber':'learn','yaz':'activities','birinci':'learn','basamak':'learn','derin':'learn','an':'dashboard','dyscalculia':'learn',
       'spatial':'learn','breathing':'learn','skill':'learn','oyun':'games','masa':'games','sayiyolu':'games','problem':'games','sayidogrusu':'games',
       'strategies':'games','embodied':'games','magnitude':'games','struct-sub':'games','corsi':'games','fact':'games',
       'errreport':'games','subtype':'games',

@@ -554,3 +554,14 @@ body.a11y-dark .tts-btn[aria-pressed="true"]{color:#06201d}
 .kg-adim{margin:0 0 .8rem;padding-left:1.5rem;display:grid;gap:.55rem;line-height:1.55}
 .kg-adim li::marker{font-weight:800;color:var(--teal-d)}
 .oy-kagit{margin-top:.6rem}
+
+/* Hangi basamakta? */
+.bsm{display:grid;gap:.45rem}
+.bsm-s{display:flex;align-items:center;gap:.8rem;width:100%;min-height:52px;padding:.65rem .8rem;text-align:left;font-family:inherit;font-size:var(--t-md);line-height:1.45;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);cursor:pointer}
+.bsm-s b,.bsm-hedef b{flex:0 0 2.1rem;height:2.1rem;display:grid;place-items:center;border-radius:50%;background:var(--raised);color:var(--teal-d);font-weight:800}
+.bsm-s[aria-pressed="true"]{border:2px solid var(--teal-d);background:var(--raised)}
+.bsm-s[aria-pressed="true"] b,.bsm-hedef b{background:var(--dolgu);color:#fff}
+.bsm-simdi{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.7rem .9rem;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);font-size:var(--t-md);line-height:1.5}
+.bsm-hedef{display:flex;align-items:center;gap:.8rem;font-size:var(--t-lg);font-weight:700;line-height:1.4;margin:.2rem 0 .5rem}
+.bsm-soz{margin:0 0 .8rem;padding:.7rem .9rem;border-radius:var(--r-md);background:var(--raised);line-height:1.5}
+.bsm-is h4{margin:0;font-size:var(--t-md)}
