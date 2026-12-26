@@ -74,7 +74,7 @@ Sayılarla zorlanan çocuk için yardım vardır, ama **tanı konmaz**. Uzmana y
 | Akşam sorusu (48) | Öykü ve üç düzeyde soru | `js/data/aksam-sorulari.js` |
 | Takıldığınızda | Ödev, anlaşılmayan problem, okulun yolu, sık yanlışlar, çarpım tablosu, "sevmiyorum" | `js/data/rehber.js`, `js/views/RehberView.js`, `/takildiginizda` |
 | 1. sınıfa başlarken | Ne beklenmez, sekiz küçük oyun, programdan hesaplanan yıl sırası, ilk haftalar, öğretmene not. Oyunlar 1. sınıf programındaki “Temel Kabuller”den çıkarıldı. Aile “kolay / yardımla / henüz” der; puan yok, en çok iki oyun önerilir. Ana sayfada 60–72 aylıkta hep, öbür okul öncesinde nisan–eylül, 1. sınıfta ağustos–ekim arasında görünür. Tek yapraklık PDF | `js/data/birinci.js`, `js/views/BirinciView.js`, `scripts/birinci-denetimi.mjs`, `denemeler/birinci.cjs`, `/birinci-sinifa-baslarken` |
-| Derine inme (1. ve 2. sınıf, 88 soru) | Konuyu çabuk kavrayan çocuk için aynı konuda düşündüren sorular: her öğrenme çıktısına ayrı türden iki soru (başka yol, hepsini bul, hep öyle mi, ya değişirse, yanlışı bul, sen kur). Programdaki zenginleştirme ilkesine göre üst sınıfın konusuna geçmez; denetim sayı sınırını zorlar, sayılabilen 16 yanıtı yeniden hesaplar. Bir oyunun bütün soruları ilk denemede bilinince de çıkar (1–2. sınıf; çocuk ekranında çıkmaz). Aile “Konuştuk” der; puan yok, süre yok. Kesilebilir kart PDF’i | `js/data/derin.js`, `js/views/DerinView.js`, `scripts/derin-denetimi.mjs`, `denemeler/derin.cjs`, `/derine-inme` |
+| Derine inme (1–4. sınıf, 222 soru) | Konuyu çabuk kavrayan çocuk için aynı konuda düşündüren sorular: her öğrenme çıktısına ayrı türden iki soru (başka yol, hepsini bul, hep öyle mi, ya değişirse, yanlışı bul, sen kur). Programdaki zenginleştirme ilkesine göre üst sınıfın konusuna geçmez; denetim sayı sınırını zorlar, sayılabilen yanıtları (52) yeniden hesaplar. Bir oyunun bütün soruları ilk denemede bilinince de çıkar (çocuk ekranında çıkmaz). Aile “Konuştuk” der; puan yok, süre yok. Kesilebilir kart PDF’i | `js/data/derin.js`, `js/views/DerinView.js`, `scripts/derin-denetimi.mjs`, `denemeler/derin.cjs`, `/derine-inme` |
 | Stratejiler (11) | Zihinden işlem yolları | `js/views/StrategyView.js` |
 | Malzemeler (17) | Yazdır, kes, oyna | `js/data/malzeme.js`, `malzeme-cizim.mjs` |
 | Öğretmenler | Haftalık ileti, 40 dakikalık atölye | `ogretmen-icerik.mjs` |
@@ -145,7 +145,7 @@ Güç: ●●● birden çok deneme ya da meta-analiz · ●● tek iyi deneme y
 **A. Uzman okuması (yayım için değil, güven için en önemli iş)**
 - [ ] `rehber.js`: işlem adımları güncel ders kitabıyla karşılaştırılsın; "siz böyle öğrenmiş olabilirsiniz" ve "demeyin" satırları sınıf öğretmenince okunsun. 2. sınıf kitabında ilk çarpanın grup sayısı mı olduğu denetlensin.
 - [ ] Yeni altı strateji, soruya özgü ipuçları, kolay/zor hâlleri, güvenlik notları, akşam soruları.
-- [ ] `derin.js`: 88 soru, ipucu ve “Ne duymalısınız?” satırları sınıf öğretmenince okunsun; çocuklara denensin.
+- [ ] `derin.js`: 222 soru, ipucu ve “Ne duymalısınız?” satırları sınıf öğretmenince okunsun; çocuklara denensin.
 - [ ] Oyunların süreç bileşeni eşlemesi: iki kodlayıcı, uyum oranı.
 
 **B. Ailenin geri dönmesi**
@@ -164,8 +164,7 @@ Güç: ●●● birden çok deneme ya da meta-analiz · ●● tek iyi deneme y
 - [ ] Yarıyıl planının ana sayfa tarihleri her yıl MEB çalışma takvimiyle karşılaştırılsın (`yariyilMi`; 2027’de tatil 25 Ocak–5 Şubat).
 - [ ] Yaz ve yarıyıl planlarını sınıf öğretmeni okusun; ilk yazın sonunda kaç ailenin kaçıncı haftaya geldiği sorulsun.
 - [x] 1. sınıfa başlarken (sınıf ve okul öncesi öğretmeni okuması bekliyor).
-- [x] Çabuk bitiren çocuk (derine inme): 1. ve 2. sınıf (sınıf öğretmeni okuması bekliyor).
-- [ ] Derine inme soruları: 3. ve 4. sınıf.
+- [x] Çabuk bitiren çocuk (derine inme): 1–4. sınıf (sınıf öğretmeni okuması bekliyor).
 - [ ] 1. sınıf problem çözme ve okul öncesi ölçme etkinliği az. En az 15 malzemesiz, en çok 5 dakikalık etkinlik: yol, sıra, market.
 - [x] Süzgeçler: süre, malzemesiz, kardeşlerle. (“Okumadan” yapılmadı.)
 - [ ] Birbirine çok yakın etkinlikler ayrıştırılsın ya da birleştirilsin: g09/p04, o06/q05, o20/q03, m01/q07.

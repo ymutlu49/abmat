@@ -591,7 +591,7 @@ function ogretmenHub() {
     <p class="mt-2">1. sınıfa geçecek ya da yeni başlayan çocukların aileleri için tek yaprak: önünde sekiz küçük oyun, arkasında yılın sırası. Veli toplantısında dağıtabilirsiniz.</p>
     <p class="flex wrap gap mt-3"><a class="btn btn-primary" href="/birinci-sinifa-baslarken.pdf"><span aria-hidden="true">⬇</span> Yazdır (PDF)</a><a class="btn btn-ghost" href="/birinci-sinifa-baslarken">Sayfasını aç</a></p>
     <h2 class="mt-4">5. Çabuk bitiren öğrenci için soru kartları</h2>
-    <p class="mt-2">1. ve 2. sınıfın her öğrenme çıktısı için ikişer soru. Üst sınıfın konusuna geçmez; programdaki “zenginleştirme” ilkesine göre yazıldı. Kesip kutuya koyabilir ya da eve gönderebilirsiniz.</p>
+    <p class="mt-2">1–4. sınıfın her öğrenme çıktısı için ikişer soru. Üst sınıfın konusuna geçmez; programdaki “zenginleştirme” ilkesine göre yazıldı. Kesip kutuya koyabilir ya da eve gönderebilirsiniz.</p>
     <p class="flex wrap gap mt-3">${DRN.DERIN_SINIF.map(([g, ad]) => `<a class="btn btn-ghost" href="/derine-inme/${g}-sinif.pdf"><span aria-hidden="true">⬇</span> ${ad} kartları (PDF)</a>`).join('')}<a class="btn btn-ghost" href="/derine-inme">Sayfasını aç</a></p>
     <div class="note note--green mt-4"><span class="ni" aria-hidden="true">🔎</span><div><strong>Neden iki mesaj?</strong> 758 okul öncesi çocukla yapılan bir araştırmada, yalnız malzeme verilen ailelerin çocuklarında fark görülmedi. Malzemeye hatırlatma eklenince altı ay sonunda çocukların matematik puanı daha yüksekti; sonuç istatistiksel olarak sınırdaydı (<a href="https://bfi.uchicago.edu/working-paper/boosting-parent-child-math-engagement-and-preschool-childrens-math-skills-evidence-from-an-rct-with-low-income-families/" rel="noopener">MPACT çalışması</a>). ABMATO’nun mesajları henüz bir araştırmayla sınanmadı.</div></div>
     <div class="note note--amber mt-3"><span class="ni" aria-hidden="true">✋</span><div><strong>Göndermeden önce</strong> MEB’in ve okulunuzun veli iletişimi kurallarına bakın; mesajı resmî kanaldan paylaşın. Bunlar ödev değildir: yapan yapmayan listesi tutmayın, çocuk adı ya da fotoğrafı istemeyin.</div></div>
@@ -720,7 +720,7 @@ function derinSayfa() {
   const ornek = { yol:'MAT.2.2.2:0', kac:'MAT.1.1.2:0', hep:'MAT.2.2.5:1', ya:'MAT.1.3.4:1', hata:'MAT.2.1.8:1', kur:'MAT.1.1.6:0' };
   return page({
     title: 'Çabuk Kavrayan Çocuğa Matematik Soruları: Derine İnme | ABMATO',
-    desc: `Çocuğunuz konuyu çabuk mu kavradı? Üst sınıfa geçmeden aynı konuda düşündüren ${DRN.derinHepsi().length} soru: 1. ve 2. sınıf, ipucu ve “ne duymalı” açıklamasıyla, yazdırılabilir.`,
+    desc: `Çocuğunuz konuyu çabuk mu kavradı? Üst sınıfa geçmeden aynı konuda düşündüren ${DRN.derinHepsi().length} soru: 1–4. sınıf, ipucu ve “ne duymalı” açıklamasıyla, yazdırılabilir.`,
     canonical: SITE + '/derine-inme',
     body: `
   <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)"><div class="container container--narrow">

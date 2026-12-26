@@ -31,13 +31,14 @@ const kayit = (y, ek = {}) => ({ id:'p', name:'Deneme', onboardingComplete:true,
     t(ad('kayıtsız depoya yazmaz'), await p.evaluate(() => !JSON.stringify(localStorage).includes('derin')));
     await p.click('#derin-kart [data-konustuk]'); t(ad('geri alınır'), await p.locator('[data-konustuk][aria-pressed="true"]').count() === 0 && (await p.textContent(`[data-iz="${k1.split(':')[0]}"]`)) === '');
     await p.click('#derin-body [data-g="2"]'); t(ad('2. sınıf: 25 konu 50 soru'), (await kart()).startsWith('MAT.2.') && await p.locator('#derin-body details.rhb').count() === 25 && await p.locator('#derin-body details.rhb .rhb-drn').count() === 50);
-    t(ad('yazdırma 2. sınıfa döndü'), await p.locator('#derin-body a[href="/derine-inme/2-sinif.pdf"]').count() === 1);
+    for(const [g, n] of [['3', 33], ['4', 34]]){ await p.click(`#derin-body [data-g="${g}"]`); t(ad(`${g}. sınıf: ${n} konu ${n * 2} soru`), (await kart()).startsWith(`MAT.${g}.`) && await p.locator('#derin-body details.rhb').count() === n && await p.locator('#derin-body details.rhb .rhb-drn').count() === n * 2 && await p.locator('#derin-body .og-kesir').count() > 5); t(ad(`${g}. sınıf taşma`), !(await tasma(p)).length); }
+    await p.click('#derin-body [data-g="2"]'); t(ad('yazdırma 2. sınıfa döndü'), await p.locator('#derin-body a[href="/derine-inme/2-sinif.pdf"]').count() === 1);
     t(ad('taşma'), !(await tasma(p)).length); const kk = await kucuk(p, '#derin-body button, #derin-body summary, #derin-body .oy-iki a'); t(ad('dokunma boyu ' + kk), !kk.length);
     await p.click('#view-derin button[aria-label="Geri"]'); t(ad('kayıtsız geri'), await gor() === 'splash');
     // Konu adresi
     await p.goto(HOST + '/app/?k#derine-inme=MAT.2.1.8'); await p.waitForSelector('#derin-kart [data-derin]'); await koy();
     t(ad('konu adresi'), await kart() === 'MAT.2.1.8:0' && await p.evaluate(() => document.querySelector('#derin-body details.rhb[open]')?.dataset.derinKonu) === 'MAT.2.1.8');
-    for(const [h, g] of [['1', '1'], ['2', '2'], ['MAT.3.1.1', '1'], ['yok', '1']]){ await p.goto(HOST + `/app/?${h}#derine-inme=${h}`); await p.waitForSelector('#derin-kart [data-derin]'); t(ad('adres ' + h), (await kart())[4] === g); }
+    for(const [h, g] of [['1', '1'], ['2', '2'], ['4', '4'], ['5', '1'], ['MAT.3.1.1', '3'], ['yok', '1']]){ await p.goto(HOST + `/app/?${h}#derine-inme=${h}`); await p.waitForSelector('#derin-kart [data-derin]'); t(ad('adres ' + h), (await kart())[4] === g); }
 
     // Kayıtsız aile oyunu bitirince
     await bitir('MAT.1.2.2', true); t(ad('oyun sonu: soru çıktı'), await p.getAttribute('.oy-derin [data-derin]', 'data-derin') === 'MAT.1.2.2:0' && /İsterse bir adım ilerisini/.test(await p.innerText('.oy-yollar')));
@@ -46,8 +47,9 @@ const kayit = (y, ek = {}) => ({ id:'p', name:'Deneme', onboardingComplete:true,
     t(ad('konunun ikinci sorusu'), await gor() === 'derin' && await kart() === 'MAT.1.2.2:1');
     await p.goBack(); await p.waitForTimeout(250); t(ad('geri tuşu oyun sonuna'), await gor() === 'oyun' && await p.locator('.oy-son .oy-derin').count() === 1);
     await bitir('MAT.1.2.2', false); t(ad('yanlış varsa çıkmaz'), await p.locator('.oy-derin').count() === 0 && await p.locator('.oy-son').count() === 1);
-    await bitir('MAT.3.1.1', true); t(ad('3. sınıfta çıkmaz'), await p.locator('.oy-derin').count() === 0 && /Hepsi ilk denemede oldu\. Bir adım/.test(await p.innerText('.oy-yollar')));
-    await bitir('MAT.2.1.9', true); t(ad('2. sınıfta çıkar'), await p.locator('.oy-derin').count() === 1);
+    for(const [g, k] of [['2', 'MAT.2.1.9'], ['3', 'MAT.3.1.11'], ['4', 'MAT.4.1.11']]){ await bitir(k, true); t(ad(`${g}. sınıfta çıkar`), await p.getAttribute('.oy-derin [data-derin]', 'data-derin') === k + ':0' && !(await tasma(p)).length); }
+    t(ad('kesir alt alta, adı okunur'), await p.locator('.oy-derin .og-kesir[aria-label="2 bölü 7"]').count() >= 1); await koy(); await p.waitForTimeout(200); await p.screenshot({ path:yer('oyun4') });
+    t(ad('sesli metin'), await p.evaluate(() => { const b = document.querySelector('.oy-derin .rhb-drn-ust button'); return !b || /2 bölü 7 artı 3 bölü 7 eşittir 5 bölü 14/.test(b.getAttribute('onclick')); }));
 
     // Kayıtlı aile
     const rahat = { 'MAT.2.2.4':{ n:3, son:new Date().toISOString().slice(0, 10), s:[[6, 6, '2026-01-05'], [6, 6, '2026-01-08'], [6, 6, '2026-01-12']], b:{} } };
@@ -61,13 +63,14 @@ const kayit = (y, ek = {}) => ({ id:'p', name:'Deneme', onboardingComplete:true,
     await p.click('.yol-konu [data-derin-ac]'); await p.waitForTimeout(200); t(ad('haritadan açıldı'), await gor() === 'derin' && await p.locator('.modal-overlay').count() === 0 && (await kart()).startsWith('MAT.2.2.4:'));
     await p.evaluate(() => App.show('yol')); await p.evaluate(() => App._yolKonu('MAT.2.1.3')); t(ad('oynanmamış konuda yok'), await p.locator('.yol-konu [data-derin-ac]').count() === 0); await p.evaluate(() => App._closeModal());
     await p.evaluate(() => App.show('tymm')); t(ad('programda 25 bağlantı'), await p.locator('#tymm-body [data-derin-ac]').count() === 25);
-    await p.evaluate(() => App._progSec('3')); t(ad('3. sınıf programında yok'), await p.locator('#tymm-body [data-derin-ac]').count() === 0);
-    await p.evaluate((r) => { App._parent = r; App._derin = null; App.show('derin'); }, kayit('grade_4')); t(ad('4. sınıfa açıklama'), /hazırlanıyor/.test(await p.innerText('#derin-body')) && (await kart())[4] === '2');
-    await p.evaluate((r) => { App._parent = r; App._derin = null; App.show('derin'); }, kayit('grade_1')); t(ad('1. sınıf çocuğu'), (await kart())[4] === '1' && !/hazırlanıyor/.test(await p.innerText('#derin-body')));
+    await p.evaluate(() => App._progSec('3')); t(ad('3. sınıf programında 33 bağlantı'), await p.locator('#tymm-body [data-derin-ac]').count() === 33);
+    await p.evaluate((r) => { App._parent = r; App._derin = null; App.show('derin'); }, kayit('grade_4')); t(ad('4. sınıf çocuğu'), (await kart())[4] === '4' && !/hazırlanıyor/.test(await p.innerText('#derin-body')));
+    await p.locator('#derin-body details.rhb[data-derin-konu="MAT.4.1.7"] > summary').click(); await koy(); await p.locator('[data-derin-konu="MAT.4.1.7"] details summary').nth(1).click(); await p.waitForTimeout(200); await p.locator('[data-derin-konu="MAT.4.1.7"]').screenshot({ path:yer('kesir') });
+    await p.evaluate((r) => { App._parent = r; App._derin = null; App.show('derin'); }, kayit('grade_1')); t(ad('1. sınıf çocuğu'), (await kart())[4] === '1');
     await p.evaluate(() => { App._kidsMode.isOn = () => true; }); await bitir('MAT.1.2.2', true); t(ad('çocuk ekranında çıkmaz'), await p.locator('.oy-son').count() === 1 && await p.locator('.oy-derin').count() === 0);
 
     // Site
-    for(const [y, n] of [['/derine-inme', 6], ['/derine-inme/1-sinif', 38], ['/derine-inme/2-sinif', 50]]){
+    for(const [y, n] of [['/derine-inme', 6], ['/derine-inme/1-sinif', 38], ['/derine-inme/2-sinif', 50], ['/derine-inme/3-sinif', 66], ['/derine-inme/4-sinif', 68]]){
       await p.goto(HOST + y); await p.waitForSelector('h1'); t(ad(`site ${y}`), await p.locator('.rhb-drn').count() === n && await p.locator('h1').count() === 1);
       await p.waitForTimeout(200); await p.screenshot({ path:yer('site' + y.replace(/\//g, '-')) }); t(ad(`site taşma ${y}`), !(await tasma(p)).length);
     }
@@ -76,7 +79,7 @@ const kayit = (y, ek = {}) => ({ id:'p', name:'Deneme', onboardingComplete:true,
     t(ad('site konu bağlantıları'), await d.locator('a[href="/app/#oyun=MAT.2.2.4"]').count() === 1 && await d.locator('a[href="/maarif-modeli/2-sinif#MAT.2.2.4"]').count() === 1); const sk = await kucuk(p, '.rhb-ic summary, .rhb-ic .btn'); t(ad('site dokunma ' + sk), !sk.length);
     await d.locator('summary:has-text("İpucu")').first().click(); await p.waitForTimeout(150); await p.screenshot({ path:yer('site-konu') });
     if(w === 1280){ await p.setViewportSize({ width:1280, height:650 }); await p.hover('.drop-toggle'); await p.waitForTimeout(300); t(ad('menü kısa ekrana sığar'), await p.evaluate(() => { const d = document.querySelector('.drop'), r = d.getBoundingClientRect(); return d.children.length > 14 && r.bottom < innerHeight && r.right < innerWidth && d.scrollHeight <= d.clientHeight + 1; })); }
-    if(w === 1280) for(const g of [1, 2]){ const r = await p.request.get(`${HOST}/derine-inme/${g}-sinif.pdf`), m = await r.body(); t(`PDF ${g}`, r.ok() && m.subarray(0, 5).toString() === '%PDF-' && m.length > 20000); }
+    if(w === 1280) for(const g of [1, 2, 3, 4]){ const r = await p.request.get(`${HOST}/derine-inme/${g}-sinif.pdf`), m = await r.body(); t(`PDF ${g}`, r.ok() && m.subarray(0, 5).toString() === '%PDF-' && m.length > 20000); }
     await c.close();
   }));
   await b.close();

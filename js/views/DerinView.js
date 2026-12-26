@@ -1,20 +1,20 @@
 /* ABMATO — DerinView (Derine inme)
-   Konuyu çabuk kavrayan çocuk için aynı konuda düşündüren sorular; 1. ve 2. sınıf. Puan yok, süre yok.
+   Konuyu çabuk kavrayan çocuk için aynı konuda düşündüren sorular; 1–4. sınıf. Puan yok, süre yok.
      render()    → ekran: bir soru, nasıl sorulur, bütün sorular
      oyunSonu()  → bütün soruları ilk denemede bilen çocuğa oyun bitince gösterilen kutu
      dugme()     → harita ve program ekranındaki bağlantı
    “Konuştuk” işareti çocuğun kaydında durur: c.derin = { 'MAT.1.2.2:0':1 }; kaydı olmayan ailede yalnız açık ekranda. İçerik: js/data/derin.js */
 import { BaseView } from './BaseView.js';
-import { DERIN, DERIN_SINIF, TUR, GIRIS, NEDEN, derinVar, derinHepsi, derinSoru, derinKutu, derinNasil, derinKanit } from '../data/derin.js';
+import { DERIN, DERIN_SINIF, TUR, GIRIS, NEDEN, derinVar, derinHepsi, derinSoru, derinSes, derinKutu, derinNasil, derinKanit } from '../data/derin.js';
 import { OYUN } from '../data/oyunlar.js';
 import { YolService } from '../services/YolService.js';
 import { unitsByGrade, veliDili } from '../core/tymm.js';
 
 export class DerinView extends BaseView {
   static #isaret(app){ const c = app._getChild(); return (c ? c.derin : app._derinIz) || {}; }
-  static #sinif(app){ return app._derin?.g || ({ grade_1:'1', preschool:'1' })[app._getChild()?.ageGroup] || (app._getChild() ? '2' : '1'); }
-  static #ses(app, k){ return app._a11y?.ttsButton?.(derinSoru(k).soru, { label:'🔊' }) || ''; }
-  static satir(){ return `<button class="satir brn-kart" onclick="App._derinAc()"><span aria-hidden="true">🐳</span><span><strong>Derine inme</strong><small>1. ve 2. sınıf için ${derinHepsi().length} düşündüren soru</small></span></button>`; }
+  static #sinif(app){ return app._derin?.g || /^grade_([1-4])$/.exec(app._getChild()?.ageGroup || '')?.[1] || '1'; }
+  static #ses(app, k){ return app._a11y?.ttsButton?.(derinSes(k), { label:'🔊' }) || ''; }
+  static satir(){ return `<button class="satir brn-kart" onclick="App._derinAc()"><span aria-hidden="true">🐳</span><span><strong>Derine inme</strong><small>1–4. sınıf için ${derinHepsi().length} düşündüren soru</small></span></button>`; }
   static dugme(kod){ return derinVar(kod) ? `<button class="prog-etk" data-derin-ac="${kod}" onclick="App._closeModal();App._derinAc('${kod}')"><span aria-hidden="true">🐳</span><span>Derine inme soruları</span><span>${DERIN[kod].length} soru</span></button>` : ''; }
 
   /** Sıradaki soru: önce istenen konu, sonra rahat gelen konular, sonra sınıfın öbür soruları. Konuşulanlar en sona kalır. */
@@ -25,7 +25,7 @@ export class DerinView extends BaseView {
     return al(yeni.filter((k) => YolService.durum(c, derinSoru(k).kod) === 'rahat')) || al(yeni) || al(L);
   }
   static ac(app, h = ''){
-    const kod = derinVar(h) ? h : null, g = kod ? kod[4] : /^[12]$/.test(h) ? h : null;
+    const kod = derinVar(h) ? h : null, g = kod ? kod[4] : /^[1-4]$/.test(h) ? h : null;
     app._derin = g ? { g } : {}; app._derin.k = this.#sec(app, this.#sinif(app), kod); app._derinKonu = kod;
   }
   static baska(app){ app._derin.k = this.#sec(app, this.#sinif(app), null, app._derin.k); this.render(app); this.#odak('#derin-kart .rhb-drn-soru'); }
@@ -51,10 +51,9 @@ export class DerinView extends BaseView {
   static render(app){
     const el = document.getElementById('derin-body'); if(!el) return;
     if(!app._derin?.k) this.ac(app);
-    const g = this.#sinif(app), k = app._derin.k, iz = this.#isaret(app), s = derinSoru(k), ust = app._getChild() && !['grade_1', 'grade_2', 'preschool'].includes(app._getChild().ageGroup);
+    const g = this.#sinif(app), k = app._derin.k, iz = this.#isaret(app), s = derinSoru(k);
     const oyun = (kod) => `<button class="btn btn-soft btn-sm" onclick="App._okulOyunu('${kod}')">🎮 ${OYUN[kod].ad}</button>`;
     el.innerHTML = `<div class="rhb-ic"><p class="rhb-giris">${GIRIS} ${NEDEN}</p>
-      ${ust ? '<p class="aksam-not">3. ve 4. sınıfın soruları hazırlanıyor. Şimdilik 2. sınıfın sorularını deneyebilirsiniz.</p>' : ''}
       <div class="rhb-sinif" role="group" aria-label="Sınıf seçin">${DERIN_SINIF.map(([x, ad]) => `<button class="btn btn-sm ${x === g ? 'btn-primary' : 'btn-soft'}" data-g="${x}" aria-pressed="${x === g}" onclick="App._derinSinif('${x}')">${ad}</button>`).join('')}</div>
       <div id="derin-kart">${derinKutu(k, { ses:this.#ses(app, k), konu:OYUN[s.kod].ad, alt:this.#dugmeler(app, k, `<button class="btn btn-primary btn-sm" onclick="App._derinBaska()">Başka soru →</button>`) })}</div>
       ${derinNasil('h3')}
