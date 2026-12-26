@@ -24,6 +24,17 @@ const kayit = (y, ek = {}) => ({ id:'p', name:'Deneme', onboardingComplete:true,
     await p.waitForTimeout(250); await p.locator('[data-sec="yon:h"]').scrollIntoViewIfNeeded(); await p.screenshot({ path:yer('secim') });
     await p.click('[data-sec="yon:h"]'); t(ad('geri alınır'), await p.locator('#birinci-oneri').count() === 0 && await p.locator('[aria-pressed="true"][data-sec]').count() === 0);
     t(ad('kayıtsız depoya yazmaz'), await p.evaluate(() => !JSON.stringify(localStorage).includes('birinci')));
+    // Kaydı olmayan aile oyundan geldiği ekrana döner; doğrudan oyuna gelen açılış ekranına
+    await p.click('[data-sec="yon:h"]'); await p.click('#birinci-oneri button'); t(ad('kayıtsız oyun'), await p.evaluate(() => App._activeView) === 'oyun');
+    await p.goBack(); await p.waitForTimeout(250); t(ad('kayıtsız geri tuşu'), await p.evaluate(() => App._activeView) === 'birinci' && await p.getAttribute('[data-sec="yon:h"]', 'aria-pressed') === 'true');
+    await p.click('#birinci-oneri button'); await p.click('#view-oyun button[aria-label="Geri"]'); t(ad('kayıtsız geri düğmesi'), await p.evaluate(() => App._activeView) === 'birinci');
+    await p.click('#view-birinci button[aria-label="Geri"]'); t(ad('sonra açılış'), await p.evaluate(() => App._activeView) === 'splash');
+    for(const [h, v, dug] of [['#rehber=tablo', 'rehber', '#rehber-body button:has-text("🎮")'], ['#yaz-plani=1', 'yaz', '#yaz-body details[open] .satir >> nth=1']]){
+      await p.goto(HOST + '/app/?' + v + h); await p.waitForFunction((x) => window.App?._activeView === x, v); await p.locator(dug).first().click(); t(ad(`${v} oyunu`), await p.evaluate(() => App._activeView) === 'oyun');
+      await p.click('#view-oyun button[aria-label="Geri"]'); t(ad(`${v} dönüşü`), await p.evaluate(() => App._activeView) === v);
+    }
+    await p.goto(HOST + '/app/?o#oyun=MAT.1.1.1'); await p.waitForFunction(() => window.App?._activeView === 'oyun'); await p.click('#view-oyun button[aria-label="Geri"]'); t(ad('doğrudan oyundan açılışa'), await p.evaluate(() => App._activeView) === 'splash');
+    await p.evaluate(() => App.show('birinci'));
     // Kayıtlı aile
     await p.evaluate((r) => { App._parent = r; App._childId = 'c'; App._birinciAcik = null; App._storage.set('parent', r); App.show('birinci'); }, kayit('preschool', { programYas:'60-72' })); await koy();
     await sec('rakam', 'h'); await sec('yon', 'y'); await sec('say', 'k'); await sec('uzun', 'y');
