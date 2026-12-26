@@ -28,7 +28,7 @@ const STRATEGIES = [
       { eylem: 'Onluk çerçeve (10’luk yumurta kartonu) çıkarın. Üst sıra 5, alt sıra 5.', ipucu: 'Sayıyı önce görsün, sonra yazsın.' },
       { eylem: 'Çocuğa "8 + 5 = ?" sorusunu yazın. 8 boncuğu çerçeveye yerleştirin (üst sıra dolu, alt sırada 3).', ipucu: 'Soruyu görsel olarak temsil edin.' },
       { eylem: '"5’i nasıl bölelim ki 10’a tamamlayalım?" diye sorun. Çocuk 2+3 olduğunu görsün.', ipucu: 'Cevabı söylemeyin — çocuk 5’in 2 ve 3’e bölünebileceğini fark etsin.' },
-      { eylem: '2 boncuğu üst sıraya, 3 boncuğu alt sıraya yerleştirin. "Şimdi 10 ve 3 var = 13" deyin.', ipucu: 'Sonra 8 + 5 = 13 diye yazın.' },
+      { eylem: '2 boncukla alt sırayı tamamlayın; çerçeve doldu: 10. Kalan 3 boncuğu çerçevenin yanına koyun. "10, 3 daha, 13" deyin.', ipucu: 'Sonra 8 + 5 = 13 diye yazın.' },
       { eylem: '6+7, 9+4, 8+6 ile tekrarlayın. Her seferinde önce çerçeve, sonra zihin.', ipucu: '5 örnek sonra çerçeveyi kaldırın — zihinsel görselleştirme yeterli.' },
     ],
     practice: { type: 'make10', items: [[8,5],[7,5],[9,4],[8,6],[7,6]] },
@@ -104,6 +104,78 @@ const STRATEGIES = [
     ],
     parentTip: 'Yazarak çözmek kolaya kaçmak değildir; istediği sürece yazsın.',
   },
+  {
+    id: 'think_add', emoji: '🔄', title: 'Toplamayı Düşün', sub: 'Çıkarmayı toplamaya çevirme', target: 'fact_retrieval', age: '6-8 yaş',
+    why: '13 − 9 sorusunda geriye doğru dokuz adım saymak zordur. Çocuk “9’a kaç eklersem 13 olur?” diye düşünür ve 4’ü bulur.',
+    evidence: 'Örnekler ABMATO’nundur; yol, programdaki toplama-çıkarma ilişkisine dayanır.',
+    steps: [
+      { eylem: 'Masaya 9 fasulye koyun. “13 olsun istiyoruz, kaç tane gerek?” diye sorun.', ipucu: 'Eklenenleri başka renkte seçin.' },
+      { eylem: 'Çocuk 13 olana kadar ekler ve eklediklerini sayar: 4.', ipucu: 'Önce 10’a tamamlayabilir: 1, sonra 3.' },
+      { eylem: '9 + 4 = 13 ve 13 − 9 = 4 yazın. “Bu ikisi nasıl benziyor?” diye sorun.', ipucu: 'Aynı üç sayı iki işlemde de var.' },
+    ],
+    practice: { items: ['12 − 9 = ?', '11 − 8 = ?', '14 − 9 = ?', '13 − 11 = ?'] },
+    parentTip: 'Sayılar birbirine yakınsa bu yol kısa sürer. 13 − 2 gibi sorularda geriye saymak daha kolaydır; seçimi çocuğa bırakın.',
+  },
+  {
+    id: 'add_up', emoji: '🪜', title: 'Araya Ekle', sub: 'İki sayı arasındaki yolu bulma', target: 'procedural', age: '8-10 yaş',
+    why: '62 − 58 için onluk bozmaya gerek yoktur. 58’den 60’a 2, 60’tan 62’ye 2 adım; fark 4’tür.',
+    evidence: 'Örnekler ABMATO’nundur; yol, programdaki zihinden çıkarma çıktısına dayanır.',
+    steps: [
+      { eylem: 'Bir çizgi çizin, sola 58, sağa 62 yazın.', ipucu: 'Ölçekli olması gerekmez.' },
+      { eylem: '“58’den sonraki yuvarlak sayı hangisi?” diye sorun. 60’a atlayın, üstüne +2 yazın.', ipucu: 'Yuvarlak sayı: sonu sıfır olan.' },
+      { eylem: '60’tan 62’ye atlayın: +2. Atlamaları toplayın: 2 + 2 = 4.', ipucu: 'Para üstünü de böyle bulabilirsiniz.' },
+    ],
+    practice: { items: ['71 − 68 = ?', '103 − 97 = ?', '200 − 185 = ?', '1000 − 960 = ?'] },
+    parentTip: '“Sayılar birbirine yakın mı?” diye sorun. Uzaksa başka bir yol daha kolay olabilir.',
+  },
+  {
+    id: 'shift', emoji: '↔️', title: 'İkisini de Kaydır', sub: 'Farkı bozmadan kolay sayıya geçme', target: 'procedural', age: '8-10 yaş',
+    why: '52 − 19 yerine 53 − 20 yapılır. İki sayıya da 1 eklenince fark değişmez: ikisi de 33’tür.',
+    evidence: 'Örnekler ABMATO’nundur.',
+    steps: [
+      { eylem: 'İki kardeşin yaşını yazın: 12 ve 9. “Fark kaç?” diye sorun: 3.', ipucu: 'Kendi ailenizin yaşlarını kullanın.' },
+      { eylem: '“Bir yıl sonra fark ne olur?” diye sorun: 13 − 10 yine 3.', ipucu: 'Fark neden değişmedi? Çocuk anlatsın.' },
+      { eylem: '52 − 19’da ikisine de 1 ekleyin: 53 − 20 = 33.', ipucu: 'Amaç, çıkan sayıyı yuvarlak yapmak.' },
+    ],
+    practice: { items: ['45 − 19 = ?', '63 − 28 = ?', '81 − 39 = ?', '150 − 98 = ?'] },
+    parentTip: 'Toplamada böyle olmaz: birine 1 ekleyince ötekinden 1 almak gerekir. Karıştırırsa yaş örneğine dönün.',
+  },
+  {
+    id: 'double_mul', emoji: '✌️', title: 'Katla', sub: 'İki katından dört katına', target: 'fact_retrieval', age: '7-9 yaş',
+    why: '4 × 7’yi bilmeyen çocuk 2 × 7 = 14’ü bulur, sonra onu ikiye katlar: 28.',
+    evidence: 'Örnekler ABMATO’nundur; çarpma sınırı programdaki gibidir.',
+    steps: [
+      { eylem: '2 tabağa 7’şer nohut koyun: 14.', ipucu: 'Saymadan “7, 7 daha” diyebilir.' },
+      { eylem: 'Yanına aynısını bir kez daha kurun. Şimdi 4 tabak var: 14 + 14 = 28.', ipucu: '“Kaç tabak oldu?” diye sorun.' },
+      { eylem: '2 × 7 = 14 ve 4 × 7 = 28 yazın. “Ne iki katına çıktı?” diye sorun.', ipucu: '' },
+    ],
+    practice: { items: ['4 × 3 = ?', '4 × 6 = ?', '4 × 8 = ?', '4 × 9 = ?'] },
+    parentTip: '“İki katını biliyor musun?” sorusu çoğu zaman yeter.',
+  },
+  {
+    id: 'known_mul', emoji: '🧭', title: 'Bildiğinden Git', sub: 'Bilinen çarpımdan yenisini bulma', target: 'fact_retrieval', age: '8-10 yaş',
+    why: '6 × 7 zor gelirse 5 × 7 = 35’ten bir 7 daha eklenir: 42. 9 × 7 için 10 × 7 = 70’ten bir 7 çıkarılır: 63.',
+    evidence: 'Örnekler ABMATO’nundur; çarpma sınırı programdaki gibidir.',
+    steps: [
+      { eylem: 'Kareli kâğıda 5 sıra, her sırada 7 kare boyayın: 35.', ipucu: 'Beşerli saymak kolaydır.' },
+      { eylem: 'Bir sıra daha boyayın: 35 + 7 = 42. Artık 6 sıra var.', ipucu: '6 × 7 = 42.' },
+      { eylem: '9 × 7 için 10 sıra düşünün, bir sırayı silin: 70 − 7 = 63.', ipucu: '“Bir sıra fazla mı, eksik mi?”' },
+    ],
+    practice: { items: ['6 × 8 = ?', '9 × 6 = ?', '7 × 8 = ?', '9 × 8 = ?'] },
+    parentTip: 'Cevabı değil, yolu sorun: “Hangisinden gidersin?”',
+  },
+  {
+    id: 'reverse_mul', emoji: '🪞', title: 'Çarpmayı Ters Oku', sub: 'Bölmeyi çarpmadan bulma', target: 'fact_retrieval', age: '7-10 yaş',
+    why: '42 ÷ 6 için çocuk “6 kere kaç 42 eder?” diye düşünür: 7. Bölme için ayrı bir tablo öğrenmesi gerekmez.',
+    evidence: 'Örnekler ABMATO’nundur; yol, programdaki çarpma-bölme ilişkisine dayanır.',
+    steps: [
+      { eylem: '12 fasulyeyi üçerli sıralara dizin: 4 sıra.', ipucu: '' },
+      { eylem: 'Önce çarpmayı söyleyin: 4 × 3 = 12. Sonra sorun: “12’de kaç tane 3 var?”', ipucu: 'Aynı dizilişe bakıyorsunuz.' },
+      { eylem: '3 × ? = 12 ve 12 ÷ 3 = ? yazın. “İkisi aynı soru mu?” diye sorun.', ipucu: 'Çocuk kendi cümlesiyle anlatsın.' },
+    ],
+    practice: { items: ['20 ÷ 5 = ?', '18 ÷ 3 = ?', '42 ÷ 7 = ?', '56 ÷ 8 = ?'] },
+    parentTip: 'İkinci sınıfta 20’ye kadar olanlar yeter; öbürleri üçüncü sınıf içindir.',
+  },
 ];
 
 export class StrategyView extends BaseView {
@@ -168,7 +240,7 @@ export class StrategyView extends BaseView {
             <div class="sec-header"><span class="sec-title">Deneyin</span></div>
             <p class="muted" style="font-size:var(--t-sm);margin-bottom:.5rem">Bu stratejiyle çocuğunuzla aşağıdaki örnekleri çözün.</p>
             <div style="display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:.85rem">
-              ${s.practice.items.map(([a,b]) => `<span class="chip" style="font-size:var(--t-md);padding:.5rem .7rem;font-weight:800;font-feature-settings:'tnum'">${a} + ${b} = ?</span>`).join('')}
+              ${s.practice.items.map((x) => `<span class="chip" style="font-size:var(--t-md);padding:.5rem .7rem;font-weight:800;font-feature-settings:'tnum'">${typeof x === 'string' ? x : `${x[0]} + ${x[1]} = ?`}</span>`).join('')}
             </div>
           ` : ''}
 

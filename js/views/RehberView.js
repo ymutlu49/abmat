@@ -1,0 +1,28 @@
+/* ABMATO — RehberView (Takıldığınızda)
+   Ödevde takılma, okulun yolu, sık yanlışlar, çarpım tablosu, “sevmiyorum”. İçerik: js/data/rehber.js */
+import { BaseView } from './BaseView.js';
+import { BOLUM, REHBER_SINIF, rehberHtml } from '../data/rehber.js';
+import { OYUN } from '../data/oyunlar.js';
+
+const SINIF = { preschool:'oo', grade_1:'1', grade_2:'2', grade_3:'3', grade_4:'4' };
+
+export class RehberView extends BaseView {
+  static kart(){
+    return `<section class="kutu" aria-label="Takıldığınızda"><h3>Takıldığınızda</h3><div class="etk-liste">${BOLUM.slice(0, 3).map((b) => this.#satir(b)).join('')}</div>
+      <button class="baglanti" onclick="App._rehberAc()">Beş konunun hepsi →</button></section>`;
+  }
+  static #satir(b){ return `<button class="satir" onclick="App._rehberAc('${b.id}')"><span aria-hidden="true">${b.ikon}</span><span><strong>${b.ad}</strong><small>${b.alt}</small></span></button>`; }
+  static liste(){ return `<div class="etk-liste">${BOLUM.map((b) => this.#satir(b)).join('')}</div>`; }
+  static render(app){
+    const el = document.getElementById('rehber-body'); if(!el) return;
+    const b = BOLUM.find((x) => x.id === app._rehber);
+    document.getElementById('rehber-baslik').textContent = b ? b.ad : 'Takıldığınızda';
+    if(!b){ el.innerHTML = `<p class="rhb-giris">Evde en çok zorlayan beş an. Size uyanı açın.</p>${this.liste()}`; return; }
+    const s = app._rehberSinif || SINIF[app._getChild()?.ageGroup] || '1';
+    const oyun = (k, yas) => OYUN[k] ? `<button class="btn btn-soft btn-sm" onclick="App._okulOyunu('${k}'${yas ? `,'${yas}'` : ''})">🎮 ${OYUN[k].ad}</button>` : '';
+    el.innerHTML = `<div class="rhb-ic">${b.sinifli ? `<div class="rhb-sinif" role="group" aria-label="Sınıf seçin">${REHBER_SINIF.map(([k, ad]) => `<button class="btn btn-sm ${k === s ? 'btn-primary' : 'btn-soft'}" aria-pressed="${k === s}" onclick="App._rehberSinifSec('${k}')">${ad}</button>`).join('')}</div>` : ''}
+      ${rehberHtml(b.id, s, oyun)}
+      ${b.id === 'odev' ? '<button class="btn btn-soft btn-block" onclick="App._rehberKopya(this)">Notu kopyala</button>' : ''}
+      <button class="baglanti" onclick="App._rehberAc()">← Öteki konular</button></div>`;
+  }
+}

@@ -1,0 +1,144 @@
+/* ABMATO — Takıldığınızda: ailenin zorlandığı beş an için kısa rehber.
+   Uygulama (RehberView) ve site (/takildiginizda) aynı veriyi ve aynı çizimi kullanır.
+   Sınır ve adımlar Maarif Modeli programından; örnekler, “eskiden” satırları ve evde yapılacaklar ABMATO’nundur.
+   scripts/duzey-denetimi.mjs içindeki eşitlikleri ve öğrenme çıktısı kodlarını denetler. */
+
+/** Okulda nasıl öğretiliyor? — sınıf → kartlar */
+export const OKUL = {
+  1:[
+    { ad:'Toplama', kod:'MAT.1.2.1', soru:'8 + 5', sinir:'Toplam en çok 20.', adim:['Büyük sayıdan başlar: 8.', '8’i 10 yapmak için 5’in 2’sini alır: 8 + 2 = 10.', 'Kalan 3’ü ekler: 10 + 3 = 13.'], eski:'Hepsini baştan saymak ya da tabloyu ezberlemek.', deyin:'Hangi sayıdan başlarsan daha az sayarsın?', demeyin:'Parmakla sayma.' },
+    { ad:'Çıkarma', kod:'MAT.1.2.1', soru:'17 − 4', sinir:'20’ye kadar sayılar, onluk bozmadan.', adim:['Önce nesneleri ayırır.', 'Sonra geriye sayar: 16, 15, 14, 13.', 'Toplamayla kontrol eder: 13 + 4 = 17.'], eski:'“Büyükten küçüğü çıkar.”', deyin:'13’e kaç eklersen 17 olur?', demeyin:'Küçükten büyük çıkmaz.' },
+    { ad:'Eşittir işareti', kod:'MAT.1.2.3', soru:'5 + 3 = 6 + ▢', sinir:'Eşittir, “sonuç geliyor” demek değildir; “iki yan aynı değerde” demektir.', adim:['Dolu yanı bulur: 5 + 3 = 8.', 'Öbür yan da 8 olmalı: 6 + 2 = 8.', 'Kutuya 2 yazar.'], eski:'Eşittirden sonra cevabı yazmak.', deyin:'Terazi dengede mi?', demeyin:'Eşittirden sonra sonuç yazılır.' },
+  ],
+  2:[
+    { ad:'Eldeli toplama', kod:'MAT.2.2.1', soru:'36 + 27', sinir:'İki basamaklı sayılar.', adim:['Birlikleri toplar: 6 + 7 = 13.', '10 birliği 1 onlukla değiştirir; 3 birlik kalır.', 'Onlukları toplar: 3 + 2 + 1 = 6.', 'Sonuç 63. Zihinden: 36 + 4 = 40, 40 + 23 = 63.'], eski:'“Elde var 1.” Aynı şeydir; o 1, bir onluktur.', deyin:'Eldeki 1 aslında kaç tane?', demeyin:'Nedenini boş ver, eldeyi yaz.' },
+    { ad:'Onluk bozarak çıkarma', kod:'MAT.2.2.1', soru:'52 − 27', sinir:'10 TL ve 1 TL ile evde canlandırabilirsiniz.', adim:['2 birlikten 7 birlik alamaz.', 'Bir onluğu bozar: 4 onluk 12 birlik. Sayı hâlâ 52’dir.', '12 − 7 = 5 birlik, 4 − 2 = 2 onluk kalır.', 'Sonuç 25. Kontrol: 25 + 27 = 52.'], eski:'“Komşudan 1 aldım.” Alınan 1 değil, 10 birliktir.', deyin:'52’yi 4 onluk ve kaç birlikle gösterebilirsin?', demeyin:'Olmuyorsa ters çevir.' },
+    { ad:'Çarpma', kod:'MAT.2.2.4', soru:'4 × 3', sinir:'Çarpanlardan biri en çok 5.', adim:['4 tabağa üçer zeytin koyar.', 'Üçer sayar: 3, 6, 9, 12.', 'Toplama yazar: 3 + 3 + 3 + 3 = 12.', 'Kısaltır: 4 × 3 = 12.'], eski:'Tabloyu ezberden okumak.', deyin:'Kaç tabak var, her birinde kaç tane?', demeyin:'Önce tabloyu ezberle.' },
+    { ad:'Bölme', kod:'MAT.2.2.4', soru:'12 ÷ 3', sinir:'20’ye kadar, kalansız.', adim:['12 cevizi üçer üçer ayırır.', '12 − 3 − 3 − 3 − 3 = 0: dört kez çıkardı.', 'Sonuç 4. Kontrol: 4 × 3 = 12.'], eski:'Yalnız “içinde kaç kere var?” diye sormak.', deyin:'3 kişiye paylaştırsak kişi başı kaç düşer? Üçerli kaç grup olur?', demeyin:'Çarpmayı bilmiyorsan bölemezsin.' },
+  ],
+  3:[
+    { ad:'Üç basamaklı toplama', kod:'MAT.3.2.2', soru:'347 + 285', sinir:'Önce tahmin eder: 350 + 300 = 650 dolayında.', adim:['7 + 5 = 12: 2 yazar, 1 onluk taşır.', '4 + 8 + 1 = 13 onluk: 3 yazar, 1 yüzlük taşır.', '3 + 2 + 1 = 6 yüzlük.', 'Sonuç 632; tahmine yakın.'], eski:'Tahmin etmeden doğrudan alt alta yazmak.', deyin:'Sonuç aşağı yukarı kaç çıkmalı?', demeyin:'Tahmine gerek yok.' },
+    { ad:'Sıfırlı çıkarma', kod:'MAT.3.2.2', soru:'403 − 158', sinir:'Sayı farklı biçimlerde parçalanabilir.', adim:['Onluk yok; 1 yüzlüğü bozar: 3 yüzlük 10 onluk 3 birlik.', '1 onluğu bozar: 3 yüzlük 9 onluk 13 birlik.', '13 − 8 = 5, 9 − 5 = 4, 3 − 1 = 2.', 'Sonuç 245. Kontrol: 245 + 158 = 403.'], eski:'“Sıfır, komşusuna gider, o da komşusuna.”', deyin:'403’ü başka nasıl parçalarsın?', demeyin:'Sıfırdan çıkmaz, 8 yaz.' },
+    { ad:'Çarpma', kod:'MAT.3.2.4', soru:'24 × 3', sinir:'Parçalayıp toplar.', adim:['20 × 3 = 60.', '4 × 3 = 12.', '60 + 12 = 72.'], eski:'Doğrudan alt alta yazmak. O da aynı sonucu verir: eldeki 1, bir onluktur.', deyin:'Hangi parçası kolay?', demeyin:'Elde 1’i yaz, geç.' },
+    { ad:'Kalanlı bölme', kod:'MAT.3.2.4', soru:'50 ÷ 4', sinir:'Bölünen en çok 100.', adim:['10 grup alır: 10 × 4 = 40; geriye 10 kalır.', '2 grup daha: 2 × 4 = 8; geriye 2 kalır.', 'Bölüm 12, kalan 2.', 'Kontrol: 12 × 4 + 2 = 50.'], eski:'Her adımda tek rakam indirmek.', deyin:'Kalan, bölenden büyük olabilir mi?', demeyin:'Kalanı boş ver.' },
+    { ad:'Kesir', kod:'MAT.3.1.9', soru:'Dörtte bir', sinir:'Kesir, eş parçalarla başlar.', adim:['Kâğıdı ikiye katlar, bir daha katlar.', '4 eş parça olur; her biri dörtte birdir.', 'Parçalar eş değilse “dörtte bir” demez.'], eski:'Yalnız “üstte bir, altta dört” diye yazmak.', deyin:'Bu paylaşım adil mi?', demeyin:'Kesir iki sayıdır.' },
+  ],
+  4:[
+    { ad:'Zihinden çıkarma', kod:'MAT.4.2.1', soru:'4006 − 1738', sinir:'Yazılı yol da aynı sonucu verir.', adim:['Üstüne ekleyerek gider: 1738 + 262 = 2000.', '2000 + 2006 = 4006.', '262 + 2006 = 2268.'], eski:'Hep alt alta yazmak.', deyin:'1738’den 4006’ya nasıl gidersin?', demeyin:'Kâğıtsız yapılmaz.' },
+    { ad:'Çarpmayı tahmin', kod:'MAT.4.2.3', soru:'198 × 31', sinir:'Tahmin, büyük yanlışları yakalar.', adim:['Yuvarlar: 200 × 30 = 6000.', 'Hesaplar: 198 × 31 = 6138.', 'İkisi yakın; sonuç akla yatkın.'], eski:'Sonucu öğretmene kontrol ettirmek.', deyin:'Binlerce mi olmalı, yüzlerce mi?', demeyin:'Tahmin, bilmeyenin işidir.' },
+    { ad:'Bölme', kod:'MAT.4.2.5', soru:'738 ÷ 6', sinir:'Önce bölümün kaç basamaklı olacağını söyler.', adim:['7 yüzlük 6’ya bölünür: 1 yüzlük; kalan 1 yüzlük 10 onluk olur.', '13 onluk: 2 onluk; kalan 1 onluk 10 birlik olur.', '18 birlik: 3 birlik.', 'Sonuç 123. Kontrol: 123 × 6 = 738.'], eski:'“Rakamı indir.” İnen rakamın değeri vardır: onluk ya da birlik.', deyin:'Bölüm kaç basamaklı olacak?', demeyin:'Sığmıyorsa atla. (612 ÷ 6 = 102; 12 değil.)' },
+    { ad:'Kesirlerle toplama', kod:'MAT.4.1.11', soru:'2/8 + 3/8', sinir:'Paydalar eş.', adim:['Parçaların boyu aynı: hepsi sekizde bir.', 'Parçaları sayar: 2 + 3 = 5.', 'Sonuç 5/8.'], eski:'“Payda ortak, payları topla.” Kural doğrudur; nedeni parça boyunun aynı kalmasıdır.', deyin:'Dilimlerin boyu değişti mi?', demeyin:'Üstü üstle, altı altla topla.' },
+  ],
+};
+
+/** Bu yanlış ne anlatıyor? */
+export const YANLIS = [
+  { s:'oo', kod:'MAB.1', yas:'48-60', gor:'5 düğmeye “altı” diyor.', dus:'Birini iki kez saymış olabilir.', sor:'Ayıcık saysın, sen bak: doğru mu saydı?', yap:'Sayılan düğmeyi kenara çekin.' },
+  { s:'oo', kod:'MAB.1', yas:'48-60', gor:'Saydı; “Kaç tane?” deyince baştan sayıyor.', dus:'Son söylenen sayının hepsini anlattığını henüz kurmamış olabilir.', sor:'Hepsi kaç?', yap:'Siz sayın; son sayıda elinizle hepsinin çevresini dolaşın.' },
+  { s:'oo', kod:'MAB.4', yas:'48-60', gor:'Seyrek dizilen beş taşı, sık dizilen beşten çok sanıyor.', dus:'Uzunluğa bakıyor.', sor:'Birer birer eşlesek artan olur mu?', yap:'Taşları karşılıklı eşleyin, sonra yeniden yayın.' },
+  { s:'1', kod:'MAT.1.2.1', gor:'8 + 3 = 10 yazıyor.', yanlis:1, dus:'8’i de saymış: 8, 9, 10.', sor:'8 cebinde. Bir tane eklersen kaç?', yap:'Sayı yolunda taşı 8’e koyun; ilk adım 9’dur.' },
+  { s:'1', kod:'MAT.1.2.4', gor:'5 + ▢ = 12 sorusuna 17 yazıyor.', dus:'+ işaretini görüp toplamış.', sor:'5 fasulyen var, 12 olsun istiyorsun. Kaç tane gerek?', yap:'5 ile başlayıp 12 olana kadar ekleyin.' },
+  { s:'1', kod:'MAT.1.2.4', gor:'▢ − 4 = 6 sorusuna 2 yazıyor.', dus:'− işaretini görüp çıkarmış.', sor:'Birinden 4 gitti, 6 kaldı. Başta daha mı çoktu, daha mı az?', yap:'Olayı geri sarın: 6 + 4 = 10.' },
+  { s:'1', kod:'MAT.1.2.3', gor:'5 + 3 = ▢ + 2 sorusunda kutuya 8 yazıyor.', dus:'“Eşittirden sonra sonuç gelir” diye düşünüyor.', sor:'İki yan dengede mi?', yap:'Ara sıra ters yazın: 8 = 5 + 3.' },
+  { s:'2', kod:'MAT.2.2.1', gor:'52 − 27 = 35 yazıyor.', yanlis:1, dus:'Her basamakta büyükten küçüğü çıkarmış.', sor:'35’e 27 eklersen 52 olur mu?', yap:'52’yi 4 onluk 12 birlik yapın; 12 − 7 = 5.' },
+  { s:'2', kod:'MAT.2.1.2', gor:'“Kırk altı”yı 406 yazıyor.', dus:'Duyduğunu sırayla yazmış: 40, sonra 6.', sor:'Kaç onluk, kaç birlik var?', yap:'4 onluk ve 6 birliği yan yana koyup rakamlarını yazın.' },
+  { s:'2', kod:'MAT.2.2.5', gor:'3 × ▢ = 12 sorusuna 36 yazıyor.', dus:'× işaretini görüp çarpmış.', sor:'3 tabakta 12 zeytin var. Bir tabakta kaç tane?', yap:'Zeytinleri üç tabağa dağıtın.' },
+  { s:'3', kod:'MAT.3.1.1', gor:'3 yüzlük 2 birliği 32 yazıyor.', dus:'Boş onluğu atlamış.', sor:'Hiç onluk yoksa oraya ne yazarız?', yap:'302’yi basamak kartlarıyla kurun.' },
+  { s:'3', kod:'MAT.3.2.6', gor:'Hikâyede “fazla” gördü, hemen topladı.', dus:'İşlemi olaya değil, sözcüğe göre seçmiş.', sor:'Hikâyeyi sayı söylemeden anlat. Kimde çok?', yap:'Önce çizin, sonra işlemi seçin.' },
+  { s:'3', kod:'MAT.3.1.9', gor:'Eş olmayan 4 parçadan birine “dörtte bir” diyor.', dus:'Yalnız parça sayısına bakıyor.', sor:'Bu paylaşım adil mi?', yap:'Kâğıdı katlayarak eş parçalar yapın.' },
+  { s:'4', kod:'MAT.4.2.5', gor:'612 ÷ 6 = 12 yazıyor.', yanlis:1, dus:'Onluklar bölünmeyince geçmiş.', sor:'Bölüm kaç basamaklı olmalı?', yap:'Kontrol edin: 12 × 6 = 72. Doğrusu 102.' },
+  { s:'4', kod:'MAT.4.1.8', gor:'1/8’in 1/4’ten büyük olduğunu söylüyor.', dus:'8, 4’ten büyük diye düşünüyor.', sor:'Pizza 8 kişiye mi, 4 kişiye mi bölünürse dilim büyür?', yap:'İki şeridi 4 ve 8 eş parçaya katlayıp üst üste koyun.' },
+  { s:'4', kod:'MAT.4.1.11', gor:'2/8 + 3/8 = 5/16 yazıyor.', yanlis:1, dus:'Payı ve paydayı ayrı sayılar gibi toplamış.', sor:'2 dilim, 3 dilim daha. Dilimlerin boyu değişti mi?', yap:'Sekizde birleri sayın: 5 tane sekizde bir.' },
+  { s:'4', kod:'MAT.4.1.6', gor:'“5/4 diye kesir olmaz” diyor.', dus:'Kesri hep birden küçük sanıyor.', sor:'5 çeyrek ekmek kaç ekmek eder?', yap:'Çeyrekleri dörderli toplayın: 1 bütün, 1 çeyrek.' },
+];
+
+/** Ödevde takılınca */
+export const ODEV = {
+  giris:'Ödev çocuğunuzun işi. Sizin işiniz yanında durmak ve soru sormak.',
+  basamak:[
+    ['Bekleyin', 'Biraz düşün, ben buradayım.'],
+    ['Anlattırın', 'Soru senden ne istiyor? Kendi cümlenle söyle.'],
+    ['Gösterttirin', 'Bunu çizebilir misin? Fasulyeyle de olur.'],
+    ['Küçültün', 'Sayılar küçük olsaydı? 48 ÷ 4 yerine: 8 cevizi 4 kişiye nasıl paylaştırırsın?'],
+    ['İşaretleyip bırakın', 'Yanına soru işareti koyalım, öğretmenine soralım.'],
+  ],
+  konusma:{ soru:'34 + 28', cevap:'512', satir:[
+    ['siz', 'Aşağı yukarı kaç olmalı? 30 ile 30 kaç eder?'], ['çocuk', '60.'], ['siz', '512, 60’a yakın mı?'], ['çocuk', 'Değil.'],
+    ['siz', '4 ile 8’i toplayınca ne yaptın?'], ['çocuk', '12 yazdım.'], ['siz', '12’nin içinde kaç onluk var?'], ['çocuk', 'Bir. O zaman 62!'],
+  ] },
+  yapmayin:['Kalemi elinden almayın.', 'Çağrılmadan düzeltmeyin; önce “Bunu nasıl buldun?” deyin.', 'Kardeşiyle ya da arkadaşıyla karşılaştırmayın.'],
+  dur:'Ağlıyorsa ya da aynı soruda üçüncü kez takıldıysa bırakın: “Bugünlük yeter, öğretmenine not yazalım.”',
+  not:'Merhaba, ödevde … sorusunda takıldık. Çizerek denedik, … kısmını yapabildi. Sınıfta kullandığınız yolu bir örnekle gösterebilir misiniz?',
+  kendin:'Konuyu siz de bilmiyorsanız sorun değil: “Ben bunu bilmiyorum, sen bana anlat.” Bu da yardımdır.',
+  kanit:'Araştırmalarda ödeve daha çok karışmak daha yüksek başarıyla birlikte görülmüyor; çocuğun kendi yolunu denemesine yer açan destek olumlu ilişkili. Bunlar birlikte görülme bulgularıdır, neden-sonuç göstermez.',
+};
+
+/** Çarpım tablosu yolu */
+export const TABLO = {
+  giris:'Tablo bir günde ezberlenmez; bilinenden türetilir. Günde 5 dakika yeter.',
+  yol:[
+    ['2, 5 ve 10', 'İkiye katla; onar say. 5 katı, 10 katının yarısıdır.', '10 × 6 = 60, 5 × 6 = 30', 2],
+    ['Yerini değiştir', 'Birini bilen ötekini de bilir. Öğrenilecek işlem sayısı yarıya yaklaşır.', '3 × 8 = 8 × 3', 2],
+    ['4 katı', 'İki kez ikiye katla.', '2 × 7 = 14, 4 × 7 = 28', 2],
+    ['3 katı', 'İki katına bir kat daha ekle.', '2 × 6 + 6 = 18', 2],
+    ['9 katı', '10 katından bir kat geri al.', '10 × 7 − 7 = 63', 3],
+    ['6, 7 ve 8 katı', '5 katına kalanı ekle.', '5 × 8 + 2 × 8 = 56', 3],
+  ],
+  gunluk:['Kartların çoğu bildikleri olsun; iki üç tane yeni koyun.', 'Soruyu gösterin ve bekleyin. Önce hatırlamaya çalışsın.', 'Takılırsa cevabı değil, yolu sorun: “Hangisinden gidersin?”', 'Yanlışsa birlikte düzeltin ve nasıl bulduğunu söylesin.', 'Ertesi gün ve birkaç gün sonra yine sorun.'],
+  sure:'Süre tutmayın. Çocuk kendisi isterse, anladıktan sonra deneyebilir; kaygılanıyorsa hiç denemeyin.',
+  sinir:'Programda 2. sınıfta 5 katına kadar, 3. sınıfta 10 katına kadar çalışılır.',
+  kanit:'48 çocukla yapılan küçük bir çalışmada kartla hatırlamaya çalışmak, yüksek sesle tekrarlamaktan daha çok işe yaradı.',
+};
+
+/** “Matematiği sevmiyorum” */
+export const SEVMIYOR = {
+  ilk:'“Bugün zor geçmiş. En zoru neresiydi?” Önce dinleyin; ikna etmeye çalışmayın.',
+  neden:[
+    ['“Kesirler çok saçma.”', 'Tek bir konu oturmamış olabilir.', '“Bu yanlış ne anlatıyor?” bölümünden o konuya bakın.'],
+    ['“Hep en son ben bitiriyorum.”', 'Hız baskısı hissediyor olabilir.', 'Evde süreyi kaldırın, öğretmeniyle konuşun.'],
+    ['“Ben aptalım.”', 'Bir zorluğu kendine yormuş.', '“Bu konu henüz oturmadı. Hangi adıma kadar tamam?”'],
+    ['“Çok sıkıcı.”', 'Kolay geliyor olabilir.', 'Etkinliklerin “Kolay geldiyse” hâlini deneyin.'],
+    ['Karın ağrısı, ağlama, okula gitmek istememe', 'Kaygı olabilir.', 'Öğretmeni ve okulun rehber öğretmeniyle konuşun.'],
+    ['Uzun süredir her sayı işinde zorlanma', 'Öğrenme güçlüğü olabilir; bunu yalnız uzman söyler.', 'Akademi’deki “Gözlem Listesi”ni açın.'],
+  ],
+  soz:[
+    ['Ben de yapamazdım, bizde yok.', 'Ben de zorlanırdım; gel birlikte bakalım.'],
+    ['Çok zekisin.', 'Çizerek denemen işe yaradı.'],
+    ['Ama matematik çok eğlenceli!', 'Sevmek zorunda değilsin. Takıldığın yeri kolaylaştırabiliriz.'],
+  ],
+  hafta:['1. hafta: kutu oyunu, mutfak, yapı. Okul konusuna benzemeyen şeyler.', '2. hafta: çocuğun sevdiği konu (futbol puanı, tarif, müzik) ve takıldığı konunun bir basamak kolayı.', 'Haftada üç dört kez, 5–10 dakika. Ödevden ayrı bir zamanda.'],
+  bak:'İki hafta sonra “Sevdi mi?” diye değil, “Başlaması kolaylaştı mı?” diye bakın.',
+  kanit:'Bu konuşmanın matematiği sevdirdiğini gösteren bir deney bulamadık. Öneriler, aile tepkileri ve duygu üzerine yapılan ilişki çalışmalarına dayanıyor.',
+};
+
+export const BOLUM = [
+  { id:'odev', ikon:'✏️', ad:'Ödevde takıldı', alt:'Cevabı vermeden beş basamakta yardım' },
+  { id:'okul', ikon:'🏫', ad:'Okulda nasıl öğretiliyor?', alt:'Toplamadan kesre, sınıf sınıf adımlar', sinifli:true },
+  { id:'yanlis', ikon:'🔍', ad:'Bu yanlış ne anlatıyor?', alt:'Sık görülen yanlışlar ve sorulacak soru', sinifli:true },
+  { id:'tablo', ikon:'✖️', ad:'Çarpım tablosu', alt:'Ezbersiz, günde 5 dakikalık yol' },
+  { id:'sevmiyor', ikon:'💬', ad:'“Matematiği sevmiyorum”', alt:'İlk cümle ve iki haftalık hafif plan' },
+];
+export const REHBER_SINIF = [['oo', 'Okul öncesi'], ['1', '1. sınıf'], ['2', '2. sınıf'], ['3', '3. sınıf'], ['4', '4. sınıf']];
+
+const li = (L) => L.map((x) => `<li>${x}</li>`).join('');
+const kanit = (m) => `<details class="rhb-kanit"><summary>Neye dayanıyor?</summary><p>${m}</p></details>`;
+/** Bir bölümün HTML’i. `oyun(kod, yas)` o konunun oyununa giden düğmeyi üretir. */
+export function rehberHtml(id, sinif, oyun = () => ''){
+  if(id === 'okul') return `<p class="rhb-giris">${sinif === 'oo' ? 'Okul öncesinde yazılı işlem yoktur. Sayma, eşleme, sıralama ve şekiller oyunla öğrenilir. 1. sınıfa başlarken toplama bilmesi gerekmez.' : 'Çocuğunuzun yolu sizinkine benzemeyebilir; ikisi de aynı sonuca varır. Önce onun yolunu dinleyin, kendi yolunuzu sonra gösterin. Öğretmeni başka bir yol da kullanabilir.'}</p>
+    ${(OKUL[sinif] || []).map((x) => `<details class="rhb"><summary><span>${x.ad}</span><b>${x.soru}</b></summary><div><p>${x.sinir}</p><ol>${li(x.adim)}</ol>
+      <p class="rhb-de"><b>Deyin:</b> “${x.deyin}”</p><p class="rhb-deme"><b>Demeyin:</b> “${x.demeyin}”</p><p class="rhb-eski"><b>Siz böyle öğrenmiş olabilirsiniz:</b> ${x.eski}</p>${oyun(x.kod)}<small>${x.kod}</small></div></details>`).join('')}`;
+  if(id === 'yanlis') return `<p class="rhb-giris">Tek bir yanlış, yanılgı demek değildir. Aynı yanlış benzer sorularda yineleniyorsa buraya bakın. Birkaç hafta sürüyorsa öğretmeniyle konuşun.</p>
+    ${YANLIS.filter((x) => x.s === sinif).map((x) => `<details class="rhb"><summary><span>${x.gor}</span></summary><div><p>${x.dus}</p><p class="rhb-de"><b>Sorun:</b> “${x.sor}”</p><p><b>Birlikte yapın:</b> ${x.yap}</p>${oyun(x.kod, x.yas)}<small>${x.kod}</small></div></details>`).join('')}`;
+  if(id === 'odev') return `<p class="rhb-giris">${ODEV.giris} Çözüldüğü basamakta durun.</p>
+    <ol class="rhb-basamak">${ODEV.basamak.map(([a, b]) => `<li><b>${a}</b><span>“${b}”</span></li>`).join('')}</ol>
+    <div class="rhb-kutu"><h3>Bir örnek</h3><p>Soru: ${ODEV.konusma.soru}. Çocuk ${ODEV.konusma.cevap} yazdı.</p><dl>${ODEV.konusma.satir.map(([k, m]) => `<div class="${k === 'siz' ? 'siz' : ''}"><dt>${k === 'siz' ? 'Siz' : 'Çocuk'}</dt><dd>${m}</dd></div>`).join('')}</dl></div>
+    <h3>Yapmayın</h3><ul>${li(ODEV.yapmayin)}</ul><p><b>Ne zaman durmalı?</b> ${ODEV.dur}</p><p>${ODEV.kendin}</p>
+    <div class="rhb-kutu"><h3>Öğretmene not</h3><p data-kopya>${ODEV.not}</p></div>${kanit(ODEV.kanit)}`;
+  if(id === 'tablo') return `<p class="rhb-giris">${TABLO.giris} ${TABLO.sinir}</p>
+    <ol class="rhb-basamak">${TABLO.yol.map(([a, b, c, s]) => `<li><b>${a} <em>${s}. sınıf</em></b><span>${b}</span><span class="rhb-islem">${c}</span></li>`).join('')}</ol>
+    <h3>Günde 5 dakika</h3><ol>${li(TABLO.gunluk)}</ol><p><b>Süre:</b> ${TABLO.sure}</p>${oyun('MAT.2.2.5')}${oyun('MAT.3.2.3')}${kanit(TABLO.kanit)}`;
+  return `<p class="rhb-giris"><b>İlk 30 saniye:</b> ${SEVMIYOR.ilk}</p>
+    <h3>Ne söylüyor olabilir?</h3>${SEVMIYOR.neden.map(([a, b, c]) => `<details class="rhb"><summary><span>${a}</span></summary><div><p>${b}</p><p class="rhb-de">${c}</p></div></details>`).join('')}
+    <h3>Yerine ne deseniz?</h3>${SEVMIYOR.soz.map(([a, b]) => `<div class="rhb-kutu"><p class="rhb-deme">“${a}”</p><p class="rhb-de">“${b}”</p></div>`).join('')}
+    <h3>İki haftalık hafif plan</h3><ul>${li(SEVMIYOR.hafta)}</ul><p>${SEVMIYOR.bak}</p>${kanit(SEVMIYOR.kanit)}`;
+}

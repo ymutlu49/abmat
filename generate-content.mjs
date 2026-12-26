@@ -18,6 +18,7 @@ import { ETK_CIZIM } from './js/data/etkinlik-cizim.js';
 import { MALZEME, malzemeler } from './js/data/malzeme.js';
 import { MALZEME_SET, SAYFA } from './malzeme-cizim.mjs';
 import { ETK_DUZEY, ETK_DIKKAT } from './js/data/etkinlik-duzey.js';
+import { BOLUM, REHBER_SINIF, rehberHtml } from './js/data/rehber.js';
 import { AKSAM_SORULARI, AKSAM_DUZEY } from './js/data/aksam-sorulari.js';
 import { ACTIVITIES } from './js/data/activities.js';
 import { OYUN } from './js/data/oyunlar.js';
@@ -534,7 +535,7 @@ function mathTalk() {
 
 /* ── ÖĞRETMENLER ─────────────────────────────────────────────── */
 const mesajKutu = (metin) => `<div class="mesaj"><p>${escH(metin).replace(/\*([^*\n]+)\*/g, '<strong>$1</strong>').replace(/https:\/\/\S+/g, (u) => `<a href="${u.replace(SITE, '')}">${u.replace('https://', '')}</a>`).replace(/\n/g, '<br>')}</p>
-      <div class="flex wrap gap"><a class="btn btn-primary" href="https://wa.me/?text=${encodeURIComponent(metin)}" target="_blank" rel="noopener">WhatsApp’ta gönder</a><button class="btn btn-ghost" type="button" data-kopyala="${escA(metin)}" hidden>Metni kopyala</button></div></div>`;
+      <div class="flex wrap gap"><button class="btn btn-primary" type="button" data-kopyala="${escA(metin)}" hidden>Metni kopyala</button></div></div>`;
 const ogretmenUst = (yer, h1, lead, nav = '') => `
   <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)">
     <div class="container container--narrow">
@@ -547,7 +548,7 @@ function ogretmenHub() {
     title: 'Öğretmenler İçin: Haftalık Aile Mesajları ve Aile Atölyesi | ABMATO',
     desc: 'Sınıf ve okul öncesi öğretmenleri için hazır haftalık aile mesajları, kısa hatırlatmalar ve 40 dakikalık aile matematik atölyesi planı. Ücretsiz, giriş gerekmez.',
     canonical: SITE + '/ogretmenler',
-    body: `${ogretmenUst('', 'Aileye haftada iki kısa mesaj', 'Sınıfta hangi konuyu işliyorsanız mesajı hazır: evde bir etkinlik, bir oyun, bir akşam öyküsü. Kopyalayın ya da sınıf grubunuza gönderin.')}
+    body: `${ogretmenUst('', 'Aileye haftada iki kısa mesaj', 'Sınıfta hangi konuyu işliyorsanız mesajı hazır: evde bir etkinlik, bir oyun, bir akşam öyküsü. Kopyalayın, okulunuzun kullandığı iletişim yolundan gönderin.')}
   <section class="section"><div class="container container--narrow">
     <h2>1. Haftanın mesajı</h2>
     <p class="mt-2">Hafta başında gönderin. Sınıfınızı seçin, işlediğiniz konuyu bulun.</p>
@@ -559,6 +560,7 @@ function ogretmenHub() {
     <p class="mt-2">Dönem başında bir kez, 40 dakika. Planı, masa kartları ve davet metni hazır.</p>
     <p class="mt-3"><a class="btn btn-primary" href="/ogretmenler/aile-atolyesi">Atölye planını aç</a></p>
     <div class="note note--green mt-4"><span class="ni" aria-hidden="true">🔎</span><div><strong>Neden iki mesaj?</strong> 758 okul öncesi çocukla yapılan bir araştırmada, yalnız malzeme verilen ailelerin çocuklarında fark görülmedi. Malzemeye hatırlatma eklenince altı ay sonunda çocukların matematik puanı daha yüksekti; sonuç istatistiksel olarak sınırdaydı (<a href="https://bfi.uchicago.edu/working-paper/boosting-parent-child-math-engagement-and-preschool-childrens-math-skills-evidence-from-an-rct-with-low-income-families/" rel="noopener">MPACT çalışması</a>). ABMATO’nun mesajları henüz bir araştırmayla sınanmadı.</div></div>
+    <div class="note note--amber mt-3"><span class="ni" aria-hidden="true">✋</span><div><strong>Göndermeden önce</strong> MEB’in ve okulunuzun veli iletişimi kurallarına bakın; mesajı resmî kanaldan paylaşın. Bunlar ödev değildir: yapan yapmayan listesi tutmayın, çocuk adı ya da fotoğrafı istemeyin.</div></div>
     <p class="muted mt-3" style="font-size:.92rem">Mesajı siz gönderirsiniz; ABMATO kimsenin telefon numarasını istemez ve görmez.</p>
   </div></section>`,
   });
@@ -573,9 +575,9 @@ function ogretmenSayfa(p) {
   } else govde = OO_YASLAR.map((y) => bolum(yasAd(y), '', mesajlar(getOutcomesByAge(y), y), y)).join('');
   return page({
     title: `${p.ad} Matematik: Haftalık Aile Mesajları | ABMATO`,
-    desc: `${p.ad} matematik konuları için sınıf grubuna gönderilecek hazır aile mesajları: evde bir etkinlik, birlikte bir oyun, bir akşam öyküsü.`,
+    desc: `${p.ad} matematik konuları için ailelere gönderilecek hazır mesajlar: evde bir etkinlik, birlikte bir oyun, bir akşam öyküsü.`,
     canonical: `${SITE}/ogretmenler/${p.slug}`,
-    body: `${ogretmenUst(p.ad, `${p.ad}: haftanın mesajı`, 'İşlediğiniz konuyu açın, mesajı sınıf grubunuza gönderin. Bir konu iki hafta sürüyorsa ikinci hafta yalnız hatırlatma gönderin.', nav)}
+    body: `${ogretmenUst(p.ad, `${p.ad}: haftanın mesajı`, 'İşlediğiniz konuyu açın, mesajı kopyalayıp gönderin. Bir konu iki hafta sürüyorsa ikinci hafta yalnız hatırlatma gönderin.', nav)}
   <section class="section" style="padding-block:1.2rem 2.4rem"><div class="container container--narrow">${govde}
     <p class="muted mt-4" style="font-size:.9rem">Konuların etkinliklerle bağını ABMATO ekibi kurmuştur; MEB onayı değildir.</p></div></section>`,
   });
@@ -657,6 +659,26 @@ function aksamSorulari() {
   });
 }
 
+/* ── TAKILDIĞINIZDA ─────────────────────────────────────────── */
+function rehberSayfa() {
+  const bolum = (b) => `<section id="${b.id}" class="rhb-ic mt-4" style="scroll-margin-top:90px"><h2>${b.ikon} ${b.ad}</h2>${b.sinifli
+    ? REHBER_SINIF.filter(([k]) => b.id !== 'okul' || k !== 'oo').map(([k, ad], i) => `<h3 class="mt-3" id="${b.id}-${k}">${ad}</h3>${rehberHtml(b.id, k, oyunLink).replace(/<p class="rhb-giris">.*?<\/p>/s, (m) => i ? '' : m)}`).join('')
+    : rehberHtml(b.id, '1', oyunLink)}</section>`;
+  return page({
+    title: 'Matematikte Takıldığınızda: Ödev, Yanlışlar, Çarpım Tablosu | ABMATO',
+    desc: 'Ödevde cevabı vermeden yardım, okulda öğretilen yollar, sık yapılan yanlışların anlamı, çarpım tablosu ve “Matematiği sevmiyorum” diyen çocuk için kısa rehber.',
+    canonical: SITE + '/takildiginizda',
+    body: `
+  <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)"><div class="container container--narrow">
+    <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Takıldığınızda</nav>
+    <div class="section-head" style="margin:1rem 0 0"><h1>Takıldığınızda</h1><p class="lead">Evde en çok zorlayan beş an. Size uyanı açın.</p></div>
+    <nav class="flex wrap gap mt-3" aria-label="Bölümler">${BOLUM.map((b) => `<a class="btn btn-ghost" href="#${b.id}">${b.ikon} ${b.ad}</a>`).join('')}</nav>
+  </div></section>
+  <section class="section" style="padding-block:1.2rem 2.4rem"><div class="container container--narrow">${BOLUM.map(bolum).join('')}
+    <p class="muted mt-4" style="font-size:.9rem">Sınırlar ve adımlar Maarif Modeli programına göre yazıldı; örnekler ve ev önerileri ABMATO ekibinindir, MEB onayı değildir. Çocuğunuzun öğretmeni başka bir yol kullanabilir.</p></div></section>`,
+  });
+}
+
 /* ── İÇERİK MERKEZİ (hub) ────────────────────────────────────── */
 function hub() {
   const body = `
@@ -677,6 +699,7 @@ function hub() {
         <a class="card card-hover yatay" href="/etkinlikler"><div class="card__icon" aria-hidden="true">📚</div><div><h3>Etkinlikler</h3><p>Yaşa ve konuya göre ${ACTIVITIES.length} etkinlik, yazdırılabilir kartlarıyla.</p></div></a>
         <a class="card card-hover yatay" href="/beceri-koprusu"><div class="card__icon" aria-hidden="true">🧱</div><div><h3>Beceri Köprüsü</h3><p>Sayılarla zorlanan çocuk için ${SB_MODULLER.length} adım: önce nesne, sonra çizim, sonra sayı.</p></div></a>
         <a class="card card-hover yatay" href="/sayi-sohbeti"><div class="card__icon" aria-hidden="true">💬</div><div><h3>Sayı Sohbeti</h3><p>Mutfakta, yolda, markette sorabileceğiniz ${MATH_TALK_EXTENDED.length} soru.</p></div></a>
+        <a class="card card-hover yatay" href="/takildiginizda"><div class="card__icon" aria-hidden="true">🛟</div><div><h3>Takıldığınızda</h3><p>Ödev, sık yanlışlar, çarpım tablosu, “Matematiği sevmiyorum”.</p></div></a>
         <a class="card card-hover yatay" href="/aksam-sorulari"><div class="card__icon" aria-hidden="true">🌙</div><div><h3>Akşam Soruları</h3><p>Yatmadan önce kısa bir öykü ve üç yaş düzeyine birer soru.</p></div></a>
         <a class="card card-hover yatay" href="/akademi"><div class="card__icon" aria-hidden="true">📖</div><div><h3>Ebeveyn Akademisi</h3><p>${ACADEMY.length} kısa okuma: kaygı, evde ortam, öğretmenle iş birliği.</p></div></a>
         <a class="card card-hover yatay" href="/hikayeler"><div class="card__icon" aria-hidden="true">🌟</div><div><h3>Aile Öyküleri</h3><p>${STORIES.length} kurgusal örnek: farklı koşullarda evde matematik.</p></div></a>
@@ -976,6 +999,8 @@ export async function generateContent(DIST) {
   routes.push('/beceri-koprusu');
   await write('sayi-sohbeti.html', mathTalk());
   routes.push('/sayi-sohbeti');
+  await write('takildiginizda.html', rehberSayfa());
+  routes.push('/takildiginizda');
   await write('aksam-sorulari.html', aksamSorulari());
   routes.push('/aksam-sorulari');
   await write('akademi.html', academy());

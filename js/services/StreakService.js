@@ -10,8 +10,8 @@
  */
 
 const MS_PER_DAY = 86400000;
-// Hedef hafta başına kaç etkinlik? (Berkowitz 2015: "haftada bir bile yeter")
-const DEFAULT_WEEKLY_GOAL = 3;
+// Haftada kaç gün? İki gün ABMATO'nun kararıdır: ulaşılabilir olsun, kaçırınca ayıp olmasın.
+const DEFAULT_WEEKLY_GOAL = 2;
 
 class StreakService {
   constructor(storage){ this._s = storage; }
@@ -70,21 +70,6 @@ class StreakService {
   recordActivity(){
     const today = new Date().toDateString();
 
-    // Eski format — hala bazı yerlerde okunuyor
-    const legacy = this._s.get('streak', { count:0, lastDate:null, longestStreak:0, todayDone:false });
-    if(legacy.lastDate !== today){
-      const yesterday = new Date(Date.now() - MS_PER_DAY).toDateString();
-      const isConsecutive = legacy.lastDate === yesterday;
-      const newCount = isConsecutive ? legacy.count + 1 : 1;
-      this._s.set('streak', {
-        count: newCount,
-        lastDate: today,
-        longestStreak: Math.max(newCount, legacy.longestStreak||0),
-        todayDone: true,
-      });
-    }
-
-    // Yeni format — haftalık ritim
     const data = this._loadWeeks();
     const key = this._weekKey();
     if(!data.weeks[key]) data.weeks[key] = [];

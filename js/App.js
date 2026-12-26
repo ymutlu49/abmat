@@ -41,6 +41,7 @@ import { SubtypeProfileView } from './views/SubtypeProfileView.js';
 import { EmbodiedNumberLineView } from './views/EmbodiedNumberLineView.js';
 import { MathTalkExtView } from './views/MathTalkExtView.js';
 import { AksamView } from './views/AksamView.js';
+import { RehberView } from './views/RehberView.js';
 import { takvimKaydi, HAFTA } from './services/TakvimService.js';
 import { ETK_DUZEY, ETK_DIKKAT } from './data/etkinlik-duzey.js';
 import { ErrorReportView } from './views/ErrorReportView.js';
@@ -460,7 +461,7 @@ class MatEvdeApp {
       // PWA install banner — sadece splash/dashboard'da görünmesi gerekir
       this._maybeShowInstallBanner?.();
       // Sayfa başlığını güncelle
-      const titles = {'dashboard': 'ABMATO — Ana Sayfa', 'activities': 'ABMATO — Etkinlikler', 'learn': 'ABMATO — Akademi', 'progress': 'ABMATO — Gelişim', 'planner': 'ABMATO — Planlayıcı', 'teacher': 'ABMATO — Öğretmen Köprüsü', 'skill': 'ABMATO — Beceri Köprüsü', 'books': 'ABMATO — Kitap & Sayı Sohbeti', 'mathtalk': 'ABMATO — Sayı Sohbeti', 'dyscalculia': 'ABMATO — Diskalkuli Bilgi', 'tymm': 'ABMATO — Okulda Ne Öğreniliyor?', 'games': 'ABMATO — Oyunlar', 'oyun': 'ABMATO — Okul Oyunları', 'spatial': 'ABMATO — Uzamsal Düşünme', 'breathing': 'ABMATO — Nefes Egzersizi', 'profile': 'ABMATO — Profil', 'sms': 'ABMATO — Haftalık Görev', 'stories': 'ABMATO — Başarı Hikâyeleri', 'notifications': 'ABMATO — Bildirimler', 'magnitude': 'ABMATO — Hangisi Büyük?', 'struct-sub': 'ABMATO — Yapılı Sayma', 'corsi': 'ABMATO — Hafıza Blokları', 'fact': 'ABMATO — Aralıklı Tekrar', 'yol': 'ABMATO — Öğrenme Haritası', 'strategies': 'ABMATO — Stratejiler', 'subtype': 'ABMATO — Alt-Tip Profili', 'embodied': 'ABMATO — Yer Sayı Doğrusu', 'mtext': 'ABMATO — Sayı Sohbeti', 'aksam': 'ABMATO — Akşam Sorusu', 'errreport': 'ABMATO — Hata Deseni', 'a11y': 'ABMATO — Erişilebilirlik', 'kids': 'ABMATO — Çocuk Modu', 'admin': 'ABMATO — Yönetici Paneli', 'about': 'ABMATO — Hakkında'};
+      const titles = {'dashboard': 'ABMATO — Ana Sayfa', 'activities': 'ABMATO — Etkinlikler', 'learn': 'ABMATO — Akademi', 'progress': 'ABMATO — Gelişim', 'planner': 'ABMATO — Planlayıcı', 'teacher': 'ABMATO — Öğretmen Köprüsü', 'skill': 'ABMATO — Beceri Köprüsü', 'books': 'ABMATO — Kitap & Sayı Sohbeti', 'mathtalk': 'ABMATO — Sayı Sohbeti', 'dyscalculia': 'ABMATO — Diskalkuli Bilgi', 'tymm': 'ABMATO — Okulda Ne Öğreniliyor?', 'games': 'ABMATO — Oyunlar', 'oyun': 'ABMATO — Okul Oyunları', 'spatial': 'ABMATO — Uzamsal Düşünme', 'breathing': 'ABMATO — Nefes Egzersizi', 'profile': 'ABMATO — Profil', 'sms': 'ABMATO — Haftalık Görev', 'stories': 'ABMATO — Başarı Hikâyeleri', 'notifications': 'ABMATO — Bildirimler', 'magnitude': 'ABMATO — Hangisi Büyük?', 'struct-sub': 'ABMATO — Yapılı Sayma', 'corsi': 'ABMATO — Hafıza Blokları', 'fact': 'ABMATO — Aralıklı Tekrar', 'yol': 'ABMATO — Öğrenme Haritası', 'strategies': 'ABMATO — Stratejiler', 'subtype': 'ABMATO — Alt-Tip Profili', 'embodied': 'ABMATO — Yer Sayı Doğrusu', 'mtext': 'ABMATO — Sayı Sohbeti', 'aksam': 'ABMATO — Akşam Sorusu', 'rehber': 'ABMATO — Takıldığınızda', 'errreport': 'ABMATO — Hata Deseni', 'a11y': 'ABMATO — Erişilebilirlik', 'kids': 'ABMATO — Çocuk Modu', 'admin': 'ABMATO — Yönetici Paneli', 'about': 'ABMATO — Hakkında'};
       if(titles[name]) document.title = titles[name];
     }
     const renders = {
@@ -492,6 +493,7 @@ class MatEvdeApp {
       embodied:()=>EmbodiedNumberLineView.render(this),
       mtext:()=>MathTalkExtView.render(this),
       aksam:()=>AksamView.render(this),
+      rehber:()=>RehberView.render(this),
       errreport:()=>ErrorReportView.render(this),
       a11y:()=>A11ySettingsView.render(this),
       kids:()=>KidsModeView.render(this),
@@ -932,6 +934,7 @@ class MatEvdeApp {
       ${hour >= 17 ? AksamView.kart(this) + this._renderDailyProblemCard() : this._renderDailyProblemCard() + AksamView.kart(this)}
       ${this._renderWeeklyRhythmCard(this._streakSvc.getWeeklyProgress())}
       ${adimlar}
+      ${RehberView.kart()}
       ${hafta}
       ${this._renderContextPickerCard()}
 
@@ -1035,10 +1038,22 @@ class MatEvdeApp {
       this._aksamAc(q[1]);
       return;
     }
+    const r = /^#rehber(?:=([a-z]+))?$/.exec(location.hash);
+    if(r){ history.replaceState(history.state, '', location.pathname + location.search); this._rehberAc(r[1] || null); return; }
     const m = /^#oyun=([A-Z]{3}\.[\d.]+)(?:@([\d-]+))?$/.exec(location.hash);
     if(!m) return;
     history.replaceState(history.state, '', location.pathname + location.search);
     this._okulOyunu(m[1], m[2]);
+  }
+  _rehberAc(id = null){
+    this._rehber = id;
+    this.show('rehber');
+    document.getElementById('rehber-body')?.scrollTo?.(0, 0);
+  }
+  _rehberSinifSec(s){ this._rehberSinif = s; RehberView.render(this); document.querySelector('.rhb-sinif [aria-pressed="true"]')?.focus(); }
+  async _rehberKopya(b){
+    try { await navigator.clipboard.writeText(document.querySelector('#rehber-body [data-kopya]').textContent); this._toast('Not kopyalandı', 'ok'); }
+    catch { this._toast('Kopyalanamadı; metni basılı tutup seçin', 'warn'); }
   }
   _aksamAc(id){ AksamView.ac(this, id); this.show('aksam'); }
   _aksamBaska(){ AksamView.baska(this); }
@@ -3039,6 +3054,7 @@ class MatEvdeApp {
     if(eklenen.length) G.push(['Diğer', eklenen]);
     document.getElementById('learn-body').innerHTML=`
       <p style="font-size:var(--t-md);color:var(--text2);line-height:1.6">Ebeveynler için kısa okumalar ve rehberler. İstediğinizden başlayın.</p>
+      <div class="baslik-satir"><h2>Takıldığınızda</h2></div>${RehberView.liste()}
       ${G.map(([ad,ids])=>`<div class="baslik-satir"><h2>${ad}</h2></div><div class="etk-liste">${ids.map(id=>this._learnModules.find(m=>m.id===id)).filter(Boolean).map(m=>`
         <div data-lm-id="${m.id}"><button class="satir" onclick="App._openLearn('${m.id}')"><span aria-hidden="true">${m.emoji}</span>
           <span><strong>${m.title}</strong><small>${m.sub}${m.isSpecial?'':' · '+m.dur}</small></span></button>${this._editBar(m.id,'lm')}</div>`).join('')}</div>`).join('')}
@@ -3059,9 +3075,9 @@ class MatEvdeApp {
       { ok:true,  text:'Soru sorun ve bekleyin — "Peki sen ne düşünüyorsun?"' },
       { ok:true,  text:'Doğruda da yanlışta da "Nasıl buldun?" diye sorun ve bekleyin.' },
       { ok:true,  text:'Sessizliği bozmayın. Çocuğun düşünmesine yer açın.' },
-      { ok:false, text:'"Ben de matematiği sevmezdim" demeyin — bu mesaj geçer.' },
-      { ok:false, text:'Cevabı göstermeyin — süreç sonuçtan önemlidir.' },
-      { ok:false, text:'Aceleci olmayın — yavaşlık öğrenmenin işaretidir.' },
+      { ok:false, text:'“Bizde matematik yok” demeyin. “Ben de zorlanırdım, gel birlikte bakalım” diyebilirsiniz.' },
+      { ok:false, text:'Cevabı hemen söylemeyin; önce nasıl düşündüğünü dinleyin.' },
+      { ok:false, text:'Acele ettirmeyin; düşünmek zaman alır.' },
     ];
     const rows = items.map(i => {
       const bg     = i.ok ? 'rgba(45,106,79,.07)'   : 'rgba(239,68,68,.06)';
@@ -3080,8 +3096,8 @@ class MatEvdeApp {
       '<div style="padding:.3rem 0">' +
       '<h3 style="margin-bottom:.75rem">💛 "Siz İzleyin, Çocuğunuz Yapsın"</h3>' +
       '<p style="font-size:var(--t-md);color:var(--muted);line-height:1.65;margin-bottom:1rem">' +
-      'Araştırmalar, matematik kaygısı yüksek ebeveynlerin çocuğa ne sıklıkla yardım ettiğinden çok ' +
-      '<strong>nasıl yardım ettiğinin</strong> belirleyici olduğunu gösteriyor.' +
+      'Bir araştırmada, matematik kaygısı yüksek olan ve <strong>ödeve sık yardım eden</strong> ebeveynlerin çocukları ' +
+      'yıl boyunca daha az ilerledi. Yardım seyrekse bu ilişki görülmedi. Kaygınız varsa yanında durun, işi ona bırakın.' +
       '<em style="display:block;margin-top:.3rem;font-size:var(--t-sm)">(Maloney ve ark., 2015 — Psychological Science)</em>' +
       '</p>' +
       '<div style="display:flex;flex-direction:column;gap:.65rem;margin-bottom:1.1rem">' + rows + '</div>' +
@@ -3341,6 +3357,7 @@ ${this._canEdit()?`
               Tüm verileriniz cihazınızda saklanır. Cihaz değiştirirken veya ikinci bir ebeveyne aktarırken
               yedek alın. Yedek dosyası yalnız sizde kalır.
             </p>
+            <p style="font-size:var(--t-sm);font-weight:700">${this._storage.get('son_yedek') ? 'Son yedek: ' + new Date(this._storage.get('son_yedek')).toLocaleDateString('tr-TR') : 'Henüz yedek alınmadı.'}</p>
             <div style="display:flex;gap:.5rem">
               <button class="btn btn-soft" style="flex:1;font-size:var(--t-sm)" onclick="App._exportData()" aria-label="Verileri JSON dosyasına dışa aktar">Yedek al</button>
               <button class="btn btn-soft" style="flex:1;font-size:var(--t-sm)" onclick="App._promptImportData()" aria-label="JSON yedekten geri yükle">Geri yükle</button>
@@ -3463,7 +3480,7 @@ ${this._canEdit()?`
     // Sub-view'lar için aktif nav item tespiti
     const navMap = {
       'tymm':'learn','stories':'learn',
-      'books':'learn','mtext':'learn','aksam':'dashboard','dyscalculia':'learn',
+      'books':'learn','mtext':'learn','aksam':'dashboard','rehber':'learn','dyscalculia':'learn',
       'spatial':'learn','breathing':'learn','oyun':'learn',
       'games':'learn','strategies':'learn','embodied':'learn','magnitude':'learn','struct-sub':'learn','corsi':'learn','fact':'learn',
       'errreport':'learn','subtype':'learn',

@@ -174,4 +174,29 @@ export const AKSAM_SORULARI = [
     ['Pastada 4 mum var. Kaç yaşına girmiş?', '4 yaşına', '“Seninkinde kaç mum vardı?” diye sorun.', 'MAB.3@48-60:b', '4'],
     ['Deniz bugün 7 yaşında. 10 yaşına kaç yıl var?', '3 yıl', '7’den 10’a sayın.', '1.2.4:b 1.2.1:a', '10-7'],
     ['Deniz 7 yaşında, annesi 35. Annesi Deniz’in kaç katı yaşında? 7 yıl sonra kaç katı olur?', 'Şimdi 5 katı, 7 yıl sonra 3 katı', '35 ÷ 7 = 5. 7 yıl sonra 42 ve 14: 42 ÷ 14 = 3.', '4.2.7:beh', '(35+7)/(7+7)']] },
+  // Eşitlik ve denge
+  { id:'q-tahterevalli', ikon:'⚖️', ad:'Düz Durmayan Tahterevalli', oyku:'Parkta tahterevallinin bir ucu yerde, öbür ucu havada. İki kardeş onu düz tutmaya çalışıyor.', s:[
+    ['Yerde duran uçta kim var: ağır olan mı, hafif olan mı?', 'Ağır olan', 'Kollarını iki yana açsın; bir eline kitap koyun, kolu insin.', 'MAB.4@48-60:d', ''],
+    ['Bir uçta 5 ve 3 kilogramlık iki çanta var. Öbür uca 6 kilogramlık çanta koyduk. Düz durması için kaç kilogram daha gerekir?', '2 kilogram', '5 + 3 = 8; 6 + 2 de 8 eder.', '1.2.3:ab', '5+3-6'],
+    ['Bir uçta her biri 9 kilogramlık 4 çuval, öbür uçta birbirinin aynı 6 çuval var ve tahta düz duruyor. Küçük çuvalların her biri kaç kilogram?', '6 kilogram', '4 × 9 = 36, 36 ÷ 6 = 6.', '3.2.8:ab 4.2.9:ab', '4*9/6']] },
+  { id:'q-bilye', ikon:'🔵', ad:'Bilye Takası', oyku:'İki arkadaş bilyelerini halının üstüne döktü. Biri kanepenin altına kaçtı bile.', s:[
+    ['Sende 3 bilye var, bende de 3 bilye var. Kimde daha çok?', 'İkimizde de aynı', 'Bilye yerine düğme alın, karşı karşıya dizip eşleyin.', 'MAB.4@48-60:d', ''],
+    ['Ada’nın 4 kırmızı, 5 mavi bilyesi var. Can’ın bilyeleri de o kadar: 7 yeşil, kalanı sarı. Can’ın kaç sarı bilyesi var?', '2 sarı bilyesi', '4 + 5 = 9; 7 + 2 de 9 eder.', '1.2.3:b 1.2.4:b', '4+5-7'],
+    ['Ada’nın 18, Can’ın 10 bilyesi var. Ada kaç bilye verirse ikisininki eşit olur?', '4 bilye', 'Fark 8; yarısını verir. İkisinde de 14 olur.', '4.2.9:bc 3.2.6:be', '(18-10)/2']] },
+  { id:'q-raf', ikon:'🧸', ad:'Oyuncak Rafı', oyku:'Oyuncaklar toplanıyor. Ayıcık “Ben üst rafta uyurum” der gibi bakıyor.', s:[
+    ['Üst rafta 4 ayıcık, alt rafta 2 ayıcık var. İki raf aynı olsun diye alta kaç ayıcık daha koyalım?', '2 ayıcık', 'Dört kaşığı üste, iki kaşığı alta dizin; karşısı boş kalanı sayın.', 'MAB.4@60-72:d', '4-2'],
+    ['Üst rafta 2 kutu, her kutuda 6 araba var. Alt rafta 3 kutu, her kutuda 4 araba var. Hangi rafta daha çok araba var?', 'İkisinde de 12 araba', '6 + 6 = 12, 4 + 4 + 4 = 12.', '2.2.6:ab', '2*6'],
+    ['Bir rafın etiketinde 24 yazıyor; oraya yalnız sonucu 24 olan kartlar konuyor. 3 × 8 kartı kondu. Başka hangi kartlar konur?', 'Örneğin 20 + 4, 30 − 6, 48 ÷ 2', 'Pek çok yanıt var. Her birini hesaplayıp denetleyin.', '3.2.8:b', '']] },
+  { id:'q-limonata', ikon:'🍋', ad:'Limonata Sürahisi', oyku:'Sıcak bir gün. Limonata sürahisi terledi, bardaklar sıraya girdi.', s:[
+    ['Birbirinin aynı iki bardakta limonata var. Hangisinde daha çok olduğunu nasıl anlarız?', 'Limonatası daha yüksekte olanda daha çok', 'İki eş bardağa su koyup yan yana bakın.', 'MAB.4@48-60:ad', ''],
+    ['Büyük sürahi 10 bardak alıyor. İki küçük sürahi birlikte onun kadar alıyor; biri 6 bardak. Öbürü kaç bardak alır?', '4 bardak', '6 + 4 = 10.', '1.2.3:b', '10-6'],
+    ['2 sürahi, 10 bardak ediyor. 1 sürahi ve 3 bardak kaç bardak eder?', '8 bardak', '1 sürahi 5 bardak; 5 + 3 = 8.', '3.2.8:b 4.2.9:bc', '10/2+3']] },
+  { id:'q-ceviz', ikon:'🌰', ad:'Kavga Yok, İkisi de Aynı', oyku:'Nine iki torbaya ceviz koydu. “Kavga yok, ikisi de aynı!” dedi. Yine de herkes saydı.', s:[
+    ['5 cevizi iki tabağa koyalım. Kaçı bu tabağa, kaçı öbürüne gitsin?', 'Çok yolu var: 4 ve 1, 3 ve 2 gibi', 'Her seferinde hepsini yeniden sayın; toplam hep 5.', 'MAB.2@60-72:ac', ''],
+    ['Birinci torbada 9 ceviz var. İkinci torbada 4 büyük ceviz, kalanı küçük ceviz. Torbalarda eşit sayıda ceviz varsa kaç küçük ceviz var?', '5 küçük ceviz', '4 + 5 = 9.', '1.2.3:b 1.2.4:b', '9-4'],
+    ['Nine 3 torbaya 14’er ceviz koydu. Dede aynı sayıda cevizi 2 torbaya eşit koyacak. Her torbaya kaç ceviz düşer?', '21 ceviz', '3 × 14 = 42, 42 ÷ 2 = 21.', '3.2.8:ab 4.2.9:bc', '3*14/2']] },
+  { id:'q-mandal', ikon:'🧺', ad:'Çamaşır İpi', oyku:'İki ip çamaşır rüzgârda sallanıyor. Mandallar kuş gibi dizilmiş.', s:[
+    ['Her çoraba 1 mandal takıyoruz. 4 çorap için kaç mandal gerekir?', '4 mandal', 'Her çorabı bir mandalla eşleyin.', 'MAB.1@48-60:ç', '4'],
+    ['Üst ipte 7, alt ipte 3 mandal var. İki ipte de eşit mandal olsun diye üstten alta kaç mandal alalım?', '2 mandal', 'Birer birer taşıyın: 6 ve 4, sonra 5 ve 5.', '2.2.6:b', '(7-3)/2'],
+    ['Üst ipte 6 çarşaf var, her birinde 4 mandal. Alt ipteki gömleklerin her birinde 3 mandal var. İki ipteki mandal sayısı eşitse kaç gömlek asılı?', '8 gömlek', '6 × 4 = 24, 24 ÷ 3 = 8.', '3.2.8:ab', '6*4/3']] },
 ];

@@ -27,7 +27,7 @@ export function mesajlar(ciktilar, yas) {
       `🏠 *Evde ${a.dur} dakika: ${a.title}*`, a.desc, `${SITE}/etkinlikler/${a.id}`, '',
       `🎮 *Birlikte oyun: ${OYUN[o.code].ad}*`, `${SITE}/app/#oyun=${o.code}${yas ? '@' + yas : ''}`, '',
       ...(q ? [`🌙 *Akşam öyküsü: ${q.ad}*`, `${SITE}/aksam-sorulari#${q.id}`, ''] : []),
-      'Hepsini yapmanız gerekmiyor; biri yeter. Yanlış bulursa düzeltmeden önce “Nasıl buldun?” diye sorun.',
+      'Bu bir ödev değil; hepsini yapmanız gerekmiyor, biri yeter. Yanlış bulursa düzeltmeden önce “Nasıl buldun?” diye sorun.',
     ].join('\n');
     return { kod: o.code, ad: veliDili(o.code, yas), etkinlik: a.id, metin };
   });

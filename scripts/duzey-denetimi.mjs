@@ -9,6 +9,9 @@ import { MALZEME } from '../js/data/malzeme.js';
 import { SAYFA, EN, BOY } from '../malzeme-cizim.mjs';
 import { mesajlar, ATOLYE, masaEtkinlik } from '../ogretmen-icerik.mjs';
 import { getOutcomesByGrade, getOutcomesByAge, OO_YASLAR } from '../js/core/tymm.js';
+import { OKUL, YANLIS, TABLO, BOLUM, REHBER_SINIF, rehberHtml } from '../js/data/rehber.js';
+import { StrategyView } from '../js/views/StrategyView.js';
+import { ICERIK_PROG } from '../js/data/icerik-curriculum.js';
 import { bagHatasi } from './program-denetimi.mjs';
 
 export function duzeyDenetimi(){
@@ -30,6 +33,18 @@ export function duzeyDenetimi(){
     for(const id of MALZEME[k].etk) if(!masaEtkinlik(id)) hata.push(`malzeme ${k}: ${id} yok`);
     for(const { ic } of SAYFA[k]()) for(const o of ic) if([o.x, o.x1].some((x) => x < 0) || (o.x || 0) + (o.w || o.r || 0) > EN || (o.y || 0) + (o.h || o.r || 0) > BOY - 48) hata.push(`malzeme ${k}: sayfadan taşıyor`);
   }
+  // Takıldığınızda rehberi ve stratejiler: her eşitlik doğru olmalı (bile bile yanlış yazılanlar dışında), kodlar var olmalı
+  const esit = (yer, m) => {
+    for(const [, sol, sag] of m.matchAll(/((?:\d+ [−+×÷] )+\d+) = (\d+)(?![\d/]| [−+×÷])/g)){
+      const v = Function('return ' + sol.replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/'))();
+      if(v !== +sag) hata.push(`${yer}: ${sol} = ${sag} yanlış, ${v} olmalı`);
+    }
+  };
+  for(const [g, L] of Object.entries(OKUL)) for(const x of L){ esit(`okul ${x.ad}`, x.adim.join(' ') + ' ' + x.demeyin); if(!OYUN[x.kod] || x.kod[4] > g) hata.push(`okul ${x.ad}: ${x.kod}`); }
+  for(const x of YANLIS){ if(!x.yanlis) esit('yanlış ' + x.gor, x.gor.replace(/sorusu.*/, '')); esit('yanlış ' + x.gor, x.yap); if(!OYUN[x.kod] || (x.s !== 'oo' && x.kod[4] !== x.s)) hata.push(`yanlış ${x.gor}: ${x.kod}`); }
+  for(const x of TABLO.yol) esit('tablo ' + x[0], x[2]);
+  for(const b of BOLUM) for(const [s] of REHBER_SINIF) if(/undefined|null|NaN/.test(rehberHtml(b.id, s))) hata.push(`rehber ${b.id} ${s}: eksik alan`);
+  for(const s of StrategyView.all()){ esit('strateji ' + s.title, [s.why, s.parentTip, ...s.steps.flatMap((x) => [x.eylem, x.ipucu])].join(' | ')); if(ICERIK_PROG['str-' + s.id] === undefined) hata.push(`strateji ${s.title}: program bağı yok`); }
   const gor = new Set();
   for(const q of AKSAM_SORULARI){
     if(gor.has(q.id) || !/^q-[a-z-]+$/.test(q.id)) hata.push(`${q.id}: kimlik yinelenmiş ya da geçersiz`);

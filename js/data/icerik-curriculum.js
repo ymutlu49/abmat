@@ -35,6 +35,12 @@ export const ICERIK_PROG = {
   'str-doubles':      '1.2.2:b 2.2.2:b',
   'str-finger_count': 'MAB.1@60-72:c MAB.3@60-72:b 1.1.1:a 1.2.2:a',
   'str-count_on':     '1.1.5 1.2.2:b',
+  'str-think_add':    '1.2.4:b 2.2.2:b',
+  'str-add_up':       '3.2.1:b 4.2.1:a',
+  'str-shift':        '3.2.1:b 4.2.1:b',
+  'str-double_mul':   '2.2.4:b 2.2.5:b',
+  'str-known_mul':    '3.2.3:b',
+  'str-reverse_mul':  '2.2.5:b 3.2.4:b',
   'str-chunking':     '2.1.2:b 2.2.1:c 3.2.2:ab',
   'yer-dogrusu':      'MAB.1@60-72:abde 1.1.5 2.1.3',
   // Çocuk kitapları
