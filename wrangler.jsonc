@@ -5,7 +5,12 @@
   "name": "abmat",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
-  "routes": [{ "pattern": "abmato.com/build.txt", "zone_name": "abmato.com" }],
+  // Canlı site bu rotalarla yayımlanır. Geri dönüş: rotalar silinince istekler
+  // eski Cloudflare Pages projesine ("abmato") döner; o proje silinmemeli.
+  "routes": [
+    { "pattern": "abmato.com/*", "zone_name": "abmato.com" },
+    { "pattern": "www.abmato.com/*", "zone_name": "abmato.com" }
+  ],
   "assets": {
     "directory": "./dist",
     "html_handling": "auto-trailing-slash",
