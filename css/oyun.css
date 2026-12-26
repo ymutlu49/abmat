@@ -530,3 +530,15 @@ a.arac{text-decoration:none;color:inherit}
 .donus>.btn{margin-top:.7rem}
 .ritim-hedef{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin-top:.8rem;font-size:var(--t-md);font-weight:600;color:var(--text2)}
 .ritim-hedef .sec-dugme{min-width:44px;padding:.4rem .6rem}
+/* ── Dinle: parçalar sırayla okunur, okunan parça işaretlenir ── */
+.tts-btn.dinle{font-size:var(--t-sm);padding:.3rem .8rem}
+.tts-btn.dinle[data-kisa]{flex:0 0 52px;font-size:1.2rem;padding:0}
+.bunu-sor>div,.an-ad{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.an-ad{margin-bottom:.6rem}
+.an-kart .an-ad h3{margin:0}
+.gunun .bgn-dug,.aksam-kart .bgn-dug{display:flex;align-items:stretch;gap:.6rem;margin-top:.9rem}
+.bgn-dug .btn.btn-block{margin-top:0;flex:1}
+.bgn-dug .tts-btn{background:transparent;color:inherit;border:1.5px solid currentColor;border-radius:var(--r-md)}
+.okunuyor{outline:3px solid var(--amber);outline-offset:3px;border-radius:6px}
+.bunu-sor>div{margin-bottom:.45rem}
+body.a11y-dark .tts-btn[aria-pressed="true"]{color:#06201d}

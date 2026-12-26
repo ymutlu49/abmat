@@ -8,6 +8,7 @@
    Kayıt: localStorage 'a11y_prefs'
    Kanıt: WCAG 2.1; OpenDyslexic; Reading Rockets TTS guideline.
 ══════════════════════════════════════════════════════════ */
+import { seseKart } from '../core/ses.js';
 
 const KEY = 'a11y_prefs';
 
@@ -96,7 +97,7 @@ class A11yService {
 
   speak(text, opts = {}){
     if(!this.isTtsSupported() || !text) return false;
-    this.stop();
+    if(opts.sonra) this._kes(); else this.stop();
     if(!opts.lang && this.turkceSesYok()){
       if(!this._sesUyari){ this._sesUyari = true; window.App?._toast?.('Bu cihazda Türkçe ses yok. Telefonun metin okuma ayarından ekleyebilirsiniz.', 'err'); }
       return false;
@@ -108,8 +109,10 @@ class A11yService {
     u.pitch = typeof opts.pitch === 'number' ? opts.pitch : p.ttsPitch;
     const voice = this._pickVoice();
     if(voice) u.voice = voice;
-    u.onend = () => this._onTtsEnd();
-    u.onerror = () => this._onTtsEnd();
+    // Kesilen eski sesin geç gelen bitiş haberi yenisini bozmasın.
+    const bitti = (sonra) => { if(this._utterance !== u) return; this._onTtsEnd(); sonra?.(); };
+    u.onend = () => bitti(opts.sonra);
+    u.onerror = () => bitti(null);
     this._utterance = u;
     this._isSpeaking = true;
     if(opts.btn){
@@ -124,8 +127,31 @@ class A11yService {
 
   stop(){
     if(!this.isTtsSupported()) return;
-    try{ window.speechSynthesis.cancel(); }catch{}
-    this._onTtsEnd();
+    this._kes();
+    this._liste?.();
+  }
+  _kes(){ this._utterance = null; try{ window.speechSynthesis.cancel(); }catch{} this._onTtsEnd(); }
+
+  /** Kaptaki [data-oku] parçalarını sırayla okur, okunanı işaretler. data-oku değeri başa eklenir (“1. adım.”).
+      Uzun metin tek seferde verilirse bazı tarayıcılar yarıda kesiyor; bu yüzden parça parça. */
+  dinle(btn){
+    if(this._dinleBtn === btn) return this.stop();
+    this.stop();
+    const L = [...(btn.closest('[data-oku-kap], .modal')?.querySelectorAll('[data-oku]') || [])].filter((x) => x.offsetParent), ad = btn.innerHTML;
+    const isaret = (x) => L.forEach((y) => y.classList.toggle('okunuyor', y === x));
+    this._dinleBtn = btn; btn.setAttribute('aria-pressed', 'true'); btn.textContent = btn.dataset.kisa !== undefined ? '⏹' : '⏹ Durdur';
+    this._liste = () => { this._liste = this._dinleBtn = null; isaret(null); btn.setAttribute('aria-pressed', 'false'); btn.innerHTML = ad; };
+    const bir = (i) => {
+      if(this._dinleBtn !== btn) return;
+      if(i >= L.length || !btn.isConnected) return this._liste();
+      isaret(L[i]); if(i) L[i].scrollIntoView({ block:'nearest' });
+      if(!this.speak(`${L[i].dataset.oku} ${seseKart(L[i].innerHTML)}`, { sonra:() => bir(i + 1) })) this._liste?.();
+    };
+    bir(0);
+  }
+  dinleButton(ad = '🔊 Dinle', kisa = false){
+    if(!this.prefs.ttsEnabled || !this.isTtsSupported()) return '';
+    return `<button class="tts-btn dinle" type="button"${kisa ? ' data-kisa aria-label="Dinle"' : ''} aria-pressed="false" onclick="App._a11y.dinle(this)">${kisa ? '🔊' : ad}</button>`;
   }
 
   _onTtsEnd(){

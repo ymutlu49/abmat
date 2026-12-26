@@ -39,11 +39,11 @@ export class AnView extends BaseView {
     el.innerHTML = islemBag(`${app._getChild() ? '' : `<div class="cip-sira an-grup" role="group" aria-label="Çocuğunuzun sınıfı">${GRUP.map(([y, ad]) => `<button class="sec-dugme" data-g="${y}" aria-pressed="${y === g}" onclick="App._anGrup('${y}')">${ad}</button>`).join('')}</div>`}
       ${son ? `<section class="an-kart bitti"><small>${x.ikon} ${x.ad}</small><h2>Bugünlük bu yeter.</h2><p>Söylediğini duymanız, doğru söylemesinden önemli. Aynı soruyu haftaya yeniden sorabilirsiniz.</p>
         <div class="rhb-dug"><button class="btn btn-primary" onclick="App.show('${app._getChild() ? 'dashboard' : 'splash'}')">Ana sayfa</button>${L.length > 1 ? '<button class="btn btn-soft" onclick="App._anBaska()">Bir soru daha</button>' : ''}</div></section>`
-      : `<section class="an-kart" aria-label="Bunu sorun"><small>${x.ikon} ${x.ad} · ${a.dur} dk</small>
+      : `<section class="an-kart" data-oku-kap aria-label="Bunu sorun"><small>${x.ikon} ${x.ad} · ${a.dur} dk</small>
         <div class="an-soru"><h2>${soru}</h2>${app._a11y?.ttsButton?.(soru, { label:'🔊' }) || ''}</div>
         <p class="an-not">${x.not}</p>
-        <h3>${a.title}</h3>
-        <ol class="adimlar">${this.#adimlar(a, g).map((s) => `<li>${s}</li>`).join('')}</ol>
+        <div class="an-ad"><h3>${a.title}</h3>${app._a11y?.dinleButton?.('🔊 Adımları dinle') || ''}</div>
+        <ol class="adimlar">${this.#adimlar(a, g).map((s, i) => `<li data-oku="${i + 1}. adım.">${s}</li>`).join('')}</ol>
         <details><summary>İpucu</summary><p>${a.tip}</p>${a.sesAlt ? `<p><strong>Olmuyorsa:</strong> ${a.sesAlt}</p>` : ''}</details>
         <div class="rhb-dug"><button class="btn btn-primary" onclick="App._anYaptik()">✓ Sorduk</button>${L.length > 1 ? '<button class="btn btn-soft" onclick="App._anBaska()">Başka soru</button>' : ''}</div></section>`}
       ${x.saat ? `<button class="satir" onclick="App._takvimAc('${k}')"><span aria-hidden="true">🗓️</span><span><strong>${x.an} telefonum hatırlatsın</strong><small>Gününü ve saatini siz seçersiniz</small></span></button>` : ''}

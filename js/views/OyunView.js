@@ -6,6 +6,7 @@
    Süre ve puan yoktur. Yanlışta bir daha denenir; ikinci yanlışta doğrusu gösterilir.
    İçerik: js/data/oyunlar*.js · Çizim sınıfları: css/oyun.css
 ══════════════════════════════════════════════════════════ */
+import { sese } from '../core/ses.js';
 import { islemBag } from '../core/islem.js';
 import { BaseView } from './BaseView.js';
 import { OYUN, oyunKur } from '../data/oyunlar.js';
@@ -28,23 +29,6 @@ const sahip = (o) => o.yanlisId ? RehberView : ProblemView;
 const yasAd = (y) => y.replace('-', '–') + ' ay';
 export const oyunAnahtar = (kod, yas) => yas ? `${kod}@${yas}` : kod;
 const YON = { u:[0, -1, '⬆️', 'yukarı'], d:[0, 1, '⬇️', 'aşağı'], l:[-1, 0, '⬅️', 'sola'], r:[1, 0, '➡️', 'sağa'] };
-
-/* Emojiler sesli okumada silinir; anlam taşıyorsa adı okunur. */
-const EMOJI = { '🔴':'kırmızı', '🔵':'mavi', '🟡':'sarı', '🟢':'yeşil', '🍎':'elma', '🍌':'muz', '🍓':'çilek', '🍐':'armut', '🍇':'üzüm', '🐱':'kedi', '🐶':'köpek', '⭐':'yıldız', '🌙':'ay', '🐰':'tavşan', '🐢':'kaplumbağa', '🦊':'tilki', '🐸':'kurbağa', '🐻':'ayı', '🐥':'civciv', '🟥':'kırmızı kare', '🟦':'mavi kare', '🌸':'çiçek', '🐟':'balık', '🎵':'nota', '⛅':'bulut', '❤️':'kalp' };
-const EMOJI_RE = new RegExp(Object.keys(EMOJI).join('|'), 'gu');
-/** HTML soruyu sesli okunacak metne çevirir. */
-const sese = (h) => String(h)
-  .replace(/<svg class="og og-serit"[^>]*?aria-label="([^"]*)".*?<\/svg>/gs, ' $1. ')
-  .replace(/<svg.*?<\/svg>/gs, ' ').replace(/<table.*?<\/table>/gs, ' ')
-  .replace(/<span class="og-nes">[^<]*/g, ' ').replace(/<div class="og-(?:emoji|tabak|dizi)".*?<\/div>/gs, ' ').replace(/<span class="og-satir">.*?<\/span>/gs, ' ')
-  .replace(/<span class="og-kesir"><b>(.*?)<\/b><b>(.*?)<\/b><\/span>/g, ' $1 bölü $2 ')
-  .replace(/([?!:.,])((?:<\/\w+>)*)\s*<br>/g, '$1$2 ').replace(/<br>/g, '. ').replace(/<[^>]+>/g, ' ').replace(/&lt;/g, ' küçüktür ').replace(/&gt;/g, ' büyüktür ')
-  .replace(/(\d)\s(?=\d{3}(?!\d))/g, '$1')
-  .replace(/\s[−-]\s/g, ' eksi ').replace(/\s\+\s/g, ' artı ').replace(/\s×\s/g, ' çarpı ').replace(/\s÷\s/g, ' bölü ').replace(/\s=\s/g, ' eşittir ')
-  .replace(/▢|(?<=^|[\s,.])\?(?=\s*[,.]|\s*$)/g, ' boşluk ').replace(/…/g, ' ')
-  // Ardından büyük harfle adı yazılmışsa ("🍎 Elma") emoji okunmaz
-  .replace(EMOJI_RE, (e, i, s) => /^\uFE0F?\s*\p{Lu}/u.test(s.slice(i + e.length)) ? '' : ` ${EMOJI[e]} `)
-  .replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').replace(/\s+/g, ' ').replace(/ ([.,?!])/g, '$1').trim();
 
 /** Çizimin ekran okuyucudaki adı (resimli seçenekler “2. seçenek: üçgen” diye okunur). */
 const cizimAdi = (h) => [...String(h).matchAll(/<svg[^>]*?aria-label="([^"]*)"/g)].map((m) => m[1]).join(', ');

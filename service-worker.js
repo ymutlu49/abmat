@@ -36,6 +36,7 @@ const CORE_ASSETS = [
   './js/core/tymm.js',
   './js/core/yasa-gore.js', './js/core/islem.js',
   './js/core/etkinlik-suz.js',
+  './js/core/ses.js',
   './js/data/activities.js',
   './js/data/tymm-ilkokul-outcomes.js',
   './js/data/tymm-okuloncesi-outcomes.js',

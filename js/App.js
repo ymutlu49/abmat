@@ -457,6 +457,7 @@ class MatEvdeApp {
         }
       }
     }
+    if(this._a11y?._dinleBtn) this._a11y.stop();
     document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
     const el = document.getElementById(`view-${name}`);
     if(el){
@@ -1687,25 +1688,25 @@ class MatEvdeApp {
 
     const kucuk = (ikon, ad, ic) => `<details class="bolum"><summary><span aria-hidden="true">${ikon}</span><span>${ad}</span></summary><div><p style="font-size:var(--t-md);line-height:1.6">${ic}</p></div></details>`;
     const body = `
-      <div style="display:flex;gap:.9rem;align-items:center;margin-bottom:.7rem">
+      <div style="display:flex;gap:.9rem;align-items:center;margin-bottom:.7rem;padding-right:2.2rem">
         <span class="etk-ikon" style="width:60px;height:60px;font-size:2.1rem" aria-hidden="true">${a.emoji}</span>
         <div><h2 style="line-height:1.2">${a.title}</h2>
         <p style="font-size:var(--t-sm);font-weight:700;color:var(--muted);margin-top:.2rem">${[a.dur+' dk', this._CatLabels[a.category], this._DiffLabels[a.difficulty]].filter(Boolean).join(' · ')}</p></div>
       </div>
       <p style="font-size:var(--t-lg);line-height:1.55;color:var(--text2);margin-bottom:1rem">${a.desc}</p>
-      <div class="bunu-sor"><small>Bunu sorun</small><p>${sorulacak(a, c?.ageGroup)}</p></div>
+      <div class="bunu-sor"><div><small>Bunu sorun</small>${this._a11y?.dinleButton?.() || ''}</div><p data-oku="Bunu sorun:">${sorulacak(a, c?.ageGroup)}</p></div>
       ${done ? `<div class="kutu" style="background:var(--teal-a)"><h3>✓ Yaptınız</h3><p>${this._growthFor(a)}</p></div>` : ''}
 
-      ${a.materials.length?`<div class="kutu"><h3>Gerekenler</h3><p>${a.materials.join(', ')}</p>
+      ${a.materials.length?`<div class="kutu"><h3>Gerekenler</h3><p data-oku="Gerekenler:">${a.materials.join(', ')}</p>
         ${a.sesAlt?`<p style="font-size:var(--t-sm);margin-top:.4rem"><strong>Yoksa:</strong> ${a.sesAlt}</p>`:''}</div>`
         : a.sesAlt?`<div class="kutu"><h3>Malzeme yoksa</h3><p>${a.sesAlt}</p></div>`:''}
       ${malzemeler(id).length ? `<div class="mlz-satir"><span>🖨️ Yazdırıp kullanın:</span>${malzemeler(id).map(k=>`<a href="${MALZEME_YOL}${k}.pdf" target="_blank" rel="noopener">${MALZEME[k].ad}</a>`).join('')}</div>` : ''}
-      ${ETK_DIKKAT[id] ? `<p class="dikkat"><strong>Dikkat:</strong> ${ETK_DIKKAT[id]}</p>` : ''}
+      ${ETK_DIKKAT[id] ? `<p class="dikkat" data-oku=""><strong>Dikkat:</strong> ${ETK_DIKKAT[id]}</p>` : ''}
 
       ${this._yasaGore(id)}
       <h3 style="font-size:var(--t-lg);margin:0 0 .6rem">Nasıl yapılır?</h3>
       ${ETK_CIZIM[id] ? (([c, y])=>`<figure class="etk-cizim">${c}<figcaption>${y}</figcaption></figure>`)(ETK_CIZIM[id]()) : ''}
-      <ol class="adimlar">${a.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+      <ol class="adimlar">${a.steps.map((s,i)=>`<li data-oku="${i+1}. adım.">${s}</li>`).join('')}</ol>
 
       <div class="kutu" style="background:var(--amber-a)"><h3>💡 İpucu</h3><p>${a.tip}</p></div>
       ${this._duzeyKutusu(id)}
@@ -3121,6 +3122,7 @@ ${this._canEdit()?`
 
   _bdClick(e){ if(e.target.classList.contains('backdrop')) this._closeModal(); }
   _closeModal(){
+    if(this._a11y?._dinleBtn) this._a11y.stop();
     document.getElementById('modals').innerHTML='';
     if(this._modalKeyHandler){
       document.removeEventListener('keydown', this._modalKeyHandler);

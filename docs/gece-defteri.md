@@ -79,3 +79,7 @@ Dayanak: `reports/gece-arastirmasi/2-konu-ogretimi.md`.
 - Form uygulamadaki veriden üretilir; elle güncellenmez. Bölüm sayfaları arama motoruna kapalı.
 - Yeni deneme `okuma`: hiçbir içerik formun dışında kalmıyor.
 - **Bu form araştırma verisi toplamaz.** Öğretmen görüşü yayında kullanılacaksa ayrıca izin gerekir.
+
+### 9. tur (03.10–03.45) — Dinle, yazım
+- **“Dinle”:** Bugün kartında, etkinlikte ve Günün anında. Soruyu, malzemeyi, uyarıyı ve adımları sırayla okur; okuduğu yeri işaretler; ekran kapanınca susar. 262 etkinliğin tümü baştan sona denendi: okunamayan işaret kalmadı (×, −, →, “dk”). **Gerçek telefon sesiyle dinlenmedi.** Ses tek başına çözüm sayılmasın (Wolf ve Lichand, 2023).
+- **Yazım birliği:** işlemlerin iki yanında boşluk (4 + 3), aralıkta uzun çizgi (1–10), tırnak “ ”, “kâğıt”. Etkinlik, Beceri Köprüsü ve Evde Destek verisi.
