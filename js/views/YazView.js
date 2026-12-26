@@ -4,6 +4,7 @@
    İşaretler çocuğun kaydında durur: c.yaz ve c.yariyil = { k:sınıf, g:o günkü yaş grubu, yap:{ '2':['1e','1o'] } } */
 import { BaseView } from './BaseView.js';
 import { ProgramView } from './ProgramView.js';
+import { BirinciView } from './BirinciView.js';
 import { YAZ_SINIF, YAZ_GUN, yazYas } from '../data/yaz.js';
 import { TATIL } from '../data/tatil.js';
 import { OYUN } from '../data/oyunlar.js';
@@ -80,7 +81,7 @@ export class YazView extends BaseView {
       <p class="rhb-giris">${P.giris}</p>
       <p class="yaz-et" id="yaz-et">${P.et}</p>
       <div class="rhb-sinif" role="group" aria-labelledby="yaz-et">${YAZ_SINIF.map((x) => `<button class="btn btn-sm ${x.k === k ? 'btn-primary' : 'btn-soft'}" aria-pressed="${x.k === k}" onclick="App._yazSec('${x.k}')">${x.ad}</button>`).join('')}</div>
-      ${k === 'oo' ? `<p class="aksam-not">${P.oo}</p>` : ''}
+      ${k === 'oo' ? `<p class="aksam-not">${P.oo}</p>${p === 'yaz' ? BirinciView.satir('Ne beklemeli, hangi oyunla başlamalı?') : ''}` : ''}
       ${c ? '<p class="aksam-not">Yaptıkça yanındaki <span aria-hidden="true">✓</span><span class="sr-only">onay</span> işaretine dokunun.</p>' : ''}
       <div class="etk-liste">${P.L[k].map(hafta).join('')}</div>
       <p class="aksam-not" style="margin-top:1rem"><strong>Sıra sizin.</strong> Günleri istediğiniz gibi değiştirin. Kaçırdığınız günü telafi etmeyin, kaldığınız yerden sürdürün. ${P.son}</p>

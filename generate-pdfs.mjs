@@ -18,6 +18,7 @@ import { MALZEME_SET, SAYFA, sayfaPdf, sayfaSvg } from './malzeme-cizim.mjs';
 import { ACTIVITIES } from './js/data/activities.js';
 import { YAZ_SINIF } from './js/data/yaz.js';
 import { TATIL } from './js/data/tatil.js';
+import * as BIR from './js/data/birinci.js';
 import { OYUN } from './js/data/oyunlar.js';
 
 // Yazı tipi depodadır (Nunito, OFL): çıktı her makinede aynıdır. Kaynak: Google Fonts Nunito, 420 ve 800 kalınlık; ✓ ✗ ▢ → işaretleri eklendi.
@@ -362,6 +363,77 @@ async function tatilPdf(p, s, outPath) {
   await finalize(doc, outPath);
 }
 
+/* 1. sınıfa başlarken: tek yaprak. Önde sekiz oyun ve işaret kutuları, arkada yılın sırası ve hazır cümleler. */
+async function birinciPdf(outPath) {
+  const doc = newDoc('1. sınıfa başlarken — ABMATO'), ML = 40, W = doc.page.width - 80, ALT = doc.page.height - 58;
+  const baslik = (t, alt) => {
+    doc.page.margins.bottom = 0;
+    logoMark(doc, ML, 36, 30);
+    doc.font('bold').fontSize(18).fillColor(INK).text(t, ML + 40, 35, { width: W - 100, lineBreak: false });
+    doc.font('reg').fontSize(10.5).fillColor(INK2).text(alt, ML + 40, 58, { width: W - 100 });
+  };
+  /** Parçalar: [yazı, boy, renk, metin, üst boşluk, kalın giriş]. ciz=false yalnız ölçer; alttaki y'yi döndürür */
+  const dok = (P, x, y, w, o, ciz) => {
+    for (const [f, b, r, m, u, on] of P) {
+      const t = clean(m), g = on ? clean(on) + ' ' : '', sec = { width: w };
+      y += u * o;
+      if (ciz) {
+        if (g) doc.font('bold').fontSize(b * o).fillColor(GREEN2).text(g, x, y, { ...sec, continued: true }).font(f).fillColor(r).text(t);
+        else doc.font(f).fontSize(b * o).fillColor(r).text(t, x, y, sec);
+        y = doc.y;
+      } else y += doc.font(g ? 'bold' : f).fontSize(b * o).heightOfString(g + t, sec); // kalın ölçü: az da olsa geniş, taşma olmaz
+    }
+    return y;
+  };
+  const sigan = (L, h) => { const o = L.find(h); if (!o) throw new Error('1. sınıfa başlarken: sayfa taşıyor'); return o; };
+  // Ön yüz
+  baslik('1. sınıfa başlarken: sekiz küçük oyun', 'Çocuğunuzun toplama bilmesi gerekmez. Okul bunu öğretecek. Günde bir iki oyun yeter.');
+  doc.image(await qrFor(SITE + '/birinci-sinifa-baslarken'), ML + W - 52, 30, { width: 52 });
+  const kw = (W - 14) / 2, ust = 96, kh = (ALT - ust - 3 * 8) / 4, tik = 24;
+  const oyun = (x, i) => [['bold', 12.5, INK, `${i + 1}. ${x.ad}`, 0], ['reg', 9.8, INK2, x.yap, 3], ['reg', 9.8, INK2, x.bak, 4, 'Bakın:'], ['reg', 9.8, INK2, x.k, 4, 'Kolaysa:'], ['reg', 9.8, INK2, x.h, 4, 'Henüz değilse:']];
+  const o1 = sigan([1.2, 1.15, 1.1, 1.05, 1, 0.96], (o) => BIR.BAK.every((x, i) => dok(oyun(x, i), 0, 0, kw - 24, o) <= kh - 18 - tik));
+  BIR.BAK.forEach((x, i) => {
+    const kx = ML + (i % 2) * (kw + 14), ky = ust + Math.floor(i / 2) * (kh + 8);
+    doc.roundedRect(kx, ky, kw, kh, 8).lineWidth(0.9).strokeColor(LINE).stroke();
+    dok(oyun(x, i), kx + 12, ky + 9, kw - 24, o1, true);
+    let tx = kx + 12; const ty = ky + kh - tik;
+    for (const [, ad] of BIR.SECIM) {
+      doc.roundedRect(tx, ty, 13, 13, 3).lineWidth(1.1).strokeColor(GREEN2).stroke();
+      doc.font('reg').fontSize(9).fillColor(INK2).text(ad, tx + 17, ty + 1, { lineBreak: false });
+      tx += 17 + doc.widthOfString(ad) + 11;
+    }
+    if (tx - 11 > kx + kw - 8) throw new Error('1. sınıfa başlarken: işaret kutuları taşıyor');
+  });
+  // Arka yüz: yılın sırası
+  doc.addPage();
+  baslik('1. sınıfta yıl nasıl ilerliyor?', BIR.YIL_NOT);
+  const G = [128, 62, 0, 158]; G[2] = W - G[0] - G[1] - G[3];
+  const X = G.map((_, i) => ML + G.slice(0, i).reduce((t, g) => t + g, 0)), rh = 35; let y = 96;
+  doc.rect(ML, y, W, 22).fill(GREEN);
+  ['Konu', 'Yaklaşık', 'Okulda', 'Evde'].forEach((t, i) => doc.font('bold').fontSize(10).fillColor('#fff').text(t, X[i] + 8, y + 5, { lineBreak: false }));
+  y += 22;
+  BIR.YIL.forEach((x, i) => {
+    if (i % 2) doc.rect(ML, y, W, rh).fill('#F6FAF6');
+    [['bold', 10.5, `${i + 1}. ${x.ad}`], ['reg', 10, `${x.hafta} hafta`], ['reg', 10, x.ne], ['reg', 10, x.evde]].forEach(([f, b, m], j) => {
+      const h = doc.font(f).fontSize(b).heightOfString(m, { width: G[j] - 14 });
+      if (h > rh - 6) throw new Error(`1. sınıfa başlarken: çizelge taşıyor (${m})`);
+      doc.fillColor(j ? INK2 : INK).text(m, X[j] + 8, y + (rh - h) / 2, { width: G[j] - 14 });
+    });
+    y += rh;
+  });
+  doc.rect(ML, 96, W, y - 96).lineWidth(0.8).strokeColor(LINE).stroke();
+  // Arka yüz: iki sütun
+  const bas = (t, u) => ['bold', 13, GREEN, t, u], sat = (m, on, u = 4) => ['reg', 10, INK2, m, u, on];
+  const sol = [bas('Bunları beklemeyin', 0), ...BIR.BEKLEME.map(([a, b]) => sat(b, a + '.')), bas('Durumunuz farklıysa', 13), ...BIR.DURUM.map(([a, b]) => sat(b, a + ':'))];
+  const sag = [bas('Yerine ne deseniz?', 0), ...BIR.ILK.soz.flatMap(([a, b]) => [['reg', 9.6, MUT, `“${a}”`, 5, '✗'], ['bold', 10, INK, `“${b}”`, 1, '✓']]),
+    bas('Okuldan gelince sorun', 13), ...BIR.ILK.sor.map((m) => sat(`“${m}”`, '·', 3)), bas('Öğretmenine sorun', 13), ...BIR.ILK.ogretmen.map((m) => sat(`“${m}”`, '·', 3))];
+  const y0 = y + 18, son = 34, o2 = sigan([1.2, 1.15, 1.1, 1.05, 1], (o) => [sol, sag].every((P) => dok(P, 0, y0, kw, o) <= ALT - son));
+  dok(sol, ML, y0, kw, o2, true); dok(sag, ML + kw + 14, y0, kw, o2, true);
+  doc.font('reg').fontSize(9.5).fillColor(INK2).text(BIR.ILK.uyum + ' Sıra ve saatler Maarif Modeli programından; oyunlar ve cümleler ABMATO’nundur, MEB onayı değildir.', ML, ALT - son + 10, { width: W });
+  drawFooters(doc, ML, W, 'abmato.com/birinci-sinifa-baslarken');
+  await finalize(doc, outPath);
+}
+
 export async function generatePdfs(DIST) {
   // Yalnızca bireysel (tek etkinlik) PDF'ler — toplu/kategori indirme bilinçli olarak yok.
   const dir = join(DIST, 'etkinlikler');
@@ -371,6 +443,7 @@ export async function generatePdfs(DIST) {
   await mkdir(join(DIST, 'ogretmenler'), { recursive: true });
   await atolyePdf(join(DIST, 'ogretmenler', 'aile-atolyesi.pdf'));
   for (const x of YAZ_SINIF) for (const p in TATIL) { const d = join(DIST, TATIL[p].adres.slice(1)); await mkdir(d, { recursive: true }); await tatilPdf(p, x, join(d, x.slug + '.pdf')); }
+  await birinciPdf(join(DIST, 'birinci-sinifa-baslarken.pdf'));
   const mdir = join(DIST, 'malzemeler');
   await mkdir(mdir, { recursive: true });
   for (const key of Object.keys(MALZEME)) {

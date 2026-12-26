@@ -73,6 +73,7 @@ Sayılarla zorlanan çocuk için yardım vardır, ama **tanı konmaz**. Uzmana y
 | Yarıyıl planı (5 × 2 hafta) | Okuduğu sınıfa göre; konular programın ilk iki temasından (ders saatinin %38–42’si), 10 özgün iş. Aynı sınıfın yaz planıyla çakışmaz; denetim bunu zorlar. Ana sayfada 18 Ocak–10 Şubat arasında görünür. Tek yapraklık PDF | `js/data/yariyil.js`, `js/data/tatil.js` (iki planın ortak ayarları), `js/views/YazView.js`, `denemeler/yariyil.cjs`, `/yariyil-plani` |
 | Akşam sorusu (48) | Öykü ve üç düzeyde soru | `js/data/aksam-sorulari.js` |
 | Takıldığınızda | Ödev, anlaşılmayan problem, okulun yolu, sık yanlışlar, çarpım tablosu, "sevmiyorum" | `js/data/rehber.js`, `js/views/RehberView.js`, `/takildiginizda` |
+| 1. sınıfa başlarken | Ne beklenmez, sekiz küçük oyun, programdan hesaplanan yıl sırası, ilk haftalar, öğretmene not. Oyunlar 1. sınıf programındaki “Temel Kabuller”den çıkarıldı. Aile “kolay / yardımla / henüz” der; puan yok, en çok iki oyun önerilir. Ana sayfada 60–72 aylıkta hep, öbür okul öncesinde nisan–eylül, 1. sınıfta ağustos–ekim arasında görünür. Tek yapraklık PDF | `js/data/birinci.js`, `js/views/BirinciView.js`, `scripts/birinci-denetimi.mjs`, `denemeler/birinci.cjs`, `/birinci-sinifa-baslarken` |
 | Stratejiler (11) | Zihinden işlem yolları | `js/views/StrategyView.js` |
 | Malzemeler (17) | Yazdır, kes, oyna | `js/data/malzeme.js`, `malzeme-cizim.mjs` |
 | Öğretmenler | Haftalık ileti, 40 dakikalık atölye | `ogretmen-icerik.mjs` |
@@ -114,6 +115,8 @@ Güç: ●●● birden çok deneme ya da meta-analiz · ●● tek iyi deneme y
 | Ev etkisini abartma | Ev çalışmalarında ortalama g ≈ 0,19–0,26 [13] | ●●● | İlkokulda kanıt daha zayıf |
 | Yaz planında kâğıt ödevi olmasın, ne sorulacağı yazılı olsun, başarı sözü verilmesin | Evde yaz matematik programı: bilgisayar da alan grupta bildirilen uğraşma arttı, başarıda fark yok; alıştırma kâğıtları az tamamlandı [16] | ●● | 263 çocuk, 3–9. sınıf, ABD, çevrimiçi program |
 | Yarıyıl planı yeni konu eklemesin, ilk dönemin konularına dönsün | Aralıklı alıştırma bulgusu [3] | ●● | Dolaylı kanıt: iki haftalık bir ev planı denenmedi, ilkokul örneklemi az |
+| Parmakla saymayı bırakmaya zorlama | Parmakla saymayan 5–6 yaş çocuklarına altı kısa ders: doğru yanıt %37 → %77, ders almayanlarda %40 → %48 [18]. Parmağı kullanıp bırakanlar 6,5 yaşında daha başarılıydı [19] | ●● | Toplamı 10’u geçmeyen işlemler; dört çocuktan biri parmağa geçmedi, onda artış yok. İzleme çalışması ilişki bulgusudur |
+| Ters yazılan rakamı sorun diye gösterme | 367 çocuk, 5–6 yaş: en çok sola bakan rakamlar (1, 2, 3, 7, 9) ters yazıldı [20] | ● | Yalnız özet okundu; ne zaman geçtiğini söylemez |
 | “Yaz unutmasını önler” deme | Yaz kaybı bulgularının bir bölümü yinelenmedi [17] | ● | Yalnız özet okundu |
 
 **Asıl sorun içerik azlığı değildir.** Benzer bir matematik uygulamasında 3. sınıfa gelindiğinde ailelerin %97'si haftada birden az kullanıyordu [14]. Yeni özellik eklemeden önce sor: bu, ailenin ikinci hafta dönmesine yardım eder mi?
@@ -155,7 +158,8 @@ Güç: ●●● birden çok deneme ya da meta-analiz · ●● tek iyi deneme y
 - [x] Yarıyıl planı: 2 hafta, ilk dönemin konuları; uygulama, site, PDF.
 - [ ] Yarıyıl planının ana sayfa tarihleri her yıl MEB çalışma takvimiyle karşılaştırılsın (`yariyilMi`; 2027’de tatil 25 Ocak–5 Şubat).
 - [ ] Yaz ve yarıyıl planlarını sınıf öğretmeni okusun; ilk yazın sonunda kaç ailenin kaçıncı haftaya geldiği sorulsun.
-- [ ] 1. sınıfa başlarken, çabuk bitiren çocuk (derine inme).
+- [x] 1. sınıfa başlarken (sınıf ve okul öncesi öğretmeni okuması bekliyor).
+- [ ] Çabuk bitiren çocuk (derine inme).
 - [ ] 1. sınıf problem çözme ve okul öncesi ölçme etkinliği az. En az 15 malzemesiz, en çok 5 dakikalık etkinlik: yol, sıra, market.
 - [x] Süzgeçler: süre, malzemesiz, kardeşlerle. (“Okumadan” yapılmadı.)
 - [ ] Birbirine çok yakın etkinlikler ayrıştırılsın ya da birleştirilsin: g09/p04, o06/q05, o20/q03, m01/q07.
@@ -211,3 +215,6 @@ Okuma düzeyi: (T) tam metin ya da ilgili bölümleri, (Ö) özet, (N) ekibin ö
 15. MEB (2026). İlkokul Matematik Dersi Öğretim Programı. https://tymm.meb.gov.tr/assets/pdf/ilkokul-matematik-dersi_20260902_111356_122.pdf (ilgili bölümler)
 16. Lynch ve Kim (2017). https://doi.org/10.3102/0162373716662339 (T)
 17. Workman, von Hippel ve Merry (2023). https://doi.org/10.15195/v10.a8 (Ö)
+18. Poletti ve ark. (2025). https://doi.org/10.1111/cdev.14146 (T, ilgili bölümler)
+19. Krenger ve Thevenot (2026). https://doi.org/10.1037/dev0002099 (Ö)
+20. Fischer (2013). https://doi.org/10.1016/j.jecp.2013.02.003 (Ö)

@@ -24,6 +24,7 @@ import { oyunDenetimi } from './scripts/oyun-denetimi.mjs';
 import { problemDenetimi } from './scripts/problem-denetimi.mjs';
 import { duzeyDenetimi } from './scripts/duzey-denetimi.mjs';
 import { yazDenetimi } from './scripts/yaz-denetimi.mjs';
+import { birinciDenetimi } from './scripts/birinci-denetimi.mjs';
 import { ACTIVITIES } from './js/data/activities.js';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -82,6 +83,8 @@ async function main() {
   if (problem.length) throw new Error('Problem denetimi:\n- ' + problem.slice(0, 20).join('\n- '));
   const yaz = yazDenetimi();
   if (yaz.length) throw new Error('Tatil planı denetimi:\n- ' + yaz.join('\n- '));
+  const birinci = birinciDenetimi();
+  if (birinci.length) throw new Error('1. sınıfa başlarken denetimi:\n- ' + birinci.join('\n- '));
   const duzey = duzeyDenetimi();
   if (duzey.hata.length) throw new Error('Düzey denetimi:\n- ' + duzey.hata.join('\n- '));
   log(`${duzey.soru} akşam sorusu ve kolay/zor hâller denetlendi`);

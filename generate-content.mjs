@@ -24,6 +24,7 @@ import { BOLUM, REHBER_SINIF, rehberHtml } from './js/data/rehber.js';
 import { AKSAM_SORULARI, AKSAM_DUZEY } from './js/data/aksam-sorulari.js';
 import { YAZ, YAZ_SINIF, YAZ_DAYANAK, yazYas } from './js/data/yaz.js';
 import { TATIL } from './js/data/tatil.js';
+import { BAK, GIRIS, OYNA, NOT, YARDIMLA, birinciUst, birinciAlt } from './js/data/birinci.js';
 import { ACTIVITIES } from './js/data/activities.js';
 import { OYUN } from './js/data/oyunlar.js';
 import { mesajlar, HATIRLATMA, ATOLYE } from './ogretmen-icerik.mjs';
@@ -585,6 +586,9 @@ function ogretmenHub() {
     <h2 class="mt-4">3. Aile atölyesi</h2>
     <p class="mt-2">Dönem başında bir kez, 40 dakika. Planı, masa kartları ve davet metni hazır.</p>
     <p class="mt-3"><a class="btn btn-primary" href="/ogretmenler/aile-atolyesi">Atölye planını aç</a></p>
+    <h2 class="mt-4">4. Okula geçiş yaprağı</h2>
+    <p class="mt-2">1. sınıfa geçecek ya da yeni başlayan çocukların aileleri için tek yaprak: önünde sekiz küçük oyun, arkasında yılın sırası. Veli toplantısında dağıtabilirsiniz.</p>
+    <p class="flex wrap gap mt-3"><a class="btn btn-primary" href="/birinci-sinifa-baslarken.pdf"><span aria-hidden="true">⬇</span> Yazdır (PDF)</a><a class="btn btn-ghost" href="/birinci-sinifa-baslarken">Sayfasını aç</a></p>
     <div class="note note--green mt-4"><span class="ni" aria-hidden="true">🔎</span><div><strong>Neden iki mesaj?</strong> 758 okul öncesi çocukla yapılan bir araştırmada, yalnız malzeme verilen ailelerin çocuklarında fark görülmedi. Malzemeye hatırlatma eklenince altı ay sonunda çocukların matematik puanı daha yüksekti; sonuç istatistiksel olarak sınırdaydı (<a href="https://bfi.uchicago.edu/working-paper/boosting-parent-child-math-engagement-and-preschool-childrens-math-skills-evidence-from-an-rct-with-low-income-families/" rel="noopener">MPACT çalışması</a>). ABMATO’nun mesajları henüz bir araştırmayla sınanmadı.</div></div>
     <div class="note note--amber mt-3"><span class="ni" aria-hidden="true">✋</span><div><strong>Göndermeden önce</strong> MEB’in ve okulunuzun veli iletişimi kurallarına bakın; mesajı resmî kanaldan paylaşın. Bunlar ödev değildir: yapan yapmayan listesi tutmayın, çocuk adı ya da fotoğrafı istemeyin.</div></div>
     <p class="muted mt-3" style="font-size:.92rem">Mesajı siz gönderirsiniz; ABMATO kimsenin telefon numarasını istemez ve görmez.</p>
@@ -706,6 +710,29 @@ function rehberSayfa() {
   });
 }
 
+/* ── 1. SINIFA BAŞLARKEN ────────────────────────────────────── */
+function birinciSayfa() {
+  const kart = (x) => `<details class="rhb"><summary><span>${x.ikon} ${x.ad}</span></summary><div><p><b>Oynayın:</b> ${x.yap}</p><p><b>Bakın:</b> ${x.bak}</p>
+      <p class="rhb-de"><b>Kolay geldiyse:</b> ${x.k}</p><p class="rhb-de"><b>Yardımla yaptıysa:</b> ${YARDIMLA}</p><p class="rhb-de"><b>Henüz değilse:</b> ${x.h}</p>
+      <div class="rhb-dug">${[['Kolay', 'k'], ['Yardımla', 'y'], ['Henüz', 'h']].map(([ad, d]) => `<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="${oyunHref(...x.o[d])}">🎮 ${ad}: ${escH(OYUN[x.o[d][0]].ad)}</a>`).join('')}${etkLink(x.e)}</div></div></details>`;
+  return page({
+    title: '1. Sınıfa Başlarken Matematik: Ne Beklemeli, Ne Oynamalı? | ABMATO',
+    desc: '1. sınıfa başlayacak çocuğun toplama bilmesi gerekmez. Okul nereden başlar, evde hangi oyunlar oynanır, ilk haftalarda ne sorulur? Yazdırılabilir kısa aile rehberi.',
+    canonical: SITE + '/birinci-sinifa-baslarken',
+    body: `
+  <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)"><div class="container container--narrow">
+    <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › 1. sınıfa başlarken</nav>
+    <div class="section-head" style="margin:1rem 0 0"><h1>1. sınıfa başlarken</h1><p class="lead">${GIRIS}</p></div>
+    <div class="hero-cta mt-3"><a class="btn btn-primary btn-lg" href="/app/#birinci-sinif">Uygulamada aç →</a><a class="btn btn-ghost btn-lg" href="/birinci-sinifa-baslarken.pdf"><span aria-hidden="true">⬇</span> Yazdır (PDF)</a></div>
+  </div></section>
+  <section class="section rhb-ic" style="padding-block:1.2rem 2.4rem"><div class="container container--narrow">
+    ${birinciUst('h2')}
+    <h2 id="oyunlar">Birlikte bakın: sekiz küçük oyun</h2><p>${OYNA}</p>${BAK.map(kart).join('')}
+    ${birinciAlt('h2', `<div class="rhb-kutu"><h3>Öğretmene not</h3><p>${NOT}</p></div>`)}
+    <p class="mt-4">Okul açılmadan önce daha çok oyun için: <a href="/yaz-plani/okul-oncesi">1. sınıfa başlayacaklar için yaz planı</a>.</p></div></section>`,
+  });
+}
+
 /* ── YAZ PLANI ──────────────────────────────────────────────── */
 const yazBaslik = (x) => x.k === 'oo' ? '1. sınıfa başlayacaklar' : `${x.ad}ı bitirenler`;
 const yazUst = (yer, h1, lead, ek = '') => `
@@ -752,7 +779,7 @@ function yazSayfa(s) {
     canonical: `${SITE}/yaz-plani/${s.slug}`,
     body: `${yazUst(s.ad, `Yaz planı: ${yazBaslik(s)}`, 'Haftada üç gün, günde yaklaşık 10 dakika. Kâğıt ödevi yok.', `<div class="hero-cta mt-3"><a class="btn btn-primary btn-lg" href="/app/#yaz-plani=${s.k}">Uygulamada aç →</a><a class="btn btn-ghost btn-lg" href="/yaz-plani/${s.slug}.pdf"><span aria-hidden="true">⬇</span> Yazdır (PDF)</a></div>`)}
   <section class="section" style="padding-block:1.2rem 2.4rem"><div class="container container--narrow">
-    ${s.k === 'oo' ? '<div class="note note--green"><span class="ni" aria-hidden="true">🌱</span><div>Bu plan 60–72 aylık, 1. sınıfa başlayacak çocuğa göre. Çocuğunuz daha küçükse haftada yalnız “Elle” gününü yapın.</div></div>' : ''}
+    ${s.k === 'oo' ? '<div class="note note--green"><span class="ni" aria-hidden="true">🌱</span><div>Bu plan 60–72 aylık, 1. sınıfa başlayacak çocuğa göre. Çocuğunuz daha küçükse haftada yalnız “Elle” gününü yapın. Ne beklemeli? <a href="/birinci-sinifa-baslarken">1. sınıfa başlarken</a></div></div>' : ''}
     ${YAZ[s.k].map(tatilHafta(TATIL.yaz, s.k)).join('')}
     <p class="mt-4"><strong>Sıra sizin.</strong> Günleri istediğiniz gibi değiştirin. Kaçırdığınız günü telafi etmeyin, kaldığınız yerden sürdürün.</p>
     <h2 class="mt-4" style="font-size:1.2rem">Başka bir sınıf</h2>${yazNav(s)}
@@ -806,6 +833,7 @@ function hub() {
         <a class="card card-hover yatay" href="/beceri-koprusu"><div class="card__icon" aria-hidden="true">🧱</div><div><h3>Beceri Köprüsü</h3><p>Sayılarla zorlanan çocuk için ${SB_MODULLER.length} adım: önce nesne, sonra çizim, sonra sayı.</p></div></a>
         <a class="card card-hover yatay" href="/sayi-sohbeti"><div class="card__icon" aria-hidden="true">💬</div><div><h3>Sayı Sohbeti</h3><p>Mutfakta, yolda, markette sorabileceğiniz ${MATH_TALK_EXTENDED.length} soru.</p></div></a>
         <a class="card card-hover yatay" href="/takildiginizda"><div class="card__icon" aria-hidden="true">🛟</div><div><h3>Takıldığınızda</h3><p>Ödev, anlaşılmayan problem, sık yanlışlar, çarpım tablosu.</p></div></a>
+        <a class="card card-hover yatay" href="/birinci-sinifa-baslarken"><div class="card__icon" aria-hidden="true">🎒</div><div><h3>1. sınıfa başlarken</h3><p>Ne beklemeli, okul nereden başlar? Sekiz küçük oyun.</p></div></a>
         <a class="card card-hover yatay" href="/aksam-sorulari"><div class="card__icon" aria-hidden="true">🌙</div><div><h3>Akşam Soruları</h3><p>Yatmadan önce kısa bir öykü ve üç yaş düzeyine birer soru.</p></div></a>
         <a class="card card-hover yatay" href="/yariyil-plani"><div class="card__icon" aria-hidden="true">❄️</div><div><h3>Yarıyıl Planı</h3><p>İki hafta, haftada üç gün, günde 10 dakika. Okuduğu sınıfa göre.</p></div></a>
         <a class="card card-hover yatay" href="/yaz-plani"><div class="card__icon" aria-hidden="true">☀️</div><div><h3>Yaz Planı</h3><p>Sekiz hafta, haftada üç gün, günde 10 dakika. Bitirdiği sınıfa göre.</p></div></a>
@@ -1109,6 +1137,8 @@ export async function generateContent(DIST) {
   routes.push('/sayi-sohbeti');
   await write('takildiginizda.html', rehberSayfa());
   routes.push('/takildiginizda');
+  await write('birinci-sinifa-baslarken.html', birinciSayfa());
+  routes.push('/birinci-sinifa-baslarken');
   await write('aksam-sorulari.html', aksamSorulari());
   routes.push('/aksam-sorulari');
   await mkdir(join(DIST, 'yaz-plani'), { recursive: true });

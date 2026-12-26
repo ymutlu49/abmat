@@ -146,7 +146,7 @@ body.a11y-contrast.a11y-dark{--og-a:#6CC071;--og-b:#EE9A63;--og-m:#E8C16C;--og-s
 .oy-oklar .g{grid-area:g;font-size:var(--t-sm);font-weight:700}
 .oy-kiyas{text-align:center;font-size:var(--t-lg);margin-bottom:.7rem}
 .oy-iki{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.9rem 0}
-.oy-iki .btn{min-height:52px}
+.oy-iki .btn{min-height:52px;text-decoration:none}
 .oy-geri{margin-top:.9rem;border-radius:var(--r-md);font-size:var(--t-lg);line-height:1.5}
 .oy-geri:not(:empty){display:flex;gap:.6rem;align-items:flex-start;padding:.8rem .95rem;border-left:5px solid var(--og-m);background:var(--amber-a)}
 .oy-geri.iyi:not(:empty){border-color:var(--teal);background:var(--teal-a)}
@@ -359,6 +359,12 @@ a.arac{text-decoration:none;color:inherit}
 .rhb-kanit{margin:1rem 0;color:var(--text2)}
 .rhb-kanit summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
 .rhb-dug{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem}
+.rhb-uc{display:grid;grid-template-columns:repeat(auto-fit,minmax(4.6rem,1fr));gap:.5rem;margin:.4rem 0 .7rem}
+.rhb-uc .sec-dugme{padding:.4rem .3rem}
+.rhb-gizli{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.rhb-ic *+h2{margin-top:2.2rem}
+.rhb-ic :is(h2,h3)[id]{scroll-margin-top:90px}
+.rhb-kanit a{color:inherit;text-decoration:underline}
 
 /* ── Bugün, Oyna ── */
 .bugun .baslik-satir{margin-top:.4rem}
@@ -389,6 +395,7 @@ a.arac{text-decoration:none;color:inherit}
 
 /* ── Yaz planı ── */
 .yaz-kart{margin:.6rem 0;background:var(--amber-a);border-color:transparent}
+.brn-kart{margin:.6rem 0}
 .yaz-et{font-weight:800;font-size:var(--t-sm);margin:0 0 .4rem;color:var(--text2)}
 .yaz-hafta{margin-bottom:0}
 .bolum>summary>.yaz-no:first-child{width:2.2rem;height:2.2rem;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;font-size:var(--t-md);font-weight:800;background:var(--teal-a);color:var(--teal-d)}
