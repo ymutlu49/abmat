@@ -2231,6 +2231,7 @@ export const ACTIVITIES = [
         desc:'Sonucu aynı olan yeni işlemler söyleyin.',
         ageGroups:[AgeGroup.G1, AgeGroup.G2, AgeGroup.G3, AgeGroup.G4], category:Category.NUMBER, dur:5,
         materials:['Malzeme gerekmez'], sor:'6 + 4 ile aynı olan başka ne var?',
+        sorSinif:{ [AgeGroup.G2]:'12 + 8 ile aynı olan başka ne var?', [AgeGroup.G3]:'3 × 8 ile aynı olan başka ne var?', [AgeGroup.G4]:'3 × 8 ile aynı olan başka ne var?' },
         steps:['Bir işlem söyleyin: “6 + 4.” Çocuk aynı eden başka bir işlem bulsun: “7 + 3.”','Sırayla sürdürün: 5 + 5, 12 − 2, 10 − 0… Söylenen bir daha söylenmesin.','İkisini bir cümlede söyleyin: “6 + 4 ile 12 − 2 aynıdır.” “Neden aynı?”','2. sınıf 20 ile oynasın. 3 ve 4. sınıf 24 ile: 3 × 8, 48 ÷ 2, 30 − 6.','Bir tuzak kurun: “6 + 4 ile 8 + 3 aynı mı?” Nasıl bildiğini anlatsın.'],
         tip:'“Eşittir”i “sonucu yaz” sanan çocuk çoktur. “İki yan aynı” demek, okulda denklem kurarken işine yarar.',
         anxFriendly:true, dysc:true, tags:['eşitlik','zihinden işlem','bekleme'],

@@ -33,7 +33,7 @@ ABMATO/
 │   │   ├── AnxietyTracker.js           Kaygı geçmişi takibi
 │   │   └── AdaptiveEngine.js           Uyarlanabilir zorluk motoru
 │   ├── data/
-│   │   └── activities.js       213 etkinliğin veri seti (program bağı: activity-curriculum.js)
+│   │   └── activities.js       249 etkinliğin veri seti (program bağı: activity-curriculum.js)
 │   └── skill-bridge/
 │       ├── data.js             Modül veri yapıları (SB_BOLUM, SB_MODULLER, ...)
 │       ├── SkillProgressStore.js

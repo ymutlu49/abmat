@@ -2,6 +2,7 @@
    Her gün üç küçük iş: bir etkinlik, bir oyun, bir akşam öyküsü. Biri yeter. Seçim gün içinde değişmez. */
 import { BaseView } from './BaseView.js';
 import { AksamView } from './AksamView.js';
+import { AnView } from './AnView.js';
 import { OyunView } from './OyunView.js';
 import { ProgramView } from './ProgramView.js';
 import { YolService } from '../services/YolService.js';
@@ -46,6 +47,11 @@ export class BugunView extends BaseView {
     const a = L.sort((x, y) => ProgramView.yakinlik(c, x) - ProgramView.yakinlik(c, y) || x.dur - y.dur)[0]; if(!a) return null;
     d.e = a.id; app._storage.set('bugun', { ...app._storage.get('bugun'), [c.id]:d });
     return a;
+  }
+  /** Uzun aradan sonra: sayı ve sitem yok, tek küçük iş. */
+  static donus(app){
+    const g = app._streakSvc.sonGundenBeri(); if(g === null || g <= 10) return '';
+    return `<section class="kutu donus" aria-label="Yeniden hoş geldiniz"><h3>Yeniden hoş geldiniz</h3><p>Üç dakikalık bir soruyla başlayalım mı?</p><button class="btn btn-primary" onclick="App._anAc('${AnView.simdi()}')">Bir soru göster</button></section>`;
   }
   static kart(app){
     const d = this.plan(app); if(!d) return '';

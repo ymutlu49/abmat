@@ -26,6 +26,7 @@ import { duzeyDenetimi } from './scripts/duzey-denetimi.mjs';
 import { yazDenetimi } from './scripts/yaz-denetimi.mjs';
 import { birinciDenetimi } from './scripts/birinci-denetimi.mjs';
 import { derinDenetimi } from './scripts/derin-denetimi.mjs';
+import { anDenetimi } from './scripts/an-denetimi.mjs';
 import { ACTIVITIES } from './js/data/activities.js';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -85,6 +86,8 @@ async function main() {
   const yaz = yazDenetimi();
   if (yaz.length) throw new Error('Tatil planı denetimi:\n- ' + yaz.join('\n- '));
   const birinci = birinciDenetimi();
+  const an = anDenetimi();
+  if (an.length) throw new Error('Günün anı denetimi:\n- ' + an.join('\n- '));
   const derin = derinDenetimi();
   if (derin.length) throw new Error('Derine inme denetimi:\n- ' + derin.join('\n- '));
   if (birinci.length) throw new Error('1. sınıfa başlarken denetimi:\n- ' + birinci.join('\n- '));

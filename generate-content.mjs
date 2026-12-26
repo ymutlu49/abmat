@@ -25,6 +25,8 @@ import { AKSAM_SORULARI, AKSAM_DUZEY } from './js/data/aksam-sorulari.js';
 import { YAZ, YAZ_SINIF, YAZ_DAYANAK, yazYas } from './js/data/yaz.js';
 import { TATIL } from './js/data/tatil.js';
 import * as DRN from './js/data/derin.js';
+import { ANLAR, AN_SURE } from './js/data/anlar.js';
+import { sorulacak } from './js/data/etk-sor.js';
 import { BAK, GIRIS, OYNA, NOT, YARDIMLA, birinciUst, birinciAlt } from './js/data/birinci.js';
 import { ACTIVITIES } from './js/data/activities.js';
 import { OYUN } from './js/data/oyunlar.js';
@@ -411,6 +413,7 @@ function activityDetail(a, prev, next) {
       <h1>${escH(a.title)}</h1>
       <p class="lead mt-2">${escH(a.desc)}</p>
       <div class="flex wrap gap mt-3">${chips}</div>
+      <div class="bunu-sor mt-3"><small>Bunu sorun</small><p>${escH(sorulacak(a))}</p></div>
 
       ${((L) => L.length ? `<div class="card mt-4 yasa-gore"><h2 style="font-size:1.1rem">Yaşa göre</h2>${L.map((x) => `<p class="mt-2">${x.et ? `<strong>${escH(x.et)}:</strong> ` : ''}${escH(x.metin)}</p>`).join('')}</div>` : '')(yasaGore(programLink(a.id)?.uyarla))}
       <div class="grid grid-2 mt-4" style="align-items:start">
@@ -751,6 +754,35 @@ function rehberSayfa() {
 }
 
 /* ── DERİNE İNME: tanıtım ve sınıf sayfaları ────────────────── */
+/* ─── Günün anı: altı an, malzemesiz kısa işler ─── */
+export const AN_SINIF = [['preschool', 'okul-oncesi', 'Okul öncesi'], ['grade_1', '1-sinif', '1. sınıf'], ['grade_2', '2-sinif', '2. sınıf'], ['grade_3', '3-sinif', '3. sınıf'], ['grade_4', '4-sinif', '4. sınıf']];
+function anSayfa() {
+  const kutu = (a) => `<details class="rhb" data-yas="${a.ageGroups.join(' ')}"><summary><span>${escH(sorulacak(a))}<small>${escH(a.title)} · ${a.dur} dk</small></span></summary><div><ol>${a.steps.map((x) => `<li>${escH(x)}</li>`).join('')}</ol><p><strong>İpucu:</strong> ${escH(a.tip)}</p><p><a href="/etkinlikler/${a.id}">Etkinliğin sayfası →</a></p></div></details>`;
+  return page({
+    title: 'Sofrada, Yolda, Markette 5 Dakikalık Matematik Soruları | ABMATO',
+    desc: 'Malzeme hazırlamadan, zaten yaptığınız işin içinde matematik: sofrada, yolda, alışverişte, sıra beklerken, banyoda ve yatmadan önce. Okul öncesi–4. sınıf.',
+    canonical: SITE + '/gunun-ani',
+    body: `
+  <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)"><div class="container container--narrow">
+    <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Günün anı</nav>
+    <div class="section-head" style="margin:1rem 0 0"><h1>Günün anında matematik</h1><p class="lead">Ayrı vakit açmanız gerekmez. Zaten yaptığınız bir işin içinde tek bir soru sorun. Malzeme yok, en çok ${AN_SURE} dakika.</p></div>
+    <div class="flex wrap gap mt-3">${Object.entries(ANLAR).map(([k, x]) => `<a class="btn btn-ghost" href="#${k}"><span aria-hidden="true">${x.ikon}</span> ${x.ad}</a>`).join('')}</div>
+  </div></section>
+  <section class="section rhb-ic" style="padding-block:1.2rem 2.4rem"><div class="container container--narrow">
+    <div class="fchips rs-cip" role="group" aria-label="Sınıf seçin" id="an-yas" hidden><button type="button" class="fchip is-active" data-y="" aria-pressed="true">Hepsi</button>${AN_SINIF.map(([k, , ad]) => `<button type="button" class="fchip" data-y="${k}" aria-pressed="false">${ad}</button>`).join('')}</div>
+    ${Object.entries(ANLAR).map(([k, x]) => `<h2 id="${k}">${x.ikon} ${x.ad}</h2><p>${x.not}</p>${ACTIVITIES.filter((a) => a.sor && a.context?.includes(k)).map(kutu).join('')}<p><a class="btn btn-ghost" href="/app/#an=${k}">Uygulamada tek soru göster →</a></p>`).join('')}
+    <h2 id="kart">Buzdolabı kartı</h2><p>Çocuğunuzun sınıfını seçin, yazdırıp asın. Altı an, her biri için üç kısa iş.</p>
+    <p class="flex wrap gap">${AN_SINIF.map(([, d, ad]) => `<a class="btn btn-ghost" href="/gunun-ani/${d}.pdf"><span aria-hidden="true">⬇</span> ${ad} (PDF)</a>`).join('')}</p>
+    <h2 id="nasil">Nasıl sorulur?</h2><ol><li>Bir an seçin. Her gün değil, haftada iki üç kez yeter.</li><li>Soruyu sorun ve üç saniye bekleyin.</li><li>Cevap yanlışsa düzeltmeyin. “Nasıl buldun?” deyin, birlikte sayın.</li><li>İstemiyorsa bırakın. Başka gün yine sorarsınız.</li></ol>
+  </div></section>
+  <script>(function(){
+    var K=document.getElementById('an-yas'), B=[].slice.call(K.querySelectorAll('button')), D=[].slice.call(document.querySelectorAll('[data-yas]')); K.hidden=false;
+    function sec(y){ D.forEach(function(d){ d.hidden=!!y&&(' '+d.getAttribute('data-yas')+' ').indexOf(' '+y+' ')<0; }); B.forEach(function(b){ var o=b.getAttribute('data-y')===y; b.classList.toggle('is-active',o); b.setAttribute('aria-pressed',o); }); try{ history.replaceState(Object.assign({},history.state,{anYas:y}),''); }catch(e){} }
+    B.forEach(function(b){ b.addEventListener('click',function(){ sec(b.getAttribute('data-y')); }); });
+    if(history.state&&history.state.anYas) sec(history.state.anYas);
+  })();</script>`,
+  });
+}
 const derinDugme = (g) => `<a class="btn btn-primary" href="/app/#derine-inme=${g}">Uygulamada aç →</a><a class="btn btn-ghost" href="/derine-inme/${g}-sinif.pdf"><span aria-hidden="true">⬇</span> Kartları yazdır (PDF)</a>`;
 function derinSayfa() {
   const ornek = { yol:'MAT.2.2.2:0', kac:'MAT.1.1.2:0', hep:'MAT.2.2.5:1', ya:'MAT.1.3.4:1', hata:'MAT.2.1.8:1', kur:'MAT.1.1.6:0' };
@@ -912,6 +944,7 @@ function hub() {
         <a class="card card-hover yatay" href="/evde-destek"><div class="card__icon" aria-hidden="true">🏠</div><div><h3>Evde Destek</h3><p>Sayma, toplama, şekil, ölçme: 20 konuda sıradaki basamağı görün.</p></div></a>
         <a class="card card-hover yatay" href="/etkinlikler"><div class="card__icon" aria-hidden="true">📚</div><div><h3>Etkinlikler</h3><p>Yaşa ve konuya göre ${ACTIVITIES.length} etkinlik, yazdırılabilir kartlarıyla.</p></div></a>
         <a class="card card-hover yatay" href="/beceri-koprusu"><div class="card__icon" aria-hidden="true">🧱</div><div><h3>Beceri Köprüsü</h3><p>Sayılarla zorlanan çocuk için ${SB_MODULLER.length} adım: önce nesne, sonra çizim, sonra sayı.</p></div></a>
+        <a class="card card-hover yatay" href="/gunun-ani"><div class="card__icon" aria-hidden="true">⏳</div><div><h3>Günün Anı</h3><p>Sofrada, yolda, markette: malzemesiz, en çok ${AN_SURE} dakikalık sorular.</p></div></a>
         <a class="card card-hover yatay" href="/sayi-sohbeti"><div class="card__icon" aria-hidden="true">💬</div><div><h3>Sayı Sohbeti</h3><p>Mutfakta, yolda, markette sorabileceğiniz ${MATH_TALK_EXTENDED.length} soru.</p></div></a>
         <a class="card card-hover yatay" href="/takildiginizda"><div class="card__icon" aria-hidden="true">🛟</div><div><h3>Takıldığınızda</h3><p>Ödev, anlaşılmayan problem, sık yanlışlar, çarpım tablosu.</p></div></a>
         <a class="card card-hover yatay" href="/birinci-sinifa-baslarken"><div class="card__icon" aria-hidden="true">🎒</div><div><h3>1. sınıfa başlarken</h3><p>Ne beklemeli, okul nereden başlar? Sekiz küçük oyun.</p></div></a>
@@ -1032,6 +1065,7 @@ function academy() {
       <div class="section-head"><h2>İlgili bölümler</h2></div>
       <div class="grid grid-3">
         <a class="card card-hover yatay" href="/diskalkuli"><div class="card__icon" aria-hidden="true">🔍</div><div><h3>Diskalkuli Rehberi</h3><p>Nelere dikkat edilir, kime başvurulur?</p></div></a>
+        <a class="card card-hover yatay" href="/gunun-ani"><div class="card__icon" aria-hidden="true">⏳</div><div><h3>Günün Anı</h3><p>Sofrada, yolda, markette: malzemesiz, en çok ${AN_SURE} dakikalık sorular.</p></div></a>
         <a class="card card-hover yatay" href="/sayi-sohbeti"><div class="card__icon" aria-hidden="true">💬</div><div><h3>Sayı Sohbeti</h3><p>Günlük hayatta hazır sorular.</p></div></a>
         <a class="card card-hover yatay" href="/hikayeler"><div class="card__icon" aria-hidden="true">🌟</div><div><h3>Aile Öyküleri</h3><p>Farklı koşullardan kurgusal örnekler.</p></div></a>
       </div>
@@ -1219,6 +1253,7 @@ export async function generateContent(DIST) {
   routes.push('/sayi-sohbeti');
   await write('takildiginizda.html', rehberSayfa());
   routes.push('/takildiginizda');
+  await write('gunun-ani.html', anSayfa()); routes.push('/gunun-ani');
   await mkdir(join(DIST, 'derine-inme'), { recursive: true });
   await write('derine-inme.html', derinSayfa());
   routes.push('/derine-inme');

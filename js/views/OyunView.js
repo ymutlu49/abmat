@@ -48,7 +48,8 @@ const sese = (h) => String(h)
 /** Çizimin ekran okuyucudaki adı (resimli seçenekler “2. seçenek: üçgen” diye okunur). */
 const cizimAdi = (h) => [...String(h).matchAll(/<svg[^>]*?aria-label="([^"]*)"/g)].map((m) => m[1]).join(', ');
 
-/** Yan yana oynayan yetişkinin sorabileceği soru; tur bitince görünür. */
+/** Yan yana oynayan yetişkinin sorusu. Oyun ortasında bir kez durulur (Troseth vd., 2020: içeri konan soru konuşmayı artırdı;
+    Hiniker vd., 2018: ara vermeyen oyun yetişkini dışarıda bırakıyor). “Tek başıma oynuyorum” üç kez seçilirse iki hafta durulmaz. */
 const SOR = {
   sec:['Neden onu seçtin?', 'Ötekiler neden olmazdı?'], cok:['Hepsinde aynı olan ne?', 'Başka bir örnek bulabilir misin?'],
   sayi:['Nasıl buldun?', 'Başka bir yolla da bulabilir misin?'], sira:['Sıraya koyarken ilk neye baktın?', 'Araya bir şey daha koysak nereye gelirdi?'],
@@ -153,7 +154,7 @@ export class OyunView extends BaseView {
     const kac = o.toplam || o.L.length;
     const metin = `${sese(t.soru)}${this.#secenekSesi(t, o)}`;
     const ses = app._a11y?.ttsButton?.(metin, { label:'🔊' }) || '';
-    const geri = `<div class="oy-geri${o.mesaj ? ' ' + o.mesajTur : ''}">${o.mesaj ? `<div>${o.mesaj}</div>${app._a11y?.ttsButton?.(sese(o.mesaj), { label:'🔊' }) || ''}` : ''}</div>`, ustte = t.pt && !o.bitti; // problemde ipucu tuşların üstünde
+    const geri = `<div class="oy-geri${o.mesaj ? ' ' + o.mesajTur : ''}">${o.mesaj ? `<div>${o.mesaj}</div>${app._a11y?.ttsButton?.(sese(o.mesaj), { label:'🔊' }) || ''}` : ''}</div>`, ustte = t.pt && !o.bitti, tek = app._storage.get('tek') || {}, dur = o.bitti && o.dur === o.i && !app._kidsMode?.isOn() && !(tek.n >= 3 && Date.now() - tek.an < 12096e5); // problemde ipucu tuşların üstünde
     el.innerHTML = `<div class="oy" data-tip="${t.tip}">
       <div class="oy-ilerleme" role="img" aria-label="${kac} sorudan ${o.i + 1}. soru">${Array.from({ length:kac }, (_, i) => `<i class="${i < o.i ? 'gecti' : i === o.i ? 'simdi' : ''}"></i>`).join('')}</div>
       ${o.surdu ? `<p class="oy-yarim">Kaldığınız yerden sürüyor. <button class="baglanti" onclick="App._okulOyunu('${o.kod}'${o.yas ? `,'${o.yas}'` : ''},true)">Baştan başla</button></p>` : ''}
@@ -161,13 +162,15 @@ export class OyunView extends BaseView {
       ${t.gorsel ? `<div class="oy-gorsel">${t.gorsel}</div>` : ''}
       ${t.serit ? this.#serit(t, o) : ''}
       ${ustte ? geri : ''}<div class="oy-alan">${this.#alan(t, o)}</div>${ustte ? '' : geri}
-      ${o.bitti ? `<button class="btn btn-primary btn-block oy-devam" onclick="App._oy('ileri')">${o.i + 1 === kac ? 'Bitir' : 'Sıradaki'}</button>` : o.basla ? `<button class="baglanti oy-gec" onclick="App._oy('gec')">Bunu geçelim</button>` : ''}
-      ${o.bitti && !o.basla && SOR[t.tip] && !app._kidsMode?.isOn() ? `<p class="oy-sor"><span>Yan yanaysanız sorun</span>“${SOR[t.tip][o.i % 2]}”</p>` : ''}
+      ${dur ? `<section class="oy-dur" aria-labelledby="oy-dur-ad"><p id="oy-dur-ad">Büyüğün sana sorsun</p><div><strong>${o.durSoru}</strong>${app._a11y?.ttsButton?.(o.durSoru, { label:'🔊' }) || ''}</div><small>Büyükler: Cevabı bekleyin, düzeltmeyin.</small>
+        <button class="btn btn-primary btn-block oy-devam" onclick="App._oy('konustuk')">Konuştuk</button><button class="btn btn-soft btn-block" onclick="App._oy('tek')">Tek başıma oynuyorum</button></section>`
+      : o.bitti ? `<button class="btn btn-primary btn-block oy-devam" onclick="App._oy('ileri')">${o.i + 1 === kac ? 'Bitir' : 'Sıradaki'}</button>` : o.basla ? `<button class="baglanti oy-gec" onclick="App._oy('gec')">Bunu geçelim</button>` : ''}
       ${o.basla || o.atolye ? '' : this.#bilesen(app, o, t)}</div>`;
     if(odak) el.querySelector(odak)?.focus({ preventScroll:odak !== '#oy-soru' });
     if(o.mesaj !== o.duyuldu){ o.duyuldu = o.mesaj; app._duyur?.(o.mesaj ? sese(o.mesaj) : ''); if(o.mesaj && app._a11y?.prefs.otoOku) app._a11y.speak(sese(o.mesaj)); }
     if(o.okundu !== o.i){ o.okundu = o.i; if(app._a11y?.prefs.otoOku) app._a11y.speak(metin); }
     if(o.mesaj) el.querySelector('.oy-geri')?.scrollIntoView({ block:'nearest' });
+    if(dur) el.querySelector('.oy-dur').scrollIntoView({ block:'nearest' }); // iki düğmesi de görünsün
   }
   /** Sesli okumaya eklenen seçenek ya da kart metinleri. */
   static #secenekSesi(t, o){
@@ -269,6 +272,7 @@ export class OyunView extends BaseView {
   static hamle(app, is, v){
     const o = app._oyun, t = o?.L[o.i];
     if(!o) return;
+    if(is === 'konustuk' || is === 'tek'){ const n = app._storage.get('tek')?.n || 0; app._storage.set('tek', { n:is === 'tek' ? n + 1 : 0, an:Date.now() }); is = 'ileri'; }
     if(is === 'ileri'){
       app._a11y?.stop?.(); o.surdu = false;
       if(o.basla){
@@ -365,6 +369,8 @@ export class OyunView extends BaseView {
     o.mesaj = t.tip === 'yap' ? (ok ? '<b>Güzel iş.</b>' : 'Sonra da yapabilirsiniz.') : `<b>${ok ? (o.yanlis ? 'Şimdi oldu.' : 'Doğru.') : 'Birlikte bakalım.'}</b> ${o.ek ? o.ek + ' ' : ''}${t.acik || ''}`;
     o.ek = '';
     o.sonuc.push({ harf:t.harf, ilk:ok && !o.yanlis, ok, atla:!!o.atla, tahminli:t.tip === 'sec' && t.secenek.length === 2, ...(o.karisik && { kod:t.kod, yas:t.yas }) });
+    const son = o.sonuc.at(-1); // duraklama: oyunun ortasında, kendi bulduğu ilk soruda, bir kez
+    if(!o.basla && o.dur === undefined && ok && !son.atla && SOR[t.tip] && o.i >= (o.L.length > 4 ? 2 : 1) && o.i + 1 < o.L.length){ o.dur = o.i; o.durSoru = SOR[t.tip][Math.floor(Math.random() * 2)]; if(t.secenek?.length === 2) o.durSoru = o.durSoru.replace('Ötekiler', 'Öbürü'); }
     o.atla = false;
   }
 

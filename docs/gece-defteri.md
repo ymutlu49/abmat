@@ -27,3 +27,12 @@ Uygulamayı hiç bilmeyen dört kişi gibi gezen incelemenin 25 bulgusu tek tek 
 - Siteden “Masada göster” deyip geri dönen, bıraktığı sınıfı ve açık başlığı buluyor. Etkinlik süzgeci adreste duruyor; cihaza bir şey yazılmıyor.
 - %200 yakınlaştırmada etkinlik penceresi artık okunuyor; kapalı menü klavyede odak almıyor.
 - Yeni denemeler: `kurulum`, `yanlis`, `donus`. **Çocukla denenmedi.**
+
+### 4. tur (01.10–01.25) — Günün anı, hatırlatma, büyüğün sorusu
+Dayanak: `reports/gece-arastirmasi/1-aile-katilimi.md` (1–4 ve 7. öneriler).
+- **Günün anı** ekranı: sofrada, yolda, alışverişte, sıra beklerken, banyoda, yatmadan önce. Bugün ekranından bir dokunuş; tek soru, kısa adımlar, “Sorduk / Başka soru”. Siteden `/gunun-ani` ve sınıf sınıf tek sayfalık buzdolabı kartı (5 PDF). Kaydı olmayan aile de kullanır.
+- **Hatırlatma bir işe bağlandı:** “Sofra kurulunca: bir matematik sorusu.” Takvim kaydı o anın sorusunu açar. Dördüncü haftada bir kez “Size hâlâ uyuyor mu?” diye sorulur.
+- **Uzun aradan sonra** “Yeniden hoş geldiniz” kartı; geçen gün sayısı ve sitem yok. Haftalık hedefi aile seçer (1, 2 ya da 3 gün).
+- **“Bunu sorun”:** 249 etkinliğin her birinin başında tek soru. Yapı denetimi sorusu olmayan, 20 kelimeyi aşan ya da içine yönerge karışan satırı yakalar.
+- **Oyunun ortasında bir durak:** “Büyüğün sana sorsun: Nasıl buldun?” — “Konuştuk” / “Tek başıma oynuyorum”. Çocuk cevabı kendi bulduysa çıkar; üç kez “tek başıma” diyene iki hafta sorulmaz.
+- Yeni deneme `an` (214 denetim); `guven` içine durak denetimi. **Ailelerle denenmedi;** rapordaki vazgeçme ölçütü: beş aileden çoğunda soru sorulmuyor ve düğmeye hemen basılıyorsa durak kaldırılır.

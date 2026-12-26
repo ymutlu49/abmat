@@ -58,6 +58,12 @@ class StreakService {
   /** Bu hafta etkinlik yapılan günler (toDateString biçiminde) */
   weekDates(){ return this._loadWeeks().weeks[this._weekKey()] || []; }
 
+  /** Birlikte yapılan son günden bu yana kaç gün geçti; hiç yoksa null. */
+  sonGundenBeri(){
+    const T = Object.values(this._loadWeeks().weeks).flat().map(d => +new Date(d)).filter(Boolean);
+    return T.length ? Math.floor((Date.now() - Math.max(...T)) / MS_PER_DAY) : null;
+  }
+
   setWeeklyGoal(n){
     const data = this._loadWeeks();
     data.goal = Math.max(1, Math.min(7, n|0));

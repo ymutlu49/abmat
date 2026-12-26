@@ -1,19 +1,23 @@
 /* ABMATO — TakvimService
    Ailenin seçtiği günleri telefonun kendi takvimine yazar. Uygulama kapalıyken de hatırlatır;
    hesap, izin ve sunucu gerekmez. Takvim kaydına çocuk ya da ebeveyn adı yazılmaz. */
+import { ANLAR } from '../data/anlar.js';
 const GUN = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
 export const HAFTA = 12;
-const AD = 'ABMATO: birlikte 10 dakika', ADRES = 'https://abmato.com/app/#aksam';
-const NOT = `Bir etkinlik, bir oyun ya da akşam sorusu. Olmadıysa dert etmeyin, sonraki gün deneyin. ${ADRES}`;
+/** Bir ana bağlı hatırlatma o anın sorusunu açar; değilse akşam sorusunu. */
+const metin = (an) => { const x = ANLAR[an], adres = `https://abmato.com/app/#${x ? 'an=' + an : 'aksam'}`;
+  return { AD:x ? `${x.an}: bir matematik sorusu` : 'ABMATO: birlikte 10 dakika', ADRES:adres,
+    NOT:`${x ? 'Bir soru yeter; malzeme gerekmez.' : 'Bir etkinlik, bir oyun ya da akşam sorusu.'} Olmadıysa dert etmeyin, sonraki gün deneyin. ${adres}` }; };
 const iki = (n) => String(n).padStart(2, '0');
 const damga = (d) => `${d.getFullYear()}${iki(d.getMonth() + 1)}${iki(d.getDate())}T${iki(d.getHours())}${iki(d.getMinutes())}00`;
 
 /** gunler: 0 = pazartesi … 6 = pazar · saat: '19:30' */
-export function takvimKaydi(gunler, saat, simdi = new Date()){
+export function takvimKaydi(gunler, saat, simdi = new Date(), an = ''){
+  const { AD, NOT, ADRES } = metin(an);
   const [sa, dk] = saat.split(':').map(Number), G = [...new Set(gunler)].sort();
   const bas = new Date(simdi.getFullYear(), simdi.getMonth(), simdi.getDate(), sa, dk);
   while(bas <= simdi || !G.includes((bas.getDay() + 6) % 7)) bas.setDate(bas.getDate() + 1);
-  const son = new Date(bas.getTime() + 15 * 6e4);
+  const son = new Date(bas.getTime() + (ANLAR[an] ? 5 : 15) * 6e4);
   const kural = `FREQ=WEEKLY;BYDAY=${G.map((g) => GUN[g]).join(',')};COUNT=${G.length * HAFTA}`;
   const kacis = (t) => t.replace(/([\\,;])/g, '\\$1');
   const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ABMATO//Hatirlatma//TR', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',

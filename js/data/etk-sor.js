@@ -1,0 +1,27 @@
+/* ABMATO — “Bunu sorun”
+   Ebeveyn etkinliğin tamamını okumasa da tek soruyla başlayabilsin. Her etkinliğin bir sorusu vardır:
+   günün anı etkinliklerinde `sor` alanı; öbürlerinde adımlardaki tırnaklı sorulardan biri.
+   Sayı: adımlardaki kaçıncı soru (yazılmamışsa 0). Metin: adımdaki soru tek başına anlaşılmıyorsa. */
+const SOR = {
+  a04:'20 liramız var. Bunları alırsak kaç lira kalır?', a06:1, a08:1, a11:'Bu iki parçadan hangi şekli yapabilirsin?', a15:'Kaç kez alkışladım? Sen de aynısını yapar mısın?',
+  s01:'Benim yapımla seninki aynı mı? Nereden anladın?', s04:'Hangisi sağ elin? Nasıl hatırlıyorsun?', s05:'Bu parçanın kaç kenarı var?',
+  k02:'Sence bu kaç dakikada pişer?', k09:1, k10:2, k12:'1/2, 1/3 ve 1/4: Hangisi en büyük? Neden?', k14:1, k15:1, m03:'50 liramızı aştık. Neyi çıkarabiliriz?', t01:1,
+  g01:'Kim kaç puan önde?', g02:'Bu kartta kaç nokta var? Rakamı hangisi?', g04:'İki zarın toplamı kaç, farkı kaç?', g05:'Hangi toplam daha sık gelir: 7 mi, 12 mi? Neden?', g10:'Bu dört sayıyla 24’ü nasıl bulurum?',
+  f01:'Kaç parmak gördün? Nasıl anladın?', f05:'Bir tek, bir çift sayıyı toplarsak sonuç tek mi olur, çift mi?', n02:'Dünden bugüne ne kadar uzadı?',
+  o05:'İki taraf eşit mi? Nereden biliyorsun?', o08:'2, 5, 8, 11… Sıradaki sayı ne? Nasıl buldun?', o10:'Bu kutunun kaç yüzü, kaç köşesi var?', o11:'Bu duvar kaç karış? Senin sayın neden benimkinden farklı?', o12:1, o13:1, o14:2,
+  o15:'25 × 16’yı kafadan nasıl yaparız?', o16:'Bu kaplardan hangisi en çok su alır?', o17:'Bu iki ölçü neden eşit?', o18:'Bardağa varmam için kaç adım, hangi yöne?',
+  p04:'Saat 9:30 olsa yelkovan nerede durur?', p07:'5 + 2 = 3 + 4. Bu doğru mu? Neden?', p08:1, p09:'Bu sandığın çevresi kaç, alanı kaç?', p12:'Yarın kar yağar mı: kesin mi, belki mi, imkânsız mı?',
+  q01:1, q02:1, q03:2, q04:'Masa kaç karış? Senin sayın neden benimkinden farklı?', q05:'İki tek sayıyı toplarsak sonuç tek mi olur, çift mi?', r04:1, r07:'Burada sayı olan hangisi?', r08:1,
+  u02:1, u08:'İki yol da aynı cevaba vardı. Hangisi daha kısa?', u09:2, u10:1, u12:2, u14:2, u20:1, u21:1, u23:'Bu köşe kâğıdın köşesinden küçük mü, büyük mü?', u25:1, u28:1, u30:'Araba geçemedi. Şimdi ne değiştirelim?', u32:1,
+  v02:1, v03:1, v04:1, v10:2, v14:'Masa sende kaç karış, bende kaç? Neden farklı?', v18:'Bu karolar 20’den çok mu, 50’den az mı?', v21:'Tuttuğun sayıya sırayla ne yaptık?', v22:'Eline gelen şeyin köşesi var mı, yuvarlanır mı?', v24:1, v27:1, v29:2, v30:1, v31:1, v34:'Bu kare kaç yoldan ikiye katlanır?', v36:'Bu kaç çeyrek? Başka nasıl söyleriz?', v37:1, v40:1, v41:1, v46:'Bu yuvarlak mı, köşeli mi?', v49:1, v52:1, v53:1,
+  w01:1, w06:1, w07:1, w08:'Hikâyede hiç sayı yok. Ne sorulabilir?',
+};
+/** Etkinliğin tek sorusu; `sinif` verilirse o sınıfın sayılarıyla. */
+export function sorulacak(a, sinif){
+  if(a.sorSinif?.[sinif]) return a.sorSinif[sinif]; // büyük sınıfa küçük sayı sorulmasın
+  if(a.sor) return a.sor;
+  const s = SOR[a.id]; if(typeof s === 'string') return s;
+  const q = [...a.steps.join('\n').matchAll(/“([^”]*\?)/g)][s || 0]?.[1] || '';
+  return q && q[0].toLocaleUpperCase('tr') + q.slice(1);
+}
+export const sorKodlari = Object.keys(SOR);

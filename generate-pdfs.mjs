@@ -20,6 +20,8 @@ import { YAZ_SINIF } from './js/data/yaz.js';
 import { TATIL } from './js/data/tatil.js';
 import * as BIR from './js/data/birinci.js';
 import * as DRN from './js/data/derin.js';
+import { ANLAR, anListe } from './js/data/anlar.js';
+import { sorulacak } from './js/data/etk-sor.js';
 import { unitsByGrade } from './js/core/tymm.js';
 import { OYUN } from './js/data/oyunlar.js';
 
@@ -437,6 +439,41 @@ async function birinciPdf(outPath) {
 }
 
 /* Derine inme: kesilebilir soru kartları. Kartı büyük okur; ipucu ve “ne duymalı” kartın altındadır. */
+/** Buzdolabı kartı: altı an, her birinde en çok üç kısa iş; tek sayfa. */
+async function anPdf(g, d, ad, outPath) {
+  const doc = newDoc(`Günün anında matematik: ${ad} — ABMATO`), adres = '/gunun-ani', qr = await qrFor(SITE + adres);
+  const ML = 40, W = doc.page.width - 80, ust = 96, ara = 10, kw = (W - 12) / 2, kh = (doc.page.height - 56 - ust - 2 * ara) / 3, w = kw - 26;
+  doc.page.margins.bottom = 0;
+  logoMark(doc, ML, 34, 30);
+  doc.font('bold').fontSize(18).fillColor(INK).text(`Günün anında matematik: ${ad}`, ML + 40, 32, { width: W - 100, lineBreak: false });
+  doc.font('reg').fontSize(10.5).fillColor(INK2).text('Bir an seçin, tek soru sorun, üç saniye bekleyin. Hazırlık gerekmez.', ML + 40, 55, { width: W - 100, lineBreak: false });
+  doc.image(qr, ML + W - 50, 28, { width: 50 });
+  const ciz = (L, x, y, o, bas) => {
+    for (const a of L) for (const [f, b, r, m, u] of [['bold', 10.5, INK, a.title, 7], ['reg', 9.3, INK2, a.desc, 1], ['bold', 9.8, GREEN2, `“${sorulacak(a, g)}”`, 2]]) {
+      const t = clean(m); y += u * o; doc.font(f).fontSize(b * o);
+      if (bas) { doc.fillColor(r).text(t, x, y, { width: w }); y = doc.y; } else y += doc.heightOfString(t, { width: w });
+    }
+    return y;
+  };
+  // Aynı iş iki kutuda yinelenmesin: az seçeneği olan an önce seçer
+  const al = new Set(), H = {}, sig = (L, z) => ciz(L, 0, 0, z) <= kh - 40, o = 1.2;
+  for (const k of Object.keys(ANLAR).sort((a, b) => anListe(ACTIVITIES, a, g).length - anListe(ACTIVITIES, b, g).length)) {
+    const T = anListe(ACTIVITIES, k, g), L = [...T.filter((a) => !al.has(a.id)), ...T.filter((a) => al.has(a.id))].slice(0, 3);
+    while (L.length > 2 && (!sig(L, o) || al.has(L.at(-1).id))) L.pop();
+    if (L.length < 2 || !sig(L, o)) throw new Error(`Günün anı kartı taşıyor ya da boş: ${ad} ${k}`);
+    L.forEach((a) => al.add(a.id)); H[k] = L;
+  }
+  Object.entries(ANLAR).forEach(([k, { ad: bas }], i) => {
+    const L = H[k];
+    const x = ML + (i % 2) * (kw + 12), y = ust + Math.floor(i / 2) * (kh + ara);
+    doc.roundedRect(x, y, kw, kh, 9).lineWidth(0.9).strokeColor(LINE).stroke();
+    doc.font('bold').fontSize(13.5).fillColor(GREEN2).text(bas, x + 13, y + 10, { width: w, lineBreak: false });
+    ciz(L, x + 13, y + 27, o, 1);
+  });
+  drawFooters(doc, ML, W, `abmato.com${adres}`);
+  await finalize(doc, outPath);
+}
+
 async function derinPdf(g, ad, outPath) {
   const doc = newDoc(`Derine inme: ${ad} soru kartları — ABMATO`), adres = `/derine-inme/${g}-sinif`, qr = await qrFor(SITE + adres);
   const ML = 40, W = doc.page.width - 80, ALT = doc.page.height - 52, ust = 92, SIRA = 5, ara = 8, kw = (W - 12) / 2, kh = (ALT - ust - (SIRA - 1) * ara) / SIRA, w = kw - 24;
@@ -485,6 +522,8 @@ export async function generatePdfs(DIST) {
   await atolyePdf(join(DIST, 'ogretmenler', 'aile-atolyesi.pdf'));
   for (const x of YAZ_SINIF) for (const p in TATIL) { const d = join(DIST, TATIL[p].adres.slice(1)); await mkdir(d, { recursive: true }); await tatilPdf(p, x, join(d, x.slug + '.pdf')); }
   await birinciPdf(join(DIST, 'birinci-sinifa-baslarken.pdf'));
+  await mkdir(join(DIST, 'gunun-ani'), { recursive: true });
+  for (const [g, d, ad] of [['preschool', 'okul-oncesi', 'okul öncesi'], ['grade_1', '1-sinif', '1. sınıf'], ['grade_2', '2-sinif', '2. sınıf'], ['grade_3', '3-sinif', '3. sınıf'], ['grade_4', '4-sinif', '4. sınıf']]) await anPdf(g, d, ad, join(DIST, 'gunun-ani', `${d}.pdf`));
   await mkdir(join(DIST, 'derine-inme'), { recursive: true });
   for (const [g, ad] of DRN.DERIN_SINIF) await derinPdf(g, ad, join(DIST, 'derine-inme', `${g}-sinif.pdf`));
   const mdir = join(DIST, 'malzemeler');
