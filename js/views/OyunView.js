@@ -9,6 +9,7 @@
 import { BaseView } from './BaseView.js';
 import { OYUN, oyunKur } from '../data/oyunlar.js';
 import { bs, kar } from '../data/oyun-cekirdek.js';
+import { kesirYazi } from '../data/oyun-gorsel.js';
 import { ipucu as konuIpucu } from '../data/oyun-ipucu.js';
 import { YolService } from '../services/YolService.js';
 import { YolView } from './YolView.js';
@@ -203,12 +204,25 @@ export class OyunView extends BaseView {
     }
   }
   static #dogru(t, s, bitti){
+    if(t.kesir) return this.#kesirDogru(t, s, bitti);
     const x = (v) => 14 + (v - t.min) / (t.max - t.min) * 272, orta = (t.min + t.max) / 2;
     const isaret = [t.min, ...(t.etiket || bitti ? [orta] : []), t.max];
-    return `<svg class="og oy-dogru" viewBox="0 0 300 62" role="img" aria-label="${t.min} ile ${t.max} arasında sayı doğrusu"><line class="og-c" x1="14" y1="34" x2="286" y2="34"/>
+    return `<svg class="og oy-dogru" viewBox="0 0 300 62" ${bitti ? '' : 'onclick="App._oyDokun(event)"'} role="img" aria-label="${t.min} ile ${t.max} arasında sayı doğrusu"><line class="og-c" x1="14" y1="34" x2="286" y2="34"/>
       ${isaret.map((v) => `<line class="og-c" x1="${x(v)}" y1="27" x2="${x(v)}" y2="41"/><text class="og-y" x="${x(v)}" y="54" font-size="12" text-anchor="middle">${bs(v)}</text>`).join('')}
       ${bitti ? `<path class="oy-hedef" d="M${x(t.hedef)} 32l-6-11h12z"/><text class="og-y" x="${Math.min(280, Math.max(20, x(t.hedef)))}" y="15" font-size="13" text-anchor="middle">${bs(t.hedef)}</text>` : ''}
       <circle id="oy-top" class="og-b og-k1" cx="${x(s.v)}" cy="34" r="8"/></svg>`;
+  }
+  /** Doğruya dokununca top oraya gider; kaydırıcı da aynı yere gelir. */
+  static dokun(app, ev){
+    const t = app._oyun?.L[app._oyun.i], k = document.querySelector('.oy-kaydir'), r = ev.currentTarget.getBoundingClientRect(); if(t?.tip !== 'dog' || !k) return;
+    k.value = t.min + Math.min(1, Math.max(0, ((ev.clientX - r.left) / r.width * 300 - 14) / 272)) * (t.max - t.min); app._oy('dog', k.value);
+  }
+  /** 0–1 ve 0–2: tam sayılar hep yazılı; eş parçalar sorudaysa baştan, değilse yanıttan sonra görünür. */
+  static #kesirDogru(t, s, bitti){
+    const [a, p] = t.kesir, x = (v) => 14 + v / t.max * 272, L = [];
+    for(let i = 0; i <= t.max * p; i++) if(i % p === 0 || t.bol || bitti) L.push(`<line class="og-c" x1="${x(i / p)}" y1="${i % p ? 51 : 47}" x2="${x(i / p)}" y2="${i % p ? 61 : 65}"/>${i % p ? '' : `<text class="og-y" x="${x(i / p)}" y="80" font-size="14" text-anchor="middle">${i / p}</text>`}`);
+    return `<svg class="og oy-dogru" viewBox="0 0 300 86" ${bitti ? '' : 'onclick="App._oyDokun(event)"'} role="img" aria-label="0 ile ${t.max} arasında sayı doğrusu${t.bol ? `; bütün ${p} eş parça` : ''}"><line class="og-c" x1="14" y1="56" x2="286" y2="56"/>${bitti ? `<line class="oy-gidis" x1="14" y1="56" x2="${x(t.hedef)}" y2="56"/>` : ''}${L.join('')}
+      ${bitti ? `<path class="oy-hedef" d="M${x(t.hedef)} 54l-6-11h12z"/>${kesirYazi(x(t.hedef), 22, a, p, 15)}` : ''}<circle id="oy-top" class="og-b og-k1" cx="${x(s.v)}" cy="56" r="8"/></svg>`;
   }
   static #izgara(t, s, kapali){
     return `<div class="oy-izgara${t.eksen ? ' eksen-' + t.eksen : ''}" style="--w:${t.w};--h:${t.h}">${Array.from({ length:t.w * t.h }, (_, i) => {

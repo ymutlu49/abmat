@@ -6,6 +6,8 @@ const daire = (x, y, r, k = 'og-a') => `<circle class="${k}" cx="${x}" cy="${y}"
 const kare = (x, y, w, h, k = 'og-a', rx = 2) => `<rect class="${k}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"/>`;
 const yazi = (x, y, t, b = 13, k = 'og-y') => `<text class="${k}" x="${x}" y="${y}" font-size="${b}" text-anchor="middle" dominant-baseline="central">${t}</text>`;
 const cizgi = (a, b, c, d, k = 'og-c') => `<line class="${k}" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`;
+/** Çizim içinde alt alta yazılmış kesir; (x, y) kesir çizgisinin ortasıdır. */
+export const kesirYazi = (x, y, a, b, boy = 12, k = 'og-y', c = 'og-kc') => { const w = Math.max(String(a).length, String(b).length) * boy * .32 + 2; return `<text class="${k}" x="${x}" y="${y - boy * .22}" font-size="${boy}" text-anchor="middle">${a}</text><line class="${c}" x1="${x - w}" x2="${x + w}" y1="${y}" y2="${y}"/><text class="${k}" x="${x}" y="${y + boy * .95}" font-size="${boy}" text-anchor="middle">${b}</text>`; };
 const nokta = (r, a) => [r * Math.cos(a), r * Math.sin(a)];
 const karistir = (L) => { const a = [...L]; for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -173,6 +175,14 @@ export const V = {
     for(const [v, y] of L) s += cizgi(x(v), 34, x(v), 46) + yazi(x(v), 58, y ?? v, 12);
     if(atla) for(let i = 0; i < atla[2]; i++){ const a = x(atla[0] + i * atla[1]), b = x(atla[0] + (i + 1) * atla[1]); s += `<path class="og-atla" d="M${a} 33Q${(a + b) / 2} 6 ${b} 33"/>`; }
     return svg(300, 68, s, `${min} ile ${max} arasında sayı doğrusu`);
+  },
+  /** Kesirli sayı doğrusu: 0–m arası, her bütün p eş parça. a: 0’dan kaç parça sonra işaret var; yaz: ara kesirleri de yaz; atla: işaretten kaç parça zıplanır (− geri) */
+  kdog(m, p, { a = 0, yaz = 0, atla = 0 } = {}){
+    const N = m * p, x = (i) => 16 + i / N * 268, u = atla ? 26 : 4; let s = cizgi(8, u + 34, 292, u + 34);
+    for(let i = 0; i < N; i++) s += kare(x(i), u, 268 / N, 22, (i < a ? 'og-a' : 'og-bos') + ' og-k1', 0);
+    for(let i = 0; i <= N; i++){ const b = i % p === 0; s += cizgi(x(i), u + (b ? 25 : 29), x(i), u + (b ? 43 : 39)) + (b ? yazi(x(i), u + 55, i / p, 15) : yaz ? kesirYazi(x(i), u + 57, i, p, 11) : ''); }
+    for(let i = 0; i < Math.abs(atla); i++){ const y = Math.sign(atla), q = x(a + i * y), w = x(a + (i + 1) * y); s += `<path class="og-atla" d="M${q} ${u - 1}Q${(q + w) / 2} ${u - 26} ${w} ${u - 1}"/>`; }
+    return svg(300, u + (yaz ? 72 : 64), s + (a ? daire(x(a), u + 34, 7, 'og-b og-k1') : ''), `0 ile ${m} arası sayı doğrusu; ${m > 1 ? 'her bütün' : 'bütün'} ${p} eş parça${a ? `, işaret 0’dan ${a} parça sonra` : ''}${atla ? `, oradan ${Math.abs(atla)} parça ${atla > 0 ? 'ileri' : 'geri'}` : ''}`);
   },
   /** Problem şeridi. x: aranan yer (boşsa hepsi yazılır).
       parca {b, p, q} bütün üstte, iki parça altta · kiyas {X:[ad,n], Y:[ad,n], f} · es {n, k, t} eş gruplar · kat {X, Y, c} */

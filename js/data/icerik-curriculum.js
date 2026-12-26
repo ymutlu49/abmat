@@ -27,7 +27,7 @@ export const ICERIK_PROG = {
   'oyun-magnitude':'MAB.4@36-48:c MAB.4@48-60:d 1.1.4:a 2.1.3',
   'oyun-struct':   'MAB.1@48-60:c MAB.1@60-72:c 1.1.1:a 1.1.2:a',
   'oyun-sub':      'MAB.1@36-48:c MAB.1@48-60:c MAB.1@60-72:c 1.1.2:a',
-  'oyun-nl':       'MAB.1@60-72:de 2.1.3',
+  'oyun-nl':       'MAB.1@60-72:de 1.1.5 2.1.3 3.1.10:b 3.1.11:b 4.1.6:ac',
   'oyun-problem':  '1.2.1:ab 1.2.4:ab 2.2.1:be 2.2.3:a 3.2.6:be 4.2.7:be',
   'oyun-fact':     '1.2.2:b 2.2.2:b 2.2.5:b 3.2.3:b',
   'oyun-corsi':    '', // çalışma belleği oyunu: programda matematik çıktısı olarak karşılığı yok

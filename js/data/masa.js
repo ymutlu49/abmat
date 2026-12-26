@@ -10,13 +10,22 @@ export const MASA = {
     [1, '9 + 6 yerine 10 ile başlayan hangi toplama aynı sonucu verir?', { a:9, b:6 }],
     [1, '10 taşı kırmızı ve maviye kaç farklı biçimde ayırabiliriz?', { a:6, b:4 }],
     [1, '6 + 7: 6 + 6 işini kolaylaştırır mı?', { a:6, b:7 }]] },
-  dogru:{ ikon:'📏', ad:'Sayı doğrusu', ne:'Çizgiye dokunup başlangıcı seçin, sonra zıplayın.', min:0, max:4, prog:'1.1.5 2.1.3 2.2.2:b 3.2.1:b', bas:{ m:20, at:0, iz:[] }, soru:[
+  dogru:{ ikon:'📏', ad:'Sayı doğrusu', ne:'Çizgiye dokunup başlangıcı seçin, sonra zıplayın.', min:0, max:4, prog:'1.1.5 2.1.3 2.2.2:b 3.1.10:b 3.1.11:b 3.2.1:b 4.1.6:ac 4.1.7:ac 4.1.9:b 4.1.11:a', bas:{ m:20, at:0, iz:[] }, soru:[
     [0, '5’ten başla, 3 kez ileri zıpla. Hangi sayıya geldin?', { m:10, at:5, iz:[] }],
     [1, '8’den başla. Önce 10’a git, sonra 3 daha. Neredesin?', { m:20, at:8, iz:[] }],
     [1, '13’ten geri say. 9’a kaç zıplamada varırsın?', { m:20, at:13, iz:[] }],
     [2, '36’dan 63’e en az kaç zıplamada gidersin?', { m:100, at:36, iz:[] }],
     [2, '58 ile 62 arası kaç?', { m:100, at:58, iz:[] }],
-    [3, '100’den geriye 45 git. Önce kaçar kaçar gitmek kolay?', { m:100, at:100, iz:[] }]] },
+    [3, '100’den geriye 45 git. Önce kaçar kaçar gitmek kolay?', { m:100, at:100, iz:[] }],
+    [3, '0 ile 1 arası kaç eş parça? İşaret hangi kesirde?', { m:1, p:4, at:1, iz:[] }],
+    [3, '3/4 nerede? 0’dan başla, birer parça zıpla.', { m:1, p:4, at:0, iz:[] }],
+    [3, 'Yarım nerede? Önce göster, sonra parçaları say.', { m:1, p:6, at:0, iz:[] }],
+    [3, 'İşaret hangi kesirde? 1’e kaç parça kaldı?', { m:1, p:8, at:5, iz:[] }],
+    [4, 'İşaret yarımda. Parçaları ikiye böl. Yeri mi değişti, adı mı?', { m:1, p:2, at:1, iz:[] }],
+    [4, '7/4 nerede? 1’i geçer mi? Önce söyle, sonra zıpla.', { m:2, p:4, at:0, iz:[] }],
+    [4, 'İşaret 1’i geçti. Kaç bütün, kaç parça?', { m:2, p:3, at:5, iz:[] }],
+    [4, '1/8’den 4 parça ileri git. Nereye geldin?', { m:1, p:8, at:1, iz:[] }],
+    [4, '1/3’e bak. Parça sayısını 6 yap: aynı yerin yeni adı ne?', { m:1, p:3, at:1, iz:[] }]] },
   bloklar:{ ikon:'🧱', ad:'Onluk taban blokları', ne:'Bir çubuğa dokunun: 10 birliğe ayrılır.', min:1, max:4, prog:'2.1.1:abc 2.1.2:ab 3.1.1:abc 3.1.2:ab', bas:{ y:0, o:2, b:4 }, soru:[
     [1, 'Bu hangi sayı? Kaç onluk, kaç birlik var?', { y:0, o:1, b:6 }],
     [2, 'Burada 13 birlik var. Onluk yapınca sayı değişti mi?', { y:0, o:5, b:13 }],
@@ -52,13 +61,16 @@ export const MASA = {
     [2, '50 lirayı en az parayla, sonra en çok parayla yap.', { L:[] }],
     [3, '100 lira verdik, 68 lira tuttu. Para üstünü masaya koy.', { L:[] }]] },
 };
-/** Adresteki kısa yazımı duruma çevirir: onluk:8,5 · bloklar:0,5,2 · alan:6,7 · dogru:100,36 · terazi:5+3,6 · saat:450 · kesir:1/4,2/8 · para:10,5 */
+/** Kesirli sayı doğrusunda (0–1, 0–2) bir bütünün eş parça sayıları */
+export const DOGRU_PAY = [2, 3, 4, 5, 6, 8, 10, 12];
+/** Adresteki kısa yazımı duruma çevirir: onluk:8,5 · bloklar:0,5,2 · alan:6,7 · dogru:100,36 · dogru:1,3/4 · terazi:5+3,6 · saat:450 · kesir:1/4,2/8 · para:10,5 */
 export function masaDurum(ad, y = ''){
   const n = y.split(',').map(Number), iyi = (v, a, b) => Math.min(b, Math.max(a, Math.round(v) || 0));
   if(!y || !MASA[ad]) return null;
   if(ad === 'onluk'){ const a = iyi(n[0], 0, 20); return { a, b:iyi(n[1], 0, 20 - a) }; }
   if(ad === 'bloklar') return { y:iyi(n[0], 0, 9), o:iyi(n[1], 0, 19), b:iyi(n[2], 0, 19) };
   if(ad === 'alan') return { r:iyi(n[0], 1, 10), c:iyi(n[1], 1, 10), b:n[2] ? 1 : 0 };
+  if(ad === 'dogru' && (n[0] === 1 || n[0] === 2)){ const [a, q] = (y.split(',')[1] || '').split('/').map(Number), p = DOGRU_PAY.includes(q) ? q : 4; return { m:n[0], p, at:iyi(a, 0, n[0] * p), iz:[] }; }
   if(ad === 'dogru'){ const m = [10, 20, 100].includes(n[0]) ? n[0] : 20; return { m, at:iyi(n[1], 0, m), iz:[] }; }
   if(ad === 'saat') return { dk:iyi(n[0], 0, 1439) };
   if(ad === 'terazi'){ const k = (x = '') => x.split('+').map(Number).filter((v) => v >= 1 && v <= 10).slice(0, 6), [L, R] = y.split(','); return { L:k(L), R:k(R), yan:'R', torba:0 }; }

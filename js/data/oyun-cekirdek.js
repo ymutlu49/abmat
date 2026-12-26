@@ -44,6 +44,8 @@ export const Sr = (soru, ogeler, acik, uc = ['önce', 'sonra']) => ({ tip:'sira'
 export const E = (soru, cift, acik) => ({ tip:'esle', soru, cift:cift.map((c) => c.map(String)), acik });
 export const A = (soru, kutu, oge, acik) => ({ tip:'ayir', soru, kutu, oge:kar(oge), acik });
 export const D = (soru, min, max, hedef, tol, acik, etiket = 0) => ({ tip:'dog', soru, min, max, hedef, tol, acik, etiket });
+/** Kesrin 0–1 ya da 0–2 doğrusundaki yeri. bol: eş parçaların çizgileri görünür */
+export const Dk = (soru, m, a, p, acik, bol = 0) => ({ tip:'dog', soru, min:0, max:m, hedef:a / p, tol:bol ? .4 / p : Math.min(.06 * m, .45 / p), acik, kesir:[a, p], bol });
 export const N = (soru, cevap, acik, gorsel = '', birim = '') => ({ tip:'sayi', soru, cevap, acik, gorsel, birim });
 export const B = (soru, o, acik) => ({ tip:'boya', soru, on:[], ...o, acik });
 export const Y = (soru, o, acik) => ({ tip:'yol', soru, engel:[], ...o, acik });

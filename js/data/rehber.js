@@ -48,10 +48,11 @@ export const YANLIS = [
   { s:'3', kod:'MAT.3.1.1', masa:'bloklar:3,0,2', gor:'3 yüzlük 2 birliği 32 yazıyor.', dus:'Boş onluğu atlamış.', sor:'Hiç onluk yoksa oraya ne yazarız?', yap:'302’yi basamak kartlarıyla kurun.' },
   { s:'3', kod:'MAT.3.2.6', gor:'Hikâyede “fazla” gördü, hemen topladı.', dus:'İşlemi olaya değil, sözcüğe göre seçmiş.', sor:'Hikâyeyi sayı söylemeden anlat. Kimde çok?', yap:'Önce çizin, sonra işlemi seçin.' },
   { s:'3', kod:'MAT.3.1.9', gor:'Eş olmayan 4 parçadan birine “dörtte bir” diyor.', dus:'Yalnız parça sayısına bakıyor.', sor:'Bu paylaşım adil mi?', yap:'Kâğıdı katlayarak eş parçalar yapın.' },
+  { s:'3', kod:'MAT.3.1.11', masa:'dogru:1,3/4', gor:'Sayı doğrusunda 3/4’ü 2/4’ün yerine işaretliyor.', yanlis:1, dus:'0’daki çizgiyi de saymış: bir, iki, üç.', sor:'0’dan kaç parça ilerledin?', yap:'Parmağınızı 0’a koyun. İlk parçanın sonunda “bir” deyin.' },
   { s:'4', kod:'MAT.4.2.5', gor:'612 ÷ 6 = 12 yazıyor.', yanlis:1, dus:'Onluklar bölünmeyince geçmiş.', sor:'Bölüm kaç basamaklı olmalı?', yap:'Kontrol edin: 12 × 6 = 72. Doğrusu 102.' },
   { s:'4', kod:'MAT.4.1.8', masa:'kesir:1/8,1/4', gor:'1/8’in 1/4’ten büyük olduğunu söylüyor.', dus:'8, 4’ten büyük diye düşünüyor.', sor:'Pizza 8 kişiye mi, 4 kişiye mi bölünürse dilim büyür?', yap:'İki şeridi 4 ve 8 eş parçaya katlayıp üst üste koyun.' },
   { s:'4', kod:'MAT.4.1.11', masa:'kesir:5/8', gor:'2/8 + 3/8 = 5/16 yazıyor.', yanlis:1, dus:'Payı ve paydayı ayrı sayılar gibi toplamış.', sor:'2 dilim, 3 dilim daha. Dilimlerin boyu değişti mi?', yap:'Sekizde birleri sayın: 5 tane sekizde bir.' },
-  { s:'4', kod:'MAT.4.1.6', gor:'“5/4 diye kesir olmaz” diyor.', dus:'Kesri hep birden küçük sanıyor.', sor:'5 çeyrek ekmek kaç ekmek eder?', yap:'Çeyrekleri dörderli toplayın: 1 bütün, 1 çeyrek.' },
+  { s:'4', kod:'MAT.4.1.6', masa:'dogru:2,5/4', gor:'“5/4 diye kesir olmaz” diyor.', dus:'Kesri hep birden küçük sanıyor.', sor:'5 çeyrek ekmek kaç ekmek eder?', yap:'Çeyrekleri dörderli toplayın: 1 bütün, 1 çeyrek.' },
 ];
 
 /** Ödevde takılınca */

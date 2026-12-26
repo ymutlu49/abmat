@@ -2,7 +2,8 @@
    Çocukla birlikte dokunarak kullanılan sekiz araç. Puan ve süre yoktur; “Sayıyı gizle” ile önce çocuk söyler.
    Araç listesi, sorular ve kısa adresler: js/data/masa.js */
 import { BaseView } from './BaseView.js';
-import { MASA, masaDurum, saatSoyle } from '../data/masa.js';
+import { MASA, DOGRU_PAY, masaDurum, saatSoyle } from '../data/masa.js';
+import { kesirYazi } from '../data/oyun-gorsel.js';
 import { ProgramView } from './ProgramView.js';
 
 const SINIF = { preschool:0, grade_1:1, grade_2:2, grade_3:3, grade_4:4 };
@@ -13,7 +14,29 @@ const is = (c, a = '') => `onclick="App._masa('${c}','${a}')" data-k="${c}-${a}"
 const say = (ad, k, v, alt, ust, renk = '') => `<div class="ms-say ${renk}" role="group" aria-label="${ad}"><button ${is('az', k)} aria-label="${ad}: azalt" ${v <= alt ? 'disabled' : ''}>−</button><span>${ad}</span><button ${is('cok', k)} aria-label="${ad}: artır" ${v >= ust ? 'disabled' : ''}>+</button></div>`;
 const dug = (c, a, ad, kapali) => `<button class="btn btn-soft btn-sm" ${is(c, a)} ${kapali ? 'disabled' : ''}>${ad}</button>`;
 
-/* ── Araçlar: ciz(d) → { ic, alt, oku, ek } ; hamle(d, c, a) durumu değiştirir ── */
+/* Sayı doğrusu: 0–1 ve 0–2 aralığında `at`, 0’dan sonraki eş parça sayısıdır; bir bütün d.p parçadır. */
+const kesirli = (d) => d.m < 3, son = (d) => kesirli(d) ? d.m * d.p : d.m;
+const kesirAd = (a, p) => !a ? '0' : a % p === 0 ? `${a}/${p} = ${a / p}` : a > p ? `${a}/${p} = 1 tam ${a - p}/${p}` : `${a}/${p}`;
+const aralikSec = (d) => `<div class="ms-sec" role="group" aria-label="Sayı aralığı">${[10, 20, 100].map((m) => `<button class="prog-sec" aria-pressed="${m === d.m}" ${is('aralik', m)}>0–${m}</button>`).join('')}</div><div class="ms-sec" role="group" aria-label="Kesir aralığı"><span>Kesirler</span>${[1, 2].map((m) => `<button class="prog-sec" aria-pressed="${m === d.m}" ${is('aralik', m)}>0–${m}</button>`).join('')}</div>`;
+const yayCiz = (d, X, taban, ad) => d.iz.map(([a, b]) => { const x = X(a), y = X(b), h = Math.min(taban > 80 ? 56 : 44, 14 + Math.abs(y - x) * .42); return `<path class="yay" d="M${x} ${taban}Q${(x + y) / 2} ${taban - h * 1.5} ${y} ${taban}"/><text class="yay-t" x="${(x + y) / 2}" y="${taban - 6 - h * .75}">${b > a ? '+' : '−'}${ad(Math.abs(b - a))}</text>`; }).join('');
+/** 0–1 ve 0–2: üstte eş parçalı şerit, altında sayı doğrusu. Sayı gizliyken yalnız tam sayılar yazılır. */
+function kesirCiz(d, gizli){
+  const { p, at } = d, N = son(d), X = (i) => 16 + i / N * 328, w = 328 / N, T = 58, C = T + 26, L = [];
+  for(let i = 0; i < N; i++) L.push(`<rect class="${i < at ? 'dolu' : 'bos'}" x="${X(i)}" y="${T}" width="${w}" height="20"/>`);
+  for(let i = 0; i <= N; i++){
+    const b = i % p === 0, su = i === at, yaz = !gizli && (N <= 12 || su || 2 * i % p === 0);
+    L.push(`<line x1="${X(i)}" x2="${X(i)}" y1="${C - (b ? 9 : 5)}" y2="${C + (b ? 9 : 5)}"/>`);
+    if(b) L.push(`<text class="tam${su ? ' su' : ''}" x="${X(i)}" y="${C + 25}">${i / p}</text>`); else if(yaz) L.push(kesirYazi(X(i), C + 23, i, p, 13, su ? 'kes su' : 'kes', 'kc'));
+  }
+  const bas = d.iz.length ? d.iz[0][0] : at, fark = at - bas, i = DOGRU_PAY.indexOf(p), z = (v) => `${v}/${p}`, B = p > 2 ? [-2, -1, 1, 2] : [-1, 1];
+  return { ic:`<svg class="ms-dogru" viewBox="0 0 360 128" role="img" aria-label="0 ile ${d.m} arası sayı doğrusu; ${d.m > 1 ? 'her bütün' : 'bütün'} ${p} eş parça; işaret 0’dan ${at} parça sonra" onclick="App._masaDokun(event)"><line x1="8" x2="352" y1="${C}" y2="${C}"/>${L.join('')}${yayCiz(d, X, T, z)}<circle cx="${X(at)}" cy="${C}" r="8"/></svg>${aralikSec(d)}`,
+    alt:`<div class="ms-dug zip">${B.map((v) => dug('zip', v, (v > 0 ? '+' : '−') + z(Math.abs(v)), at + v < 0 || at + v > N)).join('')}</div><div class="ms-dug">${say(`${p} eş parça`, 'p', i, 0, DOGRU_PAY.length - 1)}${dug('geri', '', 'Geri al', !d.iz.length)}</div><div class="ms-dug">${dug('ikile', '', 'Parçaları ikiye böl', !DOGRU_PAY.includes(p * 2))}${dug('birles', '', 'İkişer birleştir', p % 2 || p < 4 || at % 2)}</div>`,
+    oku:d.iz.length ? [bas, ...d.iz.map((x) => x[1])].map((v) => v ? z(v) : '0').join(' → ') : kesirAd(at, p),
+    ek:d.iz.length ? (fark ? `${z(bas)} ${fark > 0 ? '+' : '−'} ${z(Math.abs(fark))} = ${kesirAd(at, p)}` : 'Başladığınız yere döndünüz.')
+      : !at ? `${d.m > 1 ? 'Her bütün' : 'Bütün'} ${p} eş parça. Bir parça 1/${p}.` : `0’dan ${at} parça uzakta; bir parça 1/${p}.${2 * at === p && p > 2 ? ' Yarımla aynı yer.' : ''}` };
+}
+
+/* ── Araçlar: ciz(d, gizli) → { ic, alt, oku, ek } ; hamle(d, c, a) durumu değiştirir ── */
 const ARAC = {
   onluk:{
     ciz(d){
@@ -27,24 +50,28 @@ const ARAC = {
     },
   },
   dogru:{
-    ciz(d){
+    ciz(d, gizli){
+      if(kesirli(d)) return kesirCiz(d, gizli);
       const X = (v) => 16 + v / d.m * 328, on = d.m === 100, L = [];
       for(let v = 0; v <= d.m; v += on ? 5 : 1){ const b = !on || v % 10 === 0; L.push(`<line x1="${X(v)}" x2="${X(v)}" y1="${b ? 82 : 86}" y2="${b ? 98 : 94}"/>`); if(b) L.push(`<text x="${X(v)}" y="116" ${v === d.at ? 'class="su"' : ''}>${v}</text>`); }
-      const yay = d.iz.map(([a, b]) => { const x = X(a), y = X(b), h = Math.min(56, 14 + Math.abs(y - x) * .42); return `<path class="yay" d="M${x} 90Q${(x + y) / 2} ${90 - h * 1.5} ${y} 90"/><text class="yay-t" x="${(x + y) / 2}" y="${84 - h * .75}">${b > a ? '+' : '−'}${Math.abs(b - a)}</text>`; }).join('');
       const bas = d.iz.length ? d.iz[0][0] : d.at, fark = d.at - bas, B = on ? [-10, -1, 1, 10] : [-5, -1, 1, 5];
-      return { ic:`<svg class="ms-dogru" viewBox="0 0 360 124" role="img" aria-label="0 ile ${d.m} arası sayı doğrusu; işaret ${d.at} üzerinde" onclick="App._masaDokun(event)"><line x1="8" x2="352" y1="90" y2="90"/>${L.join('')}${yay}<circle cx="${X(d.at)}" cy="90" r="8"/></svg>
-        <div class="ms-sec" role="group" aria-label="Aralık">${[10, 20, 100].map((m) => `<button class="prog-sec" aria-pressed="${m === d.m}" ${is('aralik', m)}>0–${m}</button>`).join('')}</div>`,
+      return { ic:`<svg class="ms-dogru" viewBox="0 0 360 124" role="img" aria-label="0 ile ${d.m} arası sayı doğrusu; işaret ${d.at} üzerinde" onclick="App._masaDokun(event)"><line x1="8" x2="352" y1="90" y2="90"/>${L.join('')}${yayCiz(d, X, 90, (v) => v)}<circle cx="${X(d.at)}" cy="90" r="8"/></svg>${aralikSec(d)}`,
       alt:`<div class="ms-dug">${B.map((v) => dug('zip', v, (v > 0 ? '+' : '−') + Math.abs(v), d.at + v < 0 || d.at + v > d.m)).join('')}</div><div class="ms-dug">${dug('onluga', -1, '← Önceki onluk', d.at === 0)}${dug('onluga', 1, 'Sonraki onluk →', d.at === d.m)}</div><div class="ms-dug">${dug('geri', '', 'Geri al', !d.iz.length)}</div>`,
       oku:d.iz.length ? [bas, ...d.iz.map((x) => x[1])].join(' → ') : String(d.at), ek:d.iz.length ? (fark ? `${bas} ${fark > 0 ? '+' : '−'} ${Math.abs(fark)} = ${d.at}` : 'Başladığınız yere döndünüz.') : '' };
     },
     hamle(d, c, a){
-      const git = (y) => { if(y === d.at || y < 0 || y > d.m) return; const s = d.iz.at(-1), bir = Math.abs(y - d.at) === 1; // art arda birer adım tek yay olur
+      const git = (y) => { if(y === d.at || y < 0 || y > son(d)) return; const s = d.iz.at(-1), bir = Math.abs(y - d.at) === 1; // art arda birer adım tek yay olur
         if(bir && s && s[2] && Math.sign(s[1] - s[0]) === y - d.at) s[1] = y; else d.iz.push([d.at, y, bir]); d.at = y; };
       if(c === 'zip') git(d.at + +a);
       else if(c === 'onluga') git(+a > 0 ? Math.min(d.m, Math.floor(d.at / 10) * 10 + 10) : Math.max(0, Math.ceil(d.at / 10) * 10 - 10));
       else if(c === 'geri') d.at = d.iz.pop()[0];
-      else if(c === 'aralik'){ d.m = +a; d.at = Math.min(d.at, d.m); d.iz = []; }
-      else if(c === 'yer'){ d.at = Math.max(0, Math.min(d.m, Math.round((+a - 16) / 328 * d.m))); d.iz = []; }
+      else if(c === 'aralik'){ const eski = kesirli(d); d.m = +a; if(kesirli(d)) d.p ||= 4; d.at = eski === kesirli(d) ? Math.min(d.at, son(d)) : 0; d.iz = []; }
+      else if(c === 'yer'){ d.at = Math.max(0, Math.min(son(d), Math.round((+a - 16) / 328 * son(d)))); d.iz = []; }
+      else { // eş parça sayısı değişir; yer aynı kalabiliyorsa kalır
+        const e = d.p, a0 = d.at, q = c === 'ikile' ? e * 2 : c === 'birles' ? e / 2 : DOGRU_PAY[DOGRU_PAY.indexOf(e) + (c === 'cok' ? 1 : -1)], yeni = a0 * q / e;
+        d.p = q; d.iz = []; d.at = Number.isInteger(yeni) ? yeni : 0;
+        if(a0 && d.at) return `Yer aynı, adı değişti: ${a0}/${e} = ${d.at}/${q}.`;
+      }
     },
   },
   bloklar:{
@@ -142,7 +169,7 @@ export class MasaView extends BaseView {
         ${L.every(uy) ? '' : `<div class="baslik-satir"><h2>Öteki araçlar</h2></div><div class="araclar iki">${L.filter((x) => !uy(x)).map(kart).join('')}</div>`}`;
       return;
     }
-    const x = MASA[m.arac], c = ARAC[m.arac].ciz(m.d[m.arac]), S = this.#sorular(app, m.arac), s = S[m.soru];
+    const x = MASA[m.arac], c = ARAC[m.arac].ciz(m.d[m.arac], m.gizli), S = this.#sorular(app, m.arac), s = S[m.soru];
     const tts = s && app._a11y?.ttsButton ? app._a11y.ttsButton(s[1], { label:'🔊' }) : '';
     el.innerHTML = `<div class="ms" data-arac="${m.arac}">
       <div class="ms-soru">${s ? `<p>${s[1]}</p>${tts}` : `<p>${x.ne}</p>`}</div>

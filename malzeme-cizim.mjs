@@ -38,6 +38,8 @@ const saatYuzu = (cx, cy, r) => [d(cx, cy, r, { l:2, d:'#FFFFFF' }),
   d(cx, cy, 3, { d:KOYU })];
 
 const dogru = (yy, L, b = 11) => { const x0 = ML + 14, w = W - 28, n = L.length - 1; return [c(x0 - 10, yy, x0 + w + 10, yy, { l:1.6 }), ...L.flatMap((v, i) => { const x = x0 + i * w / n; return [c(x, yy - (v === '' ? 5 : 9), x, yy + (v === '' ? 5 : 9), { l:1.2 }), ...(v === '' ? [] : [y(x, yy + 21, v, b, { k:1 })])]; })]; };
+const dogrular = (D) => D.flatMap(([ad, L], i) => { const yy = UST + 6 + i * 134; return [kart(ML, yy, W, 122), y(ML + 12, yy + 16, ad, 10, { sol:1 }), ...dogru(yy + 66, L, L.length > 12 ? 11 : 15)]; });
+const kesirler = (m, p) => say(m * p + 1, (i) => i % p ? `${i}/${p}` : i / p);
 
 const ACINIM = [[1, 0], [0, 1], [1, 1], [2, 1], [3, 1], [1, 2]];
 /** Dikey dizideki çıkıntı yüzlerin kesilecek (kulakçıksız) dış kenarları */
@@ -72,8 +74,8 @@ export const SAYFA = {
     ...say(20, (i) => [d(ML + 26 + (i % 10) * 51, UST + 490 + Math.floor(i / 10) * 60, 21, { d:i < 10 ? ACIK : '#FBEBDD', l:1 })]).flat()] }],
   'nokta-kartlari':() => [{ not:'Her sayının iki dizilişi var. Kesikli çizgilerden kesin.', ic:izgara(3, Object.entries(YER).flatMap(([, L]) => L), 170, (L, x, yy, w, h) => L.map((q) => d(x + w / 2 + (q % 3 - 1) * 42, yy + h / 2 + (Math.floor(q / 3) - 1) * 42, 14, { d:YES, c:null }))) }],
   'yuzluk-tablo':() => [0, 1].map((bos) => ({ not:bos ? 'Boş tablo: birkaç sayıyı siz yazın, kalanını çocuk bulsun.' : 'Beşer, onar sayarken boyayın.', ic:say(100, (i) => { const b = W / 10, x = ML + (i % 10) * b, yy = UST + 20 + Math.floor(i / 10) * b; return [k(x, yy, b, b, { l:1 }), ...(bos ? [] : [y(x + b / 2, yy + b / 2, i + 1, 19, { k:1 })])]; }).flat() })),
-  'sayi-dogrusu':() => [{ not:'Şeritleri kesikli çizgilerden kesin.', ic:[['0’dan 10’a', say(11)], ['0’dan 20’ye', say(21)], ['0’dan 100’e, onar onar', say(11, (i) => i * 10)], ['Yalnız uçları belli: 0 ve 20', say(21, (i) => i % 20 ? '' : i)], ['Uçlarını siz yazın', say(11, () => '')]]
-    .flatMap(([ad, L], i) => { const yy = UST + 6 + i * 134; return [kart(ML, yy, W, 122), y(ML + 12, yy + 16, ad, 10, { sol:1 }), ...dogru(yy + 66, L, L.length > 12 ? 11 : 15)]; }) }],
+  'sayi-dogrusu':() => [{ not:'Şeritleri kesikli çizgilerden kesin.', ic:dogrular([['0’dan 10’a', say(11)], ['0’dan 20’ye', say(21)], ['0’dan 100’e, onar onar', say(11, (i) => i * 10)], ['Yalnız uçları belli: 0 ve 20', say(21, (i) => i % 20 ? '' : i)], ['Uçlarını siz yazın', say(11, () => '')]]) },
+    { not:'Kesirler, 3. ve 4. sınıf. Çizgileri değil, aralarındaki parçaları sayın.', ic:dogrular([['0’dan 1’e: çeyrekler', kesirler(1, 4)], ['0’dan 1’e: sekizde birler. Çeyreklerin altına koyup aynı yerleri bulun.', kesirler(1, 8)], ['0’dan 1’e: kesirleri siz yazın', say(7, (i) => i % 6 ? '' : i / 6)], ['0’dan 2’ye: çeyrekler. 1’i geçen kesirler', kesirler(2, 4)], ['0’dan 2’ye: kesirleri siz yazın', say(7, (i) => i % 3 ? '' : i / 3)]]) }],
   'kagit-saat':() => [{ not:'Kolları kesip ortadaki noktadan tutturun. Raptiyeyi yetişkin taksın.', ic:[...saatYuzu(EN / 2, UST + 232, 205),
     ...[['akrep: saati gösterir', 120, 18, TUR], ['yelkovan: dakikayı gösterir', 185, 12, YES]].flatMap(([ad, uz, kal, r], i) => { const yy = UST + 522 + i * 72, x = ML + 20; return [p(`M${x} ${yy - kal}L${x + uz} ${yy - kal}L${x + uz + 26} ${yy}L${x + uz} ${yy + kal}L${x} ${yy + kal}Z`, { d:r, c:null }), d(x + 16, yy, 3.5, { d:'#FFFFFF', c:null }), y(x + uz + 50, yy, ad, 12, { sol:1 })]; })] }],
   'oyun-parasi':() => [{ not:'Yalnız oyun içindir. Kesikli çizgilerden kesin.', ic:izgara(3, ['5 TL', '5 TL', '5 TL', '10 TL', '10 TL', '10 TL', '20 TL', '20 TL', '20 TL', '50 TL', '50 TL', '50 TL', '100 TL', '100 TL', '200 TL', ...say(6, () => '1 TL')], 98, (a, x, yy, w, h) => para(a, x, yy, w, h, ['5 TL', '10 TL', '20 TL', '50 TL', '100 TL', '200 TL'].indexOf(a)), 0) },

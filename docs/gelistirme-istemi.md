@@ -67,6 +67,7 @@ Sayılarla zorlanan çocuk için yardım vardır, ama **tanı konmaz**. Uzmana y
 | Matematik Masası (8 araç), Sayı Yolu (4 yol) | Araçların soruları, program bağı, adres yazımı | `js/data/masa.js`, `js/views/MasaView.js`, `SayiYoluView.js` |
 | Okul oyunu (124) | Her öğrenme çıktısına bir oyun; her süreç bileşeni sorulur | `js/data/oyunlar*.js`, `oyun-cekirdek.js`, `oyun-gorsel.js`, `oyun-ipucu.js`; `js/views/OyunView.js` |
 | Hikâye Problemleri (7 öbek, 26 tür) | Sorulan yere göre türler, sınıf sınırları, şerit resmi, beş soruluk alıştırma; çıktı oyunlarını da besler | `js/data/problem.js`, `js/views/ProblemView.js`, `scripts/problem-denetimi.mjs` |
+| Sayı Doğrusu oyunu (5 aralık) | 0–10, 0–20, 0–100; kesirler için 0–1 (3. sınıf) ve 0–2 (4. sınıf). Altı tur, puan ve süre yok; her tahminden sonra doğru yer ve nedeni | `js/data/sayi-dogrusu.js`, `js/views/SayiDogrusuView.js`, `denemeler/dogru.cjs` |
 | Öğrenme yolu | Başlangıç oyunu, sıradaki konu, karışık tekrar, gerekçeli öneri | `js/services/YolService.js`, `js/views/YolView.js` |
 | Akşam sorusu (48) | Öykü ve üç düzeyde soru | `js/data/aksam-sorulari.js` |
 | Takıldığınızda | Ödev, anlaşılmayan problem, okulun yolu, sık yanlışlar, çarpım tablosu, "sevmiyorum" | `js/data/rehber.js`, `js/views/RehberView.js`, `/takildiginizda` |
@@ -142,7 +143,7 @@ Güç: ●●● birden çok deneme ya da meta-analiz · ●● tek iyi deneme y
 **C. İçerik boşlukları**
 - [ ] Eşitlik: akşam sorularına altı denge öyküsü eklendi; elle yapılan bir terazi etkinliği ve malzemesi de olsun (MAT.1.2.3, 2.2.6, 3.2.8, 4.2.9).
 - [x] Matematik Masası (sekiz araç) ve Sayı Yolu (2–4 kişilik kutu oyunu).
-- [ ] Masadaki sayı doğrusuna 0–1 ve 0–2 aralığı; sayı doğrusu oyunu: 0–10, 0–20, 0–100, 0–1, 0–2; her tahminden sonra doğru yer gösterilsin.
+- [x] Masadaki sayı doğrusuna 0–1 ve 0–2 aralığı; sayı doğrusu oyunu: 0–10, 0–20, 0–100, 0–1, 0–2; her tahminden sonra doğru yer gösterilsin.
 - [x] Sözel problem yapıları: değişen, birleşen, karşılaştırılan, eş gruplar, kat, birkaç adımlı (`problem.js`). "Fazla görünce topla" öğretilmez.
 - [ ] Problem türleri için sınıf öğretmeni okuması ve çocuklarla deneme; türlere ayırma için kaynak eklenmesi.
 - [ ] 1. sınıfa başlarken, yaz planı (8 hafta, haftada 3 gün, 10 dakika), çabuk bitiren çocuk (derine inme).

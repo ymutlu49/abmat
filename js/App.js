@@ -46,6 +46,7 @@ import { AksamView } from './views/AksamView.js';
 import { MasaView } from './views/MasaView.js';
 import { SayiYoluView } from './views/SayiYoluView.js';
 import { ProblemView } from './views/ProblemView.js';
+import { SayiDogrusuView } from './views/SayiDogrusuView.js';
 import { BugunView } from './views/BugunView.js';
 import { RehberView } from './views/RehberView.js';
 import { takvimKaydi, HAFTA } from './services/TakvimService.js';
@@ -69,7 +70,7 @@ import { ROUTINE_TRIGGERS, pickRandomTalk } from './data/math-talk-extended.js';
 // Çocuk modunda açılabilen ekranlar
 /** Çocuk bilgisi olmadan boş kalan ekranlar */
 const PROFIL_GEREK = new Set(['dashboard','progress','profile','planner','teacher','yol']);
-const KIDS_VIEWS = new Set(['kids','oyun','masa','sayiyolu','problem','magnitude','struct-sub','corsi','fact','splash','onboarding']);
+const KIDS_VIEWS = new Set(['kids','oyun','masa','sayiyolu','problem','sayidogrusu','magnitude','struct-sub','corsi','fact','splash','onboarding']);
 
 /* Etkinlikler ekranının süzgeçleri */
 const SUZ_BOS = () => ({ category:null, anxOnly:false, favOnly:false, yeniOnly:false, context:null, difficulty:null, searchTerm:'', sure:null, malzeme:null, kardesAc:false, kardes:null });
@@ -474,7 +475,7 @@ class MatEvdeApp {
       // PWA install banner — sadece splash/dashboard'da görünmesi gerekir
       this._maybeShowInstallBanner?.();
       // Sayfa başlığını güncelle
-      const titles = {'dashboard': 'ABMATO — Bugün', 'activities': 'ABMATO — Etkinlikler', 'learn': 'ABMATO — Akademi', 'progress': 'ABMATO — Gelişim', 'planner': 'ABMATO — Planlayıcı', 'teacher': 'ABMATO — Öğretmen Köprüsü', 'skill': 'ABMATO — Beceri Köprüsü', 'books': 'ABMATO — Kitap & Sayı Sohbeti', 'mathtalk': 'ABMATO — Sayı Sohbeti', 'dyscalculia': 'ABMATO — Diskalkuli Bilgi', 'tymm': 'ABMATO — Okulda Ne Öğreniliyor?', 'games': 'ABMATO — Oyna', 'oyun': 'ABMATO — Okul Oyunları', 'spatial': 'ABMATO — Uzamsal Düşünme', 'breathing': 'ABMATO — Nefes Egzersizi', 'profile': 'ABMATO — Profil', 'sms': 'ABMATO — Haftalık Görev', 'stories': 'ABMATO — Başarı Hikâyeleri', 'notifications': 'ABMATO — Bildirimler', 'magnitude': 'ABMATO — Hangisi Büyük?', 'struct-sub': 'ABMATO — Yapılı Sayma', 'corsi': 'ABMATO — Hafıza Blokları', 'fact': 'ABMATO — Aralıklı Tekrar', 'yol': 'ABMATO — Öğrenme Haritası', 'strategies': 'ABMATO — Stratejiler', 'subtype': 'ABMATO — Alt-Tip Profili', 'embodied': 'ABMATO — Yer Sayı Doğrusu', 'mtext': 'ABMATO — Sayı Sohbeti', 'aksam': 'ABMATO — Akşam Sorusu', 'rehber': 'ABMATO — Takıldığınızda', 'masa': 'ABMATO — Matematik Masası', 'sayiyolu': 'ABMATO — Sayı Yolu', 'problem': 'ABMATO — Hikâye Problemleri', 'errreport': 'ABMATO — Hata Deseni', 'a11y': 'ABMATO — Erişilebilirlik', 'kids': 'ABMATO — Çocuk Modu', 'admin': 'ABMATO — Yönetici Paneli', 'about': 'ABMATO — Hakkında'};
+      const titles = {'dashboard': 'ABMATO — Bugün', 'activities': 'ABMATO — Etkinlikler', 'learn': 'ABMATO — Akademi', 'progress': 'ABMATO — Gelişim', 'planner': 'ABMATO — Planlayıcı', 'teacher': 'ABMATO — Öğretmen Köprüsü', 'skill': 'ABMATO — Beceri Köprüsü', 'books': 'ABMATO — Kitap & Sayı Sohbeti', 'mathtalk': 'ABMATO — Sayı Sohbeti', 'dyscalculia': 'ABMATO — Diskalkuli Bilgi', 'tymm': 'ABMATO — Okulda Ne Öğreniliyor?', 'games': 'ABMATO — Oyna', 'oyun': 'ABMATO — Okul Oyunları', 'spatial': 'ABMATO — Uzamsal Düşünme', 'breathing': 'ABMATO — Nefes Egzersizi', 'profile': 'ABMATO — Profil', 'sms': 'ABMATO — Haftalık Görev', 'stories': 'ABMATO — Başarı Hikâyeleri', 'notifications': 'ABMATO — Bildirimler', 'magnitude': 'ABMATO — Hangisi Büyük?', 'struct-sub': 'ABMATO — Yapılı Sayma', 'corsi': 'ABMATO — Hafıza Blokları', 'fact': 'ABMATO — Aralıklı Tekrar', 'yol': 'ABMATO — Öğrenme Haritası', 'strategies': 'ABMATO — Stratejiler', 'subtype': 'ABMATO — Alt-Tip Profili', 'embodied': 'ABMATO — Yer Sayı Doğrusu', 'mtext': 'ABMATO — Sayı Sohbeti', 'aksam': 'ABMATO — Akşam Sorusu', 'rehber': 'ABMATO — Takıldığınızda', 'masa': 'ABMATO — Matematik Masası', 'sayiyolu': 'ABMATO — Sayı Yolu', 'problem': 'ABMATO — Hikâye Problemleri', 'sayidogrusu': 'ABMATO — Sayı Doğrusu', 'errreport': 'ABMATO — Hata Deseni', 'a11y': 'ABMATO — Erişilebilirlik', 'kids': 'ABMATO — Çocuk Modu', 'admin': 'ABMATO — Yönetici Paneli', 'about': 'ABMATO — Hakkında'};
       if(titles[name]) document.title = titles[name];
     }
     const renders = {
@@ -510,6 +511,7 @@ class MatEvdeApp {
       masa:()=>MasaView.render(this),
       sayiyolu:()=>SayiYoluView.render(this),
       problem:()=>ProblemView.render(this),
+      sayidogrusu:()=>SayiDogrusuView.render(this),
       errreport:()=>ErrorReportView.render(this),
       a11y:()=>A11ySettingsView.render(this),
       kids:()=>KidsModeView.render(this),
@@ -1006,6 +1008,10 @@ class MatEvdeApp {
     this._a11y?.stop?.(); this._oyunListeden = false; OyunView.acKarisik(this, x.konular); this.show('oyun');
   }
   _baslangic(){ this._a11y?.stop?.(); this._oyunListeden = false; OyunView.acBaslangic(this); this.show('oyun'); }
+  _sdAc(k){ this._closeModal?.(); if(k) SayiDogrusuView.ac(this, k); this.show('sayidogrusu'); }
+  _sdOyna(c, a){ SayiDogrusuView.hamle(this, c, a); }
+  _oyDokun(ev){ OyunView.dokun(this, ev); }
+  _sdDokun(ev){ SayiDogrusuView.dokun(this, ev); }
   _problemSinif(g){ this._prSinif = g; ProblemView.render(this); document.querySelector('.pr-sinif [aria-pressed="true"]')?.focus(); }
   _problemAc(o){ this._closeModal?.(); this._a11y?.stop?.(); this._oyunListeden = false; if(OyunView.acAtolye(this, o)) this.show('oyun'); }
   _oy(is, v){ OyunView.hamle(this, is, v); }
@@ -1030,6 +1036,8 @@ class MatEvdeApp {
     }
     const ms = /^#masa(?:=([a-z]+(?::[\d,+/]+)?))?$/.exec(location.hash);
     if(ms || location.hash === '#sayi-yolu'){ history.replaceState(history.state, '', location.pathname + location.search); ms ? this._masaKisa(ms[1] || '') : this.show('sayiyolu'); return; }
+    const sd = /^#sayi-dogrusu(?:=(10|20|100|1|2))?$/.exec(location.hash);
+    if(sd){ history.replaceState(history.state, '', location.pathname + location.search); this._sdAc(sd[1]); return; }
     const pr = /^#problem(?:=([1-4]))?$/.exec(location.hash);
     if(pr){ history.replaceState(history.state, '', location.pathname + location.search); if(pr[1]) this._prSinif = +pr[1]; this.show('problem'); return; }
     const r = /^#rehber(?:=([a-z]+))?$/.exec(location.hash);
@@ -2668,7 +2676,7 @@ class MatEvdeApp {
         ${o('⚖️','Hangisi Büyük?','İki miktarı karşılaştırma',"App.show('magnitude')")}
         ${o('🎲','Bir Bakışta Kaç?','Zar, parmak, onluk kart',"App.show('struct-sub')")}
         ${o('🎯','Kaç Nokta?','Dağınık noktaları görme',"App._oyunAc('sub')")}
-        ${o('📏','Sayı Doğrusu','Sayının yerini tahmin etme',"App._oyunAc('nl')")}
+        ${o('📏','Sayı Doğrusu','Sayı ve kesirlerin yeri',"App._sdAc()")}
         ${o('🧩','Toplama Kartları','Aralıklarla yineleme',"App.show('fact')")}
         ${o('🧠','Hafıza Blokları','Sırayı akılda tutma',"App.show('corsi')")}
       </div>
@@ -2685,12 +2693,12 @@ class MatEvdeApp {
         <p class="prog-not">Hafıza Blokları sırayı akılda tutma oyunudur; matematik programında doğrudan bir karşılığı yoktur.</p></div></details>`;
   }
 
-  /** Kaç Nokta ve Sayı Doğrusu: aynı kart hem oyunlar hem çocuk ekranına çizilir. */
+  /** Kaç Nokta: aynı kart hem oyunlar hem çocuk ekranına çizilir. */
   _oyunCiz(gameId, bodyId, geri){
     ['games-body','kids-body'].forEach(i=>{ const e=document.getElementById(i); if(e && i!==bodyId) e.innerHTML=''; }); // aynı id iki kez bulunmasın
     const el = document.getElementById(bodyId); if(!el) return;
     el.innerHTML = `<button class="baglanti" style="margin-bottom:.6rem" onclick="App.show('${geri}')">← Oyunlar</button>`
-      + (gameId==='nl' ? this._renderNumberLineGame() : this._renderSubitizingGame());
+      + this._renderSubitizingGame();
     el.scrollTo?.(0,0);
   }
   _oyunAc(gameId){ this._oyunCiz(gameId,'games-body','games'); }
@@ -2903,174 +2911,6 @@ class MatEvdeApp {
       const el = document.getElementById(id);
       if(el) el.textContent = '0';
     });
-  }
-
-  /* ══════════════════════════════════════════════
-     SAYI DOĞRUSU TAHMİN OYUNU (Siegler, 2004; Ramani & Siegler, 2008)
-     Kanıt: Lineer sayı çizgisi oyunları düşük-SES çocukların
-     matematik başarısını 9 hafta sonra bile koruyor.
-     Bu oyun: 0-100 arası bir sayı verilir, çocuk tıklayarak
-     yerini tahmin eder; gerçek konumla karşılaştırılır.
-  ══════════════════════════════════════════════ */
-
-  _renderNumberLineGame(){
-    return `
-      <div style="margin-bottom:1.4rem">
-        <div class="sec-header"><span class="sec-title">Sayı Doğrusu</span></div>
-        <p class="muted" style="font-size:var(--t-sm);margin-bottom:.85rem;line-height:1.6">
-          Söylenen sayının sayı doğrusunda nerede olduğunu tahmin edip dokunun.
-        </p>
-        <div class="card">
-          <div class="card-body" style="text-align:center">
-            <div id="nl-score" style="font-size:var(--t-sm);color:var(--muted);margin-bottom:.6rem">
-              Tur: <strong id="nl-turn">0</strong> · Ortalama uzaklık: <strong id="nl-avg">-</strong>
-            </div>
-            <div id="nl-question" style="font-size:var(--t-2xl);font-weight:900;color:var(--teal-d);margin-bottom:.6rem;min-height:2.6rem;line-height:1.2">
-              Başlamak için düğmeye basın
-            </div>
-            <!-- Sayı doğrusu: clickable container -->
-            <div id="nl-line-wrapper" style="position:relative;margin:1rem .5rem .8rem;padding:1.2rem 0 1.5rem">
-              <!-- Ana çizgi -->
-              <div style="position:relative;height:4px;background:var(--border2);border-radius:2px">
-                <!-- 0 ve 100 etiketi -->
-                <div style="position:absolute;left:0;top:-24px;font-size:var(--t-sm);font-weight:800;color:var(--muted)">0</div>
-                <div style="position:absolute;right:0;top:-24px;font-size:var(--t-sm);font-weight:800;color:var(--muted)">100</div>
-                <!-- Tık alanı — çizgi üstünde geniş bant -->
-                <div id="nl-line" onclick="App._nlClick(event)"
-                  style="position:absolute;left:0;right:0;top:-20px;bottom:-20px;cursor:crosshair"></div>
-                <!-- Kullanıcı marker -->
-                <div id="nl-guess-marker" style="display:none;position:absolute;top:-10px;width:3px;height:24px;background:var(--orange);border-radius:2px;transform:translateX(-50%)"></div>
-                <!-- Doğru cevap marker -->
-                <div id="nl-answer-marker" style="display:none;position:absolute;top:-10px;width:3px;height:24px;background:var(--teal);border-radius:2px;transform:translateX(-50%)"></div>
-              </div>
-            </div>
-            <div id="nl-feedback" style="font-size:var(--t-sm);font-weight:700;min-height:1.5rem;color:var(--muted)"></div>
-            <div style="display:flex;gap:.45rem;justify-content:center;margin-top:.75rem">
-              <button id="nl-start-btn" class="btn btn-primary btn-sm" onclick="App._nlStart()">Başla →</button>
-              <button id="nl-reset-btn" class="btn btn-ghost btn-sm" onclick="App._nlReset()" style="display:none">Sıfırla</button>
-            </div>
-            <p class="muted" style="font-size:var(--t-xs);margin-top:.55rem;line-height:1.5">
-              💡 İpucu: Çocuğunuza "yarısı 50, yarının yarısı 25" gibi referansları hatırlatın.
-              Tam isabet gerekmez; yakın olması yeter.
-            </p>
-          </div>
-        </div>
-      </div>
-    `;
-  }
-
-  _nlStart(){
-    this._nl = { turn:0, errors:[], target:null, maxTurns:6 };
-    document.getElementById('nl-start-btn').style.display = 'none';
-    document.getElementById('nl-reset-btn').style.display = 'inline-flex';
-    this._nlNextRound();
-  }
-
-  _nlNextRound(){
-    if(this._nl.turn >= this._nl.maxTurns){
-      this._nlFinish();
-      return;
-    }
-    this._nl.turn++;
-    // Rastgele hedef (2-98 arası, daha ilginç)
-    this._nl.target = 2 + Math.floor(Math.random() * 97);
-    // HUD güncelle
-    const t = document.getElementById('nl-turn');
-    if(t) t.textContent = this._nl.turn;
-    const q = document.getElementById('nl-question');
-    if(q) q.innerHTML = `<span style="color:var(--orange)">${this._nl.target}</span> nerede?`;
-    // Marker'ları gizle
-    const gm = document.getElementById('nl-guess-marker');
-    const am = document.getElementById('nl-answer-marker');
-    if(gm) gm.style.display = 'none';
-    if(am) am.style.display = 'none';
-    const fb = document.getElementById('nl-feedback');
-    if(fb){ fb.textContent = 'Sayı doğrusuna dokunun'; fb.style.color = 'var(--muted)'; }
-  }
-
-  _nlClick(event){
-    if(!this._nl || this._nl.target === null) return;
-    const line = document.getElementById('nl-line');
-    if(!line) return;
-    const rect = line.getBoundingClientRect();
-    const clickX = event.clientX - rect.left;
-    const pct = Math.max(0, Math.min(100, (clickX / rect.width) * 100));
-    const guess = Math.round(pct);
-    const error = Math.abs(guess - this._nl.target);
-    this._nl.errors.push(error);
-
-    // Marker göster
-    const gm = document.getElementById('nl-guess-marker');
-    const am = document.getElementById('nl-answer-marker');
-    if(gm){ gm.style.display = 'block'; gm.style.left = guess + '%'; }
-    if(am){ am.style.display = 'block'; am.style.left = this._nl.target + '%'; }
-
-    // Ortalama sapma
-    const avg = Math.round(this._nl.errors.reduce((s,v)=>s+v,0) / this._nl.errors.length);
-    const avgEl = document.getElementById('nl-avg');
-    if(avgEl) avgEl.textContent = avg;
-
-    // Feedback
-    const fb = document.getElementById('nl-feedback');
-    if(fb){
-      if(error <= 5){
-        fb.textContent = `🎯 Harika! Sadece ${error} sapma.`;
-        fb.style.color = 'var(--success)';
-      } else if(error <= 15){
-        fb.textContent = `👍 İyi! Sapma: ${error}`;
-        fb.style.color = 'var(--teal-d)';
-      } else {
-        fb.textContent = `Tahmin: ${guess} · Doğru: ${this._nl.target} · Sapma: ${error}`;
-        fb.style.color = 'var(--muted)';
-      }
-    }
-    // Sonraki tur
-    setTimeout(() => this._nlNextRound(), 1400);
-  }
-
-  _nlFinish(){
-    const errors = this._nl.errors;
-    const avg = Math.round(errors.reduce((s,v)=>s+v,0) / errors.length);
-    const q = document.getElementById('nl-question');
-    let msg, emoji;
-    if(avg <= 8){
-      msg = 'Mükemmel sayı hissi!';
-      emoji = '🌟';
-    } else if(avg <= 15){
-      msg = 'İyi gidiyorsunuz — pratikle daha da iyi olacak.';
-      emoji = '👍';
-    } else {
-      msg = 'Sayı çizgisi pratiği işe yarar — düzenli tekrar edin.';
-      emoji = '💪';
-    }
-    if(q){
-      q.innerHTML = `<div style="font-size:var(--t-xl)">${emoji} ${msg}</div>`;
-    }
-    const fb = document.getElementById('nl-feedback');
-    if(fb){
-      fb.innerHTML = `Ortalama uzaklık: <strong>${avg}</strong> · Toplam: ${errors.length} tur`;
-      fb.style.color = 'var(--text2)';
-    }
-  }
-
-  _nlReset(){
-    this._nl = null;
-    const q = document.getElementById('nl-question');
-    if(q) q.textContent = 'Başlamak için düğmeye basın';
-    const t = document.getElementById('nl-turn');
-    if(t) t.textContent = '0';
-    const avg = document.getElementById('nl-avg');
-    if(avg) avg.textContent = '-';
-    const gm = document.getElementById('nl-guess-marker');
-    const am = document.getElementById('nl-answer-marker');
-    if(gm) gm.style.display = 'none';
-    if(am) am.style.display = 'none';
-    const fb = document.getElementById('nl-feedback');
-    if(fb){ fb.textContent = ''; fb.style.color = 'var(--muted)'; }
-    const s = document.getElementById('nl-start-btn');
-    if(s) s.style.display = 'inline-flex';
-    const r = document.getElementById('nl-reset-btn');
-    if(r) r.style.display = 'none';
   }
 
   _setSpatialFilter(){
@@ -3530,7 +3370,7 @@ ${this._canEdit()?`
     const navMap = {
       'tymm':'learn','stories':'learn',
       'books':'learn','mtext':'learn','aksam':'dashboard','rehber':'learn','dyscalculia':'learn',
-      'spatial':'learn','breathing':'learn','skill':'learn','oyun':'games','masa':'games','sayiyolu':'games','problem':'games',
+      'spatial':'learn','breathing':'learn','skill':'learn','oyun':'games','masa':'games','sayiyolu':'games','problem':'games','sayidogrusu':'games',
       'strategies':'games','embodied':'games','magnitude':'games','struct-sub':'games','corsi':'games','fact':'games',
       'errreport':'games','subtype':'games',
       'yol':'progress',
@@ -3988,7 +3828,7 @@ ${this._canEdit()?`
     const p = this._parent; if(!p?.children?.length) return;
     const found = p.children.find(c => c.id === id);
     if(!found) return;
-    this._childId = id; this._prSinif = null;
+    this._childId = id; this._prSinif = null; this._sd = null;
     this._storage.set('parent', p);
     this._toast(`👶 Aktif: ${found.name}`, 'ok');
     this._closeModal();
@@ -4830,7 +4670,7 @@ ${this._canEdit()?`
     this.show('kids');
   }
   _kidsPlay(gameId){
-    const map = { mag:'magnitude', ssub:'struct-sub', corsi:'corsi', fact:'fact' };
+    const map = { mag:'magnitude', ssub:'struct-sub', corsi:'corsi', fact:'fact', nl:'sayidogrusu' };
     if(map[gameId]){ this.show(map[gameId]); return; }
     this._oyunCiz(gameId,'kids-body','kids');
   }

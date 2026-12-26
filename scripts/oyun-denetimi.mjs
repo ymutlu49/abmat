@@ -19,10 +19,11 @@ function tur(k, x){
   if(x.tip === 'ayir' && (x.oge.some(([, i]) => !(i in x.kutu)) || x.kutu.some((_, i) => !x.oge.some((o) => o[1] === i)))) ekle(k, 'kutu sorunu');
   if(x.tip === 'sayi' && (!Number.isInteger(x.cevap) || x.cevap < 0)) ekle(k, `cevap ${x.cevap}`);
   if(x.tip === 'tahmin' && !(x.cevap > 0 && x.cevap <= x.max)) ekle(k, `tahmin ${x.cevap}/${x.max}`);
-  if(x.tip === 'dog' && !(x.hedef > x.min && x.hedef < x.max)) ekle(k, 'doğru sınırı');
+  if(x.tip === 'dog' && !(x.hedef > x.min && x.hedef < x.max && x.tol > 0)) ekle(k, 'doğru sınırı');
+  if(x.kesir && (x.kesir[0] / x.kesir[1] !== x.hedef || x.max > 2 || x.kesir[1] > 20 || x.tol >= 1 / x.kesir[1])) ekle(k, `kesir yeri ${x.kesir}`);
   if(x.tip === 'boya'){ const n = x.w * x.h; if(x.say ? x.say > n : (!x.hedef?.length || [...x.hedef, ...x.on].some((i) => !Number.isInteger(i) || i < 0 || i >= n) || new Set(x.hedef).size !== x.hedef.length || x.hedef.some((i) => x.on.includes(i)))) ekle(k, 'boyama hedefi'); }
   if(x.tip === 'yol' && x.engel.some((i) => i === x.bas[1] * x.w + x.bas[0] || i === x.hedef[1] * x.w + x.hedef[0])) ekle(k, 'engel başta ya da hedefte');
-  if(/\d[’'](?:de|da|den|dan|e|a|i|ı|in|ın)\b/.test(duz(x.soru)) && !/10’|12’|4’e|\d+’(?:şer|er|şar)/.test(x.soru)) ekle(k, `değişken sayıya ek: ${duz(x.soru).slice(0, 80)}`);
+  if(/\d[’'](?:de|da|den|dan|e|a|i|ı|in|ın)\b/.test(duz(x.soru)) && !/10’|12’|4’e|[01]’[ae] daha yakın|\d+’(?:şer|er|şar)/.test(x.soru)) ekle(k, `değişken sayıya ek: ${duz(x.soru).slice(0, 80)}`);
   tip[x.tip] = (tip[x.tip] || 0) + 1;
 }
 function denetle(kod, yas, bek){

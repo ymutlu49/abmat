@@ -11,6 +11,7 @@ body.a11y-contrast.a11y-dark{--og-a:#6CC071;--og-b:#EE9A63;--og-m:#E8C16C;--og-s
 .og-i2{stroke:var(--og-cizgi);stroke-width:.8}
 .og-i3{stroke:var(--og-cizgi);stroke-width:.8}
 .og-c{stroke:var(--og-cizgi);stroke-width:2;stroke-linecap:round}
+.og-kc{stroke:var(--text);stroke-width:1.4}
 .og-cizgi{fill:none;stroke:var(--og-cizgi);stroke-width:1.5}
 .og-kol{stroke:var(--og-a);stroke-width:4;stroke-linecap:round}
 .og-atla{fill:none;stroke:var(--og-b);stroke-width:2}
@@ -103,8 +104,23 @@ body.a11y-contrast.a11y-dark{--og-a:#6CC071;--og-b:#EE9A63;--og-m:#E8C16C;--og-s
 .oy-kutular span{display:flex;flex-wrap:wrap;gap:.3rem;justify-content:center;font-size:var(--t-sm);font-weight:600}
 .oy-kutular em{font-style:normal;background:var(--raised);border-radius:var(--r-sm);padding:.15rem .4rem}
 .oy-kutular .og{width:42px}
-.oy-dogru{max-width:none}
+.oy-dogru{max-width:none;cursor:pointer}
 .oy-hedef{fill:var(--teal)}
+.oy-gidis{stroke:var(--og-a);stroke-width:5}
+.sd-sec{display:flex;align-items:center;gap:.45rem;margin-bottom:.5rem}
+.sd-sec>span{flex:0 0 4.6rem;font-size:var(--t-sm);font-weight:700;color:var(--text2)}
+.sd-sec .prog-sec{flex:0 1 76px}
+.sd .oy-ilerleme{margin-top:.9rem}
+.sd .oy-kontrol+.oy-ipucu{margin-top:.7rem}
+.sd-hedef{color:var(--og-b);font-size:1.7rem;font-weight:900}
+.sd-hedef .og-kesir,.sd-hedef .og-kesir-t{color:var(--og-b)}
+.sd-cizgi{max-width:none;cursor:pointer;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:.8rem 0}
+.sd-cizgi.bitti{cursor:default}
+.sd-anahtar{display:flex;justify-content:center;flex-wrap:wrap;gap:.3rem 1.2rem;margin-top:.6rem;font-size:var(--t-sm);font-weight:700;color:var(--text2)}
+.sd-anahtar span{display:inline-flex;align-items:center;gap:.4rem}
+.sd-anahtar .top{width:14px;height:14px;border-radius:50%;background:var(--og-b)}
+.sd-anahtar .ok{border:8px solid transparent;border-top:12px solid var(--teal);border-bottom:0}
+.og-ust{display:grid;gap:.5rem;width:min(100%,400px)}
 .oy-kaydir{width:100%;height:48px;margin:.2rem 0 .6rem;accent-color:var(--teal)}
 .oy-yaz{display:flex;align-items:baseline;justify-content:center;gap:.6rem;margin-bottom:.8rem;font-size:var(--t-lg);font-weight:700}
 .oy-yaz output{min-width:4.2rem;padding:.2rem .8rem;text-align:center;font-size:2.1rem;font-weight:800;border-bottom:3px solid var(--teal);font-variant-numeric:tabular-nums}
