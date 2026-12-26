@@ -1,5 +1,6 @@
 /* ABMATO — BugunView (ana sayfanın “Bugün” kartı)
    Her gün üç küçük iş: bir etkinlik, bir oyun, bir akşam öyküsü. Biri yeter. Seçim gün içinde değişmez. */
+import { KAGIT_OYUN } from '../data/kagit-oyun.js';
 import { BaseView } from './BaseView.js';
 import { AksamView } from './AksamView.js';
 import { AnView } from './AnView.js';
@@ -61,6 +62,7 @@ export class BugunView extends BaseView {
       etkinlik:a && { ust:`Etkinlik · ${a.dur} dk`, ikon:a.emoji, ad:a.title, alt:a.desc, is:`App._openActivity('${a.id}')`, dug:'Birlikte yapalım' },
       oyun:o.tur === 'basla' ? { ust:'Oyun · 5 dk', ikon:'🧭', ad:'Nereden başlayalım?', alt:'8 kısa soruyla çocuğunuza uygun ilk konuları bulun.', is:'App._baslangic()', dug:'Birlikte oynayalım' }
         : o.tur === 'yol' ? { ust:'Birlikte oyun', ikon:'🎲', ad:'Sayı Yolu', alt:'', is:"App.show('sayiyolu')", dug:'Birlikte oynayalım' }
+        : o.tur === 'kagit' && KAGIT_OYUN[o.id] ? { ust:'Kâğıt oyunu', ikon:'✏️', ad:KAGIT_OYUN[o.id].ad, alt:'', is:`App._kagitAc('${o.id}')`, dug:'Birlikte oynayalım' }
         : o.tur === 'karisik' ? { ust:'Oyun · 3–5 dk', ikon:'🔀', ad:'Karışık tekrar', alt:o.neden, is:'App._bugunKarisik()', dug:'Birlikte oynayalım' }
         : { ust:'Oyun · 3–5 dk', ikon:oy.ikon, ad:oy.ad, alt:o.neden || veliDili(o.kod, o.yas), is:`App._okulOyunu(${arg})`, dug:'Birlikte oynayalım' },
       aksam:{ ust:'Akşam öyküsü · 3 dk', ...AksamView.ozet(), is:'App._aksamAc()', dug:'Soruyu aç' },

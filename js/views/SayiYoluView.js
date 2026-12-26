@@ -3,9 +3,10 @@
    Kısa yollarda her kareye tek tek dokunulur; 100’lük ve kesirli yolda varış karesi bulunur. Süre, puan, ceza yoktur. */
 import { BaseView } from './BaseView.js';
 import { ProgramView } from './ProgramView.js';
-import { YOLLAR } from '../data/masa.js';
+import { YOLLAR, KESIR, yildiz } from '../data/masa.js';
+import { kagitYolAdimlari } from '../data/kagit-oyun.js';
+import { MALZEME_YOL } from '../data/malzeme.js';
 
-const KESIR = (n) => { const b = Math.floor(n / 4), k = n % 4; return !k ? String(b) : (b ? b + ' ' : '') + ['', '1/4', '2/4', '3/4'][k]; };
 const KESIR_SES = (n) => { const b = Math.floor(n / 4), k = n % 4, K = ['', 'çeyrek', 'yarım', 'üç çeyrek'][k], S = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş']; return !k ? S[b] : !b ? K : k === 2 ? `${S[b]} buçuk` : `${S[b]} tam ${K}`; };
 const TAS = [['🦊', 'Tilki'], ['🐢', 'Kaplumbağa'], ['🐰', 'Tavşan'], ['🐝', 'Arı']];
 const SINIF = { preschool:'10', grade_1:'20', grade_2:'100', grade_3:'100', grade_4:'kesir' };
@@ -30,7 +31,6 @@ export function yolSorusu(y, n, r = Math.random()){
   ];
   return L[Math.floor(r * L.length) % L.length];
 }
-export const yildiz = (y, n) => n > 1 && n < YOLLAR[y].son && (y === '100' ? n % 7 === 0 && n < 91 : n % 5 === 0);
 
 export class SayiYoluView extends BaseView {
   static render(app){
@@ -58,12 +58,30 @@ export class SayiYoluView extends BaseView {
   static #kurulum(app, el){
     const c = app._getChild(), o = app._sy ||= { yol:SINIF[c?.ageGroup] || '20', kac:2 };
     const sec = (a, ad, v, f) => `<button class="prog-sec" aria-pressed="${a}" onclick="App.${f}('${v}')">${ad}</button>`;
-    el.innerHTML = `<div class="sy"><p class="rhb-giris">Telefonu ortaya koyun. Sırayla zar atın; taşınızı, geçtiğiniz sayıları söyleyerek ilerletin.</p>
+    el.innerHTML = `<div class="sy"><p class="rhb-giris">Sırayla ilerleyin; geçtiğiniz her sayıyı yüksek sesle söyleyin.</p>
       <h2 class="prog-baslik">Hangi yol?</h2><div class="prog-secim">${['10', '20', '100', 'kesir'].map((k) => sec(k === o.yol, YOLLAR[k].ad, k, '_syYol')).join('')}</div>
       <p class="prog-not">${{ 10:'Okul öncesi için. 5 dakika.', 20:'1. sınıf için. 5–8 dakika.', 100:'2. ve 3. sınıf için. Onar onar atlamalar var. 10 dakika.', kesir:'3. ve 4. sınıf için. Çeyrek çeyrek ilerlenir. 5–8 dakika.' }[o.yol]}</p>
       <h2 class="prog-baslik">Kaç kişi?</h2><div class="prog-secim">${[2, 3, 4].map((n) => sec(n === o.kac, `${n} kişi`, n, '_syKac')).join('')}</div>
       <p class="sy-taslar">${TAS.slice(0, o.kac).map(([i, a]) => `<span>${i} ${a}</span>`).join('')}</p>
-      <button class="btn btn-primary btn-lg btn-block" onclick="App._syBasla()">Başlayalım</button></div>`;
+      <h2 class="prog-baslik">Nerede oynayalım?</h2>
+      <div class="sy-yer"><button class="btn btn-primary btn-lg" onclick="App._syBasla()"><span aria-hidden="true">📱</span>Telefonda<small>Masaya yatırın</small></button>
+        <button class="btn btn-primary btn-lg" onclick="App._syKagit()"><span aria-hidden="true">✏️</span>Kâğıtta<small>Çizin, yazdırın</small></button></div></div>`;
+  }
+  /** Aynı oyunun kâğıttaki hâli: çizilecek yol, çekilecek kâğıtlar, sorulacak soru. */
+  static kagit(app){
+    const o = app._sy, el = document.getElementById('sayiyolu-body'), Y = YOLLAR[o.yol]; if(!el) return;
+    el.innerHTML = `<div class="sy" data-oku-kap><h2 class="prog-baslik">${Y.ad} yolu, kâğıtta</h2>
+      <p class="mlz-satir"><span>🖨️ Yazıcınız varsa:</span><a href="${MALZEME_YOL}yol-tahtasi.pdf" target="_blank" rel="noopener">Hazır tahta (PDF)</a></p>
+      <div class="kg-ust"><h3>Yazıcı yoksa çizin</h3>${app._a11y?.dinleButton?.('🔊 Dinle') || ''}</div>
+      <ol class="kg-adim">${kagitYolAdimlari(o.yol).map((x) => `<li data-oku="">${x}</li>`).join('')}</ol>
+      <p class="prog-not">Çocuk yanılırsa siz söylemeyin. “Neredeydin, bir sonraki ne?” diye sorun. Düğmeleri küçük kardeşten uzak tutun.</p>
+      <div class="oy-iki"><button class="btn btn-soft" onclick="App._syBirak()">Yolu değiştir</button><button class="btn btn-primary" onclick="App._syKagitBitti()">✓ Oynadık</button></div></div>`;
+  }
+  static kagitBitti(app){
+    app._bugunIsle?.('oyun', { tur:'yol' });
+    document.getElementById('sayiyolu-body').innerHTML = `<div class="sy"><div class="kutu sy-son"><h2 tabindex="-1">Elinize sağlık</h2><p>Çocuğunuza sorun: “En çok hangi çekişte ilerledin? Nereden anladın?”</p>
+      <div class="oy-iki"><button class="btn btn-soft" onclick="App.show('games')">Oyunlara dön</button><button class="btn btn-primary" onclick="App._syKagit()">Yeniden oynayalım</button></div></div></div>`;
+    document.querySelector('.sy-son h2').focus({ preventScroll:true });
   }
   static basla(app){ const o = app._sy; app._sy = { yol:o.yol, kac:o.kac, basladi:true, sira:0, kisi:TAS.slice(0, o.kac).map(([ikon, ad]) => ({ ikon, ad, yer:0 })) }; this.render(app); }
   static zar(app, r = Math.random()){

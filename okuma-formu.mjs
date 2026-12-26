@@ -6,6 +6,8 @@ import { OKUL, YANLIS } from './js/data/rehber.js';
 import { derinHepsi, derinSoru, derinYazi, TUR } from './js/data/derin.js';
 import { AKSAM_SORULARI } from './js/data/aksam-sorulari.js';
 import { ACTIVITIES } from './js/data/activities.js';
+import { KAGIT_OYUN, kagitListesi } from './js/data/kagit-oyun.js';
+import { MALZEME } from './js/data/malzeme.js';
 import { ETK_DUZEY, ETK_DIKKAT } from './js/data/etkinlik-duzey.js';
 
 export const OKUMA_SINIF = [['oo', 'Okul öncesi', 'okul-oncesi'], ['1', '1. sınıf', '1-sinif'], ['2', '2. sınıf', '2-sinif'], ['3', '3. sınıf', '3-sinif'], ['4', '4. sınıf', '4-sinif']];
@@ -28,6 +30,9 @@ const TURLER = {
   aksam: { pay:.25, ad:'Akşam soruları', ne:'Yatmadan önce okunan kısa öyküler ve soruları.',
     bak:['Yanıt doğru mu?', 'Soru bu yaşa uygun mu?', 'Öykü anlaşılıyor mu?'],
     al:(s) => { const i = { oo:0, 2:1, 4:2 }[s]; return i == null ? [] : AKSAM_SORULARI.map((q) => [`aksam ${q.id} ${i + 1}`, e(q.ad), dl([['Öykü', e(q.oyku)], ['Soru', e(q.s[i][0])], ['Yanıt', e(q.s[i][1])], ['Nasıl?', e(q.s[i][2])]])]); } },
+  kagit: { pay:.4, ad:'Kâğıt oyunları', ne:'Yazdırılan ya da elle yapılan malzemeyle iki kişilik kısa oyunlar.',
+    bak:['Kurallar açık mı, oyun evde yürür mü?', 'Bu sınıfa uygun mu?', 'Sorulan soru konuyu açar mı?'],
+    al:(s) => kagitListesi(s === 'oo' ? 'oo' : +s).filter((k) => ['oo', 1, 2, 3, 4].find((y) => kagitListesi(y).includes(k)) === (s === 'oo' ? 'oo' : +s)).map((k) => { const x = KAGIT_OYUN[k]; return [`kagit ${k}`, e(x.ad), dl([['Malzeme', e(MALZEME[x.mlz].ad)], ['Elle yapılışı', e(MALZEME[x.mlz].elle)], ['Adımlar', sirali(x.adim)], ['Dikkat', e(x.dikkat)], ['Program', x.prog.join(', ')]])]; }) },
   etkinlik: { pay:.35, ad:'Ev etkinlikleri', ne:'Ailenin evde adım adım yapacağı etkinlikler.',
     bak:['Adımlar evde yapılabilir mi, güvenli mi?', 'Bu yaşa uygun mu?', 'Matematik doğru mu?'],
     al:(s) => ACTIVITIES.filter((a) => (a.ageGroups[0] === 'preschool' ? 'oo' : a.ageGroups[0].slice(6)) === s).map((a) => [`etkinlik ${a.id}`, e(a.title),

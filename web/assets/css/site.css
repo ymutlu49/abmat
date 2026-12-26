@@ -462,6 +462,7 @@ strong { font-weight: 800; color: var(--ink); }
 .drop a:hover { background:var(--green-50); color:var(--green-d); text-decoration:none; }
 /* Kısa ekranda (dizüstü) liste sığsın; daha da kısaysa kaydırılsın */
 @media (min-width:1081px) { .drop { max-height:calc(100vh - 80px); overflow-y:auto; display:grid; grid-auto-flow:column; grid-template-rows:repeat(8,auto); column-gap:.3rem; } }
+@media (min-width:1081px) and (max-width:1220px) { .drop { left:-90px; } } /* dar pencerede sağdan taşmasın */
 @media (min-width:1081px) and (max-height:760px) { .drop a { padding-block:.36rem; } }
 
 /* küçük yardımcılar */

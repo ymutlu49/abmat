@@ -75,6 +75,7 @@ import { DerinView } from './views/DerinView.js';
 import { tatilSimdi, tatilSira } from './data/tatil.js';
 import { ETK_CIZIM } from './data/etkinlik-cizim.js';
 import { MALZEME, MALZEME_YOL, malzemeler } from './data/malzeme.js';
+import { KAGIT_OYUN, kagitListesi } from './data/kagit-oyun.js';
 import { ProgramView } from './views/ProgramView.js';
 
 // ── Aile rutin tetikleyicileri (Math Talk extended) ──────
@@ -884,6 +885,28 @@ class MatEvdeApp {
   _syYol(y){ this._sy.yol = y; SayiYoluView.render(this); }
   _syKac(n){ this._sy.kac = +n; SayiYoluView.render(this); }
   _syBasla(){ SayiYoluView.basla(this); document.getElementById('sayiyolu-body')?.scrollTo?.(0, 0); }
+  _syKagit(){ SayiYoluView.kagit(this); document.getElementById('sayiyolu-body')?.scrollTo?.(0, 0); }
+  _syKagitBitti(){ this._a11y?.stop?.(); SayiYoluView.kagitBitti(this); }
+  /** Kâğıtta oynanan oyun: adımlar, yazdırılacak malzeme ve elle yapılışı. kod: telefon oyununun içinden açıldıysa konusu */
+  _kagitAc(id, kod = '', yas = ''){
+    const x = KAGIT_OYUN[id], m = MALZEME[x.mlz]; this._a11y?.stop?.();
+    this._openModal(`<div class="kg" data-oku-kap><h2>${m.ikon} ${x.ad}</h2><p class="prog-not">Kâğıtta, iki kişi · yaklaşık ${x.dk} dk</p>
+      <div class="kg-ust"><h3>Nasıl oynanır?</h3>${this._a11y?.dinleButton?.('🔊 Dinle') || ''}</div>
+      <ol class="kg-adim">${x.adim.map((a) => `<li data-oku="">${a}</li>`).join('')}</ol>
+      ${x.dikkat ? `<p class="prog-not" data-oku="">${x.dikkat}</p>` : ''}
+      <h3>Ne gerekir?</h3><p>${m.ad}${x.adim.some((a) => / zar at/.test(a)) ? ' ve bir zar' : ''}. Yazıcınız varsa <a href="${MALZEME_YOL}${x.mlz}.pdf" target="_blank" rel="noopener">hazırını yazdırın (PDF)</a>.</p><p><strong>Yazıcı yoksa:</strong> ${m.elle}</p></div>`,
+    `<div class="modal-footer-row"><button class="btn btn-ghost" onclick="${kod ? 'App._closeModal()' : 'App._kagitListe()'}">${kod ? 'Telefonda sürdürelim' : 'Başka oyun'}</button><button class="btn btn-primary" onclick="App._kagitBitti('${id}','${kod}','${yas}')">✓ Oynadık</button></div>`);
+  }
+  _kagitBitti(id, kod, yas){
+    this._bugunIsle('oyun', { tur:'kagit', id, kod:kod || KAGIT_OYUN[id].prog[0], ...(yas ? { yas } : {}) }); this._closeModal();
+    this._toast(this._getChild() ? 'Elinize sağlık, haftanıza eklendi ✓' : 'Elinize sağlık ✓', 'ok'); if(kod) this._oyunGeri();
+  }
+  /** Çocuğun sınıfına uygun kâğıt oyunları */
+  _kagitListe(){
+    const s = OyunView.varsayilan(this), yas = s.includes('-') ? 'oo' : +s;
+    this._openModal(`<h2>Kâğıt oyunları</h2><p class="prog-not">${this._oyunSinifAdi(s)} için. Yazdırın ya da elinizle yapın.</p>
+      <div class="etk-liste">${kagitListesi(yas).map((k) => { const x = KAGIT_OYUN[k], m = MALZEME[x.mlz]; return `<button class="satir" data-kagit="${k}" onclick="App._kagitAc('${k}')"><span aria-hidden="true">${m.ikon}</span><span><strong>${x.ad}</strong><small>${m.ad} · ${x.dk} dk</small></span></button>`; }).join('')}</div>`);
+  }
   _syYeni(){ SayiYoluView.basla(this); }
   _syBirak(){ this._sy = { yol:this._sy.yol, kac:this._sy.kac }; SayiYoluView.render(this); }
   _syZar(){ SayiYoluView.zar(this); }
@@ -2410,6 +2433,7 @@ class MatEvdeApp {
       </div>
       <div class="baslik-satir"><h2>Ekransız</h2></div>
       <div class="etk-liste">
+        <button class="satir" onclick="App._kagitListe()"><span aria-hidden="true">✏️</span><span><strong>Kâğıt oyunları</strong><small>İki kişilik; yazdırın ya da çizin</small></span></button>
         <button class="satir" onclick="App.show('embodied')"><span aria-hidden="true">🚶</span><span><strong>Yer Sayı Doğrusu</strong><small>Yere çizin, yürüyerek sayın</small></span></button>
         <button class="satir" onclick="App.show('strategies')"><span aria-hidden="true">🛠️</span><span><strong>Stratejiler</strong><small>10’a tamamlama, araya ekleme, katlama</small></span></button>
       </div>

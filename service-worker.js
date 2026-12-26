@@ -119,6 +119,7 @@ const CORE_ASSETS = [
   './js/services/YolService.js',
   './js/data/etkinlik-cizim.js',
   './js/data/malzeme.js',
+  './js/data/kagit-oyun.js',
   './js/skill-bridge/index.js',
   './js/skill-bridge/data.js',
   './js/skill-bridge/SkillProgressStore.js',

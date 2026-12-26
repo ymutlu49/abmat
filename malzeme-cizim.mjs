@@ -2,6 +2,7 @@
    Sayfalar ilkel şekillerden oluşur; aynı sayfa hem PDF'e (generate-pdfs.mjs) hem sitedeki küçük resme (SVG) çizilir.
    Birim punto; sayfa 595 × 842 (dikey A4). Üst 84 punto başlığa, alt 40 punto künyeye ayrılır. */
 import { MALZEME } from './js/data/malzeme.js';
+import { KESIR, yildiz } from './js/data/masa.js';
 
 export const EN = 595, BOY = 842, UST = 92, ML = 40, W = EN - 2 * ML;
 const KOYU = '#37433C', YES = '#2E7D32', TUR = '#C4682F', SAR = '#E3B04B', MAV = '#5BA7C7', ACIK = '#E8F5E9';
@@ -66,7 +67,18 @@ const SEKIL = [
 
 const duvar = (L, yy0, h, yaz) => L.flatMap((n, j) => say(n, (i) => [k(ML + i * W / n, yy0 + j * h, W / n, h, { d:yaz ? RENK[j % 4] : '#FFFFFF', l:1 }), ...(yaz ? [y(ML + (i + .5) * W / n, yy0 + (j + .5) * h, n === 1 ? '1 bütün' : `1/${n}`, n > 8 ? 12 : 15, { k:1 })] : [])]).flat());
 
+/* Sayı Yolu: kareler, çekilecek sayı kâğıtları ve taşlar */
+const yildizCiz = (x, yy, r) => p('M' + say(10, (i) => { const a = (-90 + i * 36) * Math.PI / 180, q = i % 2 ? r * .45 : r; return `${(x + q * Math.cos(a)).toFixed(1)} ${(yy + q * Math.sin(a)).toFixed(1)}`; }).join('L') + 'Z', { d:SAR, c:null });
+const tahta = (yol, son, sut, yy, h, b, yaz = String) => say(son, (i) => { const n = i + 1, w = W / sut, x = ML + (i % sut) * w, Y = yy + Math.floor(i / sut) * h, y0 = yildiz(yol, n);
+  return [k(x, Y, w, h, { l:n === son ? 2.6 : 1.2, d:n === son ? ACIK : y0 ? '#FBF1DD' : '#FFFFFF' }), y(x + w / 2, Y + h / 2, yaz(n), b, { k:1 }), ...(y0 ? [h < 60 ? yildizCiz(x + w - 8, Y + 8, 5.5) : yildizCiz(x + w - 13, Y + 13, 8)] : [])]; }).flat();
+const cekilis = (yy, L) => [y(ML, yy - 12, 'Kesin, kapalı bir deste yapın. Sırayla çekin.', 10, { sol:1 }), ...L.flatMap((v, i) => { const w = W / 6, x = ML + i * w; return [kart(x, yy, w, 62), y(x + w / 2, yy + 31, v, 24, { k:1 })]; })];
+const taslar = (yy) => [ACIK, '#FBEBDD', '#FBF1DD', '#E4F1F6'].flatMap((r, i) => [d(ML + 34 + i * 74, yy, 25, { ...KES, d:r }), y(ML + 34 + i * 74, yy, i + 1, 18, { k:1 })]).concat(y(ML + 306, yy, 'Taşlar: kesin ya da düğme kullanın.', 10, { sol:1 }));
+
 export const SAYFA = {
+  'yol-tahtasi':() => [
+    { not:'Geçtiğiniz her sayıyı söyleyin. Yıldızda birbirinize bir soru sorun.', ic:[y(ML, UST + 10, '1’den 10’a. Yalnız 1 ve 2 kâğıtlarını kullanın.', 11, { sol:1, k:1 }), ...tahta('10', 10, 5, UST + 22, 72, 34), y(ML, UST + 194, '1’den 20’ye. Bütün kâğıtları kullanın.', 11, { sol:1, k:1 }), ...tahta('20', 20, 5, UST + 206, 72, 34), ...cekilis(UST + 532, [1, 1, 2, 2, 3, 3]), ...taslar(UST + 636)] },
+    { not:'10 çekince bir sıra aşağı inin. Nedenini konuşun.', ic:[...tahta('100', 100, 10, UST + 4, 50, 19), ...cekilis(UST + 540, [1, 2, 3, 10, 10, 20]), ...taslar(UST + 640)] },
+    { not:'Çeyrek çeyrek ilerleyin: her sıra bir bütün eder.', ic:[...tahta('kesir', 20, 4, UST + 4, 94, 28, KESIR), ...cekilis(UST + 512, ['1/4', '1/4', '2/4', '2/4', '3/4', '3/4']), ...taslar(UST + 620)] }],
   'sayi-kartlari':() => [
     { not:'Kesikli çizgilerden kesin.', ic:izgara(4, say(12), 170, (n, x, yy, w, h) => sayiKarti(n, x, yy, w, h)) },
     { not:'Kesikli çizgilerden kesin.', ic:izgara(4, say(9, (i) => i + 12), 170, (n, x, yy, w, h) => sayiKarti(n, x, yy, w, h)) }],

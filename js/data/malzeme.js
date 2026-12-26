@@ -2,6 +2,7 @@
    Çizimleri malzeme-cizim.mjs üretir; adresleri /malzemeler/<anahtar>.pdf.
    yas: 'oo' okul öncesi, sayılar sınıf · elle: yazıcısı olmayan aileler için aynı malzemenin evde yapılışı */
 export const MALZEME = {
+  'yol-tahtasi':{ ad:'Sayı Yolu tahtası', ikon:'🎲', yas:['oo', 1, 2, 3, 4], ne:'2–4 kişilik kutu oyunu: 1–10, 1–20, 1–100 ve çeyrek çeyrek giden yol. Sayı kâğıtları ve taşlar da sayfada.', elle:'Kâğıda yan yana kutular çizip numaralayın. Zar yerine küçük kâğıtlara 1, 2, 3 yazın.', etk:[] },
   'sayi-kartlari':{ ad:'Sayı kartları (0–20)', ikon:'🃏', yas:['oo', 1], ne:'Her kartta rakam ve aynı sayıda nokta var. Eşleştirin, sıralayın, “bir fazlası kaç?” diye sorun.', elle:'Kâğıdı sekize katlayıp kesin; bir yüzüne rakamı, öbür yüzüne noktaları çizin.', etk:['g02', 'g03', 'r07', 'u02', 'o19','v44','v52'] },
   'onluk-kart':{ ad:'Onluk kart', ikon:'🔟', yas:['oo', 1, 2], ne:'Kutulara düğme ya da fasulye koyun. “10 olması için kaç tane daha?” diye sorun.', elle:'2 sıra, 5 sütunluk bir çerçeve çizin. 10’luk yumurta kartonu da olur.', etk:['k04', 'f02', 'k07', 'r08', 'u32'] },
   'nokta-kartlari':{ ad:'Bir bakışta nokta kartları', ikon:'⚪', yas:['oo', 1], ne:'Kartı bir saniye gösterip kapatın: “Kaç nokta gördün? Nasıl gördün?”', elle:'Kâğıt parçalarına 1’den 6’ya kadar noktayı değişik biçimlerde çizin.', etk:['f01', 'g03','v43'] },

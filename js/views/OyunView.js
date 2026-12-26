@@ -6,6 +6,7 @@
    Süre ve puan yoktur. Yanlışta bir daha denenir; ikinci yanlışta doğrusu gösterilir.
    İçerik: js/data/oyunlar*.js · Çizim sınıfları: css/oyun.css
 ══════════════════════════════════════════════════════════ */
+import { kagitOyunu } from '../data/kagit-oyun.js';
 import { sese } from '../core/ses.js';
 import { islemBag } from '../core/islem.js';
 import { BaseView } from './BaseView.js';
@@ -136,7 +137,7 @@ export class OyunView extends BaseView {
   static #ciz(app, odak){
     const el = document.getElementById('oyun-body'), o = app._oyun, t = o.L[o.i];
     if(o.i >= o.L.length) return o.basla ? YolView.baslangicSonu(app, el, o) : o.karisik ? YolView.karisikSonu(app, el, o) : o.atolye ? sahip(o).son(app, el, o) : this.#son(app, el);
-    const kac = o.toplam || o.L.length;
+    const kac = o.toplam || o.L.length, kagit = !o.i && !o.bitti && !o.yanlis && !o.basla && !o.karisik && !o.atolye && !app._kidsMode?.isOn() && kagitOyunu(o.kod);
     const metin = `${sese(t.soru)}${this.#secenekSesi(t, o)}`;
     const ses = app._a11y?.ttsButton?.(metin, { label:'🔊' }) || '';
     const geri = `<div class="oy-geri${o.mesaj ? ' ' + o.mesajTur : ''}">${o.mesaj ? `<div>${o.mesaj}</div>${app._a11y?.ttsButton?.(sese(o.mesaj), { label:'🔊' }) || ''}` : ''}</div>`, ustte = t.pt && !o.bitti, tek = app._storage.get('tek') || {}, dur = o.bitti && o.dur === o.i && !app._kidsMode?.isOn() && !(tek.n >= 3 && Date.now() - tek.an < 12096e5); // problemde ipucu tuşların üstünde
@@ -150,6 +151,7 @@ export class OyunView extends BaseView {
       ${dur ? `<section class="oy-dur" aria-labelledby="oy-dur-ad"><p id="oy-dur-ad">Büyüğün sana sorsun</p><div><strong>${o.durSoru}</strong>${app._a11y?.ttsButton?.(o.durSoru, { label:'🔊' }) || ''}</div><small>Büyükler: Cevabı bekleyin, düzeltmeyin.</small>
         <button class="btn btn-primary btn-block oy-devam" onclick="App._oy('konustuk')">Konuştuk</button><button class="btn btn-soft btn-block" onclick="App._oy('tek')">Tek başıma oynuyorum</button></section>`
       : o.bitti ? `<button class="btn btn-primary btn-block oy-devam" onclick="App._oy('ileri')">${o.i + 1 === kac ? 'Bitir' : 'Sıradaki'}</button>` : o.basla ? `<button class="baglanti oy-gec" onclick="App._oy('gec')">Bunu geçelim</button>` : ''}
+      ${kagit ? `<button class="baglanti oy-kagit" onclick="App._kagitAc('${kagit}','${o.kod}'${o.yas ? `,'${o.yas}'` : ''})"><span aria-hidden="true">✏️</span> Kâğıtta oynayalım</button>` : ''}
       ${o.basla || o.atolye ? '' : this.#bilesen(app, o, t)}</div>`);
     if(odak) el.querySelector(odak)?.focus({ preventScroll:odak !== '#oy-soru' });
     if(o.mesaj !== o.duyuldu){ o.duyuldu = o.mesaj; app._duyur?.(o.mesaj ? sese(o.mesaj) : ''); if(o.mesaj && app._a11y?.prefs.otoOku) app._a11y.speak(sese(o.mesaj)); }

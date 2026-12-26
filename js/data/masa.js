@@ -97,3 +97,7 @@ export const YOLLAR = {
   100:{ ad:'1–100', son:100, sut:10, zar:[1, 2, 3, 10, 10, 20], prog:'2.1.3 2.1.4:a 2.2.2:b' },
   kesir:{ ad:'Kesirli', son:20, sut:4, zar:[1, 2, 3], kesir:true, prog:'3.1.9:ab 4.1.6:ab' },
 };
+/** Sayı Yolu’nda yıldızlı (sorulu) kareler */
+export const yildiz = (y, n) => n > 1 && n < YOLLAR[y].son && (String(y) === '100' ? n % 7 === 0 && n < 91 : n % 5 === 0);
+/** Çeyrek çeyrek ilerleyen yolda n. karenin yazısı */
+export const KESIR = (n) => { const b = Math.floor(n / 4), k = n % 4; return !k ? String(b) : (b ? b + ' ' : '') + ['', '1/4', '2/4', '3/4'][k]; };

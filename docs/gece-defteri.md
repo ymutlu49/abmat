@@ -83,3 +83,10 @@ Dayanak: `reports/gece-arastirmasi/2-konu-ogretimi.md`.
 ### 9. tur (01.57–02.02) — Dinle, yazım
 - **“Dinle”:** Bugün kartında, etkinlikte ve Günün anında. Soruyu, malzemeyi, uyarıyı ve adımları sırayla okur; okuduğu yeri işaretler; ekran kapanınca susar. 262 etkinliğin tümü baştan sona denendi: okunamayan işaret kalmadı (×, −, →, “dk”). **Gerçek telefon sesiyle dinlenmedi.** Ses tek başına çözüm sayılmasın (Wolf ve Lichand, 2023).
 - **Yazım birliği:** işlemlerin iki yanında boşluk (4 + 3), aralıkta uzun çizgi (1–10), tırnak “ ”, “kâğıt”. Etkinlik, Beceri Köprüsü ve Evde Destek verisi.
+
+### 10. tur (02.02–02.20) — İlk soru, kâğıt oyunları
+- **Açılışta iki yol:** “Hemen Başla” ve “Önce bir soru göster”. İkincisi kurulum istemeden günün anına uygun bir soru açar; sonra “Çocuğuma göre başlat”. Yavaş bağlantıda dokunuş unutulmaz. “Bilimsel. Etkili. Kolay.” cümlesi kalktı: iddiaydı, ne yapılacağını söylemiyordu.
+- **Kâğıtta oynayalım:** Aynı oyunu kâğıtta oynayan ebeveyn daha çok sormuş ve açıklamış (Zhou, 2019; tek tez, 39 çift). Sayı Yolu’nda “Telefonda” ve “Kâğıtta” eşit iki düğme oldu. 19 iki kişilik kâğıt oyunu yazıldı; 64 telefon oyununun ilk sorusunda “Kâğıtta oynayalım” çıkar. Yazıcı gerekmez: her birinde elle yapılışı var.
+- **Yeni yazdırma:** Sayı Yolu tahtası (1–10, 1–20, 1–100, çeyrekler), sayı kâğıtları ve taşlarla. Malzeme sayısı 19.
+- Kâğıt oyunları öğretmen okuma formuna eklendi. Yeni deneme: `kagit` (201 denetim).
+- Site menüsü 1081–1160 piksel genişlikte sağdan taşıyordu; düzeldi.

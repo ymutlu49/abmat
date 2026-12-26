@@ -542,3 +542,15 @@ a.arac{text-decoration:none;color:inherit}
 .okunuyor{outline:3px solid var(--amber);outline-offset:3px;border-radius:6px}
 .bunu-sor>div{margin-bottom:.45rem}
 body.a11y-dark .tts-btn[aria-pressed="true"]{color:#06201d}
+
+/* Kâğıtta oynama */
+.sy-yer{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5em),1fr));gap:.7rem}.sy .prog-sec{white-space:nowrap;padding-inline:.3rem}
+.sy-yer .btn{flex-direction:column;justify-content:flex-start;gap:.15rem;padding:.9rem .5rem;white-space:normal;line-height:1.3}
+.sy-yer .btn span{font-size:1.5rem;line-height:1.2}
+.sy-yer small{font-size:var(--t-sm);font-weight:600}
+.kg-ust{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin:1rem 0 .5rem}
+.kg h3,.kg-ust h3{font-size:var(--t-md);margin:0}.kg>h3{margin:1rem 0 .3rem}
+.kg p{line-height:1.55}.kg p a{color:var(--teal-d);font-weight:800}
+.kg-adim{margin:0 0 .8rem;padding-left:1.5rem;display:grid;gap:.55rem;line-height:1.55}
+.kg-adim li::marker{font-weight:800;color:var(--teal-d)}
+.oy-kagit{margin-top:.6rem}
