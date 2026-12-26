@@ -943,6 +943,7 @@ class MatEvdeApp {
     this._oyun = null;
     if(listeye) return this.show('oyun');
     if(this._kidsMode?.isOn()) return this.show('kids');
+    if(!this._parent) return this.show('splash'); // siteden doğrudan oyuna gelen, kaydı olmayan kişi
     this.back();
   }
   /** #oyun=MAT.1.1.1 ya da #oyun=MAB.1@48-60 adresiyle gelen doğrudan oyunu açar (profil gerekmez). */

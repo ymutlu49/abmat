@@ -231,9 +231,9 @@ export const algoritma = (g) => { const k = g === 3 ? 1 : 10; return {
 }; };
 
 /** Yazılı çarpma–bölme (3.2.4, 4.2.5) */
-export const carpbol = (g) => { const yeni = () => [g === 3 ? r(12, 32) : r(112, 240), r(3, g === 3 ? 4 : 6)]; return {
+export const carpbol = (g) => { const yeni = () => [g === 3 ? r(1, 3) * 10 + r(2, 9) : r(112, 240), r(3, g === 3 ? 4 : 6)]; return {
   a:() => { const [a, b] = yeni(); if(g === 4){ const L = bir([[`${bs(a * b)} kitabı ${b} rafa eşit yerleştirdik. Bir rafta kaç kitap var?`, 'Bölme'], [`${bs(a * b)} yumurtayı ${b} tanelik kutulara koyduk. Kaç kutu gerekti?`, 'Bölme'], [`Bir okulda ${b} kat, her katta ${a} öğrenci var. Kaç öğrenci var?`, 'Çarpma']]); return S(`${L[0]}<br>Hangi işlem?`, L[1], ['Çarpma', 'Bölme'], L[1] === 'Çarpma' ? 'Eş gruplar birleşiyor.' : 'Bir bütün eş parçalara ayrılıyor.'); }
-    const o = Math.floor(a / 10), k = a % 10; return Sr(`<b>${a} × ${b}</b> işleminin adımlarını sırala.`, [`Birlikleri çarp: ${k} × ${b} = ${k * b}`, `Onlukları çarp: ${o * 10} × ${b} = ${o * 10 * b}`, `İkisini topla: ${k * b} + ${o * 10 * b} = ${a * b}`], 'Büyük sayıyı onluk ve birliklere ayırınca iki kolay çarpma kalır.'); },
+    const o = Math.floor(a / 10), k = a % 10; return Sr(`<b>${a} × ${b}</b> işlemini birliklerden başlayarak yapıyoruz. Adımları sırala.`, [`Birlikleri çarp: ${k} × ${b} = ${k * b}`, `Onlukları çarp: ${o * 10} × ${b} = ${o * 10 * b}`, `İkisini topla: ${k * b} + ${o * 10 * b} = ${a * b}`], 'Büyük sayıyı onluk ve birliklere ayırınca iki kolay çarpma kalır.'); },
   b:() => { const [a, b] = yeni(); return Math.random() < .5 ? N(`<b>${a} × ${b} = ${bs(a * b)}</b> ise <b>${bs(a * b)} ÷ ${b}</b> kaçtır?`, a, 'Bölme, çarpmayı geri alır.') : S(`<b>${bs(a * b)} ÷ ${b} = ${a}</b> işlemini hangisiyle kontrol edersin?`, `${a} × ${b}`, [`${a} + ${b}`, `${bs(a * b)} × ${b}`, `${a} − ${b}`], `Bölüm ile böleni çarparsan bölünen sayıyı bulursun: ${bs(a * b)}.`); },
 }; };
 
