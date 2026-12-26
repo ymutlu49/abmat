@@ -18,6 +18,8 @@
 <link rel="manifest" href="/site.webmanifest">
 <!-- Yazı tipleri siteden yüklenir (uygulamayla ortak kopya) -->
 <link rel="preload" href="/app/fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>/* Biçem dosyası gelmezse üç kez, saklanan yanıtı atlayan bir adresle yeniden istenir */
+addEventListener('error',function(e){var l=e.target,n=l&&l.rel==='stylesheet'?+(l.dataset.n||0):9;if(n<3){l.dataset.n=n+1;setTimeout(function(){l.href=l.href.split('?')[0]+'?y='+(n+1)},700*(n+1))}},true)</script>
 <link rel="stylesheet" href="/app/fonts/fonts.css">
 <link rel="stylesheet" href="/assets/css/site.css">
 <script defer src="/assets/js/site.js"></script>

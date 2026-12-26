@@ -130,8 +130,8 @@ const CORE_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      // Tek dosyanın hatası bütün önbelleği boşa çıkarmasın
-      return Promise.all(CORE_ASSETS.map((u) => cache.add(u).catch((err) => {
+      // Tek dosyanın hatası bütün önbelleği boşa çıkarmasın; tarayıcının sakladığı “bulunamadı” yanıtı da atlanır
+      return Promise.all(CORE_ASSETS.map((u) => cache.add(u).catch(() => cache.add(new Request(u, { cache:'reload' }))).catch((err) => {
         console.warn('[SW] Önbelleğe alınamadı:', u, err);
       })));
     }).then(() => self.skipWaiting())

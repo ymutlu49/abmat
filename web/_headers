@@ -7,15 +7,17 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(), microphone=(), camera=(), interest-cohort=()
 
-# CSS/JS içerik-hash'li adlandırılır (site.<hash>.css) → immutable güvenli, asla bayatlamaz
+# CSS/JS içerik özetli adlandırılır (site.<özet>.css), yani eskimez. Yine de bir yıl saklatılmaz:
+# bu kural “bulunamadı” yanıtına da uygulanır. Yayımdan sonraki birkaç dakikada bazı sunucular yeni dosyayı
+# bulamaz; o yanıt bir yıl saklanırsa uygulama o tarayıcıda açılmaz. Uygulama dosyalarını servis işçisi zaten saklar.
 /assets/css/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=3600
 
 /app/s/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=3600
 
 /assets/js/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=3600
 
 # Yazı tipi dosyaları değişmez; yenisi yeni adla eklenir
 /app/fonts/*.woff2
