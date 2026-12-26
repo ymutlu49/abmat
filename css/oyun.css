@@ -396,7 +396,7 @@ a.arac{text-decoration:none;color:inherit}
 .rhb-ic .rhb-dene p{margin:.2rem 0 .6rem}
 .rhb-oku-ad{font-size:var(--t-xl);padding-right:2.6rem;text-wrap:balance}
 .rhb-oyku{border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);padding:1rem 1.1rem;margin:0 0 .9rem;line-height:1.55}
-.rhb-oyku h3{margin:0;font-size:var(--t-lg)}
+.rhb-oyku :is(h2,h3){margin:0;font-size:var(--t-lg)}
 .rhb-oyku p{margin:.4rem 0;font-size:var(--t-md)}
 .rhb-oyku .yer{margin:.1rem 0 .5rem;font-size:var(--t-sm);color:var(--text2)}
 .rhb-oyku dl>div{display:flex;gap:.6rem;padding:.2rem 0;font-size:var(--t-md)}

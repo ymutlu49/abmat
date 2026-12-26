@@ -111,8 +111,8 @@ export function okumaHtml(m, dug = () => ''){
     ${m.dene ? `<div class="rhb-dene"><b>Şunu deneyin</b><p>${e(m.dene)}</p>${m.ac ? dug(m.ac) : ''}</div>` : ''}
     ${m.kaynak ? `<details class="rhb-kanit"><summary>Bu bilgi nereden geliyor?</summary><ul>${m.kaynak.map(([ad, doi, sinir]) => `<li>${doi ? `<a href="https://doi.org/${doi}" target="_blank" rel="noopener nofollow">${e(ad)}</a>` : e(ad)}${sinir ? `. ${e(sinir)}` : ''}</li>`).join('')}</ul></details>` : ''}</div>`;
 }
-export function oykuHtml(s){
-  return `<article class="rhb-oyku"><h3><span aria-hidden="true">${e(s.emoji)}</span> ${e(s.label)}</h3><p class="yer">${e([s.yer || s.family, s.yas || s.age].filter(Boolean).join(' · '))}</p>
+export function oykuHtml(s, h = 3){
+  return `<article class="rhb-oyku"><h${h}><span aria-hidden="true">${e(s.emoji)}</span> ${e(s.label)}</h${h}><p class="yer">${e([s.yer || s.family, s.yas || s.age].filter(Boolean).join(' · '))}</p>
     <p>${e(s.story)}</p>${s.konus ? `<dl>${s.konus.map(([k, x]) => `<div><dt>${e(k)}</dt><dd>${e(x)}</dd></div>`).join('')}</dl>` : ''}
     ${s.lesson ? `<p class="son">${e(s.lesson)}</p>` : ''}</article>`;
 }

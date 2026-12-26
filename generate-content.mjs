@@ -121,7 +121,7 @@ function activitiesIndex() {
       <a class="ac-card" href="/etkinlikler/${a.id}">
         <span class="ac-emoji" aria-hidden="true">${a.emoji}</span>
         <span class="ac-cat">${escH(CAT[a.category]?.ad || a.category)}</span>
-        <h3>${escH(a.title)}</h3>
+        <h2>${escH(a.title)}</h2>
         <p>${escH(a.desc)}</p>
         <div class="ac-meta">${yasOzet(a.ageGroups)} · ${a.dur} dk${malzemeDuzeyi(a) ? '' : ' · malzemesiz'}</div>
       </a>
@@ -423,14 +423,14 @@ function activityDetail(a, prev, next) {
       ${((L) => L.length ? `<div class="card mt-4 yasa-gore"><h2 style="font-size:1.1rem">Yaşa göre</h2>${L.map((x) => `<p class="mt-2">${x.et ? `<strong>${escH(x.et)}:</strong> ` : ''}${escH(x.metin)}</p>`).join('')}</div>` : '')(yasaGore(programLink(a.id)?.uyarla))}
       <div class="grid grid-2 mt-4" style="align-items:start">
         <div class="card">
-          <h3>Gerekenler</h3>
+          <h2 class="h3">Gerekenler</h2>
           ${materials ? `<ul class="prose mt-2">${materials}</ul>` : '<p class="muted mt-2">Özel malzeme gerekmez.</p>'}
           ${ETK_DIKKAT[a.id] ? `<p class="note note--amber mt-2"><b>Dikkat:</b> ${escH(ETK_DIKKAT[a.id])}</p>` : ''}
           ${a.sesAlt ? `<div class="note note--green mt-3"><span class="ni" aria-hidden="true">♻️</span><div><strong>Her bütçeye uygun:</strong> ${escH(a.sesAlt)}</div></div>` : ''}
           ${malzemeler(a.id).length ? `<p class="mt-3" style="font-weight:700">Yazdırıp kullanın</p><ul class="prose">${malzemeler(a.id).map((k) => `<li><a href="/malzemeler/${k}.pdf">${MALZEME[k].ikon} ${MALZEME[k].ad} (PDF)</a></li>`).join('')}</ul>` : ''}
         </div>
         <div class="card">
-          <h3>Nasıl yapılır?</h3>
+          <h2 class="h3">Nasıl yapılır?</h2>
           ${ETK_CIZIM[a.id] ? (([c, y]) => `<figure class="etk-cizim">${c}<figcaption>${escH(y)}</figcaption></figure>`)(ETK_CIZIM[a.id]()) : ''}
           <div class="steps mt-2">${steps}</div>
         </div>
@@ -832,7 +832,7 @@ function derinSayfa() {
   <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)"><div class="container container--narrow">
     <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Derine inme</nav>
     <div class="section-head" style="margin:1rem 0 0"><h1>Derine inme soruları</h1><p class="lead">${DRN.GIRIS} ${DRN.NEDEN}</p></div>
-    <div class="grid grid-2 mt-3">${DRN.DERIN_SINIF.map(([g, ad]) => `<a class="card card-hover yatay" href="/derine-inme/${g}-sinif"><div class="card__icon" aria-hidden="true">🐳</div><div><h3>${ad}</h3><p>${getOutcomesByGrade(+g).length} konu, ${DRN.derinHepsi(g).length} soru</p></div></a>`).join('')}</div>
+    <div class="grid grid-2 mt-3">${DRN.DERIN_SINIF.map(([g, ad]) => `<a class="card card-hover yatay" href="/derine-inme/${g}-sinif"><div class="card__icon" aria-hidden="true">🐳</div><div><h2>${ad}</h2><p>${getOutcomesByGrade(+g).length} konu, ${DRN.derinHepsi(g).length} soru</p></div></a>`).join('')}</div>
   </div></section>
   <section class="section rhb-ic" style="padding-block:1.2rem 2.4rem"><div class="container container--narrow">
     ${DRN.derinNasil('h2')}
@@ -978,23 +978,23 @@ function hub() {
   <section class="section">
     <div class="container">
       <div class="grid grid-3">
-        <a class="card card-hover yatay" href="/maarif-modeli"><div class="card__icon" aria-hidden="true">🎓</div><div><h3>Maarif Modeli</h3><p>Okulda ne öğreniliyor? Yaş ve sınıfa göre öğrenme çıktıları, aile diliyle ve etkinlikleriyle.</p></div></a>
-        <a class="card card-hover yatay" href="/evde-destek"><div class="card__icon" aria-hidden="true">🏠</div><div><h3>Evde Destek</h3><p>Sayma, toplama, şekil, ölçme: 20 konuda sıradaki basamağı görün.</p></div></a>
-        <a class="card card-hover yatay" href="/etkinlikler"><div class="card__icon" aria-hidden="true">📚</div><div><h3>Etkinlikler</h3><p>Yaşa ve konuya göre ${ACTIVITIES.length} etkinlik, yazdırılabilir kartlarıyla.</p></div></a>
-        <a class="card card-hover yatay" href="/beceri-koprusu"><div class="card__icon" aria-hidden="true">🧱</div><div><h3>Beceri Köprüsü</h3><p>Sayılarla zorlanan çocuk için ${SB_MODULLER.length} adım: önce nesne, sonra çizim, sonra sayı.</p></div></a>
-        <a class="card card-hover yatay" href="/gunun-ani"><div class="card__icon" aria-hidden="true">⏳</div><div><h3>Günün Anı</h3><p>Sofrada, yolda, markette: malzemesiz, en çok ${AN_SURE} dakikalık sorular.</p></div></a>
-        <a class="card card-hover yatay" href="/sayi-sohbeti"><div class="card__icon" aria-hidden="true">💬</div><div><h3>Sayı Sohbeti</h3><p>Mutfakta, yolda, markette sorabileceğiniz ${MATH_TALK_EXTENDED.length} soru.</p></div></a>
-        <a class="card card-hover yatay" href="/takildiginizda"><div class="card__icon" aria-hidden="true">🛟</div><div><h3>Takıldığınızda</h3><p>Ödev, anlaşılmayan problem, sık yanlışlar, çarpım tablosu.</p></div></a>
-        <a class="card card-hover yatay" href="/birinci-sinifa-baslarken"><div class="card__icon" aria-hidden="true">🎒</div><div><h3>1. sınıfa başlarken</h3><p>Ne beklemeli, okul nereden başlar? Sekiz küçük oyun.</p></div></a>
-        <a class="card card-hover yatay" href="/derine-inme"><div class="card__icon" aria-hidden="true">🐳</div><div><h3>Derine İnme</h3><p>Konuyu çabuk kavrayan çocuk için ${DRN.derinHepsi().length} düşündürücü soru.</p></div></a>
-        <a class="card card-hover yatay" href="/aksam-sorulari"><div class="card__icon" aria-hidden="true">🌙</div><div><h3>Akşam Soruları</h3><p>Yatmadan önce kısa bir öykü ve üç yaş düzeyine birer soru.</p></div></a>
-        <a class="card card-hover yatay" href="/yariyil-plani"><div class="card__icon" aria-hidden="true">❄️</div><div><h3>Yarıyıl Planı</h3><p>İki hafta, haftada üç gün, günde 10 dakika. Okuduğu sınıfa göre.</p></div></a>
-        <a class="card card-hover yatay" href="/yaz-plani"><div class="card__icon" aria-hidden="true">☀️</div><div><h3>Yaz Planı</h3><p>Sekiz hafta, haftada üç gün, günde 10 dakika. Bitirdiği sınıfa göre.</p></div></a>
-        <a class="card card-hover yatay" href="/akademi"><div class="card__icon" aria-hidden="true">📖</div><div><h3>Ebeveyn Akademisi</h3><p>${OKUMA.length} kısa okuma: kaygı, evde ortam, öğretmenle iş birliği.</p></div></a>
-        <a class="card card-hover yatay" href="/hikayeler"><div class="card__icon" aria-hidden="true">🌟</div><div><h3>Aile Öyküleri</h3><p>${OYKULER.length} kurgusal örnek: evde küçük bir soru nasıl sorulur?</p></div></a>
-        <a class="card card-hover yatay" href="/diskalkuli"><div class="card__icon" aria-hidden="true">🔍</div><div><h3>Diskalkuli Rehberi</h3><p>Gözlem maddeleri, evde destek ve RAM süreci.</p></div></a>
-        <a class="card card-hover yatay" href="/ozellikler"><div class="card__icon" aria-hidden="true">🧭</div><div><h3>Uygulamada neler var?</h3><p>Oyunlar, haftalık plan, öğretmen notu.</p></div></a>
-        <a class="card card-hover yatay" href="/app/"><div class="card__icon" aria-hidden="true">📲</div><div><h3>Telefona ekleyin</h3><p>İnternet yokken de çalışır, yaptıklarınızı kaydeder.</p></div></a>
+        <a class="card card-hover yatay" href="/maarif-modeli"><div class="card__icon" aria-hidden="true">🎓</div><div><h2>Maarif Modeli</h2><p>Okulda ne öğreniliyor? Yaş ve sınıfa göre öğrenme çıktıları, aile diliyle ve etkinlikleriyle.</p></div></a>
+        <a class="card card-hover yatay" href="/evde-destek"><div class="card__icon" aria-hidden="true">🏠</div><div><h2>Evde Destek</h2><p>Sayma, toplama, şekil, ölçme: 20 konuda sıradaki basamağı görün.</p></div></a>
+        <a class="card card-hover yatay" href="/etkinlikler"><div class="card__icon" aria-hidden="true">📚</div><div><h2>Etkinlikler</h2><p>Yaşa ve konuya göre ${ACTIVITIES.length} etkinlik, yazdırılabilir kartlarıyla.</p></div></a>
+        <a class="card card-hover yatay" href="/beceri-koprusu"><div class="card__icon" aria-hidden="true">🧱</div><div><h2>Beceri Köprüsü</h2><p>Sayılarla zorlanan çocuk için ${SB_MODULLER.length} adım: önce nesne, sonra çizim, sonra sayı.</p></div></a>
+        <a class="card card-hover yatay" href="/gunun-ani"><div class="card__icon" aria-hidden="true">⏳</div><div><h2>Günün Anı</h2><p>Sofrada, yolda, markette: malzemesiz, en çok ${AN_SURE} dakikalık sorular.</p></div></a>
+        <a class="card card-hover yatay" href="/sayi-sohbeti"><div class="card__icon" aria-hidden="true">💬</div><div><h2>Sayı Sohbeti</h2><p>Mutfakta, yolda, markette sorabileceğiniz ${MATH_TALK_EXTENDED.length} soru.</p></div></a>
+        <a class="card card-hover yatay" href="/takildiginizda"><div class="card__icon" aria-hidden="true">🛟</div><div><h2>Takıldığınızda</h2><p>Ödev, anlaşılmayan problem, sık yanlışlar, çarpım tablosu.</p></div></a>
+        <a class="card card-hover yatay" href="/birinci-sinifa-baslarken"><div class="card__icon" aria-hidden="true">🎒</div><div><h2>1. sınıfa başlarken</h2><p>Ne beklemeli, okul nereden başlar? Sekiz küçük oyun.</p></div></a>
+        <a class="card card-hover yatay" href="/derine-inme"><div class="card__icon" aria-hidden="true">🐳</div><div><h2>Derine İnme</h2><p>Konuyu çabuk kavrayan çocuk için ${DRN.derinHepsi().length} düşündürücü soru.</p></div></a>
+        <a class="card card-hover yatay" href="/aksam-sorulari"><div class="card__icon" aria-hidden="true">🌙</div><div><h2>Akşam Soruları</h2><p>Yatmadan önce kısa bir öykü ve üç yaş düzeyine birer soru.</p></div></a>
+        <a class="card card-hover yatay" href="/yariyil-plani"><div class="card__icon" aria-hidden="true">❄️</div><div><h2>Yarıyıl Planı</h2><p>İki hafta, haftada üç gün, günde 10 dakika. Okuduğu sınıfa göre.</p></div></a>
+        <a class="card card-hover yatay" href="/yaz-plani"><div class="card__icon" aria-hidden="true">☀️</div><div><h2>Yaz Planı</h2><p>Sekiz hafta, haftada üç gün, günde 10 dakika. Bitirdiği sınıfa göre.</p></div></a>
+        <a class="card card-hover yatay" href="/akademi"><div class="card__icon" aria-hidden="true">📖</div><div><h2>Ebeveyn Akademisi</h2><p>${OKUMA.length} kısa okuma: kaygı, evde ortam, öğretmenle iş birliği.</p></div></a>
+        <a class="card card-hover yatay" href="/hikayeler"><div class="card__icon" aria-hidden="true">🌟</div><div><h2>Aile Öyküleri</h2><p>${OYKULER.length} kurgusal örnek: evde küçük bir soru nasıl sorulur?</p></div></a>
+        <a class="card card-hover yatay" href="/diskalkuli"><div class="card__icon" aria-hidden="true">🔍</div><div><h2>Diskalkuli Rehberi</h2><p>Gözlem maddeleri, evde destek ve RAM süreci.</p></div></a>
+        <a class="card card-hover yatay" href="/ozellikler"><div class="card__icon" aria-hidden="true">🧭</div><div><h2>Uygulamada neler var?</h2><p>Oyunlar, haftalık plan, öğretmen notu.</p></div></a>
+        <a class="card card-hover yatay" href="/app/"><div class="card__icon" aria-hidden="true">📲</div><div><h2>Telefona ekleyin</h2><p>İnternet yokken de çalışır, yaptıklarınızı kaydeder.</p></div></a>
       </div>
     </div>
   </section>`;
@@ -1059,7 +1059,7 @@ function academy() {
 
 /* ── BAŞARI HİKAYELERİ sayfası ───────────────────────────────── */
 function storiesPage() {
-  const cards = OYKULER.map(oykuHtml).join('\n');
+  const cards = OYKULER.map((x) => oykuHtml(x, 2)).join('\n');
 
   const body = `
   <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)">

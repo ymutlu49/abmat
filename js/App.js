@@ -1756,7 +1756,7 @@ class MatEvdeApp {
         </button>
         ${!c ? `<button class="btn btn-primary" onclick="App._closeModal();App.beginFree()">Çocuğuma göre öner</button>` : done
           ? `<button class="btn btn-soft" onclick="App._complete('${id}')">✓ Yeniden yaptık</button>`
-          : `<button class="btn btn-primary" onclick="App._complete('${id}')" aria-label="Etkinliği tamamla">✓ Tamamladım</button>`
+          : `<button class="btn btn-primary" onclick="App._complete('${id}')">✓ Tamamladım</button>`
         }
       </div>
     `;
@@ -2759,7 +2759,7 @@ class MatEvdeApp {
         <!-- Matematikle aranız -->
         <div class="card">
           <div class="card-body">
-            <h3 style="margin-bottom:.6rem">Matematikle aranız</h3>
+            <h2 style="margin-bottom:.6rem;font-size:var(--t-lg)">Matematikle aranız</h2>
             ${anx.assessed
               ?`<p style="font-weight:700">${anx.emoji} ${anx.label}</p><p style="font-size:var(--t-md);color:var(--muted);margin:.25rem 0 .8rem;line-height:1.5">${anx.text}</p>`
               :`<p style="font-size:var(--t-md);color:var(--muted);margin-bottom:.8rem;line-height:1.5">Henüz yanıtlamadınız. 8 kısa soru, etkinlik önerilerini size göre düzenler.</p>`}
@@ -2794,7 +2794,7 @@ class MatEvdeApp {
                 const isActive = ch.id === this._childId;
                 return `
                   <div style="display:flex;align-items:center;gap:.6rem;padding:.6rem .75rem;background:${isActive?'var(--teal-a)':'var(--surface)'};border:1.5px solid ${isActive?'var(--teal)':'var(--border)'};border-radius:var(--r-md)">
-                    <button onclick="App._setActiveChild('${ch.id}')" aria-label="Bu çocuğu aktif yap"
+                    <button onclick="App._setActiveChild('${ch.id}')" aria-pressed="${!!isActive}"
                       style="flex:1;display:flex;align-items:center;gap:.6rem;background:none;border:none;cursor:pointer;padding:0;font-family:inherit;text-align:left">
                       <span style="font-size:1.4rem">${isActive?'👤':'👶'}</span>
                       <div style="flex:1;min-width:0">

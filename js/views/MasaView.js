@@ -117,7 +117,7 @@ const ARAC = {
   kesir:{
     ciz(d){
       const S = d.s, k = S.length === 2 ? Math.sign(S[0][1] * S[1][0] - S[1][1] * S[0][0]) : null;
-      return { ic:S.map(([p, n], i) => `<div class="ms-serit s${i}"><div class="ms-parca">${[...Array(p)].map((_, j) => `<button ${is('parca', i + '.' + j)} class="${j < n ? 'dolu' : ''}" aria-label="${j + 1}. parça: ${j < n ? 'boyalı' : 'boş'}">${p <= 8 ? `<span>${p === 1 ? '1' : '1/' + p}</span>` : ''}</button>`).join('')}</div>${say(`${p} parça`, 's' + i, PAYDA.indexOf(p), 0, PAYDA.length - 1)}</div>`).join(''),
+      return { ic:S.map(([p, n], i) => `<div class="ms-serit s${i}"><div class="ms-parca">${[...Array(p)].map((_, j) => `<button ${is('parca', i + '.' + j)} class="${j < n ? 'dolu' : ''}" aria-label="${j + 1}. parça, ${p === 1 ? '1' : '1/' + p}: ${j < n ? 'boyalı' : 'boş'}">${p <= 8 ? `<span>${p === 1 ? '1' : '1/' + p}</span>` : ''}</button>`).join('')}</div>${say(`${p} parça`, 's' + i, PAYDA.indexOf(p), 0, PAYDA.length - 1)}</div>`).join(''),
         alt:`<div class="ms-dug">${dug('serit', 1, 'Şerit ekle', S.length > 2)}${dug('serit', -1, 'Şerit çıkar', S.length < 2)}</div>`,
         oku:k === null ? S.map(([p, n]) => `${n}/${p}`).join(' , ') : `${S[0][1]}/${S[0][0]} ${k > 0 ? '>' : k < 0 ? '<' : '='} ${S[1][1]}/${S[1][0]}`,
         ek:k === 0 && S[0][1] ? 'Boyalı uzunluklar aynı.' : k ? 'Boyalı uzunlukları karşılaştırın.' : '' };
