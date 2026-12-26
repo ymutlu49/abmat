@@ -50,6 +50,9 @@ import { AdminPanelView } from './views/AdminPanelView.js';
 import { AboutView } from './views/AboutView.js';
 import { ICERIK_PROG } from './data/icerik-curriculum.js';
 import { OyunView } from './views/OyunView.js';
+import { YolView } from './views/YolView.js';
+import { ETK_CIZIM } from './data/etkinlik-cizim.js';
+import { MALZEME, MALZEME_YOL, malzemeler } from './data/malzeme.js';
 import { ProgramView } from './views/ProgramView.js';
 
 // ── Aile rutin tetikleyicileri (Math Talk extended) ──────
@@ -432,6 +435,7 @@ class MatEvdeApp {
       spatial:()=>this._renderSpatialModule(),
       games:()=>this._renderOyunlar(),
       oyun:()=>OyunView.render(this),
+      yol:()=>YolView.render(this),
       // ── Yeni view'lar ────────────────────────────────────
       magnitude:()=>MagnitudeGameView.render(this),
       'struct-sub':()=>StructuredSubitizingView.render(this),
@@ -848,8 +852,11 @@ class MatEvdeApp {
     const gunun = this._getDailyProblem();
     const gorunen = new Set(gunun ? [gunun.id] : []);
     const hafta = ProgramView.weeklyCard(this, gorunen);
-    const oneri = this._recEngine.recommend(p, c, 9, this._adaptEng).filter(a=>!gorunen.has(a.id)).slice(0,2);
-    oneri.forEach(a=>gorunen.add(a.id));
+    const adimlar = YolView.kart(this, gorunen, (n)=>{
+      const L = n ? this._recEngine.recommend(p, c, 9, this._adaptEng, (a)=>ProgramView.yakinlik(c, a)).filter(a=>!gorunen.has(a.id)).slice(0,n) : [];
+      L.forEach(a=>gorunen.add(a.id));
+      return L.map(a=>this._actCard(a)).join('');
+    });
 
     const arac = (icon,ad,ne,view) => `<button class="arac" onclick="App.show('${view}')"><span aria-hidden="true">${icon}</span><strong>${ad}</strong><small>${ne}</small></button>`;
 
@@ -863,11 +870,9 @@ class MatEvdeApp {
 
       ${hour >= 17 ? AksamView.kart(this) + this._renderDailyProblemCard() : this._renderDailyProblemCard() + AksamView.kart(this)}
       ${this._renderWeeklyRhythmCard(this._streakSvc.getWeeklyProgress())}
+      ${adimlar}
       ${hafta}
       ${this._renderContextPickerCard()}
-
-      <div class="baslik-satir"><h2>Bunları da deneyebilirsiniz</h2><button class="baglanti" onclick="App.show('activities')">Tümü →</button></div>
-      <div class="etk-liste">${oneri.map(a=>this._actCard(a)).join('')}</div>
 
       ${this._renderPopularCard(gorunen)}
 
@@ -876,6 +881,7 @@ class MatEvdeApp {
         ${arac('💬','Sayı sohbeti','Hazır sorular','mtext')}
         ${arac('📖','Kitaplar','Okurken matematik','books')}
         ${arac('🎮','Oyunlar','Birlikte oynayın','games')}
+        <a class="arac" href="${MALZEME_YOL.slice(0,-1)}" target="_blank" rel="noopener"><span aria-hidden="true">🖨️</span><strong>Yazdır, kes, oyna</strong><small>Kart, saat, para</small></a>
         ${arac('📅','Haftalık plan','Gün gün seçin','planner')}
         ${arac('🤝','Öğretmen notu','Görüşmeye hazırlık','teacher')}
         ${arac('🌿','Nefes molası','Gerilince ara verin','breathing')}
@@ -940,6 +946,11 @@ class MatEvdeApp {
     b?.querySelector('#oy-soru')?.focus({ preventScroll:true });
   }
   _oyunSinifAdi(k){ return k.includes('-') ? k.replace('-', '–') + ' ay' : k + '. sınıf'; }
+  // ─── Öğrenme haritası — bkz. js/views/YolView.js ──────────
+  _yolAc(){ this._oyun = null; this._yolSel = null; this.show('yol'); }
+  _yolSec(k){ this._yolSel = k; YolView.render(this); }
+  _yolKonu(kod, yas){ YolView.konu(this, kod, yas); }
+  _baslangic(){ this._a11y?.stop?.(); this._oyunListeden = false; OyunView.acBaslangic(this); this.show('oyun'); }
   _oy(is, v){ OyunView.hamle(this, is, v); }
   _oyunGeri(){
     this._a11y?.stop?.();
@@ -1836,8 +1847,10 @@ class MatEvdeApp {
       ${a.materials.length?`<div class="kutu"><h3>Gerekenler</h3><p>${a.materials.join(', ')}</p>
         ${a.sesAlt?`<p style="font-size:var(--t-sm);margin-top:.4rem"><strong>Yoksa:</strong> ${a.sesAlt}</p>`:''}</div>`
         : a.sesAlt?`<div class="kutu"><h3>Malzeme yoksa</h3><p>${a.sesAlt}</p></div>`:''}
+      ${malzemeler(id).length ? `<div class="mlz-satir"><span>🖨️ Yazdırıp kullanın:</span>${malzemeler(id).map(k=>`<a href="${MALZEME_YOL}${k}.pdf" target="_blank" rel="noopener">${MALZEME[k].ad}</a>`).join('')}</div>` : ''}
 
       <h3 style="font-size:var(--t-lg);margin:0 0 .6rem">Nasıl yapılır?</h3>
+      ${ETK_CIZIM[id] ? (([c, y])=>`<figure class="etk-cizim">${c}<figcaption>${y}</figcaption></figure>`)(ETK_CIZIM[id]()) : ''}
       <ol class="adimlar">${a.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
 
       <div class="kutu" style="background:var(--amber-a)"><h3>💡 İpucu</h3><p>${a.tip}</p></div>
@@ -2219,6 +2232,8 @@ class MatEvdeApp {
 
     document.getElementById('prog-body').innerHTML=`
       ${this._renderWeeklyRhythmCard(this._streakSvc.getWeeklyProgress())}
+
+      <button class="satir" style="margin-top:1rem" onclick="App._yolAc()"><span aria-hidden="true">🧭</span><span><strong>Öğrenme haritası</strong><small>Okul konularından hangilerini oynadınız, sırada ne var?</small></span></button>
 
       <div class="baslik-satir"><h2>${done.length ? `${this._esc(c.name)} ile ${done.length} etkinlik yaptınız` : 'İlk etkinliğiniz sizi bekliyor'}</h2></div>
       ${done.length ? `<div class="kutu" style="background:var(--surface);border:1px solid var(--border)">
@@ -3385,6 +3400,7 @@ ${this._canEdit()?`
       'spatial':'learn','breathing':'learn','oyun':'learn',
       'games':'learn','strategies':'learn','embodied':'learn','magnitude':'learn','struct-sub':'learn','corsi':'learn','fact':'learn',
       'errreport':'learn','subtype':'learn',
+      'yol':'progress',
       'planner':'activities','teacher':'dashboard','profile':'dashboard','a11y':'dashboard','about':'dashboard',
       'notifications':'dashboard',
     };

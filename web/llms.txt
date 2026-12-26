@@ -16,6 +16,8 @@
   yapılacağını söyleyen birer cümle.
 - **{{AKSAM}} akşam sorusu:** Yatmadan önce okunacak kısa öyküler; her birinde üç yaş
   düzeyine birer soru ve yanıtı: https://abmato.com/aksam-sorulari
+- **Yazdırılabilir malzemeler:** Sayı kartları, onluk kart, yüzlük tablo, kâğıt saat, oyun parası,
+  kesir duvarı, tangram gibi 17 malzeme (PDF) ve yazıcısız yapılışları: https://abmato.com/malzemeler
 - **Öğretmenler için:** Her öğrenme çıktısına hazır aile mesajı, kısa hatırlatmalar ve 40
   dakikalık aile atölyesi planı: https://abmato.com/ogretmenler
 - **Öğrenme yörüngeleri temeli:** Tüm içerik Clements–Sarama öğrenme yörüngeleri

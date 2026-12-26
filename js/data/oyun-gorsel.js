@@ -1,7 +1,7 @@
 /* ABMATO — Çıktı oyunlarının çizimleri. Hepsi metin döndürür (SVG ya da kısa HTML); dış dosya gerekmez.
    Renkler css/components.css içindeki .og-* sınıflarından gelir (koyu ekranda da okunur). */
 
-const svg = (w, h, ic, ad = '', s = '') => `<svg class="og" viewBox="0 0 ${w} ${h}" style="max-width:${w * 1.35}px${s}" role="img" aria-label="${ad}">${ic}</svg>`;
+const svg = (w, h, ic, ad = '', s = '') => `<svg class="og" viewBox="0 0 ${w} ${h}" style="--ogw:${w * 1.35}px;max-width:${w * 1.35}px${s}" role="img" aria-label="${ad}">${ic}</svg>`;
 const daire = (x, y, r, k = 'og-a') => `<circle class="${k}" cx="${x}" cy="${y}" r="${r}"/>`;
 const kare = (x, y, w, h, k = 'og-a', rx = 2) => `<rect class="${k}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"/>`;
 const yazi = (x, y, t, b = 13, k = 'og-y') => `<text class="${k}" x="${x}" y="${y}" font-size="${b}" text-anchor="middle" dominant-baseline="central">${t}</text>`;
@@ -89,6 +89,8 @@ export const V = {
     const ADI = { ucgen:'üçgen', uzunucgen:'ince uzun üçgen', kare:'kare', dikdortgen:'dikdörtgen', daire:'daire', besgen:'beşgen', altigen:'altıgen', dortgen:'dörtgen' };
     return svg(68, 68, `<g transform="translate(34 34) rotate(${don}) scale(${b})">${ic}</g>`, ADI[ad]);
   },
+  /** köşegeninden kesilip aralanmış kare */
+  kosegen(){ return svg(74, 66, '<path class="og-a og-k1" d="M4 10V62H56Z"/><path class="og-b og-k1" d="M16 4H68V56Z"/>', 'köşeden köşeye kesilmiş kare: iki üçgen'); },
   cisim(ad, b = 1){
     const c = {
       kup:'<path class="og-a og-k1" d="M10 24h32v32H10z"/><path class="og-m og-k1" d="M10 24l12-12h32L42 24z"/><path class="og-b og-k1" d="M42 24l12-12v32L42 56z"/>',
@@ -149,6 +151,13 @@ export const V = {
   ikili(n){
     const c = Math.ceil(n / 2);
     return svg(c * 20 + 4, 42, Array.from({ length:n }, (_, i) => daire(12 + Math.floor(i / 2) * 20, i % 2 ? 31 : 11, 7)).join(''), 'ikişer dizilmiş noktalar');
+  },
+  /** sayı doğrusu: işaretler [[değer, yazı], …]; atla: [baş, adım, kaç] yay çizer */
+  sd(min, max, L, atla){
+    const x = (v) => 16 + (v - min) / (max - min) * 268; let s = cizgi(10, 40, 290, 40);
+    for(const [v, y] of L) s += cizgi(x(v), 34, x(v), 46) + yazi(x(v), 58, y ?? v, 12);
+    if(atla) for(let i = 0; i < atla[2]; i++){ const a = x(atla[0] + i * atla[1]), b = x(atla[0] + (i + 1) * atla[1]); s += `<path class="og-atla" d="M${a} 33Q${(a + b) / 2} 6 ${b} 33"/>`; }
+    return svg(300, 68, s, `${min} ile ${max} arasında sayı doğrusu`);
   },
   yan(...L){ return `<div class="og-yan">${L.map((x) => `<div>${x}</div>`).join('')}</div>`; },
   tabak(e1, n1, e2 = '', n2 = 0){ return `<div class="og-tabak">${Array(n1).fill(`<span>${e1}</span>`).join('')}${Array(n2).fill(`<span>${e2}</span>`).join('')}</div>`; },

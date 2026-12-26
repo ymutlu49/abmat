@@ -9,10 +9,12 @@
 import PDFDocument from 'pdfkit';
 import QRCode from 'qrcode';
 import { createWriteStream, existsSync } from 'node:fs';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ETK_DUZEY } from './js/data/etkinlik-duzey.js';
 import { ATOLYE, masaEtkinlik } from './ogretmen-icerik.mjs';
+import { MALZEME } from './js/data/malzeme.js';
+import { MALZEME_SET, SAYFA, sayfaPdf, sayfaSvg } from './malzeme-cizim.mjs';
 import { ACTIVITIES } from './js/data/activities.js';
 
 // Font: Windows'ta Arial; Linux/CI (GitHub Actions, Cloudflare build) ve macOS'ta ilk bulunan
@@ -264,6 +266,24 @@ async function atolyePdf(outPath) {
   await finalize(doc, outPath);
 }
 
+/* Yazdır, kes, oyna: her malzeme ayrı PDF; yaş grupları için toplu set */
+async function malzemePdf(L, ad, adres, outPath) {
+  const doc = newDoc(`${ad} — ABMATO`);
+  doc.registerFont('reg', FONT_REG); doc.registerFont('bold', FONT_BOLD);
+  const sol = 40, W = doc.page.width - 80;
+  let ilk = true;
+  for (const key of L) for (const s of SAYFA[key]()) {
+    if (!ilk) doc.addPage();
+    ilk = false;
+    doc.page.margins.bottom = 0;
+    logoMark(doc, sol, 36, 28);
+    doc.font('bold').fontSize(16).fillColor(INK).text(MALZEME[key].ad, sol + 38, 37, { lineBreak: false });
+    doc.font('reg').fontSize(10).fillColor(INK2).text(s.not, sol + 38, 57, { lineBreak: false });
+    sayfaPdf(doc, s);
+  }
+  drawFooters(doc, sol, W, adres);
+  await finalize(doc, outPath);
+}
 export async function generatePdfs(DIST) {
   if (!existsSync(FONT_REG)) {
     console.warn('  ⚠ PDF atlandı: Arial fontu bulunamadı (' + FONT_REG + ')');
@@ -276,6 +296,13 @@ export async function generatePdfs(DIST) {
   for (const a of ACTIVITIES) { await activityPdf(a, join(dir, `${a.id}.pdf`)); n++; }
   await mkdir(join(DIST, 'ogretmenler'), { recursive: true });
   await atolyePdf(join(DIST, 'ogretmenler', 'aile-atolyesi.pdf'));
+  const mdir = join(DIST, 'malzemeler');
+  await mkdir(mdir, { recursive: true });
+  for (const key of Object.keys(MALZEME)) {
+    await malzemePdf([key], MALZEME[key].ad, 'abmato.com/malzemeler', join(mdir, key + '.pdf'));
+    await writeFile(join(mdir, key + '.svg'), sayfaSvg(SAYFA[key]()[0], MALZEME[key].ad));
+  }
+  for (const m of MALZEME_SET) await malzemePdf(m.L, m.ad, 'abmato.com/malzemeler', join(mdir, m.slug + '.pdf'));
   return { individual: n };
 }
 

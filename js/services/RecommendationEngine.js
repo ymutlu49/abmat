@@ -5,7 +5,7 @@ import { AnxietyLevel, Category } from '../core/constants.js';
 class RecommendationEngine {
   constructor(repo){ this._repo = repo }
 
-  recommend(parent, child, count=3, adaptiveEngine=null){
+  recommend(parent, child, count=3, adaptiveEngine=null, yakinlik=()=>3){
     const pool = this._repo.byAgeGroup(child.ageGroup);
     const done  = new Set(child.completedActivities||[]);
     const fresh = pool.filter(a=>!done.has(a.id));
@@ -19,7 +19,7 @@ class RecommendationEngine {
 
     const style = parent.parentingStyle || 'autonomy';
     return src
-      .map(a=>({ a, score: this._score(a, highAnx, diffLevel, style) }))
+      .map(a=>({ a, score: this._score(a, highAnx, diffLevel, style) + [16,12,6,0][yakinlik(a)] }))
       .sort((x,y)=>y.score-x.score)
       .slice(0, count)
       .map(x=>x.a);
@@ -28,7 +28,9 @@ class RecommendationEngine {
   _score(a, highAnx, diffLevel, parentingStyle){
     // Teorik çerçeve: Self-Determination Theory (Deci & Ryan, 2000)
     // Özerklik destekleyici yaklaşım: açık uçlu, keşif odaklı, günlük bağlamlı
-    let s = Math.random() * 3;
+    // Gün içinde sıra değişmesin, ertesi gün değişsin
+    const gun = Math.floor(Date.now() / 864e5);
+    let s = [...a.id].reduce((t, h) => (t * 31 + h.charCodeAt(0) + gun * 7) % 97, 7) / 97 * 9;
 
     // Kaygı uyumu (Beilock & Maloney, 2015)
     if (highAnx && a.anxFriendly) s += 25;

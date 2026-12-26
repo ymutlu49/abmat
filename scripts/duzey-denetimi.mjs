@@ -4,6 +4,9 @@ import { ETK_DUZEY } from '../js/data/etkinlik-duzey.js';
 import { AKSAM_SORULARI } from '../js/data/aksam-sorulari.js';
 import { YOL_KODLARI, oyunKomsu } from '../js/data/oyun-yollari.js';
 import { OYUN } from '../js/data/oyunlar.js';
+import { ETK_CIZIM } from '../js/data/etkinlik-cizim.js';
+import { MALZEME } from '../js/data/malzeme.js';
+import { SAYFA, EN, BOY } from '../malzeme-cizim.mjs';
 import { mesajlar, ATOLYE, masaEtkinlik } from '../ogretmen-icerik.mjs';
 import { getOutcomesByGrade, getOutcomesByAge, OO_YASLAR } from '../js/core/tymm.js';
 import { bagHatasi } from './program-denetimi.mjs';
@@ -19,6 +22,13 @@ export function duzeyDenetimi(){
   for(const M of [...[1, 2, 3, 4].map((g) => mesajlar(getOutcomesByGrade(g))), ...OO_YASLAR.map((y) => mesajlar(getOutcomesByAge(y), y))])
     for(const m of M) if(/undefined|null/.test(m.metin) || !m.ad || m.metin.length > 900) hata.push(`mesaj ${m.kod}: eksik ya da uzun (${m.metin.length})`);
   for(const [ad, L] of ATOLYE.masalar) for(const id of L) if(!masaEtkinlik(id)) hata.push(`atölye ${ad}: ${id} yok`);
+  // Çizimler ve yazdırılabilir malzemeler: etkinlikleri var, çizim bozuk değil, sayfa dışına taşmıyor
+  for(const id in ETK_CIZIM) if(!masaEtkinlik(id) || /undefined|NaN/.test(ETK_CIZIM[id]().join(''))) hata.push(`çizim ${id}: etkinlik yok ya da çizim bozuk`);
+  for(const k of new Set([...Object.keys(MALZEME), ...Object.keys(SAYFA)])){
+    if(!MALZEME[k] || !SAYFA[k]){ hata.push(`malzeme ${k}: tanımı ya da sayfası yok`); continue; }
+    for(const id of MALZEME[k].etk) if(!masaEtkinlik(id)) hata.push(`malzeme ${k}: ${id} yok`);
+    for(const { ic } of SAYFA[k]()) for(const o of ic) if([o.x, o.x1].some((x) => x < 0) || (o.x || 0) + (o.w || o.r || 0) > EN || (o.y || 0) + (o.h || o.r || 0) > BOY - 48) hata.push(`malzeme ${k}: sayfadan taşıyor`);
+  }
   const gor = new Set();
   for(const q of AKSAM_SORULARI){
     if(gor.has(q.id) || !/^q-[a-z-]+$/.test(q.id)) hata.push(`${q.id}: kimlik yinelenmiş ya da geçersiz`);

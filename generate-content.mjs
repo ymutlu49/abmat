@@ -14,6 +14,9 @@
 
 import { writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import { ETK_CIZIM } from './js/data/etkinlik-cizim.js';
+import { MALZEME, malzemeler } from './js/data/malzeme.js';
+import { MALZEME_SET, SAYFA } from './malzeme-cizim.mjs';
 import { ETK_DUZEY } from './js/data/etkinlik-duzey.js';
 import { AKSAM_SORULARI, AKSAM_DUZEY } from './js/data/aksam-sorulari.js';
 import { ACTIVITIES } from './js/data/activities.js';
@@ -371,9 +374,11 @@ function activityDetail(a, prev, next) {
           <h3>Gerekenler</h3>
           ${materials ? `<ul class="prose mt-2">${materials}</ul>` : '<p class="muted mt-2">Özel malzeme gerekmez.</p>'}
           ${a.sesAlt ? `<div class="note note--green mt-3"><span class="ni" aria-hidden="true">♻️</span><div><strong>Her bütçeye uygun:</strong> ${escH(a.sesAlt)}</div></div>` : ''}
+          ${malzemeler(a.id).length ? `<p class="mt-3" style="font-weight:700">Yazdırıp kullanın</p><ul class="prose">${malzemeler(a.id).map((k) => `<li><a href="/malzemeler/${k}.pdf">${MALZEME[k].ikon} ${MALZEME[k].ad} (PDF)</a></li>`).join('')}</ul>` : ''}
         </div>
         <div class="card">
           <h3>Nasıl yapılır?</h3>
+          ${ETK_CIZIM[a.id] ? (([c, y]) => `<figure class="etk-cizim">${c}<figcaption>${escH(y)}</figcaption></figure>`)(ETK_CIZIM[a.id]()) : ''}
           <div class="steps mt-2">${steps}</div>
         </div>
       </div>
@@ -591,6 +596,32 @@ function atolyeSayfa() {
     <h2 class="mt-4">Dikkat edin</h2>${liste(ATOLYE.dikkat)}
     <h2 class="mt-4">Davet metni</h2><div class="mt-2">${mesajKutu(ATOLYE.davet)}</div>
     <h2 class="mt-4">Bir hafta sonra</h2><p class="mt-2">${escH(ATOLYE.son)}</p>
+  </div></section>`,
+  });
+}
+
+/* ── YAZDIR, KES, OYNA ───────────────────────────────────────── */
+function malzemeSayfa() {
+  const yasAd = (y) => y === 'oo' ? 'Okul öncesi' : y + '. sınıf';
+  const ACT = Object.fromEntries(ACTIVITIES.map((a) => [a.id, a]));
+  return page({
+    title: 'Yazdır, Kes, Oyna: Matematik Malzemeleri (PDF) | ABMATO',
+    desc: 'Sayı kartları, onluk kart, yüzlük tablo, kâğıt saat, oyun parası, kesir duvarı, tangram ve daha fazlası. Ücretsiz A4 PDF; yazıcısı olmayanlar için evde yapılışı.',
+    canonical: SITE + '/malzemeler',
+    body: `
+  <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)"><div class="container">
+    <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › Malzemeler</nav>
+    <div class="section-head" style="margin:1rem 0 0"><h1>Yazdır, kes, oyna</h1><p class="lead">Etkinliklerde kullandığınız ${Object.keys(MALZEME).length} malzeme. Yazıcınız yoksa her birinin altında evde nasıl yapılacağı yazıyor.</p></div>
+    <h2 class="mt-4" style="font-size:1.15rem">Hepsini bir arada indirin</h2>
+    <div class="flex wrap gap mt-2">${MALZEME_SET.map((m) => `<a class="btn btn-primary" href="/malzemeler/${m.slug}.pdf"><span aria-hidden="true">⬇</span> ${m.ad} (${m.L.reduce((t, k) => t + SAYFA[k]().length, 0)} sayfa)</a>`).join('')}</div>
+  </div></section>
+  <section class="section"><div class="container"><div class="mlz">${Object.entries(MALZEME).map(([k, m]) => `
+    <article class="card" id="${k}"><a href="/malzemeler/${k}.pdf" tabindex="-1" aria-hidden="true"><img src="/malzemeler/${k}.svg" alt="" loading="lazy" width="543" height="720"></a>
+      <h2>${m.ad}</h2><p class="muted">${m.yas.map(yasAd).join(' · ')}</p><p class="mt-2">${escH(m.ne)}</p>
+      <p class="mt-2"><strong>Yazıcı yoksa:</strong> ${escH(m.elle)}</p>
+      <details class="mt-2"><summary>${m.etk.length} etkinlikte kullanılıyor</summary><ul class="prose">${m.etk.map((id) => `<li><a href="/etkinlikler/${id}">${escH(ACT[id].title)}</a></li>`).join('')}</ul></details>
+      <p class="mt-3"><a class="btn btn-ghost" href="/malzemeler/${k}.pdf"><span aria-hidden="true">⬇</span> PDF (${SAYFA[k]().length} sayfa)</a></p></article>`).join('')}</div>
+    <p class="muted mt-4">Yazdırırken “Gerçek boyut” ya da “%100” seçin; kareler 1 santimetre olur. Küçük parçaları üç yaşından küçük çocuklardan uzak tutun. Kesme işinde yanında olun.</p>
   </div></section>`,
   });
 }
@@ -960,6 +991,8 @@ export async function generateContent(DIST) {
   }
 
   await mkdir(join(DIST, 'ogretmenler'), { recursive: true });
+  await write('malzemeler.html', malzemeSayfa());
+  routes.push('/malzemeler');
   await write('ogretmenler.html', ogretmenHub());
   routes.push('/ogretmenler');
   for (const p of PROG_SAYFA) { await write(`ogretmenler/${p.slug}.html`, ogretmenSayfa(p)); routes.push(`/ogretmenler/${p.slug}`); }

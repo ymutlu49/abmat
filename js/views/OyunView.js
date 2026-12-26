@@ -9,6 +9,8 @@
 import { BaseView } from './BaseView.js';
 import { OYUN, oyunKur } from '../data/oyunlar.js';
 import { bs, kar } from '../data/oyun-cekirdek.js';
+import { YolService } from '../services/YolService.js';
+import { YolView } from './YolView.js';
 import { oyunKomsu } from '../data/oyun-yollari.js';
 import {
   OO_YASLAR, unitsByGrade, getOutcomesByAge, activitiesForOutcome, bilesenListesi, etkinlikHarfleri, veliDili,
@@ -42,7 +44,7 @@ export class OyunView extends BaseView {
     const el = document.getElementById('oyun-body');
     if(!el) return;
     const ad = document.getElementById('oyun-ad');
-    if(ad) ad.textContent = app._oyun ? OYUN[app._oyun.kod].ad : 'Okul Oyunları';
+    if(ad) ad.textContent = app._oyun?.basla ? 'Nereden başlayalım?' : app._oyun ? OYUN[app._oyun.kod].ad : 'Okul Oyunları';
     app._oyun ? this.#ciz(app) : this.#liste(app, el);
   }
 
@@ -73,6 +75,11 @@ export class OyunView extends BaseView {
     this.#kur(app._oyun);
     return true;
   }
+  /** Başlangıç oyunu: dört alandan ikişer soru; ikinci soru birincinin sonucuna göre seçilir. */
+  static acBaslangic(app){
+    app._oyun = YolService.basla(app._getChild());
+    this.#kur(app._oyun);
+  }
   /** Tura girerken oyuncunun yapacağı seçimleri sıfırlar. */
   static #kur(o){
     const t = o.L[o.i];
@@ -88,18 +95,19 @@ export class OyunView extends BaseView {
 
   static #ciz(app, odak){
     const el = document.getElementById('oyun-body'), o = app._oyun, t = o.L[o.i];
-    if(o.i >= o.L.length) return this.#son(app, el);
+    if(o.i >= o.L.length) return o.basla ? YolView.baslangicSonu(app, el, o) : this.#son(app, el);
+    const kac = o.toplam || o.L.length;
     const metin = `${sese(t.soru)}${t.tip === 'sec' || t.tip === 'cok' ? this.#secenekSesi(t) : ''}`;
     const ses = app._a11y?.ttsButton?.(metin, { label:'🔊' }) || '';
     el.innerHTML = `<div class="oy" data-tip="${t.tip}">
-      <div class="oy-ilerleme" role="img" aria-label="${o.L.length} sorudan ${o.i + 1}. soru">${o.L.map((_, i) => `<i class="${i < o.i ? 'gecti' : i === o.i ? 'simdi' : ''}"></i>`).join('')}</div>
+      <div class="oy-ilerleme" role="img" aria-label="${kac} sorudan ${o.i + 1}. soru">${Array.from({ length:kac }, (_, i) => `<i class="${i < o.i ? 'gecti' : i === o.i ? 'simdi' : ''}"></i>`).join('')}</div>
       <div class="oy-soru"><p id="oy-soru" tabindex="-1">${t.soru}</p>${ses}</div>
       ${t.gorsel ? `<div class="oy-gorsel">${t.gorsel}</div>` : ''}
       <div class="oy-alan">${this.#alan(t, o)}</div>
       <div class="oy-geri${o.mesaj ? ' ' + o.mesajTur : ''}" role="status">${o.mesaj}</div>
-      ${o.bitti ? `<button class="btn btn-primary btn-block oy-devam" onclick="App._oy('ileri')">${o.i + 1 === o.L.length ? 'Bitir' : 'Sıradaki'}</button>` : ''}
-      ${o.bitti && SOR[t.tip] && !app._kidsMode?.isOn() ? `<p class="oy-sor"><span>Yan yanaysanız sorun</span>“${SOR[t.tip][o.i % 2]}”</p>` : ''}
-      ${this.#bilesen(app, o, t)}</div>`;
+      ${o.bitti ? `<button class="btn btn-primary btn-block oy-devam" onclick="App._oy('ileri')">${o.i + 1 === kac ? 'Bitir' : 'Sıradaki'}</button>` : o.basla ? `<button class="baglanti oy-gec" onclick="App._oy('gec')">Bunu geçelim</button>` : ''}
+      ${o.bitti && !o.basla && SOR[t.tip] && !app._kidsMode?.isOn() ? `<p class="oy-sor"><span>Yan yanaysanız sorun</span>“${SOR[t.tip][o.i % 2]}”</p>` : ''}
+      ${o.basla ? '' : this.#bilesen(app, o, t)}</div>`;
     if(odak) el.querySelector(odak)?.focus({ preventScroll:odak !== '#oy-soru' });
     if(o.bitti) el.querySelector('.oy-devam')?.scrollIntoView({ block:'nearest' });
   }
@@ -178,8 +186,14 @@ export class OyunView extends BaseView {
     if(!o) return;
     if(is === 'ileri'){
       app._a11y?.stop?.();
-      o.i++;
-      if(o.i < o.L.length) this.#kur(o); else this.#kaydet(app);
+      if(o.basla){
+        o.sonuclar = YolService.ilerle(o);
+        o.i++;
+        if(o.sonuclar) YolView.kaydet(app, o.sonuclar); else this.#kur(o);
+      } else {
+        o.i++;
+        if(o.i < o.L.length) this.#kur(o); else this.#kaydet(app);
+      }
       this.#ciz(app, '#oy-soru');
       document.getElementById('oyun-body')?.scrollTo?.(0, 0);
       return;
@@ -236,6 +250,7 @@ export class OyunView extends BaseView {
         const g = s.v < t.cevap ? 'az' : s.v > t.cevap ? 'cok' : 'tam';
         return v === g ? dogru() : yanlis(`İki sayıyı karşılaştır: ${bs(s.v)} ve ${bs(t.cevap)}.`, '.oy-sec button');
       }
+      case 'gec': this.#bitir(o, false); o.mesaj = 'Olur, geçtik.'; return ciz('.oy-devam');
       case 'yap': o.atla = !v; this.#bitir(o, !!v); return ciz('.oy-devam');
       case 'kontrol': return this.#kontrol(t, s, o, dogru, yanlis, ciz);
     }
@@ -269,6 +284,8 @@ export class OyunView extends BaseView {
     if(!c) return;
     const k = oyunAnahtar(o.kod, o.yas), d = (c.ciktiOyun ||= {})[k] || { n:0, b:{} };
     d.n++; d.son = new Date().toISOString().slice(0, 10);
+    const y = o.sonuc.filter((x) => !x.atla);
+    if(y.length) d.s = [...(d.s || []), [y.filter((x) => x.ilk).length, y.length]].slice(-3);
     for(const s of o.sonuc) if(!s.atla){ const b = d.b[s.harf] || [0, 0]; d.b[s.harf] = [b[0] + 1, b[1] + (s.ilk ? 1 : 0)]; }
     c.ciktiOyun[k] = d;
     app._storage.set('parent', app._parent);
@@ -296,6 +313,7 @@ export class OyunView extends BaseView {
       <p class="oy-son-metin">Bir daha oynarsan sayılar ve sorular değişir.</p>
       <div class="oy-iki"><button class="btn btn-soft" onclick="App._oyunGeri()">Oyunlara dön</button><button class="btn btn-primary" onclick="App._okulOyunu(${arg})">Yeniden oyna</button></div>
       ${this.#siradaki(app, o)}
+      ${cocuk || !app._parent ? '' : '<button class="baglanti" onclick="App._yolAc()">Öğrenme haritasında gör →</button>'}
       ${cocuk ? '' : `<div class="kutu"><h3>Bu oyunda neler vardı?</h3><p>${app._esc(veliDili(o.kod, o.yas))}</p>
         ${B.length ? `<ul class="oy-bil">${B.map((b) => `<li><span>${b.harf}) ${app._esc(b.metin)}</span><small>${durum(b.harf)}</small></li>`).join('')}</ul>` : ''}
         <p class="prog-not">Tek bir oyun çocuğun ne bildiğini göstermez. Maddeler Maarif Modeli programından (${o.kod}), eşleme ABMATO’dandır.</p></div>

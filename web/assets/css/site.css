@@ -498,3 +498,11 @@ h1 + .lead, h2 + .lead { margin-top:.7rem; }
 @media (max-width:520px) { .mesaj .gap { gap:.5rem; } .mesaj .btn { flex:1 1 auto; font-size:.88rem; padding:.6rem .5rem; } }
 .step__dk { flex:0 0 74px; font-weight:800; color:var(--green-d); font-size:1.1rem; }
 .step__dk small { font-weight:600; margin-left:.2rem; }
+
+/* Yazdırılabilir malzemeler */
+.mlz { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr)); gap:1.2rem; }
+.mlz .card { display:flex; flex-direction:column; padding:1.1rem; }
+.mlz img { width:100%; height:210px; object-fit:cover; object-position:top; background:#fff; border:1px solid var(--line); border-radius:var(--r-sm); margin-bottom:.9rem; }
+.mlz h2 { font-size:1.12rem; line-height:1.3; }
+.mlz .card > :last-child { margin-top:auto; padding-top:.9rem; }
+.mlz summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:700; color:var(--green-d); }

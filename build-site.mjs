@@ -13,7 +13,7 @@
      node build-site.mjs
    ═══════════════════════════════════════════════════════════════ */
 
-import { rm, cp, mkdir, readdir, stat, writeFile, readFile, rename } from 'node:fs/promises';
+import { rm, cp, mkdir, readdir, stat, writeFile, readFile, rename, appendFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -103,6 +103,10 @@ async function main() {
   } catch (e) {
     log('⚠ PDF üretimi atlandı: ' + (e && e.message));
   }
+
+  // Çizim sınıfları (.og-*) tek yerde durur: uygulamanın css/oyun.css dosyasından site.css'e aktarılır
+  const og = (await readFile(join(ROOT, 'css/oyun.css'), 'utf8')).split('\n').filter((l) => /^(:root\{--og|\.og[-{ >]|\.etk-cizim)/.test(l));
+  await appendFile(join(DIST, 'assets/css/site.css'), '\n/* css/oyun.css içinden */\n.etk-cizim{--text:var(--ink);--text2:var(--ink-2);--ff-body:var(--ff);--border:var(--line);--border2:var(--line-2);--amber-a:var(--amber-soft);--t-xs:.8rem;--t-sm:.95rem;--t-xl:1.3rem}\n' + og.join('\n') + '\n');
 
   // 2a) Varlık sürümleme (cache-busting): site.css / site.js → içerik hash'li ad
   // Böylece her içerik değişiminde URL değişir; immutable cache güvenle kullanılır, asla bayatlamaz.

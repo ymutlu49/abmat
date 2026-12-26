@@ -4,6 +4,11 @@
    çevirir: CSV (Excel) ve yazdırılabilir HTML (PDF için).
 ══════════════════════════════════════════════════════════ */
 
+import { YolService } from './YolService.js';
+import { veliDili } from '../core/tymm.js';
+
+const HAL = { rahat:'Rahat geliyor', surer:'Üzerinde çalışılıyor', zor:'Zorladı' };
+
 class ExportService {
   constructor({ storage, repo, subtype, spaced, errorPattern, anxiety }){
     this._s = storage; this._repo = repo;
@@ -55,6 +60,9 @@ class ExportService {
       activities: {
         total: (child?.completedActivities || []).length,
       },
+      konular: Object.entries(child?.ciktiOyun || {}).map(([k, d]) => { const [kod, yas] = k.split('@');
+        return { kod: yas ? `${kod} · ${yas.replace('-', '–')} ay` : kod, ad: veliDili(kod, yas), n: d.n, hal: HAL[YolService.durum(child, kod, yas)] }; })
+        .sort((a, b) => a.kod.localeCompare(b.kod, 'tr', { numeric: true })),
       subtype: {
         scores: subProfile.scores,
         dominant: dom,
@@ -104,6 +112,10 @@ class ExportService {
 
 <h2>📊 Etkinlik Özeti</h2>
 <p>Tamamlanan etkinlik: <strong>${s.activities.total}</strong></p>
+
+<h2>🧭 Okul konularının oyunları</h2>
+${s.konular.length ? `<table><tr><th>Öğrenme çıktısı</th><th>Kaç kez</th><th>Son durum</th></tr>${s.konular.map(k => `<tr><td>${this._esc(k.ad)} <span class="meta">${k.kod}</span></td><td>${k.n}</td><td>${k.hal}</td></tr>`).join('')}</table>
+<p class="meta">Durum, son oyunlarda ilk denemede doğru yanıtlanan soruların oranına bakar; bir değerlendirme sonucu değildir.</p>` : '<p><em>Henüz oyun kaydı yok.</em></p>'}
 
 <h2>🎯 Takılınan alanlar</h2>
 <p>${s.subtype.dominant.length ? s.subtype.dominant.map(d=>`<span class="badge">${d}</span>`).join('') : '<em>Öne çıkan bir alan yok ya da kayıt az.</em>'}</p>
