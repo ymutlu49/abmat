@@ -47,6 +47,8 @@ const CORE_ASSETS = [
   './js/data/aksam-sorulari.js',
   './js/data/rehber.js',
   './js/data/yaz.js',
+  './js/data/yariyil.js',
+  './js/data/tatil.js',
   './js/views/YazView.js',
   './js/data/masa.js',
   './js/views/MasaView.js',

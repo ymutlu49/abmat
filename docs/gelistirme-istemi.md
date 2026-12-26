@@ -70,6 +70,7 @@ Sayılarla zorlanan çocuk için yardım vardır, ama **tanı konmaz**. Uzmana y
 | Sayı Doğrusu oyunu (5 aralık) | 0–10, 0–20, 0–100; kesirler için 0–1 (3. sınıf) ve 0–2 (4. sınıf). Altı tur, puan ve süre yok; her tahminden sonra doğru yer ve nedeni | `js/data/sayi-dogrusu.js`, `js/views/SayiDogrusuView.js`, `denemeler/dogru.cjs` |
 | Öğrenme yolu | Başlangıç oyunu, sıradaki konu, karışık tekrar, gerekçeli öneri | `js/services/YolService.js`, `js/views/YolView.js` |
 | Yaz planı (5 × 8 hafta) | Bitirdiği sınıfa göre; haftada bir etkinlik, bir oyun, bir “yazın içinde” işi (40 özgün iş). Gün sayacı yok, atlanan haftaya dönülmez; dört sayfalık PDF | `js/data/yaz.js`, `js/views/YazView.js`, `scripts/yaz-denetimi.mjs`, `denemeler/yaz.cjs`, `/yaz-plani` |
+| Yarıyıl planı (5 × 2 hafta) | Okuduğu sınıfa göre; konular programın ilk iki temasından (ders saatinin %38–42’si), 10 özgün iş. Aynı sınıfın yaz planıyla çakışmaz; denetim bunu zorlar. Ana sayfada 18 Ocak–10 Şubat arasında görünür. Tek yapraklık PDF | `js/data/yariyil.js`, `js/data/tatil.js` (iki planın ortak ayarları), `js/views/YazView.js`, `denemeler/yariyil.cjs`, `/yariyil-plani` |
 | Akşam sorusu (48) | Öykü ve üç düzeyde soru | `js/data/aksam-sorulari.js` |
 | Takıldığınızda | Ödev, anlaşılmayan problem, okulun yolu, sık yanlışlar, çarpım tablosu, "sevmiyorum" | `js/data/rehber.js`, `js/views/RehberView.js`, `/takildiginizda` |
 | Stratejiler (11) | Zihinden işlem yolları | `js/views/StrategyView.js` |
@@ -112,6 +113,7 @@ Güç: ●●● birden çok deneme ya da meta-analiz · ●● tek iyi deneme y
 | Kaygılı ebeveyn ödevde geri dursun | Kaygı ve sık yardım birlikte: daha az ilerleme [12] | ● | İlişki bulgusu |
 | Ev etkisini abartma | Ev çalışmalarında ortalama g ≈ 0,19–0,26 [13] | ●●● | İlkokulda kanıt daha zayıf |
 | Yaz planında kâğıt ödevi olmasın, ne sorulacağı yazılı olsun, başarı sözü verilmesin | Evde yaz matematik programı: bilgisayar da alan grupta bildirilen uğraşma arttı, başarıda fark yok; alıştırma kâğıtları az tamamlandı [16] | ●● | 263 çocuk, 3–9. sınıf, ABD, çevrimiçi program |
+| Yarıyıl planı yeni konu eklemesin, ilk dönemin konularına dönsün | Aralıklı alıştırma bulgusu [3] | ●● | Dolaylı kanıt: iki haftalık bir ev planı denenmedi, ilkokul örneklemi az |
 | “Yaz unutmasını önler” deme | Yaz kaybı bulgularının bir bölümü yinelenmedi [17] | ● | Yalnız özet okundu |
 
 **Asıl sorun içerik azlığı değildir.** Benzer bir matematik uygulamasında 3. sınıfa gelindiğinde ailelerin %97'si haftada birden az kullanıyordu [14]. Yeni özellik eklemeden önce sor: bu, ailenin ikinci hafta dönmesine yardım eder mi?
@@ -150,7 +152,9 @@ Güç: ●●● birden çok deneme ya da meta-analiz · ●● tek iyi deneme y
 - [x] Sözel problem yapıları: değişen, birleşen, karşılaştırılan, eş gruplar, kat, birkaç adımlı (`problem.js`). "Fazla görünce topla" öğretilmez.
 - [ ] Problem türleri için sınıf öğretmeni okuması ve çocuklarla deneme; türlere ayırma için kaynak eklenmesi.
 - [x] Yaz planı: 8 hafta, haftada 3 gün, yaklaşık 10 dakika; uygulama, site, PDF.
-- [ ] Yaz planını sınıf öğretmeni okusun; ilk yazın sonunda kaç ailenin kaçıncı haftaya geldiği sorulsun.
+- [x] Yarıyıl planı: 2 hafta, ilk dönemin konuları; uygulama, site, PDF.
+- [ ] Yarıyıl planının ana sayfa tarihleri her yıl MEB çalışma takvimiyle karşılaştırılsın (`yariyilMi`; 2027’de tatil 25 Ocak–5 Şubat).
+- [ ] Yaz ve yarıyıl planlarını sınıf öğretmeni okusun; ilk yazın sonunda kaç ailenin kaçıncı haftaya geldiği sorulsun.
 - [ ] 1. sınıfa başlarken, çabuk bitiren çocuk (derine inme).
 - [ ] 1. sınıf problem çözme ve okul öncesi ölçme etkinliği az. En az 15 malzemesiz, en çok 5 dakikalık etkinlik: yol, sıra, market.
 - [x] Süzgeçler: süre, malzemesiz, kardeşlerle. (“Okumadan” yapılmadı.)

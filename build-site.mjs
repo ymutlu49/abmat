@@ -81,7 +81,7 @@ async function main() {
   const problem = problemDenetimi(40);
   if (problem.length) throw new Error('Problem denetimi:\n- ' + problem.slice(0, 20).join('\n- '));
   const yaz = yazDenetimi();
-  if (yaz.length) throw new Error('Yaz planı denetimi:\n- ' + yaz.join('\n- '));
+  if (yaz.length) throw new Error('Tatil planı denetimi:\n- ' + yaz.join('\n- '));
   const duzey = duzeyDenetimi();
   if (duzey.hata.length) throw new Error('Düzey denetimi:\n- ' + duzey.hata.join('\n- '));
   log(`${duzey.soru} akşam sorusu ve kolay/zor hâller denetlendi`);
@@ -105,7 +105,7 @@ async function main() {
   // PDF'ler. Hata derlemeyi durdurur: eksik PDF'li site yayımlanmasın (yayında eski sürüm kalır)
   const { generatePdfs } = await import('./generate-pdfs.mjs');
   const pdf = await generatePdfs(DIST);
-  log(pdf.individual + ' etkinlik PDF’i, malzemeler, atölye ve yaz planı üretildi');
+  log(pdf.individual + ' etkinlik PDF’i, malzemeler, atölye ve tatil planları üretildi');
 
   // Çizim sınıfları (.og-*) tek yerde durur: uygulamanın css/oyun.css dosyasından site.css'e aktarılır
   const og = (await readFile(join(ROOT, 'css/oyun.css'), 'utf8')).split('\n').filter((l) => /^(:root\{--og|\.og[-{ >]|\.etk-cizim|\.rhb)/.test(l));

@@ -1,4 +1,4 @@
-/* Yaz planı: uygulama ekranı, işaretler, ana sayfa kartının zamanı, site sayfaları, PDF. */
+/* Yaz planı (yarıyıl planıyla ortak ekran): uygulama ekranı, işaretler, ana sayfa kartının zamanı, site sayfaları, PDF. */
 const { chromium } = require('playwright');
 const HOST = process.argv[2] || 'http://localhost:8123';
 let gecti = 0; const kaldi = [], hata = [];
@@ -53,9 +53,9 @@ const kayit = (y) => ({ id:'p', name:'Deneme', activeChildId:'c', anxietyLevel:'
     await p.click('[data-is="4d"]'); t(ad('işaret geri alınır'), await p.getAttribute('[data-is="4d"]', 'aria-pressed') === 'false');
     await p.evaluate(() => { App._childId = 'k'; App.show('yaz'); }); t(ad('kardeş ayrı'), await p.locator('.yaz-tik[aria-pressed="true"]').count() === 0 && (await p.innerText('#yaz-body .rhb-sinif [aria-pressed="true"]')) === '4. sınıf');
     const yedek = await p.evaluate(() => JSON.stringify(App._storage.exportAll?.() || localStorage)); t(ad('yedekte var'), /1e/.test(yedek) && /yaz/.test(yedek));
-    await p.evaluate(() => { App._childId = 'c'; App.show('planner'); }); t(ad('haftalık planda kapı'), /Yaz planı/.test(await p.innerText('#planner-body .yaz-kart'))); await koy(); await p.waitForTimeout(300); await p.screenshot({ path:`/tmp/abmato-ekran/yaz/plan-${w}.png` });
+    await p.evaluate(() => { App._childId = 'c'; App.show('planner'); }); t(ad('haftalık planda kapı'), /Yaz planı/.test((await p.locator('#planner-body .yaz-kart').allInnerTexts()).join())); await koy(); await p.waitForTimeout(300); await p.screenshot({ path:`/tmp/abmato-ekran/yaz/plan-${w}.png` });
     // Ana sayfa kartı yalnız yazın
-    for(const [gun, var_] of [['2027-06-01T10:00:00', 1], ['2027-08-10T10:00:00', 1], ['2027-09-15T10:00:00', 1], ['2027-09-16T10:00:00', 0], ['2027-01-20T10:00:00', 0]]){
+    for(const [gun, var_] of [['2027-06-01T10:00:00', 1], ['2027-08-10T10:00:00', 1], ['2027-09-15T10:00:00', 1], ['2027-09-16T10:00:00', 0], ['2027-03-20T10:00:00', 0]]){
       const q = await c.newPage(); q.on('pageerror', (e) => hata.push(e.message)); await q.clock.setFixedTime(new Date(gun)); await q.goto(HOST + '/app/?x'); await q.waitForFunction(() => window.App?._activeView);
       await q.evaluate((r) => { App._parent = r; App._childId = 'c'; App.show('dashboard'); }, kayit('grade_1'));
       t(ad(`ana sayfa ${gun.slice(0, 10)}`), await q.locator('#dash-body .yaz-kart').count() === var_);

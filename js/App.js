@@ -61,7 +61,7 @@ import { OyunView } from './views/OyunView.js';
 import { YolService } from './services/YolService.js';
 import { YolView } from './views/YolView.js';
 import { YazView } from './views/YazView.js';
-import { yazMi } from './data/yaz.js';
+import { tatilSimdi, tatilSira } from './data/tatil.js';
 import { ETK_CIZIM } from './data/etkinlik-cizim.js';
 import { MALZEME, MALZEME_YOL, malzemeler } from './data/malzeme.js';
 import { ProgramView } from './views/ProgramView.js';
@@ -477,7 +477,7 @@ class MatEvdeApp {
       // PWA install banner — sadece splash/dashboard'da görünmesi gerekir
       this._maybeShowInstallBanner?.();
       // Sayfa başlığını güncelle
-      const titles = {'dashboard': 'ABMATO — Bugün', 'activities': 'ABMATO — Etkinlikler', 'learn': 'ABMATO — Akademi', 'progress': 'ABMATO — Gelişim', 'planner': 'ABMATO — Planlayıcı', 'teacher': 'ABMATO — Öğretmen Köprüsü', 'skill': 'ABMATO — Beceri Köprüsü', 'books': 'ABMATO — Kitap & Sayı Sohbeti', 'mathtalk': 'ABMATO — Sayı Sohbeti', 'dyscalculia': 'ABMATO — Diskalkuli Bilgi', 'tymm': 'ABMATO — Okulda Ne Öğreniliyor?', 'games': 'ABMATO — Oyna', 'oyun': 'ABMATO — Okul Oyunları', 'spatial': 'ABMATO — Uzamsal Düşünme', 'breathing': 'ABMATO — Nefes Egzersizi', 'profile': 'ABMATO — Profil', 'sms': 'ABMATO — Haftalık Görev', 'stories': 'ABMATO — Başarı Hikâyeleri', 'notifications': 'ABMATO — Bildirimler', 'magnitude': 'ABMATO — Hangisi Büyük?', 'struct-sub': 'ABMATO — Yapılı Sayma', 'corsi': 'ABMATO — Hafıza Blokları', 'fact': 'ABMATO — Aralıklı Tekrar', 'yol': 'ABMATO — Öğrenme Haritası', 'strategies': 'ABMATO — Stratejiler', 'subtype': 'ABMATO — Alt-Tip Profili', 'embodied': 'ABMATO — Yer Sayı Doğrusu', 'mtext': 'ABMATO — Sayı Sohbeti', 'aksam': 'ABMATO — Akşam Sorusu', 'rehber': 'ABMATO — Takıldığınızda', 'yaz': 'ABMATO — Yaz Planı', 'masa': 'ABMATO — Matematik Masası', 'sayiyolu': 'ABMATO — Sayı Yolu', 'problem': 'ABMATO — Hikâye Problemleri', 'sayidogrusu': 'ABMATO — Sayı Doğrusu', 'errreport': 'ABMATO — Hata Deseni', 'a11y': 'ABMATO — Erişilebilirlik', 'kids': 'ABMATO — Çocuk Modu', 'admin': 'ABMATO — Yönetici Paneli', 'about': 'ABMATO — Hakkında'};
+      const titles = {'dashboard': 'ABMATO — Bugün', 'activities': 'ABMATO — Etkinlikler', 'learn': 'ABMATO — Akademi', 'progress': 'ABMATO — Gelişim', 'planner': 'ABMATO — Planlayıcı', 'teacher': 'ABMATO — Öğretmen Köprüsü', 'skill': 'ABMATO — Beceri Köprüsü', 'books': 'ABMATO — Kitap & Sayı Sohbeti', 'mathtalk': 'ABMATO — Sayı Sohbeti', 'dyscalculia': 'ABMATO — Diskalkuli Bilgi', 'tymm': 'ABMATO — Okulda Ne Öğreniliyor?', 'games': 'ABMATO — Oyna', 'oyun': 'ABMATO — Okul Oyunları', 'spatial': 'ABMATO — Uzamsal Düşünme', 'breathing': 'ABMATO — Nefes Egzersizi', 'profile': 'ABMATO — Profil', 'sms': 'ABMATO — Haftalık Görev', 'stories': 'ABMATO — Başarı Hikâyeleri', 'notifications': 'ABMATO — Bildirimler', 'magnitude': 'ABMATO — Hangisi Büyük?', 'struct-sub': 'ABMATO — Yapılı Sayma', 'corsi': 'ABMATO — Hafıza Blokları', 'fact': 'ABMATO — Aralıklı Tekrar', 'yol': 'ABMATO — Öğrenme Haritası', 'strategies': 'ABMATO — Stratejiler', 'subtype': 'ABMATO — Alt-Tip Profili', 'embodied': 'ABMATO — Yer Sayı Doğrusu', 'mtext': 'ABMATO — Sayı Sohbeti', 'aksam': 'ABMATO — Akşam Sorusu', 'rehber': 'ABMATO — Takıldığınızda', 'yaz': 'ABMATO — Tatil Planı', 'masa': 'ABMATO — Matematik Masası', 'sayiyolu': 'ABMATO — Sayı Yolu', 'problem': 'ABMATO — Hikâye Problemleri', 'sayidogrusu': 'ABMATO — Sayı Doğrusu', 'errreport': 'ABMATO — Hata Deseni', 'a11y': 'ABMATO — Erişilebilirlik', 'kids': 'ABMATO — Çocuk Modu', 'admin': 'ABMATO — Yönetici Paneli', 'about': 'ABMATO — Hakkında'};
       if(titles[name]) document.title = titles[name];
     }
     const renders = {
@@ -946,7 +946,7 @@ class MatEvdeApp {
       </div>
 
       ${BugunView.kart(this)}
-      ${yazMi() ? YazView.kart(this) : ''}
+      ${tatilSimdi() ? YazView.kart(this, tatilSimdi()) : ''}
       <div class="araclar iki birlikte">
         ${arac('🎲','Sayı Yolu','Sırayla zar atın','sayiyolu')}
         <button class="arac" onclick="App._masaAc()"><span aria-hidden="true">🧮</span><strong>Matematik Masası</strong><small>Dokunarak gösterin</small></button>
@@ -1044,8 +1044,8 @@ class MatEvdeApp {
     if(sd){ history.replaceState(history.state, '', location.pathname + location.search); this._sdAc(sd[1]); return; }
     const pr = /^#problem(?:=([1-4]))?$/.exec(location.hash);
     if(pr){ history.replaceState(history.state, '', location.pathname + location.search); if(pr[1]) this._prSinif = +pr[1]; this.show('problem'); return; }
-    const yz = /^#yaz-plani(?:=(oo|[1-4]))?$/.exec(location.hash);
-    if(yz){ history.replaceState(history.state, '', location.pathname + location.search); if(yz[1]) YazView.sec(this, yz[1]); this.show('yaz'); return; }
+    const yz = /^#(yaz|yariyil)-plani(?:=(oo|[1-4]))?$/.exec(location.hash);
+    if(yz){ history.replaceState(history.state, '', location.pathname + location.search); YazView.ac(this, yz[1], yz[2]); return; }
     const r = /^#rehber(?:=([a-z]+))?$/.exec(location.hash);
     if(r){ history.replaceState(history.state, '', location.pathname + location.search); this._rehberAc(r[1] || null); return; }
     const e = /^#etkinlik=([a-z]\d{2})$/.exec(location.hash); // siteden “Uygulamada aç”
@@ -1066,7 +1066,8 @@ class MatEvdeApp {
     catch { this._toast('Kopyalanamadı; metni basılı tutup seçin', 'warn'); }
   }
   _bugunIsle(tur, ne){ if(this._getChild()){ BugunView.isle(this, tur, ne); YazView.isle(this, tur, ne); } }
-  // ─── Yaz planı — bkz. js/views/YazView.js ─
+  // ─── Yaz ve yarıyıl planı — bkz. js/views/YazView.js ─
+  _tatilAc(p){ YazView.ac(this, p); }
   _yazSec(k){ YazView.sec(this, k); }
   _yazIsaret(is){ YazView.isaret(this, is); }
   _yazGit(is){ YazView.git(this, is); }
@@ -2325,7 +2326,7 @@ class MatEvdeApp {
         }).join('')}</div>`
         :`<div class="kutu" style="text-align:center"><h3>Henüz plan yok</h3><p style="margin-bottom:.8rem">İsterseniz çocuğunuza uygun bir haftayı biz önerelim.</p><button class="btn btn-primary" onclick="App.autoplan()">Bana bir hafta öner</button></div>`}
       <div class="baslik-satir"><h2>Tatil için hazır plan</h2></div>
-      ${YazView.kart(this)}
+      ${tatilSira().map(p=>YazView.kart(this, p)).join('')}
     `;
   }
 

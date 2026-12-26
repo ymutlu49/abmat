@@ -23,6 +23,7 @@ import { ETK_DUZEY, ETK_DIKKAT } from './js/data/etkinlik-duzey.js';
 import { BOLUM, REHBER_SINIF, rehberHtml } from './js/data/rehber.js';
 import { AKSAM_SORULARI, AKSAM_DUZEY } from './js/data/aksam-sorulari.js';
 import { YAZ, YAZ_SINIF, YAZ_DAYANAK, yazYas } from './js/data/yaz.js';
+import { TATIL } from './js/data/tatil.js';
 import { ACTIVITIES } from './js/data/activities.js';
 import { OYUN } from './js/data/oyunlar.js';
 import { mesajlar, HATIRLATMA, ATOLYE } from './ogretmen-icerik.mjs';
@@ -727,21 +728,24 @@ function yazHub() {
       <div class="step"><div class="step__n">3</div><div><h3>Yazın içinde</h3><p>Yolda, sofrada, parkta küçük bir iş. Çocuğunuza soracağınız cümle yazılı.</p></div></div>
     </div>
     <h2 class="mt-4">Aklınızda olsun</h2>
-    <ul class="prose mt-2"><li>Kâğıt ödevi yok, tatile gitmek de gerekmez.</li><li>Günlerin sırası sizin. Kaçırdığınız günü telafi etmeyin, kaldığınız yerden sürdürün.</li><li>Yanlış bulursa önce “Nasıl buldun?” deyin.</li><li>Yarıyıl tatilinde de kullanılır: bir önceki sınıfın planından iki hafta seçin.</li></ul>
+    <ul class="prose mt-2"><li>Kâğıt ödevi yok, tatile gitmek de gerekmez.</li><li>Günlerin sırası sizin. Kaçırdığınız günü telafi etmeyin, kaldığınız yerden sürdürün.</li><li>Yanlış bulursa önce “Nasıl buldun?” deyin.</li><li>Yarıyıl tatili için ayrı bir plan var: <a href="/yariyil-plani">iki haftalık yarıyıl planı</a>.</li></ul>
     <div class="note note--green mt-4"><span class="ni" aria-hidden="true">🔎</span><div><strong>Neden böyle bir plan?</strong> ${YAZ_DAYANAK} <a href="https://doi.org/10.3102/0162373716662339" rel="noopener">Araştırmanın künyesi</a></div></div>
   </div></section>`,
   });
 }
-function yazSayfa(s) {
-  const kucuk = 'style="font-size:.88rem;font-weight:700;color:var(--ink-2);margin:0"';
-  const hafta = (x, i) => { const a = ACT_BY_ID.get(x.e); return `<article class="card mt-3" id="hafta-${i + 1}" style="scroll-margin-top:90px">
-      <p ${kucuk}>${i + 1}. hafta</p><h2 style="font-size:1.35rem">${escH(x.ad)}</h2>
+/** Planın bir haftası: yaz ve yarıyıl sayfaları paylaşır */
+const tatilHafta = (P, k, H = 'h2') => (x, i) => {
+  const kucuk = 'style="font-size:.88rem;font-weight:700;color:var(--ink-2);margin:0"', a = ACT_BY_ID.get(x.e), alt = H === 'h2' ? 'h3' : 'h4';
+  return `<article class="card mt-3"${H === 'h2' ? ` id="hafta-${i + 1}" style="scroll-margin-top:90px"` : ''}>
+      <p ${kucuk}>${i + 1}. hafta</p><${H} style="font-size:1.35rem">${escH(x.ad)}</${H}>
       <div class="mt-3"><p ${kucuk}>Elle · ${a.dur} dk</p><p>${etkLink(x.e)}</p></div>
-      <div class="mt-3"><p ${kucuk}>Oyunla · 3–5 dk</p><p>${oyunLink(x.o, yazYas(s.k))}</p></div>
-      <div class="mt-3" style="border-top:1px solid var(--line);padding-top:.9rem"><p ${kucuk}>Yazın içinde</p><h3 style="font-size:1.12rem"><span aria-hidden="true">${x.i}</span> ${escH(x.d)}</h3>
+      <div class="mt-3"><p ${kucuk}>Oyunla · 3–5 dk</p><p>${oyunLink(x.o, yazYas(k))}</p></div>
+      <div class="mt-3" style="border-top:1px solid var(--line);padding-top:.9rem"><p ${kucuk}>${P.gun3}</p><${alt} style="font-size:1.12rem"><span aria-hidden="true">${x.i}</span> ${escH(x.d)}</${alt}>
         <p class="mt-2">${escH(x.yap)}</p><p style="font-weight:700;font-size:1.05rem">“${escH(x.sor)}”</p><p class="muted">${escH(x.y)}</p>${x.dk ? `<p><strong>Dikkat:</strong> ${escH(x.dk)}</p>` : ''}
         <details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--green-d)">Okuldaki karşılığı ▾</summary>${bagListe(x.prog)}</details></div>
-    </article>`; };
+    </article>`;
+};
+function yazSayfa(s) {
   return page({
     title: `${s.k === 'oo' ? '1. Sınıfa Başlayacaklar' : s.ad.replace('sınıf', 'Sınıf') + 'ı Bitirenler'} için Yaz Matematik Planı | ABMATO`,
     desc: `${yazBaslik(s)} için sekiz haftalık yaz matematik planı: ${YAZ[s.k].slice(0, 4).map((x) => x.ad.replace(/[?,]/g, '').toLocaleLowerCase('tr')).join(', ')} ve dahası. Haftada üç gün, günde yaklaşık 10 dakika.`,
@@ -749,10 +753,35 @@ function yazSayfa(s) {
     body: `${yazUst(s.ad, `Yaz planı: ${yazBaslik(s)}`, 'Haftada üç gün, günde yaklaşık 10 dakika. Kâğıt ödevi yok.', `<div class="hero-cta mt-3"><a class="btn btn-primary btn-lg" href="/app/#yaz-plani=${s.k}">Uygulamada aç →</a><a class="btn btn-ghost btn-lg" href="/yaz-plani/${s.slug}.pdf"><span aria-hidden="true">⬇</span> Yazdır (PDF)</a></div>`)}
   <section class="section" style="padding-block:1.2rem 2.4rem"><div class="container container--narrow">
     ${s.k === 'oo' ? '<div class="note note--green"><span class="ni" aria-hidden="true">🌱</span><div>Bu plan 60–72 aylık, 1. sınıfa başlayacak çocuğa göre. Çocuğunuz daha küçükse haftada yalnız “Elle” gününü yapın.</div></div>' : ''}
-    ${YAZ[s.k].map(hafta).join('')}
+    ${YAZ[s.k].map(tatilHafta(TATIL.yaz, s.k)).join('')}
     <p class="mt-4"><strong>Sıra sizin.</strong> Günleri istediğiniz gibi değiştirin. Kaçırdığınız günü telafi etmeyin, kaldığınız yerden sürdürün.</p>
     <h2 class="mt-4" style="font-size:1.2rem">Başka bir sınıf</h2>${yazNav(s)}
     <p class="muted mt-4" style="font-size:.9rem">Program bağlarını ABMATO ekibi kurmuştur; MEB onayı değildir.</p></div></section>`,
+  });
+}
+
+/* ── YARIYIL PLANI: tek sayfa, beş düzey ─────────────────────── */
+function yariyilSayfa() {
+  const P = TATIL.yariyil;
+  return page({
+    title: 'Yarıyıl Planı: İki Hafta, Günde 10 Dakika Matematik | ABMATO',
+    desc: 'Okul öncesi ve 1–4. sınıf için iki haftalık yarıyıl (sömestr) tatili matematik planı. İlk dönemin konularından, haftada üç gün, günde yaklaşık 10 dakika. Ücretsiz, yazdırılabilir.',
+    canonical: SITE + P.adres,
+    body: `
+  <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)"><div class="container container--narrow">
+    <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Yarıyıl planı</nav>
+    <div class="section-head" style="margin:1rem 0 0"><h1>İki haftalık yarıyıl planı</h1><p class="lead">İlk dönemin konularından. Haftada üç gün, günde yaklaşık 10 dakika. Çocuğunuzun okuduğu sınıfı seçin.</p></div>
+    <nav class="flex wrap gap mt-3" aria-label="Çocuğunuzun okuduğu sınıf">${YAZ_SINIF.map((x) => `<a class="btn btn-primary" href="#${x.slug}">${x.ad}</a>`).join('')}</nav>
+  </div></section>
+  <section class="section" style="padding-block:1.4rem 2.4rem"><div class="container container--narrow">
+    <ul class="prose"><li>Karne nasıl olursa olsun önce dinlensin. Plan ceza ya da telafi değildir; bir haftasını yapmak da yeter.</li><li>Kâğıt ödevi yok, tatile gitmek de gerekmez.</li><li>İşlenmemiş bir konu çıkarsa atlayın.</li><li>Yanlış bulursa önce “Nasıl buldun?” deyin.</li></ul>
+    ${YAZ_SINIF.map((s) => `<section id="${s.slug}" class="mt-4" style="scroll-margin-top:90px"><h2>${s.ad}</h2>
+      ${s.k === 'oo' ? `<p class="muted">${P.oo}</p>` : ''}
+      <div class="flex wrap gap mt-2"><a class="btn btn-primary" href="/app/#yariyil-plani=${s.k}" aria-label="${s.ad} planını uygulamada aç">Uygulamada aç →</a><a class="btn btn-ghost" href="${P.adres}/${s.slug}.pdf" aria-label="${s.ad} planını yazdır, PDF"><span aria-hidden="true">⬇</span> Yazdır (PDF)</a></div>
+      ${P.L[s.k].map(tatilHafta(P, s.k, 'h3')).join('')}</section>`).join('')}
+    <div class="note note--green mt-4"><span class="ni" aria-hidden="true">🔎</span><div><strong>Neden böyle bir plan?</strong> ${P.dayanak} <a href="https://doi.org/10.1007/s10648-025-10035-1" rel="noopener">Araştırmanın künyesi</a></div></div>
+    <p class="mt-4">Yaz tatili için: <a href="/yaz-plani">sekiz haftalık yaz planı</a>.</p>
+    <p class="muted mt-3" style="font-size:.9rem">Program bağlarını ABMATO ekibi kurmuştur; MEB onayı değildir.</p></div></section>`,
   });
 }
 
@@ -778,6 +807,7 @@ function hub() {
         <a class="card card-hover yatay" href="/sayi-sohbeti"><div class="card__icon" aria-hidden="true">💬</div><div><h3>Sayı Sohbeti</h3><p>Mutfakta, yolda, markette sorabileceğiniz ${MATH_TALK_EXTENDED.length} soru.</p></div></a>
         <a class="card card-hover yatay" href="/takildiginizda"><div class="card__icon" aria-hidden="true">🛟</div><div><h3>Takıldığınızda</h3><p>Ödev, anlaşılmayan problem, sık yanlışlar, çarpım tablosu.</p></div></a>
         <a class="card card-hover yatay" href="/aksam-sorulari"><div class="card__icon" aria-hidden="true">🌙</div><div><h3>Akşam Soruları</h3><p>Yatmadan önce kısa bir öykü ve üç yaş düzeyine birer soru.</p></div></a>
+        <a class="card card-hover yatay" href="/yariyil-plani"><div class="card__icon" aria-hidden="true">❄️</div><div><h3>Yarıyıl Planı</h3><p>İki hafta, haftada üç gün, günde 10 dakika. Okuduğu sınıfa göre.</p></div></a>
         <a class="card card-hover yatay" href="/yaz-plani"><div class="card__icon" aria-hidden="true">☀️</div><div><h3>Yaz Planı</h3><p>Sekiz hafta, haftada üç gün, günde 10 dakika. Bitirdiği sınıfa göre.</p></div></a>
         <a class="card card-hover yatay" href="/akademi"><div class="card__icon" aria-hidden="true">📖</div><div><h3>Ebeveyn Akademisi</h3><p>${ACADEMY.length} kısa okuma: kaygı, evde ortam, öğretmenle iş birliği.</p></div></a>
         <a class="card card-hover yatay" href="/hikayeler"><div class="card__icon" aria-hidden="true">🌟</div><div><h3>Aile Öyküleri</h3><p>${STORIES.length} kurgusal örnek: farklı koşullarda evde matematik.</p></div></a>
@@ -1082,6 +1112,8 @@ export async function generateContent(DIST) {
   await write('aksam-sorulari.html', aksamSorulari());
   routes.push('/aksam-sorulari');
   await mkdir(join(DIST, 'yaz-plani'), { recursive: true });
+  await write('yariyil-plani.html', yariyilSayfa());
+  routes.push('/yariyil-plani');
   await write('yaz-plani.html', yazHub());
   routes.push('/yaz-plani');
   for (const s of YAZ_SINIF) { await write(`yaz-plani/${s.slug}.html`, yazSayfa(s)); routes.push(`/yaz-plani/${s.slug}`); }
