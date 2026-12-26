@@ -66,6 +66,7 @@ body.a11y-contrast.a11y-dark{--og-a:#6CC071;--og-b:#EE9A63;--og-m:#E8C16C;--og-s
 .oy-ipucu{font-size:var(--t-sm);font-weight:700;color:var(--muted);margin-bottom:.5rem}
 .oy-sec{display:grid;gap:.55rem}
 .oy-sec.resim{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
+.oy-sec.dort{grid-template-columns:1fr 1fr}
 .oy-sec.genis{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 .oy-sec.kisa{grid-template-columns:repeat(auto-fit,minmax(68px,1fr))}
 .oy-sec.kisa button{min-height:66px;font-size:1.45rem;font-weight:800;text-align:center!important;padding:.4rem!important}
@@ -94,6 +95,8 @@ body.a11y-contrast.a11y-dark{--og-a:#6CC071;--og-b:#EE9A63;--og-m:#E8C16C;--og-s
 .oy-elde .og{width:110px}
 .oy-kutular{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6rem}
 .oy-kutular button{display:flex;flex-direction:column;gap:.45rem;min-height:120px;border-style:dashed;text-align:center}
+.oy-kutular.uc{grid-template-columns:repeat(3,minmax(0,1fr))}
+.oy-kutular.uc button{padding:.6rem .35rem;font-size:var(--t-md)}
 .oy-kutular span{display:flex;flex-wrap:wrap;gap:.3rem;justify-content:center;font-size:var(--t-sm);font-weight:600}
 .oy-kutular em{font-style:normal;background:var(--raised);border-radius:var(--r-sm);padding:.15rem .4rem}
 .oy-kutular .og{width:42px}
@@ -144,7 +147,7 @@ body.a11y-contrast.a11y-dark{--og-a:#6CC071;--og-b:#EE9A63;--og-m:#E8C16C;--og-s
 .oy-bil small{flex:0 0 auto;font-weight:700;color:var(--teal-d);max-width:7rem;text-align:right}
 .prog-etk.oyun{background:var(--teal-a);border:1px solid var(--teal)}
 .prog-etk.oyun span:last-child{color:var(--teal-d);font-weight:800}
-.og-dizim{display:block;margin-top:.5rem;font-size:1.7rem;font-weight:800;letter-spacing:.12em;line-height:1.5}
+.og-dizim{display:block;margin-top:.5rem;font-size:clamp(1.2rem,5.6vw,1.6rem);font-weight:800;letter-spacing:.04em;line-height:1.5}
 .og-hikaye{display:block;margin-bottom:.6rem;padding:.7rem .85rem;background:var(--raised);border-radius:var(--r-md);font-weight:600}
 .og-pul{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;width:28px;margin:0 auto}
 .og-pul i{width:8px;height:8px;border-radius:50%;background:var(--og-a)}

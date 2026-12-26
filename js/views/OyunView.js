@@ -107,7 +107,7 @@ export class OyunView extends BaseView {
     const kontrol = (hazir, ad = 'Kontrol et') => o.bitti ? '' : `<button class="btn btn-primary btn-block oy-kontrol" ${hazir ? '' : 'disabled'} onclick="App._oy('kontrol')">${ad}</button>`;
     const resimli = t.secenek?.some((x) => /<svg|og-(emoji|tabak|yan|para)/.test(x));
     // Kısa seçenekler (sayı, tek resim) yan yana ve büyük durur.
-    const bicim = !t.secenek ? '' : resimli ? (/og-tabak/.test(t.secenek.join()) ? ' resim genis' : ' resim') : t.secenek.every((x) => { const y = x.replace(/<span class="og-kesir.*/, '1/2').replace(/<[^>]+>/g, '').trim(); return y.length <= 6 && (t.secenek.length < 3 || !/\p{L}{4}/u.test(y)); }) ? ' kisa' : '';
+    const bicim = !t.secenek ? '' : resimli ? (/og-tabak/.test(t.secenek.join()) ? ' resim genis' : ' resim' + (t.secenek.length === 4 ? ' dort' : '')) : t.secenek.every((x) => { const y = x.replace(/<span class="og-kesir.*/, '1/2').replace(/<[^>]+>/g, '').trim(); return y.length <= (t.secenek.length > 3 ? 5 : 6) && (t.secenek.length < 3 || !/\p{L}{4}/u.test(y)); }) ? ' kisa' : '';
     const im = (d) => `<span class="oy-im" aria-hidden="true">${d}</span>`;
     switch(t.tip){
       case 'sec': return `<div class="oy-sec${bicim}">${t.secenek.map((x, i) => {
@@ -126,7 +126,7 @@ export class OyunView extends BaseView {
         <div>${s.sag.map((i) => `<button data-r="${i}" class="${s.ok.includes(i) ? 'dogru c' + i % 4 : ''}" ${s.ok.includes(i) || s.sol === null ? 'disabled' : kapali} onclick="App._oy('sag',${i})">${t.cift[i][1]}</button>`).join('')}</div></div>`;
       case 'ayir': { const x = t.oge[s.i];
         return `<div class="oy-elde">${x ? x[0] : ''}</div>
-        <div class="oy-kutular">${t.kutu.map((k, j) => `<button data-i="${j}" ${kapali} onclick="App._oy('ayir',${j})"><strong>${k}</strong><span>${t.oge.map((g, n) => s.yer[n] === j ? `<em>${g[0]}</em>` : '').join('')}</span></button>`).join('')}</div>`; }
+        <div class="oy-kutular${t.kutu.length === 3 ? ' uc' : ''}">${t.kutu.map((k, j) => `<button data-i="${j}" ${kapali} onclick="App._oy('ayir',${j})"><strong>${k}</strong><span>${t.oge.map((g, n) => s.yer[n] === j ? `<em>${g[0]}</em>` : '').join('')}</span></button>`).join('')}</div>`; }
       case 'dog': return `${this.#dogru(t, s, o.bitti)}<input class="oy-kaydir" type="range" min="${t.min}" max="${t.max}" step="${(t.max - t.min) / 200}" value="${s.v}" ${kapali} aria-label="Sayı doğrusunda yer" oninput="App._oy('dog',this.value)">${kontrol(true, 'Buraya koy')}`;
       case 'sayi': return `<div class="oy-yaz"><output id="oy-yazi" aria-label="Yazdığın sayı">${s.y ? bs(s.y) : '<i>?</i>'}</output>${t.birim ? `<span>${t.birim}</span>` : ''}</div>
         ${o.bitti ? '' : `<div class="oy-tus">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 'sil', 0].map((k) => `<button data-i="${k}" ${k === 'sil' ? 'aria-label="Son rakamı sil"' : ''} onclick="App._oy('tus','${k}')">${k === 'sil' ? '⌫' : k}</button>`).join('')}<button class="tamam" ${s.y ? '' : 'disabled'} onclick="App._oy('kontrol')">Tamam</button></div>`}`;

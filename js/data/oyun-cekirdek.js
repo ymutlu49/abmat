@@ -10,7 +10,8 @@ export const kar = (L) => { const a = [...L]; for(let i = a.length - 1; i > 0; i
 export const al = (L, n) => kar(L).slice(0, n);
 export const aralik = (n, f = (i) => i) => Array.from({ length:n }, (_, i) => f(i));
 /** 12345 → "12 345" (dört basamakta da boşluk: programdaki yazım) */
-export const bs = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+/** Programdaki yazım: 1000 bitişik; 10 000 ve sonrası aralıklı (satırda bölünmeyen boşlukla). */
+export const bs = (n) => Math.abs(n) < 1e4 ? String(n) : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0');
 
 const BIR = ['', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'];
 const ON = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan'];
@@ -191,7 +192,7 @@ export const problem = (g) => {
   const yeni = () => { const a = isim(), [e, n] = nesne();
     if(g === 2) return Math.random() < .5 ? (() => { const x = r(21, 48), y = r(12, 39); return { a, e, n, x, y, op:'+', s:x + y, m:`${a} sabah ${x}, öğleden sonra ${y} ${n} saydı. Toplam kaç ${n} saydı?`, ist:`Toplam kaç ${n} olduğu`, ver:[`Sabah ${x} ${n}`, `Öğleden sonra ${y} ${n}`], isl:`${x} + ${y}`, yan:[`${x} − ${y}`, `${y} × 2`] }; })()
       : (() => { const y = r(12, 35), s = r(14, 45), x = y + s; return { a, e, n, x, y, op:'−', s, m:`Kutuda ${x} ${n} vardı. ${y} tanesi dağıtıldı. Kutuda kaç ${n} kaldı?`, ist:`Kutuda kaç ${n} kaldığı`, ver:[`Kutuda ${x} ${n} vardı`, `${y} tanesi dağıtıldı`], isl:`${x} − ${y}`, yan:[`${x} + ${y}`, `${y} + ${y}`] }; })();
-    if(Math.random() < .5){ const p = r(3, g === 3 ? 6 : 9), k = g === 3 ? r(4, 9) : r(12, 25), d = r(3, 9); return { a, e, n, x:p, y:k, z:d, op:'×−', s:p * k - d, ara:p * k, m:`Rafta ${p} kutu var. Her kutuda ${k} ${n} var. ${d} tanesi satıldı. Geriye kaç ${n} kaldı?`, ist:`Geriye kaç ${n} kaldığı`, ver:[`${p} kutu`, `Her kutuda ${k} ${n}`, `${d} tanesi satıldı`], isl:`${p} × ${k} − ${d}`, yan:[`${p} + ${k} − ${d}`, `${p} × ${k} + ${d}`] }; }
+    if(Math.random() < .5){ const p = r(3, g === 3 ? 6 : 9), k = g === 3 ? r(4, 9) : r(12, 25), d = r(3, 9); return { a, e, n, x:p, y:k, z:d, op:'×−', s:p * k - d, ara:p * k, m:`Rafta ${p} kutu var. Her kutuda ${k} ${n} var. ${d} ${n} satıldı. Geriye kaç ${n} kaldı?`, ist:`Geriye kaç ${n} kaldığı`, ver:[`${p} kutu`, `Her kutuda ${k} ${n}`, `${d} ${n} satıldı`], isl:`${p} × ${k} − ${d}`, yan:[`${p} + ${k} − ${d}`, `${p} × ${k} + ${d}`] }; }
     const k = r(3, g === 3 ? 6 : 8), s = g === 3 ? r(4, 9) : r(12, 24), t = k * s, x = r(Math.ceil(t / 3), Math.floor(t * 2 / 3)), y = t - x; return { a, e, n, x, y, z:k, op:'+÷', s, ara:t, m:`${a} ${x}, kardeşi ${y} ${n} getirdi. Hepsini ${k} arkadaşa eşit dağıttılar. Bir arkadaş kaç ${n} aldı?`, ist:`Bir arkadaşın kaç ${n} aldığı`, ver:[`${a} ${x} ${n} getirdi`, `Kardeşi ${y} ${n} getirdi`, `${k} arkadaşa eşit dağıtıldı`], isl:`(${x} + ${y}) ÷ ${k}`, yan:[`(${x} + ${y}) × ${k}`, `${x} − ${y} − ${k}`] };
   };
   const H = (p) => `<span class="og-hikaye">${p.e} ${p.m}</span>`;
@@ -239,8 +240,8 @@ export const carpbol = (g) => { const yeni = () => [g === 3 ? r(12, 32) : r(112,
 /** Yönergeler (3.2.5, 4.2.6) */
 export const yonerge = (g) => { const yeni = () => { const b = r(3, 9), c = r(2, g === 3 ? 5 : 9), d = r(2, 12); return { b, c, d, s:b * c + d }; }; return {
   a:() => { const { c, d } = yeni(); return g === 3 ? C(`“Bir sayı seç. ${c} ile çarp. Sonra ${d} ekle.”<br>Bu yönergede hangi işlemler var?`, ['Çarpma', 'Toplama'], ['Bölme', 'Çıkarma'], '“ile çarp” çarpmayı, “ekle” toplamayı söylüyor.') : C(`Her çocuğa ${c} kurabiye verdik, tabakta ${d} kurabiye kaldı. Baştaki kurabiye sayısını bulmak için hangi işlemler gerekir?`, ['Çarpma', 'Toplama'], ['Bölme', 'Çıkarma'], 'Dağıtılanı çarpma ile bulur, kalanı ekleriz.'); },
-  b:() => { const { b, c, d, s } = yeni(); return g === 3 ? S(`“${b} sayısını seç. ${c} ile çarp. Sonra ${d} ekle.”<br>Bunu işlemle nasıl yazarız?`, `${b} × ${c} + ${d}`, [`${b} + ${c} × ${d}`, `${b} × ${c} − ${d}`, `${b} + ${c} + ${d}`], `${b} × ${c} + ${d} = ${s}`) : Sr(`Durum: ${b} çocuğa ${c} tane kurabiye verildi, ${d} tane kaldı. Baştaki sayıyı bulduran yönergeyi sırala.`, [`Çocuk sayısını al: ${b}`, `${c} ile çarp`, `Çıkan sayıya ${d} ekle`], `${b} × ${c} + ${d} = ${s}`); },
-  c:() => { const { b, c, d, s } = yeni(); return Math.random() < .6 ? N(`Oku ve izle: <b class="og-dizim">${b} → × ${c} → + ${d} → ?</b>`, s, `${b} × ${c} = ${b * c}, sonra ${b * c} + ${d} = ${s}`) : Yap(`Birine “<b>${c} ile çarp, ${d} ekle</b>” yönergesini <b>çizerek ya da oklarla</b> anlat. O kişi ${b} sayısıyla denesin.`, `Sonuç ${s} çıkmalı. Çıkmadıysa hangi adımın anlaşılmadığını birlikte bulun.`, 'Anlattım'); },
+  b:() => { const { b, c, d, s } = yeni(); return g === 3 ? S(`“${b} sayısını seç. ${c} ile çarp. Sonra ${d} ekle.”<br>Bunu işlemle nasıl yazarız?`, `${b} × ${c} + ${d}`, [`${b} + ${c} × ${d}`, `${b} × ${c} − ${d}`, `${b} + ${c} + ${d}`], `${b} × ${c} + ${d} = ${s}`) : Sr(`${b} çocuğun her birine ${c} kurabiye verildi, ${d} kurabiye kaldı. Baştaki sayıyı bulduran yönergeyi sırala.`, [`Çocuk sayısını al: ${b}`, `${c} ile çarp`, `Çıkan sayıya ${d} ekle`], `${b} × ${c} + ${d} = ${s}`); },
+  c:() => { const { b, c, d, s } = yeni(); return Math.random() < .6 ? N(`Oku ve izle: <b class="og-dizim">${b} → ×${c} → +${d} → ?</b>`, s, `${b} × ${c} = ${b * c}, sonra ${b * c} + ${d} = ${s}`) : Yap(`Birine “<b>${c} ile çarp, ${d} ekle</b>” yönergesini <b>çizerek ya da oklarla</b> anlat. O kişi ${b} sayısıyla denesin.`, `Sonuç ${s} çıkmalı. Çıkmadıysa hangi adımın anlaşılmadığını birlikte bulun.`, 'Anlattım'); },
 }; };
 
 /** Sıvı ölçme (2.3.5 standart olmayan, 3.3.5 standart) */
