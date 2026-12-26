@@ -1,5 +1,5 @@
 // ABMATO — etkinlik → öğrenme yörüngesi eşlemesi (otomatik ilk-geçiş; uzman gözden geçirebilir).
-// {id: {primary:<yörünge anahtarı>, traj:[{traj,levels:[min,max]}]}}. 119 etkinlik · 20 yörünge omurgası (LT_MASTER_TR 17 Eyl 2026: composing 10 düzey).
+// {id: {primary:<yörünge anahtarı>, traj:[{traj,levels:[min,max]}]}}. 151 etkinlik · 20 yörünge omurgası (LT_MASTER_TR 17 Eyl 2026: composing 10 düzey).
 export const ACT_TRAJ = {
  "a01": {
   "primary": "count",
@@ -2030,5 +2030,37 @@ export const ACT_TRAJ = {
     ]
    }
   ]
- }
+ },
+ "u01": {"primary":"comp","traj":[{"traj":"comp","levels":[6,10]}]},
+ "u02": {"primary":"add","traj":[{"traj":"add","levels":[7,12]}]},
+ "u03": {"primary":"mlen","traj":[{"traj":"mlen","levels":[3,5]},{"traj":"spviz","levels":[1,3]}]},
+ "u04": {"primary":"shape2d","traj":[{"traj":"shape2d","levels":[5,11]},{"traj":"classif","levels":[3,5]}]},
+ "u05": {"primary":"shape3d","traj":[{"traj":"shape3d","levels":[3,6]},{"traj":"classif","levels":[4,6]}]},
+ "u06": {"primary":"classif","traj":[{"traj":"classif","levels":[6,11]}]},
+ "u07": {"primary":"add","traj":[{"traj":"add","levels":[8,12]},{"traj":"multdiv","levels":[4,8]}]},
+ "u08": {"primary":"add","traj":[{"traj":"add","levels":[10,12]}]},
+ "u09": {"primary":"multdiv","traj":[{"traj":"multdiv","levels":[4,7]}]},
+ "u10": {"primary":"shape2d","traj":[{"traj":"shape2d","levels":[7,9]},{"traj":"spviz","levels":[2,4]}]},
+ "u11": {"primary":"sporient","traj":[{"traj":"sporient","levels":[5,8]}]},
+ "u12": {"primary":"pattern","traj":[{"traj":"pattern","levels":[6,11]}]},
+ "u13": {"primary":"comp","traj":[{"traj":"comp","levels":[18,21]}]},
+ "u14": {"primary":"count","traj":[{"traj":"count","levels":[14,17]},{"traj":"classif","levels":[5,7]}]},
+ "u15": {"primary":"frac","traj":[{"traj":"frac","levels":[3,6]}]},
+ "u16": {"primary":"multdiv","traj":[{"traj":"multdiv","levels":[7,9]}]},
+ "u17": {"primary":"pattern","traj":[{"traj":"pattern","levels":[7,10]},{"traj":"multdiv","levels":[7,8]}]},
+ "u18": {"primary":"spviz","traj":[{"traj":"spviz","levels":[3,6]}]},
+ "u19": {"primary":"shape2d","traj":[{"traj":"shape2d","levels":[8,12]}]},
+ "u20": {"primary":"shape3d","traj":[{"traj":"shape3d","levels":[4,7]},{"traj":"spviz","levels":[4,6]}]},
+ "u21": {"primary":"mlen","traj":[{"traj":"mlen","levels":[9,11]}]},
+ "u22": {"primary":"mang","traj":[{"traj":"mang","levels":[3,5]}]},
+ "u23": {"primary":"mang","traj":[{"traj":"mang","levels":[4,6]}]},
+ "u24": {"primary":"spviz","traj":[{"traj":"spviz","levels":[4,6]}]},
+ "u25": {"primary":"count","traj":[{"traj":"count","levels":[17,19]}]},
+ "u26": {"primary":"frac","traj":[{"traj":"frac","levels":[6,8]}]},
+ "u27": {"primary":"frac","traj":[{"traj":"frac","levels":[7,9]}]},
+ "u28": {"primary":"pattern","traj":[{"traj":"pattern","levels":[8,10]}]},
+ "u29": {"primary":"multdiv","traj":[{"traj":"multdiv","levels":[2,3]},{"traj":"add","levels":[3,5]}]},
+ "u30": {"primary":"comp3d","traj":[{"traj":"comp3d","levels":[4,6]}]},
+ "u31": {"primary":"pattern","traj":[{"traj":"pattern","levels":[5,7]}]},
+ "u32": {"primary":"add","traj":[{"traj":"add","levels":[3,6]}]}
 };

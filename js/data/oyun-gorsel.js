@@ -1,0 +1,160 @@
+/* ABMATO — Çıktı oyunlarının çizimleri. Hepsi metin döndürür (SVG ya da kısa HTML); dış dosya gerekmez.
+   Renkler css/components.css içindeki .og-* sınıflarından gelir (koyu ekranda da okunur). */
+
+const svg = (w, h, ic, ad = '', s = '') => `<svg class="og" viewBox="0 0 ${w} ${h}" style="max-width:${w * 1.35}px${s}" role="img" aria-label="${ad}">${ic}</svg>`;
+const daire = (x, y, r, k = 'og-a') => `<circle class="${k}" cx="${x}" cy="${y}" r="${r}"/>`;
+const kare = (x, y, w, h, k = 'og-a', rx = 2) => `<rect class="${k}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"/>`;
+const yazi = (x, y, t, b = 13, k = 'og-y') => `<text class="${k}" x="${x}" y="${y}" font-size="${b}" text-anchor="middle" dominant-baseline="central">${t}</text>`;
+const cizgi = (a, b, c, d, k = 'og-c') => `<line class="${k}" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`;
+const nokta = (r, a) => [r * Math.cos(a), r * Math.sin(a)];
+const karistir = (L) => { const a = [...L]; for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+export const V = {
+  /** n dağınık nokta */
+  nokta(n, k = 'og-a'){
+    const W = n <= 12 ? 5 : n <= 30 ? 8 : 13, H = Math.max(3, Math.ceil(n * 1.45 / W));
+    const g = karistir([...Array(W * H).keys()]).slice(0, n);
+    return svg(W * 16, H * 16, g.map((i) => daire((i % W) * 16 + 8 + (Math.random() * 4 - 2), Math.floor(i / W) * 16 + 8 + (Math.random() * 4 - 2), 5.4, k)).join(''), 'dağınık noktalar');
+  },
+  /** iki renkli iki küme */
+  ikiKume(a, b){
+    const d = (n, x, k) => Array.from({ length:n }, (_, i) => daire(x + (i % 3) * 16, 10 + Math.floor(i / 3) * 16, 6, k)).join('');
+    const h = Math.ceil(Math.max(a, b) / 3) * 16 + 6;
+    return svg(116, h, d(a, 10, 'og-a') + d(b, 74, 'og-b'), 'iki renkli nokta kümesi');
+  },
+  /** onluk kart(lar) */
+  onluk(n){
+    const f = Math.max(1, Math.ceil(n / 10)); let s = '';
+    for(let c = 0; c < f; c++) for(let i = 0; i < 10; i++){
+      const x = 2 + c * 88 + (i % 5) * 16, y = 2 + Math.floor(i / 5) * 16;
+      s += kare(x, y, 16, 16, 'og-bos', 0) + (c * 10 + i < n ? daire(x + 8, y + 8, 5.5) : '');
+    }
+    return svg(f * 88 - 4, 36, s, 'onluk kart');
+  },
+  cetele(n){
+    let s = '', x = 4;
+    for(let i = 1; i <= n; i++){
+      if(i % 5) { s += cizgi(x, 3, x, 25, 'og-c'); x += 6; }
+      else { s += cizgi(x - 28, 23, x, 5, 'og-c'); x += 8; }
+    }
+    return svg(Math.max(40, x + 2), 28, s, 'çetele');
+  },
+  /** yüzlük tabla, onluk çubuk, birlik küp */
+  blok(n){
+    const y = Math.floor(n / 100), o = Math.floor(n / 10) % 10, b = n % 10; let s = '', x = 2;
+    for(let i = 0; i < y; i++){ s += kare(x, 2, 44, 44, 'og-a'); for(let j = 1; j < 10; j++) s += cizgi(x + j * 4.4, 2, x + j * 4.4, 46, 'og-i') + cizgi(x, 2 + j * 4.4, x + 44, 2 + j * 4.4, 'og-i'); x += 48; }
+    for(let i = 0; i < o; i++){ s += kare(x, 2, 5, 44, 'og-b', 1); for(let j = 1; j < 10; j++) s += cizgi(x, 2 + j * 4.4, x + 5, 2 + j * 4.4, 'og-i'); x += 8; }
+    x += 3;
+    for(let i = 0; i < b; i++) s += kare(x + Math.floor(i / 5) * 9, 2 + (i % 5) * 9, 7, 7, 'og-m', 1);
+    return svg(x + (b > 5 ? 20 : 11), 48, s, 'onluk taban blokları');
+  },
+  /** basamak tablosu */
+  basamak(n){
+    const R = String(n).split(''), A = ['yüz binler', 'on binler', 'binler', 'yüzler', 'onlar', 'birler'].slice(-R.length);
+    return `<table class="og-tablo"><tr>${A.map((a) => `<th>${a}</th>`).join('')}</tr><tr>${R.map((d) => `<td>${d}</td>`).join('')}</tr></table>`;
+  },
+  saat(h, m){
+    let s = daire(50, 50, 46, 'og-bos');
+    for(let i = 1; i <= 12; i++){ const [x, y] = nokta(37, (i - 3) * Math.PI / 6); s += yazi(50 + x, 50 + y, i, 10); }
+    for(let i = 0; i < 60; i++){ const [x, y] = nokta(i % 5 ? 44 : 42, i * Math.PI / 30), [u, v] = nokta(46, i * Math.PI / 30); s += cizgi(50 + x, 50 + y, 50 + u, 50 + v, 'og-i2'); }
+    const [ax, ay] = nokta(20, ((h % 12) + m / 60 - 3) * Math.PI / 6), [yx, yy] = nokta(31, (m - 15) * Math.PI / 30);
+    s += `<line class="og-akrep" x1="50" y1="50" x2="${50 + ax}" y2="${50 + ay}"/><line class="og-yelkovan" x1="50" y1="50" x2="${50 + yx}" y2="${50 + yy}"/>` + daire(50, 50, 2.5, 'og-k');
+    return svg(100, 100, s, 'saat: kısa kol akrep, uzun kol yelkovan');
+  },
+  dizi(r, c, e){ return `<div class="og-dizi" style="grid-template-columns:repeat(${c},auto)">${Array(r * c).fill(`<span>${e}</span>`).join('')}</div>`; },
+  emoji(e, n){ return `<div class="og-emoji">${Array(n).fill(`<span>${e}</span>`).join('')}</div>`; },
+  sira(L){ return `<div class="og-emoji"><small>Baş ▸</small>${L.map((e) => `<span>${e}</span>`).join('')}</div>`; },
+  /** kesir dairesi: n eş parçadan k tanesi boyalı */
+  kd(n, k){
+    if(n === 1) return svg(64, 64, daire(32, 32, 30, k ? 'og-a og-k1' : 'og-bos'), 'bütün daire');
+    let s = '';
+    for(let i = 0; i < n; i++){
+      const [a, b] = nokta(30, (i / n) * 2 * Math.PI - Math.PI / 2), [c, d] = nokta(30, ((i + 1) / n) * 2 * Math.PI - Math.PI / 2);
+      s += `<path class="${i < k ? 'og-a' : 'og-bos'} og-k1" d="M32 32 L${32 + a} ${32 + b} A30 30 0 0 1 ${32 + c} ${32 + d} Z"/>`;
+    }
+    return svg(64, 64, s, `${n} eş parçaya bölünmüş daire`);
+  },
+  /** eş olmayan parçalara bölünmüş daire */
+  kdEsitsiz(n){
+    const x = Array.from({ length:n - 1 }, (_, i) => 12 + (i + 1) * (n === 2 ? 10 : 34 / n));
+    return svg(64, 64, daire(32, 32, 30, 'og-bos og-k1') + x.map((a) => { const h = Math.sqrt(900 - (a - 32) ** 2); return cizgi(a, 32 - h, a, 32 + h, 'og-c'); }).join(''), 'eş olmayan parçalar');
+  },
+  /** kesir şeridi */
+  ks(n, k, g = 120){ return svg(g, 24, Array.from({ length:n }, (_, i) => kare(1 + i * (g - 2) / n, 1, (g - 2) / n, 22, (i < k ? 'og-a' : 'og-bos') + ' og-k1', 0)).join(''), `${n} eş parçalı şerit`); },
+  /** şekil: ucgen kare dikdortgen daire besgen altigen dortgen */
+  sekil(ad, { don = 0, b = 1, k = 'og-a' } = {}){
+    const cok = (n, r = 26, bas = -90) => Array.from({ length:n }, (_, i) => nokta(r, (bas + i * 360 / n) * Math.PI / 180).map((x) => x.toFixed(1)).join(',')).join(' ');
+    const p = { ucgen:cok(3, 28), kare:'-21,-21 21,-21 21,21 -21,21', dikdortgen:'-28,-15 28,-15 28,15 -28,15', besgen:cok(5), altigen:cok(6, 26, 0), dortgen:'-26,16 -14,-18 22,-12 27,18', uzunucgen:'-30,14 30,18 -8,-10' };
+    const ic = ad === 'daire' ? `<circle class="${k} og-k1" r="25"/>` : `<polygon class="${k} og-k1" points="${p[ad]}"/>`;
+    const ADI = { ucgen:'üçgen', uzunucgen:'ince uzun üçgen', kare:'kare', dikdortgen:'dikdörtgen', daire:'daire', besgen:'beşgen', altigen:'altıgen', dortgen:'dörtgen' };
+    return svg(68, 68, `<g transform="translate(34 34) rotate(${don}) scale(${b})">${ic}</g>`, ADI[ad]);
+  },
+  cisim(ad, b = 1){
+    const c = {
+      kup:'<path class="og-a og-k1" d="M10 24h32v32H10z"/><path class="og-m og-k1" d="M10 24l12-12h32L42 24z"/><path class="og-b og-k1" d="M42 24l12-12v32L42 56z"/>',
+      prizma:'<path class="og-a og-k1" d="M4 30h42v22H4z"/><path class="og-m og-k1" d="M4 30l14-12h42L46 30z"/><path class="og-b og-k1" d="M46 30l14-12v22L46 52z"/>',
+      silindir:'<path class="og-a og-k1" d="M14 16v34a18 7 0 0 0 36 0V16z"/><ellipse class="og-m og-k1" cx="32" cy="16" rx="18" ry="7"/>',
+      kure:'<circle class="og-a og-k1" cx="32" cy="34" r="22"/><ellipse class="og-cizgi" cx="32" cy="34" rx="22" ry="7"/>',
+      koni:'<path class="og-a og-k1" d="M32 8L12 50a20 7 0 0 0 40 0z"/>',
+    };
+    return svg(64, 62, c[ad], { kup:'küp', prizma:'dikdörtgenler prizması', silindir:'silindir', kure:'küre', koni:'koni' }[ad], b === 1 ? '' : `;transform:scale(${b})`);
+  },
+  /** üst üste konmuş cisimler (yukarıdan aşağıya) */
+  yapi(L){ return `<div class="og-yapi">${L.map((a) => V.cisim(a)).join('')}</div>`; },
+  ev(){ return svg(120, 110, '<polygon class="og-b og-k1" points="60,6 108,46 12,46"/>' + kare(28, 46, 64, 60, 'og-m og-k1', 0) + kare(66, 68, 16, 38, 'og-a og-k1', 0) + daire(46, 66, 9, 'og-a og-k1'), 'şekillerden yapılmış ev'); },
+  /** kareli zemin; dolu: boyalı kare sıraları, eksen: 'd' dikey, 'y' yatay simetri çizgisi, et: kare yazıları */
+  izg(w, h, dolu = [], { eksen = '', et = {}, b = 16, ad = 'kareli zemin' } = {}){
+    const D = new Set(dolu); let s = '';
+    for(let i = 0; i < w * h; i++){ const x = (i % w) * b + 2, y = Math.floor(i / w) * b + 2; s += kare(x, y, b, b, D.has(i) ? 'og-a og-i3' : 'og-bos og-i3', 0) + (et[i] ? yazi(x + b / 2, y + b / 2, et[i], b * .6, D.has(i) ? 'og-yb' : 'og-y') : ''); }
+    if(eksen === 'd') s += cizgi(w * b / 2 + 2, 0, w * b / 2 + 2, h * b + 4, 'og-eksen');
+    if(eksen === 'y') s += cizgi(0, h * b / 2 + 2, w * b + 4, h * b / 2 + 2, 'og-eksen');
+    return svg(w * b + 4, h * b + 4, s, ad);
+  },
+  /** yalnız dolu kareler görünür (açınım gibi) */
+  parca(K, et = {}){
+    const b = 16, W = Math.max(...K.map((k) => k[0])) + 1, H = Math.max(...K.map((k) => k[1])) + 1;
+    return svg(W * b + 4, H * b + 4, K.map(([x, y], i) => kare(x * b + 2, y * b + 2, b, b, 'og-a og-k1', 0) + (et[i] ? yazi(x * b + 10, y * b + 10, et[i], 10, 'og-yb') : '')).join(''), 'açınım');
+  },
+  /** boy karşılaştırma şeritleri (kare birimli) */
+  boy(L){
+    const m = Math.max(...L), b = 14;
+    return svg(m * b + 4, L.length * 24, L.map((n, j) => Array.from({ length:n }, (_, i) => kare(2 + i * b, 4 + j * 24, b, b, (j ? 'og-b' : 'og-a') + ' og-i3', 0)).join('')).join(''), 'boy şeritleri');
+  },
+  /** birimi verilen uzun çubuk (tahmin için, bölmesiz) */
+  cubuk(n, birim){
+    const b = Math.min(22, 230 / n);
+    return svg(n * b + 6, 44, kare(3, 4, n * b, 11, 'og-a', 3) + kare(3, 24, b, 8, 'og-b', 2) + `<text class="og-y" x="${b + 9}" y="29" font-size="9" dominant-baseline="central">bu kadarı 1 ${birim}</text>`, 'ölçülecek çubuk ve bir birim', ';min-width:200px');
+  },
+  /** sıvı kabı: n birimlik kap, altta 1 birim gösterilir */
+  kap(n, birim){
+    const H = 90, u = H / n;
+    return svg(150, 104, `<path class="og-bos og-k1" d="M12 6v90h52V6"/>` + kare(12, 96 - H, 52, H, 'og-su', 0) + kare(84, 96 - u, 52, u, 'og-su', 0) + '<path class="og-cizgi" d="M84 50v46h52V50"/>' + yazi(110, 40, `1 ${birim}`, 9), `dolu bir kap ve yanında 1 ${birim} doldurulmuş aynı kap`);
+  },
+  aci(d, { don = 0, kol = 40 } = {}){
+    const [x, y] = nokta(kol, -d * Math.PI / 180), [a, b] = nokta(13, -d * Math.PI / 180);
+    const s = `<g transform="rotate(${-don} 50 50)">${cizgi(50, 50, 50 + kol, 50, 'og-kol')}${cizgi(50, 50, 50 + x, 50 + y, 'og-kol')}${d === 90 ? '<path class="og-cizgi" d="M60 50v-10h-10"/>' : `<path class="og-cizgi" d="M63 50A13 13 0 0 0 ${50 + a} ${50 + b}"/>`}</g>`;
+    return svg(100, 100, s, 'açı');
+  },
+  /** n dilimle doldurulmuş açı */
+  aciDilim(n, d){
+    let s = '';
+    for(let i = 0; i < n; i++){ const [a, b] = nokta(52, -i * d * Math.PI / 180), [c, e] = nokta(52, -(i + 1) * d * Math.PI / 180); s += `<path class="${i % 2 ? 'og-m' : 'og-a'} og-k1" d="M60 60L${60 + a} ${60 + b}A52 52 0 0 0 ${60 + c} ${60 + e}Z"/>`; }
+    return svg(120, 66, s, 'dilimlerle doldurulmuş açı');
+  },
+  para(L){ return `<div class="og-para">${[].concat(L).map((p) => `<span class="${/kuruş|^1 TL/.test(p) ? 'maden' : ''}">${p}</span>`).join('')}</div>`; },
+  /** satırlı grafik: [[ad, n], …]; tur: işaret */
+  grafik(L, isaret = '●'){ return `<table class="og-grafik">${L.map(([a, n]) => `<tr><th>${a}</th><td>${isaret.repeat(n)}</td></tr>`).join('')}</table>`; },
+  tablo(bas, L){ return `<table class="og-tablo"><tr>${bas.map((b) => `<th>${b}</th>`).join('')}</tr>${L.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`; },
+  /** nesneleri ikişer eşle */
+  ikili(n){
+    const c = Math.ceil(n / 2);
+    return svg(c * 20 + 4, 42, Array.from({ length:n }, (_, i) => daire(12 + Math.floor(i / 2) * 20, i % 2 ? 31 : 11, 7)).join(''), 'ikişer dizilmiş noktalar');
+  },
+  yan(...L){ return `<div class="og-yan">${L.map((x) => `<div>${x}</div>`).join('')}</div>`; },
+  tabak(e1, n1, e2 = '', n2 = 0){ return `<div class="og-tabak">${Array(n1).fill(`<span>${e1}</span>`).join('')}${Array(n2).fill(`<span>${e2}</span>`).join('')}</div>`; },
+  /** kutuya göre topun yeri */
+  konum(y){
+    const p = { üstünde:[50, 22], altında:[50, 92], yanında:[92, 58], içinde:[50, 58] }[y];
+    return svg(110, 106, (y === 'altında' ? kare(28, 34, 44, 40, 'og-m og-k1') + cizgi(32, 74, 32, 102, 'og-c') + cizgi(68, 74, 68, 102, 'og-c') : kare(28, 36, 44, 44, 'og-m og-k1')) + daire(p[0], p[1], 11, 'og-b og-k1'), 'kutu ve top');
+  },
+};
