@@ -82,15 +82,16 @@ export function programDenetimi(){
   const icerik = [...Object.entries(ICERIK_PROG), ...MATH_TALK_EXTENDED.map((t) => [`soru “${t.soru}”`, t.prog || '?']),
     ...Object.entries(MASA).map(([k, x]) => ['masa ' + k, x.prog]), ...Object.entries(YOLLAR).map(([k, x]) => ['Sayı Yolu ' + k, x.prog])];
   for(const [ad, p] of icerik) hata.push(...bagHatasi(ad, p));
-  // Etkinliklerde süreç bileşenleri: harfler geçerli mi, etkinliksiz bileşen var mı?
-  const ilBil = new Set();
+  // Etkinliklerde süreç bileşenleri: harfler geçerli mi, her bileşenin en az iki etkinliği var mı?
+  const ilBil = {};
   for(const a of ACTIVITIES) for(const [kod, L] of Object.entries(programLink(a.id)?.bil || {})){
     const B = bilesenListesi(kod).map((b) => b.harf);
     if(B.length && !L.length) hata.push(`${a.id}: ${kod} için süreç bileşeni yazılmamış`);
-    for(const h of L){ if(!B.includes(h)) hata.push(`${a.id}: ${kod}.${h} programda yok`); ilBil.add(kod + '.' + h); }
+    for(const h of L){ if(!B.includes(h)) hata.push(`${a.id}: ${kod}.${h} programda yok`); (ilBil[kod + '.' + h] ||= []).push(a.id); }
   }
-  for(const o of IL.values()) for(const b of bilesenListesi(o.code)) if(!ilBil.has(o.code + '.' + b.harf)) hata.push(`${o.code}.${b.harf}: etkinliği yok`);
-  for(const o of OO.values()) for(const y in o.yas) for(const b of bilesenListesi(o.code, y)) if(!ooKap[y]?.[o.code + '.' + b.harf]) hata.push(`${y} ay ${o.code}.${b.harf}: etkinliği yok`);
+  const iki = (ad, L = []) => { if(L.length < 2) hata.push(`${ad}: ${L.length ? 'tek etkinliği var (' + L[0] + ')' : 'etkinliği yok'}; en az iki olmalı`); };
+  for(const o of IL.values()) for(const b of bilesenListesi(o.code)) iki(`${o.code}.${b.harf}`, ilBil[o.code + '.' + b.harf]);
+  for(const o of OO.values()) for(const y in o.yas) for(const b of bilesenListesi(o.code, y)) iki(`${y} ay ${o.code}.${b.harf}`, ooKap[y]?.[o.code + '.' + b.harf]);
   const bos = [...IL.keys()].filter((k) => !tum[k]);
   if(bos.length) hata.push(`etkinliği olmayan ilkokul çıktıları: ${bos.join(' ')}`);
   return { hata, ana, tum, ooKap, IL, OO };

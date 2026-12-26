@@ -61,7 +61,7 @@ Sayılarla zorlanan çocuk için yardım vardır, ama **tanı konmaz**. Uzmana y
 
 | Parça | Ne | Nerede |
 |---|---|---|
-| Etkinlik (151) | Adımlar, süre, malzeme, kolay/zor hâli, güvenlik notu, çizim | `js/data/activities.js`, `etkinlik-duzey.js`, `etkinlik-cizim.js` |
+| Etkinlik (205) | Adımlar, süre, malzeme, kolay/zor hâli, güvenlik notu, çizim | `js/data/activities.js`, `etkinlik-duzey.js`, `etkinlik-cizim.js` |
 | Matematik Masası (8 araç), Sayı Yolu (4 yol) | Araçların soruları, program bağı, adres yazımı | `js/data/masa.js`, `js/views/MasaView.js`, `SayiYoluView.js` |
 | Okul oyunu (124) | Her öğrenme çıktısına bir oyun; her süreç bileşeni sorulur | `js/data/oyunlar*.js`, `oyun-cekirdek.js`, `oyun-gorsel.js`, `oyun-ipucu.js`; `js/views/OyunView.js` |
 | Öğrenme yolu | Başlangıç oyunu, sıradaki konu, karışık tekrar, gerekçeli öneri | `js/services/YolService.js`, `js/views/YolView.js` |
