@@ -24,27 +24,27 @@ const SUBTYPES = Object.freeze({
 
 const SUBTYPE_META = Object.freeze({
   [SUBTYPES.NUMBER_SENSE]: {
-    icon: '🔢', renk: 'var(--blue)', ad: 'Sayı Hissi Açığı',
-    aciklama: 'Sayıların büyüklüğünü hissetmekte güçlük; subitizing gelişmemiş.',
-    yaklasim: 'Magnitude comparison, beşli/onlu çerçeve, subitizing oyunları.',
+    icon: '🔢', renk: 'var(--blue)', ad: 'Sayı hissi',
+    aciklama: 'Sayıların büyüklüğünü karşılaştırma ve az sayıda nesneyi bir bakışta görme.',
+    yaklasim: 'İki miktarı karşılaştırma, beşlik ve onluk kart, bir bakışta görme oyunları.',
     onerilenEtkinlikler: ['mag-game', 'sub-structured', 'a01', 'a09', 'a15'],
   },
   [SUBTYPES.FACT_RETRIEVAL]: {
-    icon: '⚡', renk: 'var(--teal)', ad: 'Olgu Hatırlama Güçlüğü',
-    aciklama: 'Basit toplama/çarpma olgularını her seferinde sayarak çözüyor.',
-    yaklasim: '10\'a tamamlama, ikilemeler, spaced retrieval (Leitner) pratiği.',
+    icon: '⚡', renk: 'var(--teal)', ad: 'Toplama ve çarpma bilgilerini hatırlama',
+    aciklama: 'Küçük toplama ve çarpmaları saymadan bulma.',
+    yaklasim: '10\'a tamamlama, ikizler (4+4) ve kısa, aralıklı yineleme.',
     onerilenEtkinlikler: ['fact-practice', 'strat-make10', 'a08', 'a09', 'a12'],
   },
   [SUBTYPES.WORKING_MEMORY]: {
-    icon: '🧠', renk: 'var(--purple)', ad: 'Çalışma Belleği Sorunları',
-    aciklama: 'Adım adım işlemlerde ara sonuçları unutuyor.',
-    yaklasim: 'Corsi blok, görsel parçalama, adımları kağıda yaz.',
+    icon: '🧠', renk: 'var(--purple)', ad: 'Adımları akılda tutma',
+    aciklama: 'Çok adımlı işlerde ara sonuçları akılda tutma.',
+    yaklasim: 'Adımları kâğıda yazma, işi parçalara bölme, tek seferde tek soru.',
     onerilenEtkinlikler: ['corsi-game', 'strat-chunking', 'a07', 's01'],
   },
   [SUBTYPES.SPATIAL_NUMERIC]: {
-    icon: '📍', renk: 'var(--teal-d)', ad: 'Uzamsal Sayı Temsili',
-    aciklama: 'Sayı doğrusunda konumu karıştırıyor, rakamları ters yazıyor.',
-    yaklasim: 'Yere büyük sayı doğrusu, embodied yürüyüş, simetri.',
+    icon: '📍', renk: 'var(--teal-d)', ad: 'Sayı doğrusu ve konum',
+    aciklama: 'Sayıların sayı doğrusundaki yerini tahmin etme.',
+    yaklasim: 'Yere büyük bir sayı doğrusu çizme, üzerinde yürüme.',
     onerilenEtkinlikler: ['embodied-line', 's01', 's02', 's03', 's04'],
   },
 });
@@ -102,27 +102,6 @@ class SubtypeService {
     return s;
   }
 
-  /** Yaş-bazlı kontrol listesi sonucu */
-  scoreFromChecklist(checkedIndexes, ageGroup){
-    const s = this._zero();
-    if(!Array.isArray(checkedIndexes)) return s;
-    // Basit eşleme: indekslere göre doğal kategoriler
-    // Maddeler genelde: sayı, parmak, olgu, magnitude, ters yazma, kaygı
-    const map = [
-      SUBTYPES.NUMBER_SENSE,    // 0
-      SUBTYPES.FACT_RETRIEVAL,  // 1 (parmak süreklilik)
-      SUBTYPES.FACT_RETRIEVAL,  // 2 (olgu)
-      SUBTYPES.NUMBER_SENSE,    // 3 (magnitude)
-      SUBTYPES.SPATIAL_NUMERIC, // 4 (ters yazma)
-      SUBTYPES.WORKING_MEMORY,  // 5 (genel)
-    ];
-    checkedIndexes.forEach(i => {
-      const k = map[i];
-      if(k) s[k] += 1;
-    });
-    return s;
-  }
-
   /** Kümülatif olarak skorları topla */
   addScores(deltas, source = 'unknown'){
     const cur = this.profile;
@@ -134,9 +113,16 @@ class SubtypeService {
     return next;
   }
 
-  /** En yüksek skorlu alt-tip(ler) — eşit olanları döner */
+  /**
+   * En çok zorlanma kaydı olan alan(lar). Bu bir tanı ya da alt tip değildir.
+   * Az veriyle yönlendirme yapmamak için en az 8 kayıt, en az 2 ayrı gün
+   * ve ikinci alandan en az 3 puan fark aranır; yoksa boş döner.
+   */
   dominant(){
     const s = this.profile.scores;
+    const days = new Set((this.profile.history || []).map(h => String(h.at).slice(0, 10)));
+    const vals = Object.values(s).sort((a, b) => b - a);
+    if(vals.reduce((t, v) => t + v, 0) < 8 || days.size < 2 || vals[0] - vals[1] < 3) return [];
     const max = Math.max(...Object.values(s));
     if(max <= 0) return [];
     return Object.entries(s)

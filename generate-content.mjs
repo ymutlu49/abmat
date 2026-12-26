@@ -330,7 +330,7 @@ function skillBridge() {
       <div class="section-head" style="margin:1rem 0 0;max-width:820px">
         <span class="eyebrow">${SB_MODULLER.length} modül · Somut → Soyut (CRA)</span>
         <h1>Beceri Köprüsü</h1>
-        <p class="lead">Diskalkuli ve tüm öğrenenler için altın standart öğretim dizisi: önce <strong>somut</strong> (elle tutulur), sonra <strong>yarı-somut</strong> (resim), en son <strong>soyut</strong> (sembol). Her modül ev yapımı malzeme alternatifleriyle.</p>
+        <p class="lead">Öğrenme güçlüğü olan öğrencilerde işlem becerileri için kanıta dayalı kabul edilen öğretim sırası: önce <strong>somut</strong> (elle tutulur), sonra <strong>yarı-somut</strong> (resim), en son <strong>soyut</strong> (sembol). Her modül ev yapımı malzeme alternatifleriyle.</p>
       </div>
     </div>
   </section>
@@ -422,8 +422,8 @@ function hub() {
         <a class="card card-hover" href="/beceri-koprusu"><div class="card__icon" aria-hidden="true">🧱</div><h3>Beceri Köprüsü</h3><p>${SB_MODULLER.length} modül, somuttan soyuta (CRA). Beşlik/onluk kart, basamak değeri, sayı olguları.</p><p class="mt-2"><strong>Aç →</strong></p></a>
         <a class="card card-hover" href="/sayi-sohbeti"><div class="card__icon" aria-hidden="true">💬</div><h3>Sayı Sohbeti</h3><p>${MATH_TALK_EXTENDED.length}+ hazır soru, 6 bağlam. Günlük anları matematik sohbetine dönüştürün.</p><p class="mt-2"><strong>Aç →</strong></p></a>
         <a class="card card-hover" href="/akademi"><div class="card__icon" aria-hidden="true">🎓</div><h3>Ebeveyn Akademisi</h3><p>${ACADEMY.length} kısa, kanıt temelli ders: kaygı, otonomi, CRA, çalışma belleği.</p><p class="mt-2"><strong>Aç →</strong></p></a>
-        <a class="card card-hover" href="/hikayeler"><div class="card__icon" aria-hidden="true">🌟</div><h3>Başarı Hikayeleri</h3><p>${STORIES.length} gerçek ailenin evde matematik deneyimi — Erzurum'dan Van'a.</p><p class="mt-2"><strong>Aç →</strong></p></a>
-        <a class="card card-hover" href="/diskalkuli"><div class="card__icon" aria-hidden="true">🔍</div><h3>Diskalkuli Rehberi</h3><p>Kırmızı bayraklar, alt-tipler ve RAMDEVU yönlendirmesi.</p><p class="mt-2"><strong>Aç →</strong></p></a>
+        <a class="card card-hover" href="/hikayeler"><div class="card__icon" aria-hidden="true">🌟</div><h3>Aile Öyküleri</h3><p>${STORIES.length} kurgusal örnek: farklı koşullarda evde matematik.</p><p class="mt-2"><strong>Aç →</strong></p></a>
+        <a class="card card-hover" href="/diskalkuli"><div class="card__icon" aria-hidden="true">🔍</div><h3>Diskalkuli Rehberi</h3><p>Gözlem maddeleri, evde destek ve RAM süreci.</p><p class="mt-2"><strong>Aç →</strong></p></a>
         <a class="card card-hover" href="/ozellikler"><div class="card__icon" aria-hidden="true">🧠</div><h3>Tüm Özellikler</h3><p>Oyunlar, akademi, planlayıcı, öğretmen köprüsü ve daha fazlası.</p><p class="mt-2"><strong>Aç →</strong></p></a>
         <a class="card card-hover" href="/app/"><div class="card__icon" aria-hidden="true">📲</div><h3>Uygulama Olarak</h3><p>Telefona ekleyin: çevrimdışı çalışır, ilerleme takibi ve kişisel öneriler.</p><p class="mt-2"><strong>Uygulamayı Aç →</strong></p></a>
       </div>
@@ -443,29 +443,29 @@ function hub() {
    buraya birebir kopyalandı. Güncellenirse iki yerde de değişmeli. */
 const ACADEMY = [
   { emoji: '💡', title: 'Matematik Neden Önemli?', sub: 'Günlük hayattan örnekler', dur: '8 dk', level: 1,
-    text: `Matematik çocuğunuzun dünyayı anlamlandırma biçimidir — sınav notu değil. Araştırmalar, matematiği günlük bağlamda (mutfak, market, park) deneyimleyen çocukların okul matematiğinde çok daha güçlü bir temel kurduğunu göstermektedir (Lave, 1988; Freudenthal, 1991). Ebeveynin rolü öğretmek değil, merak ortamı oluşturmaktır. "Kaç tane?" diye soran bir ebeveyn, en etkili matematik eğitimini veriyordur.` },
+    text: `Matematik çocuğunuzun dünyayı anlamlandırma biçimidir — sınav notu değil. Mutfak, market ve park, sayıların ne işe yaradığını gösteren doğal ortamlardır. Evdeki matematik deneyimi ile çocuğun matematik başarısı arasında küçük ama olumlu bir ilişki vardır (Daucourt ve ark., 2021). Ebeveynin rolü öğretmek değil, merak ortamı oluşturmaktır. "Kaç tane?" ve ardından "Nasıl buldun?" diye sormak iyi bir başlangıçtır.` },
   { emoji: '❤️', title: 'Kaygıyı Tanıyın', sub: 'Sizden çocuğunuza ne geçer?', dur: '10 dk', level: 1,
-    text: `Ebeveyn matematik kaygısı çocuğa doğrudan geçmez — ama ebeveynin davranışları aracılığıyla etkiler. Beilock ve Maloney (2015), yüksek matematik kaygılı ebeveynlerin çocuklarıyla daha fazla ödev yardımı yaptıklarında çocukların daha düşük başarı gösterdiğini bulmuştur. Neden? Kaygılı ebeveyn, farkında olmadan kontrol edici ve olumsuz geri bildirim veriyor. Çözüm: Kendi kaygınızı çocuğunuza değil, bir not defterine söyleyin. "Ben de bazen matematikten çekiniyordum — ama birlikte bakalım" cümlesi, kaygıyı normalleştirir ve birlikteliği güçlendirir.` },
+    text: `Matematikten çekinmeniz, çocuğunuza zarar vereceğiniz anlamına gelmez. Bir çalışmada kaygılı ebeveynin sık ödev yardımı, çocuğun daha az öğrenmesiyle ilişkili bulundu (Maloney ve ark., 2015); daha büyük ve yeni bir çalışmada bu örüntü yinelenmedi (Poisall ve ark., 2026). Sizin değiştirebileceğiniz şey yardımın biçimidir: işi çocuğun elinden almadan, gerginleşince ara vererek yardım edin. Kendi kaygınızı çocuğunuza değil, bir not defterine söyleyin. "Ben de bazen matematikten çekiniyordum — ama birlikte bakalım" cümlesi, kaygıyı normalleştirir ve birlikteliği güçlendirir.` },
   { emoji: '🌱', title: 'Otonomi Destekleyici Olmak', sub: 'Baskı değil, keşif ortamı', dur: '12 dk', level: 2,
-    text: `Özerklik destekleyici ebeveyn, cevabı değil soruyu sunar. "Kaç tane?" yerine "Nasıl buldun?" sorusu, çocuğun düşünme sürecini görünür kılar. Pomerantz ve arkadaşları (2005) şunu bulmuştur: Cevabı veren değil, süreci sorgulayan ebeveynlerin çocukları matematik öz-yeterliği açısından çok daha güçlüdür. Deneyin: Bu hafta matematikte tek bir şey söyleyin — "Hmm, emin misin?" Geri kalan her şeyi çocuğa bırakın.` },
+    text: `Özerklik destekleyici ebeveyn, cevabı değil soruyu sunar. "Kaç tane?" yerine "Nasıl buldun?" sorusu, çocuğun düşünme sürecini görünür kılar. Ebeveynin özerklik desteği ile çocuğun okul başarısı arasında küçük ama olumlu bir ilişki vardır (Vasquez ve ark., 2016). Deneyin: Bu hafta doğru yanıtta da yanlış yanıtta da aynı soruyu sorun — "Nasıl buldun?" Sonra bekleyin ve çocuğun anlatmasına izin verin.` },
   { emoji: '🏠', title: 'Ev Ortamı Nasıl Düzenlenmeli?', sub: 'Matematik köşesi oluşturun', dur: '8 dk', level: 2,
-    text: `"Home Learning Environment" (HLE) araştırmaları, fiziksel düzenlemenin değil günlük etkileşim kalitesinin belirleyici olduğunu göstermektedir (Melhuish ve ark., 2008). Pahalı materyallere gerek yok. Sayıları günlük hayatta gösteren bir ebeveyn, özel ders veren bir ebeveynden çok daha etkilidir. Üç somut adım: (1) Sofrada takvimden gün sayın, (2) Markette fiyatları karşılaştırın, (3) Yatarken "bugün kaç tane... gördün?" diye sorun. Bu üç rutin, haftada 30 dakikada matematiksel ev ortamı oluşturur.` },
+    text: `Ailenin evde çocukla yaptığı öğrenme etkinlikleri, çocuğun okuldaki başarısıyla ilişkilidir (Melhuish ve ark., 2008). Pahalı materyallere gerek yok. Sayıları günlük hayatın içinde konuşmak için ders vermeniz gerekmez. Üç somut adım: (1) Sofrada takvimden gün sayın, (2) Markette fiyatları karşılaştırın, (3) Yatarken "bugün kaç tane... gördün?" diye sorun. Üçü de birkaç dakika sürer ve her hafta yinelenebilir.` },
   { emoji: '🧘', title: 'Kaygıyı Yönetin: Nefes Tekniği', sub: 'Matematik yaparken sakin kalmak', dur: '6 dk', level: 1,
-    text: `Çocuğunuzla matematik yaparken gerginleştiğinizde: Derin nefes alın (4 saniye), tutun (4 saniye), verin (6 saniye). Bu tekniği çocuğunuza da öğretin. Araştırma bulgusu: ebeveyn kaygısı azaltılmadan ev aktivitelerinin etkisi sınırlı kalıyor (Cosso et al., 2023).` },
+    text: `Çocuğunuzla matematik yaparken gerginleştiğinizde: Derin nefes alın (4 saniye), tutun (4 saniye), verin (6 saniye). Bu tekniği çocuğunuza da öğretin. Gerginken devam etmek zorunda değilsiniz: ara verin, sonra dönün.` },
   { emoji: '📱', title: 'Teknolojiyi Akıllıca Kullanın', sub: 'Uygulamalar ve sınırlılıkları', dur: '10 dk', level: 2,
-    text: `Dijital matematik oyunları destekleyici olabilir ancak ebeveyn etkileşiminin yerini tutamaz. En etkili yaklaşım: somut deneyim + ebeveyn sorulaması + isteğe bağlı dijital araç. Khan Academy Kids ve Prodigy kanıt temelli seçenekler. Kural: ekrana bakarken ebeveyn yanında sorular sorsun.` },
+    text: `Dijital matematik oyunları destekleyici olabilir ancak ebeveyn etkileşiminin yerini tutamaz. İyi bir sıra: önce somut deneyim, sonra sizin sorularınız, isterseniz en son dijital araç. Uygulama seçerken reklam, satın alma ve süre baskısı olmamasına bakın. Ekran başında çocuğun yanında olun ve ne yaptığını sorun.` },
   { emoji: '🤝', title: 'Öğretmenle İş Birliği', sub: 'Köprü nasıl kurulur?', dur: '8 dk', level: 2,
-    text: `Sheldon ve Epstein (2005) aile-okul ortaklıklarının matematik başarısı üzerindeki boylamsal etkisini kanıtlamıştır. Üç somut adım: (1) Dönem başında öğretmene sorun: hangi konular zor, evde nasıl destekleyebilirim? (2) Haftalık kısa not ile iletişimi sürdürün. (3) Çocuğun başarısını değil çabasını paylaşın.` },
-  { emoji: '🧭', title: 'Uzamsal Düşünme Neden Önemli?', sub: 'STEM başarısının gizli anahtarı', dur: '10 dk', level: 2,
-    text: `5 yaşındaki bir çocuğun zihinsel döndürme becerisi, 6 yaşındaki sayı doğrusu başarısını öngörüyor (Gunderson et al., 2012). Blok oyunu, tangram, harita çizimi — bunların hepsi uzamsal düşünceyi besler. Çocuğun "matematik zekâsı" gerçekte büyük ölçüde uzamsal zekâdır.` },
+    text: `Okulların evde matematiği destekleyen uygulamaları, öğrencilerin matematik yeterliğiyle ilişkili bulunmuştur (Sheldon ve Epstein, 2005). Üç somut adım: (1) Dönem başında öğretmene sorun: hangi konular zor, evde nasıl destekleyebilirim? (2) Haftalık kısa not ile iletişimi sürdürün. (3) Çocuğun başarısını değil çabasını paylaşın.` },
+  { emoji: '🧭', title: 'Uzamsal Düşünme Neden Önemli?', sub: 'Şekil, konum ve zihinde döndürme', dur: '10 dk', level: 2,
+    text: `5 yaşındaki bir çocuğun zihinsel döndürme becerisi, 6 yaşındaki sayı doğrusu başarısını öngörüyor (Gunderson et al., 2012). Blok oyunu, tangram, harita çizimi — bunların hepsi uzamsal düşünceyi besler. Uzamsal eğitimin matematik performansına katkısı küçük ama anlamlıdır (Hawes ve ark., 2022).` },
   { emoji: '♻️', title: 'Her Bütçeye Uygun Matematik', sub: 'Fırsat eşitliği ve ev ortamı', dur: '7 dk', level: 1,
-    text: `Düşük sosyoekonomik düzeyli ailelerin çocukları evde matematik desteği alınca başarı farkı kapanıyor (Verdine ve ark., 2014). Pahalı materyale gerek yok: kuru bakliyat, gazete, yumurta kartonları, kapak ve düğmeler sayma, sınıflama, örüntü ve ölçme için yeterli. En etkili materyal ebeveynin dikkatidir. 5 dakika kaliteli soru-cevap, 1 saatlik desteksiz çalışma kitabından daha etkilidir.` },
+    text: `Pahalı materyale gerek yok: kuru bakliyat, gazete, yumurta kartonları, kapak ve düğmeler sayma, sınıflama, örüntü ve ölçme için yeterli. Malzemeden önce sizin ilginiz gelir: kısa ve sakin bir soru-cevap iyi bir başlangıçtır.` },
   { emoji: '🎯', title: 'Erken Tanılama ve RAM Süreci', sub: 'Ne zaman uzman desteği?', dur: '10 dk', level: 2,
-    text: `Diskalkulik çocuklar ilkokuldan itibaren yaşıtlarının gerisinde kalır; zaman ilerledikçe fark artar (Mutlu & Olkun, 2019). Erken tanı bu farkın büyümesini önler. Süreç dört aşamada: (1) FARKINA VARMA — ebeveyn/öğretmen akranlara göre belirgin gerilik gözler. (2) İLK YÖNLENDİRME — sınıf öğretmeniyle konuşun, çocuğun günlük performansını kayıt altına aldırın. (3) RAM BAŞVURUSU — e-Devlet üzerinden Rehberlik ve Araştırma Merkezi'ne randevu alın. Süreç ücretsizdir, 60 gün içinde değerlendirme tamamlanır. (4) BİREYSEL EĞİTİM PLANI — tanı sonrası okuldaki destek eğitim odası ve özel eğitim hizmetlerinden yararlanılır. Tanı koyma yararı: çocuk yaşadığını anlar, ebeveyn nedenleri öğrenir, öğretmen gereksiz müdahalelerden kaçınır, depresyon riski azalır. Kaynak: Gelişimsel Diskalkuli — Ebeveyn Rehber Kitabı.` },
-  { emoji: '🧱', title: 'Somut → Soyut: CRA Yaklaşımı', sub: 'En etkili öğretim sıralaması', dur: '12 dk', level: 2,
-    text: `Bilimsel dayanaklı en güçlü yaklaşımlardan biri: Somut → Yarı-Somut → Soyut (CRA, Bruner). Üç aşamada öğretim:\n\n1) SOMUT: Yeni bir kavramı her zaman gerçek nesnelerle başlatın — fasulye, mercimek, lego, kapak, parmak. Örnek: "5+3" için 5 fasulye + 3 fasulye birleştirip sayalım.\n\n2) YARI-SOMUT: Aynı kavram resimlerle modellenir. "5+3" için kağıda 5 daire + 3 daire çizin, birleştirip sayın. Çocuk hem nesneyi görsel olarak hatırlar hem soyuta köprü kurar.\n\n3) SOYUT: Yalnızca sembollerle çalışın: "5 + 3 = 8". Çocuk bu noktaya rahat hissetmeden geçmesin.\n\nÖnemli: Soyuta geçerken bir önceki aşamayı yanında bulundurun — fasulye ve çizimle birlikte semboller. Bu, diskalkulik çocuklarda kalıcılığı önemli ölçüde artırır. Kaynak: Gelişimsel Diskalkuli — Ebeveyn Rehber Kitabı; Bruner, 1966.` },
-  { emoji: '🧠', title: 'Çalışma Belleği Desteği', sub: 'Diskalkulinin merkezindeki zorluk', dur: '10 dk', level: 2,
-    text: `Çalışma belleği, beynin "anlık not defteri"dir — bir bilgiyi (örn. 27) zihinde tutarken aynı anda başka bir şey yapma yeteneği (üzerine 8 ekleme). Araştırmalar diskalkulik çocuklarda bu belleğin akranlarından zayıf olduğunu gösteriyor (Geary ve ark., 2012). Bu yüzden çocuk basit gibi görünen işlemleri bile yapmakta zorlanır — sayıyı hatırlayamaz, ortada unutur.\n\nNe yapabilirsiniz?\n\n• İŞLEMİ GÖRSELLEŞTİRİN: "27 + 8" için 27'yi kağıda yazın, çocuk üzerine eklesin — bellek yükü dışarı çıkar.\n\n• PARÇALA: Tek bir uzun işlem yerine küçük parçalara bölün: "Önce 27 + 3 = 30, sonra +5 = 35".\n\n• PARMAKLA SAYMAYI DESTEKLEYİN: Diskalkulili çocuklar için parmak bir tercih değil, çalışma belleğinin yedeği. Engellemeyin.\n\n• TEKRARLAYIN: Aynı tür problemi 4-5 farklı bağlamda yapın (mutfak, market, oyun). Tekrar = pekiştirme = bellek genişletme.\n\n• ZAMAN BASKISI YAPMAYIN: Süre baskısı çalışma belleğini daha da daraltır. "Düşünmen için zamanın var" deyin.\n\nKaynak: Baddeley (2003), Geary ve ark. (2012); Gelişimsel Diskalkuli — Ebeveyn Rehber Kitabı.` },
+    text: `Diskalkulisi olan çocuklar ilkokuldan itibaren yaşıtlarının gerisinde kalabilir ve fark zamanla artabilir (Mutlu & Olkun, 2019). Bu yüzden destek beklemeden başlamalıdır. Süreç dört aşamada: (1) FARKINA VARMA — ebeveyn/öğretmen akranlara göre belirgin gerilik gözler. (2) İLK YÖNLENDİRME — sınıf öğretmeniyle konuşun, çocuğun günlük performansını kayıt altına aldırın. (3) RAM BAŞVURUSU — okulun yönlendirmesiyle ya da doğrudan veli olarak Rehberlik ve Araştırma Merkezi’ne (RAM) başvurabilirsiniz. Değerlendirme ücretsizdir. Randevu yolu, istenen belgeler ve süre değişebildiği için güncel bilgiyi bağlı olduğunuz RAM’den alın. (4) DESTEK PLANI — RAM kararına göre okulda destek eğitim odası ve bireyselleştirilmiş eğitim programı (BEP) planlanabilir. RAM eğitsel değerlendirme yapar; tıbbi tanıyı hekim koyar. Değerlendirme sayesinde çocuk ve aile yaşanan güçlüğü adlandırabilir, öğretmen desteği buna göre planlar. Kaynak: Gelişimsel Diskalkuli — Ebeveyn Rehber Kitabı.` },
+  { emoji: '🧱', title: 'Somut → Soyut: CRA Yaklaşımı', sub: 'Nesneden resme, resimden sembole', dur: '12 dk', level: 2,
+    text: `Somut → Yarı-Somut → Soyut (CRA) sırası, öğrenme güçlüğü olan öğrencilerde işlem becerileri için kanıta dayalı bir uygulama kabul edilir (Bouck ve ark., 2018). Üç aşamada öğretim:\n\n1) SOMUT: Yeni bir kavramı her zaman gerçek nesnelerle başlatın — fasulye, mercimek, lego, kapak, parmak. Örnek: "5+3" için 5 fasulye + 3 fasulye birleştirip sayalım.\n\n2) YARI-SOMUT: Aynı kavram resimlerle modellenir. "5+3" için kağıda 5 daire + 3 daire çizin, birleştirip sayın. Çocuk hem nesneyi görsel olarak hatırlar hem soyuta köprü kurar.\n\n3) SOYUT: Yalnızca sembollerle çalışın: "5 + 3 = 8". Çocuk bu noktaya rahat hissetmeden geçmesin.\n\nÖnemli: Soyuta geçerken bir önceki aşamayı yanında bulundurun — fasulye ve çizimle birlikte semboller. Böylece çocuk takıldığında nesneye ya da çizime dönebilir. Kaynak: Gelişimsel Diskalkuli — Ebeveyn Rehber Kitabı; Bruner, 1966.` },
+  { emoji: '🧠', title: 'Çalışma Belleği Desteği', sub: 'Zihinde tutma güçlüğü ve evde destek', dur: '10 dk', level: 2,
+    text: `Çalışma belleği, beynin "anlık not defteri"dir — bir bilgiyi (örn. 27) zihinde tutarken aynı anda başka bir şey yapma yeteneği (üzerine 8 ekleme). Araştırmalar diskalkulik çocuklarda bu belleğin akranlarından zayıf olduğunu gösteriyor (Geary ve ark., 2012). Bu yüzden çocuk basit gibi görünen işlemleri bile yapmakta zorlanır — sayıyı hatırlayamaz, ortada unutur.\n\nNe yapabilirsiniz?\n\n• İŞLEMİ GÖRSELLEŞTİRİN: "27 + 8" için 27'yi kağıda yazın, çocuk üzerine eklesin — bellek yükü dışarı çıkar.\n\n• PARÇALA: Tek bir uzun işlem yerine küçük parçalara bölün: "Önce 27 + 3 = 30, sonra +5 = 35".\n\n• PARMAKLA SAYMAYI DESTEKLEYİN: Diskalkulili çocuklar için parmak bir tercih değil, çalışma belleğinin yedeği. Engellemeyin.\n\n• TEKRARLAYIN: Aynı tür problemi 4-5 farklı bağlamda yapın (mutfak, market, oyun). Tekrar, öğrenileni pekiştirir.\n\n• ZAMAN BASKISI YAPMAYIN: Süre baskısı çalışma belleğini daha da daraltır. "Düşünmen için zamanın var" deyin.\n\nKaynak: Baddeley (2003), Geary ve ark. (2012); Gelişimsel Diskalkuli — Ebeveyn Rehber Kitabı.` },
 ];
 
 const STORIES = [
@@ -473,16 +473,16 @@ const STORIES = [
     story: 'Mutfakta pirinç tanelerini sayarken başladık. İlk hafta 5e kadar sayabiliyordu. Üç ay sonra 30a kadar kolayca sayıyor, beni sınıflandırma hakkında sorularla bunaltıyor.',
     lesson: 'Küçük, tekrarlayan anlar büyük farklılık yaratır.', tag: 'Sayma ve Günlük Hayat' },
   { emoji: '👨‍🔧', family: 'Ankara — 1 çocuk', age: '2. Sınıf', label: 'Market Keşfi',
-    story: 'Fişleri birlikte kontrol etmeye başladık. Bir gün marketten 3 TL hata buldu. O günden beri aile muhasebecimiz oldu. Matematik dersindeki tutumu tamamen değişti.',
+    story: 'Fişleri birlikte kontrol etmeye başladık. Bir gün marketten 3 TL hata buldu. O günden beri aile muhasebecimiz oldu. Artık fişi o istiyor.',
     lesson: 'Gerçek bağlam içsel motivasyonu besler.', tag: 'Market Matematiği' },
   { emoji: '👩‍🎓', family: 'İzmir — 3 çocuk', age: '48-60 ay', label: 'Farklı Hızlar',
     story: 'Üç çocuğum var, üçü de farklı hızda öğreniyor. Ölçme etkinliklerinde herkes aynı masada farklı şeyler keşfetti. En küçüğü kardeşini izleyerek öğrendi.',
     lesson: 'Karma yaş etkinlikleri herkese kazandırır.', tag: 'Ölçme ve Aile' },
   { emoji: '👨‍👩‍👧', family: 'Konya — Düşük bütçe', age: '1. Sınıf', label: 'Malzeme Değil, Dikkat',
-    story: 'Tahta oyuncaklar yoktu. Kuru fasulyeyle saydık, gazete kesimleriyle şekil yaptık. En etkili materyal ebeveynin dikkatidir.',
+    story: 'Tahta oyuncaklar yoktu. Kuru fasulyeyle saydık, gazete kesimleriyle şekil yaptık. Yan yana oturmak yetti.',
     lesson: 'Pahalı araca gerek yok — merak her evde var.', tag: 'Her Bütçeye Uygun' },
   { emoji: '👩‍💼', family: 'İstanbul — Çalışan ebeveyn', age: '3. Sınıf', label: '5 Dakika Yeter',
-    story: 'Sabah 5 dakikam vardı. Takvime baktık, haftaya kaç gün kaldı. Akşam 5 dakika: fişi kontrol ettik. Haftada 10 toplam dakika. Bir dönem sonra matematik notu 60dan 85e çıktı.',
+    story: 'Sabah 5 dakikam vardı. Takvime baktık, haftaya kaç gün kaldı. Akşam 5 dakika: fişi kontrol ettik. Bir dönem sonra soruları o sormaya başladı.',
     lesson: 'Rutinin süresi değil, kalitesi belirler.', tag: 'Zaman Yönetimi' },
   { emoji: '👴', family: 'Trabzon — Büyükbaba', age: 'Okul öncesi', label: 'Kuşaklar Arası',
     story: 'Torunumla bahçede sebze yetiştirdik. Büyüme günlüğü tuttuk, her gün cetvel koyduk. Ben matematik bilmiyorum ama sayıları ve ölçmeyi öğrettim. İkimiz de öğrendik.',
@@ -536,7 +536,7 @@ function academy() {
       <div class="grid grid-3">
         <a class="card card-hover" href="/diskalkuli"><div class="card__icon" aria-hidden="true">🔍</div><h3>Diskalkuli Rehberi</h3><p>Kırmızı bayraklar ve RAM süreci.</p></a>
         <a class="card card-hover" href="/sayi-sohbeti"><div class="card__icon" aria-hidden="true">💬</div><h3>Sayı Sohbeti</h3><p>Günlük hayatta hazır sorular.</p></a>
-        <a class="card card-hover" href="/hikayeler"><div class="card__icon" aria-hidden="true">🌟</div><h3>Başarı Hikayeleri</h3><p>Gerçek ailelerden deneyimler.</p></a>
+        <a class="card card-hover" href="/hikayeler"><div class="card__icon" aria-hidden="true">🌟</div><h3>Aile Öyküleri</h3><p>Farklı koşullardan kurgusal örnekler.</p></a>
       </div>
     </div>
   </section>
@@ -569,13 +569,13 @@ function storiesPage() {
   const body = `
   <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)">
     <div class="container">
-      <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Başarı Hikayeleri</nav>
+      <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Aile Öyküleri</nav>
       <div class="section-head" style="margin:1rem 0 0;max-width:820px">
-        <span class="eyebrow">Sahadan · ${STORIES.length} aile</span>
-        <h1>Başarı hikayeleri</h1>
-        <p class="lead">Erzurum'dan Van'a, farklı bütçe ve dillerden ailelerin ortak keşfi: başarıyı getiren pahalı materyal ya da özel ders değil, ebeveynin tutumu ve merakı.</p>
+        <span class="eyebrow">${STORIES.length} kurgusal örnek</span>
+        <h1>Aile öyküleri</h1>
+        <p class="lead">Farklı bütçe, dil ve zaman koşullarındaki aileler matematiği günlük hayata nasıl katabilir? Bu kısa öyküler fikir vermek için yazıldı.</p>
       </div>
-      <div class="note note--amber reveal" style="max-width:820px"><span class="ni" aria-hidden="true">📌</span><div>Hikayeler, alan araştırmalarından (Muir 2012; Skwarchuk 2009; Knapp ve ark. 2017) uyarlanmıştır; tipik aile deneyimlerini temsil eder.</div></div>
+      <div class="note note--amber reveal" style="max-width:820px"><span class="ni" aria-hidden="true">📌</span><div>Bu öyküler <strong>kurgusaldır</strong>; gerçek kişileri anlatmaz. Alan çalışmalarından (Muir 2012; Skwarchuk 2009; Knapp ve ark. 2017) esinlenmiştir.</div></div>
     </div>
   </section>
   <section class="section">
@@ -584,14 +584,14 @@ function storiesPage() {
   <section class="section section--green">
     <div class="container container--narrow text-center">
       <h2>Sıradaki hikaye sizinki olsun</h2>
-      <p class="lead" style="margin-inline:auto">Bugün 5 dakika ayırın; gelir ya da eğitim düzeyinden bağımsız, her aile çocuğunda olumlu matematik tutumu geliştirebilir.</p>
+      <p class="lead" style="margin-inline:auto">Bugün 5 dakika ayırın ve size uyan bir etkinlikle başlayın.</p>
       <div class="hero-cta jcc mt-3"><a class="btn btn-ondark btn-lg" href="/etkinlikler">İlk etkinliği seçin →</a><a class="btn btn-outline-dark btn-lg" href="/app/">Uygulamayı Aç</a></div>
     </div>
   </section>`;
 
   return page({
-    title: 'Başarı Hikayeleri — Gerçek Ailelerden | ABMATO',
-    desc: "Erzurum'dan Van'a 8 ailenin evde matematik deneyimi. Bütçe, dil ya da zaman fark etmeksizin: belirleyici olan ebeveynin tutumu.",
+    title: 'Aile Öyküleri — Kurgusal Örnekler | ABMATO',
+    desc: "Farklı bütçe, dil ve zaman koşullarında evde matematik için 8 kurgusal aile öyküsü.",
     canonical: SITE + '/hikayeler',
     body,
   });

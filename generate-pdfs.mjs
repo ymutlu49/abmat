@@ -153,7 +153,7 @@ function drawFooters(doc, ML, W, leftText) {
     doc.page.margins.bottom = 0;
     doc.moveTo(ML, H - 48).lineTo(ML + W, H - 48).lineWidth(0.6).strokeColor(LINE).stroke();
     doc.font('bold').fontSize(8.5).fillColor(GREEN)
-      .text('Prof. Dr. Yılmaz Mutlu', ML, H - 42, { width: W, align: 'center', lineBreak: false });
+      .text('Prof. Dr. Yılmaz Mutlu · Güldane Atmaca', ML, H - 42, { width: W, align: 'center', lineBreak: false });
     doc.font('reg').fontSize(7.5).fillColor(MUT)
       .text(`${leftText}   ·   ABMATO · HÇMÖ   ·   "Herkes Matematik Öğrenebilir"`,
         ML, H - 30, { width: W, align: 'center', lineBreak: false });
@@ -163,7 +163,7 @@ function drawFooters(doc, ML, W, leftText) {
 function newDoc(title) {
   return new PDFDocument({
     size: 'A4', margin: 50, bufferPages: true,
-    info: { Title: clean(title), Author: 'ABMATO · HÇMÖ · Prof. Dr. Yılmaz Mutlu', Subject: 'Evde matematik etkinliği' },
+    info: { Title: clean(title), Author: 'ABMATO · HÇMÖ · Prof. Dr. Yılmaz Mutlu, Güldane Atmaca', Subject: 'Evde matematik etkinliği' },
   });
 }
 

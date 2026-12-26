@@ -2,7 +2,6 @@
    ABMATO — MagnitudeGameView
    "Hangisi daha büyük?" magnitude comparison oyunu.
    Kanıt: Butterworth (2010); Wilson & Dehaene (2006).
-   Sayı hissi açığı (number sense) için tek tek en güçlü egzersiz.
 
    Gösterim modları:
      • symbolic    : iki sayı (rakam)
@@ -47,7 +46,7 @@ export class MagnitudeGameView extends BaseView {
             <button id="mag-start-btn" class="btn btn-primary btn-sm" onclick="App._magStart()">Başla →</button>
             <button id="mag-reset-btn" class="btn btn-ghost btn-sm" onclick="App._magReset()" style="display:none">Sıfırla</button>
           </div>
-          <p class="muted" style="font-size:.7rem;margin-top:.6rem;line-height:1.5">
+          <p class="muted" style="font-size:.75rem;margin-top:.6rem;line-height:1.5">
             💡 Yakın sayılar zorlaşır. Çocuğun "neden?" sorusuna cevabını dinleyin — sezgi vs sayma.
           </p>
         </div>
@@ -143,7 +142,7 @@ export class MagnitudeGameView extends BaseView {
     const fb = document.getElementById('mag-feedback');
     if(fb){
       if(isCorrect){
-        fb.textContent = elapsed < 1500 ? '⚡ Hızlı ve doğru!' : '✓ Doğru';
+        fb.textContent = elapsed < 1500 ? '✓ Bir bakışta gördün!' : '✓ Doğru';
         fb.style.color = 'var(--success)';
       } else {
         const big = Math.max(g.current.left, g.current.right);

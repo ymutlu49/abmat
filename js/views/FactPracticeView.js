@@ -103,7 +103,7 @@ export class FactPracticeView extends BaseView {
                 onclick="App._factAnswer(${v})">${v}</button>
             `).join('')}
           </div>
-          <p class="muted" style="font-size:.7rem;margin-top:.7rem;line-height:1.5">
+          <p class="muted" style="font-size:.75rem;margin-top:.7rem;line-height:1.5">
             Cevabı bilmiyorsan tahmin et — yanlış cevap = bu kartı yarın yine göreceğiz.
           </p>
         </div>

@@ -188,7 +188,7 @@ export class StructuredSubitizingView extends BaseView {
     }
     const fb = document.getElementById('ssub-feedback');
     if(fb){
-      if(isCorrect && isFast){ fb.textContent = '⚡ Hızlı ve doğru!'; fb.style.color = 'var(--success)'; }
+      if(isCorrect && isFast){ fb.textContent = '✓ Bir bakışta gördün!'; fb.style.color = 'var(--success)'; }
       else if(isCorrect){ fb.textContent = '✓ Doğru'; fb.style.color = 'var(--teal-d)'; }
       else { fb.textContent = `✗ Doğrusu: ${g.current.n}`; fb.style.color = 'var(--danger)'; }
     }

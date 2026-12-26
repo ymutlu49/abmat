@@ -24,7 +24,7 @@ export class KidsModeView extends BaseView {
           { id: 'ssub', icon: '🎲', title: 'Şipşak Sayma', renk: '#F59E0B' },
           { id: 'corsi', icon: '🧠', title: 'Hafıza Blokları', renk: '#8B5CF6' },
           { id: 'nl', icon: '📏', title: 'Sayı Çizgisi', renk: '#0D9488' },
-          { id: 'fact', icon: '⚡', title: 'Hızlı Toplama', renk: '#EF4444' },
+          { id: 'fact', icon: '🧩', title: 'Toplama Kartları', renk: '#EF4444' },
           { id: 'sub', icon: '🎯', title: 'Klasik Sayma', renk: '#06B6D4' },
         ].map(g => `
           <button onclick="App._kidsPlay('${g.id}')"

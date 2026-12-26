@@ -12,9 +12,9 @@ export class ErrorReportView extends BaseView {
     if(!el) return;
     const a = app._errPatterns.analyze(80);
     el.innerHTML = `
-      <div style="background:linear-gradient(135deg,rgba(239,68,68,.08),rgba(239,68,68,.02));border-radius:var(--r-lg);padding:var(--s-lg);margin-bottom:1rem;border:1.5px solid rgba(239,68,68,.2)">
-        <h3 style="margin-bottom:.4rem">🔍 Hata Deseni Analizi</h3>
-        <p style="font-size:var(--t-md);line-height:1.6">Son ${a.totalSeen} cevaptan ${a.totalErrors} yanlış incelendi. Sistem rastgele hatayı değil <strong>tekrarlayan kalıpları</strong> arar. <em style="font-size:var(--t-xs)">(VanLehn, 1990)</em></p>
+      <div style="background:linear-gradient(135deg,rgba(13,148,136,.08),rgba(13,148,136,.02));border-radius:var(--r-lg);padding:var(--s-lg);margin-bottom:1rem;border:1.5px solid rgba(13,148,136,.2)">
+        <h3 style="margin-bottom:.4rem">🔍 Yinelenen Yanlışlar</h3>
+        <p style="font-size:var(--t-md);line-height:1.6">Son ${a.totalSeen} cevaptan ${a.totalErrors} yanlış incelendi. Bu ekran yalnız yinelenen yanlışları gösterir. Neden yaptığını en iyi çocuğunuza “Nasıl buldun?” diye sorarak öğrenirsiniz.</p>
       </div>
 
       ${a.significant.length ? `
@@ -30,7 +30,7 @@ export class ErrorReportView extends BaseView {
                     <div style="background:rgba(13,148,136,.08);border-left:3px solid var(--teal);padding:.5rem .75rem;border-radius:0 var(--r-sm) var(--r-sm) 0;margin-top:.5rem">
                       <p style="font-size:var(--t-sm);line-height:1.55"><strong style="color:var(--teal-d)">💡 Öneri:</strong> ${s.oneri}</p>
                     </div>
-                    <p style="font-size:var(--t-xs);color:var(--muted);margin-top:.4rem">Tespit sayısı: <strong>${s.count}</strong></p>
+                    <p style="font-size:var(--t-xs);color:var(--muted);margin-top:.4rem">Kaç kez: <strong>${s.count}</strong></p>
                   </div>
                 </div>
               </div>
@@ -44,7 +44,7 @@ export class ErrorReportView extends BaseView {
             <p style="font-size:var(--t-md);line-height:1.55">
               ${a.totalSeen < 10
                 ? 'Henüz yeterli veri yok. Birkaç oyun oynadıktan sonra tekrar bakın.'
-                : 'Anlamlı hata deseni yok. Çocuğunuzun hataları rastgele görünüyor — bu iyi bir işaret.'}
+                : 'Yinelenen bir yanlış türü görünmüyor.'}
             </p>
           </div>
         </div>
@@ -52,7 +52,7 @@ export class ErrorReportView extends BaseView {
 
       <div style="display:flex;gap:.5rem;margin-top:1rem">
         <button class="btn btn-ghost btn-sm" onclick="App._errReset()">🗑️ Geçmişi Sil</button>
-        <button class="btn btn-soft btn-sm" onclick="App._exportSummary()">📤 Rapor Olarak Yazdır</button>
+        <button class="btn btn-soft btn-sm" onclick="App._exportSummary()">🖨️ Özet yazdır</button>
       </div>
     `;
   }

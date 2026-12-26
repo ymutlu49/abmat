@@ -490,3 +490,6 @@ strong { font-weight: 800; color: var(--ink); }
   .drop a { font-size:.98rem; padding:.65rem .8rem; }
   .drop-toggle svg { display:none; }
 }
+
+/* Uzun kaynak adresleri dar ekranda taşmasın */
+.note > div { min-width:0; overflow-wrap:anywhere; }

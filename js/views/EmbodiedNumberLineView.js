@@ -81,10 +81,10 @@ export class EmbodiedNumberLineView extends BaseView {
           <h3 style="margin:0">Yer Sayı Doğrusu (Embodied)</h3>
           ${ttsBtn}
         </div>
-        <p style="font-size:var(--t-md);line-height:1.6">Yere çizilmiş sayı doğrusunda çocuk fiziksel olarak yürür. Beden + zihin birlikte çalışır — bilişsel kalıcılık artar. Diskalkulili çocuklarda en güçlü etki gözlenen yöntemlerden biri. <em style="font-size:var(--t-xs)">(Fischer vd., 2011; ScienceDirect, 2013)</em></p>
+        <p style="font-size:var(--t-md);line-height:1.6">Yere çizilmiş sayı doğrusunda çocuk fiziksel olarak yürür. Böylece sayıların sırasını ve aralarındaki uzaklığı adımlarıyla yaşar. <em style="font-size:var(--t-xs)">(Fischer vd., 2011)</em></p>
         <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.55rem">
           <span class="chip chip-blue">5-9 yaş</span>
-          <span class="chip chip-green">35-40 dk toplam</span>
+          <span class="chip chip-green">Kısa tutun</span>
           <span class="chip chip-orange">Haftada 2-3 kez</span>
           <span class="chip">Materyal: tebeşir/bant + alan</span>
         </div>

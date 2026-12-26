@@ -64,9 +64,9 @@ export class MathTalkExtView extends BaseView {
                   <div style="flex:1">
                     <p style="font-size:var(--t-md);font-weight:700;line-height:1.5">${t.soru}</p>
                     <div style="display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.35rem">
-                      <span class="chip" style="font-size:.65rem;background:${ctx?.renk}15;color:${ctx?.renk}">${ctx?.ad}</span>
-                      <span class="chip" style="font-size:.65rem">${t.age} yaş</span>
-                      <span class="chip" style="font-size:.65rem">${t.kategori}</span>
+                      <span class="chip" style="font-size:.75rem;background:${ctx?.renk}15;color:${ctx?.renk}">${ctx?.ad}</span>
+                      <span class="chip" style="font-size:.75rem">${t.age} yaş</span>
+                      <span class="chip" style="font-size:.75rem">${t.kategori}</span>
                     </div>
                     <p class="muted" style="font-size:var(--t-xs);margin-top:.3rem;font-style:italic">💡 ${t.neden}</p>
                   </div>

@@ -14,17 +14,18 @@
   etkinliği kaynağı sağlar (abmato.com/data/home-by-trajectory.json) — okulda
   yürütülen bireyselleştirilmiş öğretim planının ev ayağı.
 - **Diskalkuli rehberi:** Matematik öğrenme güçlüğü yaşayan çocukların aileleri
-  için rehber; RAM/RAMDEVU süreç bilgisi.
+  için rehber; okul ve RAM süreci bilgisi.
 - **PWA uygulaması (abmato.com/app/):** Çevrimdışı da çalışan etkinlik uygulaması.
 - Hem matematik öğrenme güçlüğü yaşayan hem normal gelişen çocuklar için —
   tamamen ücretsiz.
 
-## Geliştirici
+## Geliştirenler
 
 - Prof. Dr. Yılmaz Mutlu — Muş Alparslan Üniversitesi Eğitim Fakültesi, Matematik
   Eğitimi. Çalışma alanları: diskalkuli, matematik kaygısı, eğitsel sinirbilim,
   matematiksel biliş.
 - Akademik profil (kanonik): https://hercocukmatematikogrenebilir.com/yilmaz-mutlu/
+- Güldane Atmaca
 
 ## Kardeş siteler (Her Çocuk Matematik Öğrenebilir ekosistemi)
 

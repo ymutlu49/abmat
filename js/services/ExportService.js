@@ -11,6 +11,10 @@ class ExportService {
     this._err = errorPattern; this._anx = anxiety;
   }
 
+  _esc(s){
+    return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
   _csvCell(v){
     if(v == null) return '';
     const s = String(v).replace(/"/g, '""');
@@ -42,9 +46,9 @@ class ExportService {
     const lastAnx = anxHist[anxHist.length-1];
     const today = new Date().toLocaleDateString('tr-TR');
     const childName = child?.name || 'Çocuk';
-    const childAge = child?.ageGroup || '-';
+    const childAge = { preschool:'Okul öncesi', grade_1:'1. sınıf', grade_2:'2. sınıf', grade_3:'3. sınıf', grade_4:'4. sınıf' }[child?.ageGroup] || '-';
     return {
-      title: `ABMATO İlerleme Raporu — ${childName}`,
+      title: `ABMATO Ev Etkinlikleri Özeti — ${childName}`,
       generatedAt: today,
       child: { name: childName, ageGroup: childAge },
       parent: { name: parent?.name || 'Ebeveyn' },
@@ -76,14 +80,14 @@ class ExportService {
   /** Yazdırılabilir HTML açar (kullanıcı tarayıcıdan PDF kaydedebilir) */
   printableReport(parent, child){
     const s = this.fullSummary(parent, child);
-    const w = window.open('', '_blank', 'noopener');
+    const w = window.open('', '_blank');
     if(!w) return false;
     const tableErr = s.errorPatterns.length ? s.errorPatterns.map(e => `
       <tr><td>${e.ad}</td><td style="text-align:center">${e.sayi}</td><td>${e.oneri}</td></tr>
-    `).join('') : '<tr><td colspan="3" style="text-align:center;color:#888">Anlamlı desen yok</td></tr>';
+    `).join('') : '<tr><td colspan="3" style="text-align:center;color:#888">Yinelenen bir yanlış türü yok</td></tr>';
     w.document.write(`<!doctype html>
 <html lang="tr"><head><meta charset="utf-8">
-<title>${s.title}</title>
+<title>${this._esc(s.title)}</title>
 <style>
   body { font-family: 'Helvetica', sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1.5rem; color: #1a1a1a; line-height: 1.55; }
   h1 { color: #0D7A6E; border-bottom: 3px solid #0D9488; padding-bottom: .5rem; }
@@ -95,28 +99,22 @@ class ExportService {
   .badge { display: inline-block; background: #ccfbf1; color: #0D7A6E; padding: .15rem .55rem; border-radius: 4px; font-size: .85rem; margin-right: .3rem; }
   @media print { body { margin: 0; } }
 </style></head><body>
-<h1>${s.title}</h1>
-<p class="meta">Oluşturulma: ${s.generatedAt} · Çocuk: ${s.child.name} (${s.child.ageGroup}) · Ebeveyn: ${s.parent.name}</p>
+<h1>${this._esc(s.title)}</h1>
+<p class="meta">Oluşturulma: ${s.generatedAt} · Çocuk: ${this._esc(s.child.name)} (${s.child.ageGroup}) · Ebeveyn: ${this._esc(s.parent.name)}</p>
 
 <h2>📊 Etkinlik Özeti</h2>
 <p>Tamamlanan etkinlik: <strong>${s.activities.total}</strong></p>
 
-<h2>🎯 Diskalkuli Alt-Tip Profili</h2>
-<p>Dominant alan(lar): ${s.subtype.dominant.length ? s.subtype.dominant.map(d=>`<span class="badge">${d}</span>`).join('') : '<em>Henüz yeterli veri yok</em>'}</p>
-<table><tr><th>Alan</th><th>Skor</th></tr>
-${Object.entries(s.subtype.scores).map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('')}
-</table>
+<h2>🎯 Takılınan alanlar</h2>
+<p>${s.subtype.dominant.length ? s.subtype.dominant.map(d=>`<span class="badge">${d}</span>`).join('') : '<em>Öne çıkan bir alan yok ya da kayıt az.</em>'}</p>
 
-<h2>😌 Kaygı Durumu</h2>
-<p>Son skor: <strong>${s.anxiety.latest ?? '-'}</strong> / 100 · Trend: <strong>${s.anxiety.trend}</strong></p>
-
-<h2>🔍 Hata Desenleri (Son 60 cevap)</h2>
-<table><tr><th>Desen</th><th>Sayı</th><th>Öneri</th></tr>
+<h2>🔍 Yinelenen yanlışlar (son 60 yanıt)</h2>
+<table><tr><th>Yanlış türü</th><th>Sayı</th><th>Öneri</th></tr>
 ${tableErr}
 </table>
 
 <h2>📝 Notlar</h2>
-<p style="color:#666">Bu rapor ABMATO — Anne-Baba Matematik Okulu uygulaması tarafından oluşturulmuştur. Diskalkuli tanısı ancak RAM (Rehberlik ve Araştırma Merkezi) tarafından konulabilir; bu rapor öğretmen ve aile arasında bilgi paylaşımı amaçlıdır.</p>
+<p style="color:#666">Bu rapor ABMATO — Anne-Baba Matematik Okulu uygulaması tarafından oluşturulmuştur. Tanı koymaz; bu özet öğretmen ve aile arasında bilgi paylaşımı amaçlıdır.</p>
 <button onclick="window.print()" style="background:#0D9488;color:#fff;border:none;padding:.7rem 1.4rem;border-radius:8px;font-weight:700;cursor:pointer;font-size:1rem">🖨️ Yazdır / PDF Kaydet</button>
 </body></html>`);
     w.document.close();

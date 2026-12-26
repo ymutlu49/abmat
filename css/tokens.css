@@ -42,7 +42,7 @@
   --s-xs:.25rem; --s-sm:.5rem; --s-md:.875rem; --s-lg:1.25rem; --s-xl:2rem;
   --sp-xs:var(--s-xs);--sp-sm:var(--s-sm);--sp-md:var(--s-md);--sp-lg:var(--s-lg);--sp-xl:var(--s-xl);
   /* Type scale */
-  --t-xs:.6875rem; --t-sm:.8125rem; --t-md:.9375rem; --t-lg:1.0625rem;
+  --t-xs:.75rem; --t-sm:.8125rem; --t-md:.9375rem; --t-lg:1.0625rem;
   --t-xl:1.1875rem; --t-2xl:1.4375rem; --t-3xl:1.875rem; --t-num:2.25rem;
   --fs-xs:var(--t-xs);--fs-sm:var(--t-sm);--fs-md:var(--t-md);--fs-lg:var(--t-lg);
   --fs-xl:var(--t-xl);--fs-2xl:var(--t-2xl);--fs-num:var(--t-num);

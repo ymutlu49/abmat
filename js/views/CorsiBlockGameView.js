@@ -16,7 +16,7 @@ export class CorsiBlockGameView extends BaseView {
     el.innerHTML = `
       <div style="background:linear-gradient(135deg,rgba(124,58,237,.08),rgba(124,58,237,.02));border-radius:var(--r-lg);padding:var(--s-lg);margin-bottom:1rem;border:1.5px solid rgba(124,58,237,.2)">
         <h3 style="margin-bottom:.4rem;color:var(--purple)">🧠 Hafıza Blokları (Corsi)</h3>
-        <p style="font-size:var(--t-md);line-height:1.6">Bloklar bir sırayla yanıp sönecek. Sen aynı sırayla tıkla. Görsel-uzamsal çalışma belleği matematik becerisinin en güçlü yordayıcılarındandır. <em style="font-size:var(--t-xs)">(Mammarella vd., 2018)</em></p>
+        <p style="font-size:var(--t-md);line-height:1.6">Bloklar bir sırayla yanıp sönecek. Sen aynı sırayla tıkla. Sırayı akılda tutma becerisi matematikle ilişkilidir; ancak bu oyunu oynamak matematik başarısını tek başına artırmaz. <em style="font-size:var(--t-xs)">(Mammarella vd., 2018)</em></p>
       </div>
 
       <div class="card">
@@ -30,7 +30,7 @@ export class CorsiBlockGameView extends BaseView {
             <button id="corsi-start" class="btn btn-primary btn-sm" onclick="App._corsiStart()">Başla →</button>
             <button id="corsi-reset" class="btn btn-ghost btn-sm" onclick="App._corsiReset()" style="display:none">Sıfırla</button>
           </div>
-          <p class="muted" style="font-size:.7rem;margin-top:.6rem;line-height:1.5">
+          <p class="muted" style="font-size:.75rem;margin-top:.6rem;line-height:1.5">
             💡 İpucu: Konumları "yol" olarak hatırla — sol-üst → sağ-orta → alt vb.
           </p>
         </div>

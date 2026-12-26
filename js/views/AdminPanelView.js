@@ -37,7 +37,7 @@ export class AdminPanelView extends BaseView {
         <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.4rem">
           <span style="font-size:1.6rem">🛠️</span>
           <h3 style="margin:0">Yönetici Paneli</h3>
-          <span class="chip" style="background:${app._isAdmin()?'var(--teal-d)':'var(--blue)'};color:#fff;font-size:.65rem">${app._isAdmin()?'👑 Yönetici':'✍️ İçerik Üretici'}</span>
+          <span class="chip" style="background:${app._isAdmin()?'var(--teal-d)':'var(--blue)'};color:#fff;font-size:.75rem">${app._isAdmin()?'👑 Yönetici':'✍️ İçerik Üretici'}</span>
         </div>
         <p style="font-size:var(--t-sm);line-height:1.5">Tüm içerikleri tek yerden görün, düzenleyin veya yenisini ekleyin. Değişiklikler bu cihazın hafızasında saklanır.</p>
       </div>

@@ -1,5 +1,8 @@
 /* ABMATO — localStorage sarmalayıcı servisi */
 
+// Yedeğe girmeyen ve yedekten geri yüklenmeyen anahtarlar: hesap/şifre özetleri ve çocuk kilidi
+const PRIVATE_KEYS = /^(auth:|kids_pin$|kids_mode$)/;
+
 class StorageService {
   constructor(ns='matevde_v2'){ this._ns=ns }
   _k(k){ return `${this._ns}:${k}` }
@@ -19,6 +22,7 @@ class StorageService {
       const fullKey = localStorage.key(i);
       if(!fullKey || !fullKey.startsWith(prefix)) continue;
       const shortKey = fullKey.slice(prefix.length);
+      if(PRIVATE_KEYS.test(shortKey)) continue;
       try{ out[shortKey] = JSON.parse(localStorage.getItem(fullKey)); }
       catch{ out[shortKey] = localStorage.getItem(fullKey); }
     }
@@ -41,9 +45,15 @@ class StorageService {
     if(!payload || typeof payload !== 'object') throw new Error('Geçersiz yedek: obje değil');
     if(payload._format !== 'abmat-backup') throw new Error('Geçersiz yedek: format imzası yok');
     if(!payload.data || typeof payload.data !== 'object') throw new Error('Geçersiz yedek: data alanı yok');
-    if(replace) this.clear();
+    if(replace){
+      const prefix = this._ns + ':';
+      Object.keys(localStorage)
+        .filter(k => k.startsWith(prefix) && !PRIVATE_KEYS.test(k.slice(prefix.length)))
+        .forEach(k => localStorage.removeItem(k));
+    }
     let written = 0;
     for(const [k, v] of Object.entries(payload.data)){
+      if(PRIVATE_KEYS.test(k)) continue;
       if(this.set(k, v)) written++;
     }
     return { written };

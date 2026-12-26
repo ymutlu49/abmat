@@ -53,9 +53,10 @@ if ('serviceWorker' in navigator) {
       });
 
     // Yeni SW aktif olduğunda sayfayı tek seferlik yenile
-    let _refreshing = false;
+    // (ilk ziyarette yenileme yapılmaz: o sırada açık form ya da oyun kaybolmasın)
+    let _refreshing = !navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (_refreshing) return;
+      if (_refreshing) { _refreshing = false; return; }
       _refreshing = true;
       window.location.reload();
     });

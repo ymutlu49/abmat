@@ -24,32 +24,32 @@ const PATTERNS = Object.freeze({
 
 const PATTERN_META = Object.freeze({
   [PATTERNS.MAGNITUDE_CONFUSION]: {
-    ad: 'Rakam Karışıklığı',
+    ad: '6–9 ya da 2–5 yanlışı',
     aciklama: 'Çocuğunuz benzer rakamları (6↔9, 2↔5) karıştırıyor olabilir.',
-    oneri: 'Rakamların yönünü vurgulayan görsel kartlar kullanın; havada parmakla yazdırın.',
+    oneri: 'Rakamı söylerken o kadar nesne de gösterin; büyükçe yazıp üzerinden birlikte geçin.',
     icon: '🔁',
   },
   [PATTERNS.NEAR_MISS]: {
-    ad: '±1 Hataları (Parmak Kayması)',
-    aciklama: 'Cevaplar 1 farkla kayıyor — sayma sırasında atlama/tekrar var.',
-    oneri: '"Bir önceki sayıyı söyle" oyunu, ritmik sayma; "kaç tane?" sorusunu saymadan SONRA tekrar sorun.',
+    ad: '1 eksik ya da 1 fazla',
+    aciklama: 'Yanıtlar 1 farkla kayıyor. Sayarken bir nesneyi atlıyor ya da iki kez sayıyor olabilir.',
+    oneri: 'Sayarken nesneyi kenara çekmesini önerin. Bitince "Kaç tane?" diye sorun.',
     icon: '👆',
   },
   [PATTERNS.COMMUTATIVE]: {
-    ad: 'Yer Değişme Eksiği',
-    aciklama: '3+5 biliyor ama 5+3 zorlanıyor — ezbere bağımlı, ilişki yok.',
-    oneri: 'Aynı toplamı iki şekilde göster (boncuk dizisini ters çevir). "Aynı, sadece sıra farklı" diyaloğu.',
+    ad: 'Sıra değişince zorlanma',
+    aciklama: '3+5’i buluyor ama 5+3’te takılıyor. İkisinin aynı olduğunu henüz fark etmemiş olabilir.',
+    oneri: 'Aynı nesneleri iki yönden sayın ve "Ne değişti, ne aynı kaldı?" diye sorun.',
     icon: '↔️',
   },
   [PATTERNS.CARRY_BORROW]: {
-    ad: '10\'u Atlama / Basamak Kaybı',
-    aciklama: 'Cevap "tam" 10 farkla kayıyor — onluk geçişlerinde kayıp.',
-    oneri: 'Onluk çerçeve, "10\'a tamamlama" stratejisi; basamak kartları ile somutlaştırma.',
+    ad: 'Onluk farkı',
+    aciklama: 'Yanıt tam 10 farkla kayıyor. Onluğu eklemeyi unutmuş olabilir.',
+    oneri: 'Onluk çerçeve ya da onluk demetlerle birlikte yapın; onluğu ayrı yazın.',
     icon: '🏗️',
   },
   [PATTERNS.TIMEOUT]: {
-    ad: 'Süre Baskısı',
-    aciklama: 'Sürenin dolmasıyla cevap bozuluyor; baskısız ortamda doğru.',
+    ad: 'Süre dolması',
+    aciklama: 'Süre dolunca yanıt veremiyor.',
     oneri: 'Profil → Erişilebilirlik → "Zaman baskısız mod" açın. Süreli oyunlardan kaçının.',
     icon: '⏱️',
   },
@@ -100,8 +100,8 @@ class ErrorPatternService {
         }
       }
     });
-    // %5 ve üstü desenleri "anlamlı" say
-    const threshold = Math.max(2, Math.round(totalErrors * 0.15));
+    // Rastlantıyı desen sanmamak için en az 4 yineleme ve yanlışların %15'i aranır
+    const threshold = Math.max(4, Math.round(totalErrors * 0.15));
     const significant = Object.entries(counts)
       .filter(([k, v]) => v >= threshold)
       .map(([k, v]) => ({ pattern: k, count: v, ...PATTERN_META[k] }));

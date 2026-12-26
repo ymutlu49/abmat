@@ -8,7 +8,7 @@
  * Sürüm kontrolü: CACHE_NAME'yi yeni deploy'da güncelle.
  */
 
-const CACHE_VERSION = 'v12';
+const CACHE_VERSION = 'v13';
 const CACHE_NAME = `abmat-${CACHE_VERSION}`;
 const OFFLINE_URL = './offline.html';
 
@@ -37,7 +37,6 @@ const CORE_ASSETS = [
   './js/services/TeacherMessageService.js',
   './js/services/PlannerService.js',
   './js/services/NotificationService.js',
-  './js/services/SmsService.js',
   './js/services/StreakService.js',
   './js/services/AnxietyTracker.js',
   './js/services/AdaptiveEngine.js',
@@ -79,9 +78,10 @@ const CORE_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(CORE_ASSETS).catch((err) => {
-        console.warn('[SW] Some core assets failed to cache:', err);
-      });
+      // Tek dosyanın hatası bütün önbelleği boşa çıkarmasın
+      return Promise.all(CORE_ASSETS.map((u) => cache.add(u).catch((err) => {
+        console.warn('[SW] Önbelleğe alınamadı:', u, err);
+      })));
     }).then(() => self.skipWaiting())
   );
 });
@@ -198,8 +198,8 @@ self.addEventListener('push', (event) => {
   }
   event.waitUntil(self.registration.showNotification(payload.title, {
     body: payload.body,
-    icon: payload.icon || './icons/icon-192.png',
-    badge: payload.badge || './icons/icon-192.png',
+    icon: payload.icon || './icons/acm-mark.svg',
+    badge: payload.badge || './icons/acm-mark.svg',
     tag: payload.tag || 'abmat',
     data: { url: payload.url || './' },
     requireInteraction: false,
@@ -224,8 +224,8 @@ self.addEventListener('message', (event) => {
   if(msg.type === 'show-notif'){
     self.registration.showNotification(msg.title || 'ABMATO', {
       body: msg.body || '',
-      icon: './icons/icon-192.png',
-      badge: './icons/icon-192.png',
+      icon: './icons/acm-mark.svg',
+      badge: './icons/acm-mark.svg',
       tag: msg.tag || 'abmat-local',
       data: { url: msg.url || './' },
     });

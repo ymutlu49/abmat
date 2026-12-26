@@ -24,7 +24,6 @@ import { BadgeEngine }           from './services/BadgeEngine.js';
 import { TeacherMessageService } from './services/TeacherMessageService.js';
 import { PlannerService }        from './services/PlannerService.js';
 import { NotificationService }   from './services/NotificationService.js';
-import { SmsService }            from './services/SmsService.js';
 import { StreakService }         from './services/StreakService.js';
 import { AnxietyTracker }        from './services/AnxietyTracker.js';
 import { AdaptiveEngine }        from './services/AdaptiveEngine.js';
@@ -59,6 +58,9 @@ import { AboutView } from './views/AboutView.js';
 // ── Aile rutin tetikleyicileri (Math Talk extended) ──────
 import { ROUTINE_TRIGGERS, pickRandomTalk } from './data/math-talk-extended.js';
 
+// Çocuk modunda açılabilen ekranlar
+const KIDS_VIEWS = new Set(['kids','magnitude','struct-sub','corsi','fact','splash','onboarding']);
+
 class MatEvdeApp {
   constructor(){
     this._storage   = new StorageService();
@@ -68,7 +70,6 @@ class MatEvdeApp {
     this._teacherSvc= new TeacherMessageService(this._storage);
     this._plannerSvc= new PlannerService(this._storage, this._repo);
     this._notifSvc  = new NotificationService(this._storage);
-    this._smsSvc    = new SmsService();
     this._streakSvc = new StreakService(this._storage);
     this._anxTracker= new AnxietyTracker(this._storage);
     this._adaptEng  = new AdaptiveEngine(this._storage);
@@ -160,30 +161,30 @@ class MatEvdeApp {
     this._wqResp = {};
 
     this._learnModules = [
-      { id:'lm1', emoji:'💡', title:'Matematik Neden Önemli?', sub:'Günlük hayattan örnekler', dur:'8 dk', level:1, text:'Matematik çocuğunuzun dünyayı anlamlandırma biçimidir — sınav notu değil. Araştırmalar, matematiği günlük bağlamda (mutfak, market, park) deneyimleyen çocukların okul matematiğinde çok daha güçlü bir temel kurduğunu göstermektedir (Lave, 1988; Freudenthal, 1991). Ebeveynin rolü öğretmek değil, merak ortamı oluşturmaktır. "Kaç tane?" diye soran bir ebeveyn, en etkili matematik eğitimini veriyordur.' },
-      { id:'lm2', emoji:'❤️', title:'Kaygıyı Tanıyın', sub:'Sizden çocuğunuza ne geçer?', dur:'10 dk', level:1, text:'Ebeveyn matematik kaygısı çocuğa doğrudan geçmez — ama ebeveynin davranışları aracılığıyla etkiler. Beilock ve Maloney (2015), yüksek matematik kaygılı ebeveynlerin çocuklarıyla daha fazla ödev yardımı yaptıklarında çocukların daha düşük başarı gösterdiğini bulmuştur. Neden? Kaygılı ebeveyn, farkında olmadan kontrol edici ve olumsuz geri bildirim veriyor. Çözüm: Kendi kaygınızı çocuğunuza değil, bir not defterine söyleyin. "Ben de bazen matematikten çekiniyordum — ama birlikte bakalım" cümlesi, kaygıyı normalleştirir ve birlikteliği güçlendirir.' },
-      { id:'lm3', emoji:'🌱', title:'Otonomi Destekleyici Olmak', sub:'Baskı değil, keşif ortamı', dur:'12 dk', level:2, text:'Özerklik destekleyici ebeveyn, cevabı değil soruyu sunar. "Kaç tane?" yerine "Nasıl buldun?" sorusu, çocuğun düşünme sürecini görünür kılar. Pomerantz ve arkadaşları (2005) şunu bulmuştur: Cevabı veren değil, süreci sorgulayan ebeveynlerin çocukları matematik öz-yeterliği açısından çok daha güçlüdür. Deneyin: Bu hafta matematikte tek bir şey söyleyin — "Hmm, emin misin?" Geri kalan her şeyi çocuğa bırakın.' },
-      { id:'lm4', emoji:'🏠', title:'Ev Ortamı Nasıl Düzenlenmeli?', sub:'Matematik köşesi oluşturun', dur:'8 dk', level:2, text:'"Home Learning Environment" (HLE) araştırmaları, fiziksel düzenlemenin değil günlük etkileşim kalitesinin belirleyici olduğunu göstermektedir (Melhuish ve ark., 2008). Pahalı materyallere gerek yok. Sayıları günlük hayatta gösteren bir ebeveyn, özel ders veren bir ebeveynden çok daha etkilidir. Üç somut adım: (1) Sofrada takvimden gün sayın, (2) Markette fiyatları karşılaştırın, (3) Yatarken "bugün kaç tane... gördün?" diye sorun. Bu üç rutin, haftada 30 dakikada matematiksel ev ortamı oluşturur.' },
+      { id:'lm1', emoji:'💡', title:'Matematik Neden Önemli?', sub:'Günlük hayattan örnekler', dur:'8 dk', level:1, text:'Matematik çocuğunuzun dünyayı anlamlandırma biçimidir — sınav notu değil. Mutfak, market ve park, sayıların ne işe yaradığını gösteren doğal ortamlardır. Evdeki matematik deneyimi ile çocuğun matematik başarısı arasında küçük ama olumlu bir ilişki vardır (Daucourt ve ark., 2021). Ebeveynin rolü öğretmek değil, merak ortamı oluşturmaktır. "Kaç tane?" ve ardından "Nasıl buldun?" diye sormak iyi bir başlangıçtır.' },
+      { id:'lm2', emoji:'❤️', title:'Kaygıyı Tanıyın', sub:'Sizden çocuğunuza ne geçer?', dur:'10 dk', level:1, text:'Matematikten çekinmeniz, çocuğunuza zarar vereceğiniz anlamına gelmez. Bir çalışmada kaygılı ebeveynin sık ödev yardımı, çocuğun daha az öğrenmesiyle ilişkili bulundu (Maloney ve ark., 2015); daha büyük ve yeni bir çalışmada bu örüntü yinelenmedi (Poisall ve ark., 2026). Sizin değiştirebileceğiniz şey yardımın biçimidir: işi çocuğun elinden almadan, gerginleşince ara vererek yardım edin. Kendi kaygınızı çocuğunuza değil, bir not defterine söyleyin. "Ben de bazen matematikten çekiniyordum — ama birlikte bakalım" cümlesi, kaygıyı normalleştirir ve birlikteliği güçlendirir.' },
+      { id:'lm3', emoji:'🌱', title:'Otonomi Destekleyici Olmak', sub:'Baskı değil, keşif ortamı', dur:'12 dk', level:2, text:'Özerklik destekleyici ebeveyn, cevabı değil soruyu sunar. "Kaç tane?" yerine "Nasıl buldun?" sorusu, çocuğun düşünme sürecini görünür kılar. Ebeveynin özerklik desteği ile çocuğun okul başarısı arasında küçük ama olumlu bir ilişki vardır (Vasquez ve ark., 2016). Deneyin: Bu hafta doğru yanıtta da yanlış yanıtta da aynı soruyu sorun — "Nasıl buldun?" Sonra bekleyin ve çocuğun anlatmasına izin verin.' },
+      { id:'lm4', emoji:'🏠', title:'Ev Ortamı Nasıl Düzenlenmeli?', sub:'Matematik köşesi oluşturun', dur:'8 dk', level:2, text:'Ailenin evde çocukla yaptığı öğrenme etkinlikleri, çocuğun okuldaki başarısıyla ilişkilidir (Melhuish ve ark., 2008). Pahalı materyallere gerek yok. Sayıları günlük hayatın içinde konuşmak için ders vermeniz gerekmez. Üç somut adım: (1) Sofrada takvimden gün sayın, (2) Markette fiyatları karşılaştırın, (3) Yatarken "bugün kaç tane... gördün?" diye sorun. Üçü de birkaç dakika sürer ve her hafta yinelenebilir.' },
       { id:'lm5', emoji:'🔍', title:'Diskalkuli Farkındalığı', sub:'Öğrenme güçlüğünü tanıyın', dur:'15 dk', level:3, isSpecial:'dyscalculia', text:'Diskalkuli, sayıları işlemede yaşanan nörogelişimsel bir güçlüktür. Tembellik veya dikkatsizlik değildir. Erken tanıma ve doğru destek, uzun vadede büyük fark yaratır.' },
-      { id:'lm6', emoji:'📱', title:'Teknolojiyi Akıllıca Kullanın', sub:'Uygulamalar ve sınırlılıkları', dur:'10 dk', level:2, text:'Dijital matematik oyunları destekleyici olabilir ancak ebeveyn etkileşiminin yerini tutamaz. En etkili yaklaşım: somut deneyim + ebeveyn sorulaması + isteğe bağlı dijital araç. Khan Academy Kids ve Prodigy kanıt temelli seçenekler. Kural: ekrana bakarken ebeveyn yanında sorular sorsun.' },
-      { id:'lm7', emoji:'🤝', title:'Öğretmenle İş Birliği', sub:'Köprü nasıl kurulur?', dur:'8 dk', level:2, text:'Sheldon ve Epstein (2005) aile-okul ortaklıklarının matematik başarısı üzerindeki boylamsal etkisini kanıtlamıştır. Üç somut adım: (1) Dönem başında öğretmene sorun: hangi konular zor, evde nasıl destekleyebilirim? (2) Haftalık kısa not ile iletişimi sürdürün. (3) Çocuğun başarısını değil çabasını paylaşın.' },
-      { id:'lm8', emoji:'🧭', title:'Uzamsal Düşünme Neden Önemli?', sub:'STEM başarısının gizli anahtarı', dur:'10 dk', level:2, text:'5 yaşındaki bir çocuğun zihinsel döndürme becerisi, 6 yaşındaki sayı doğrusu başarısını öngörüyor (Gunderson et al., 2012). Blok oyunu, tangram, harita çizimi — bunların hepsi uzamsal düşünceyi besler. Çocuğun "matematik zekâsı" gerçekte büyük ölçüde uzamsal zekâdır.' },
-      { id:'lm9', emoji:'📚', title:'Resimli Kitapla Matematik', sub:'Math talk rehberi', dur:'8 dk', level:1, text:'Resimli kitap okurken doğal matematik sohbetleri açılır: "Kaç tane vardı? Bir tane daha geldi, şimdi kaç oldu?" Bu müdahale, Purpura ve arkadaşlarının 2021 RCT çalışmasında çocukların sayı dili gelişimini anlamlı biçimde artırdı.', isSpecial:'books' },
-      { id:'lm10', emoji:'💬', title:'Sayı Sohbeti: Anında Sohbet Kartları', sub:'Araba, mutfak, market — her yerde', dur:'5 dk', level:1, text:'Matematik konuşması yapmak için etkinlik başlatmanıza gerek yok. Arabayla giderken: "Kaç tane kırmızı araba gördük?", markette: "Hangi kutu daha ağır?", akşam yemeğinde: "Kaç kişi masada? Herkese kaçar tabak lazım?" Bu kısa konuşmalar birikince büyük fark yaratır.', isSpecial:'mathtalk' },
-      { id:'lm11', emoji:'💬', title:'Sayı Sohbeti+ (Genişletilmiş)', sub:'60+ tetikleyici, 6 bağlam, 3 yaş grubu', dur:'10 dk', level:2, text:'Mutfak, banyo, yatma, yol, market ve oyun bağlamlarında 60+ rehber soru. Yaş ve bağlama göre filtrelenir; rastgele soru çeker; sesli okur (TTS).', isSpecial:'mtext' },
+      { id:'lm6', emoji:'📱', title:'Teknolojiyi Akıllıca Kullanın', sub:'Uygulamalar ve sınırlılıkları', dur:'10 dk', level:2, text:'Dijital matematik oyunları destekleyici olabilir ancak ebeveyn etkileşiminin yerini tutamaz. İyi bir sıra: önce somut deneyim, sonra sizin sorularınız, isterseniz en son dijital araç. Uygulama seçerken reklam, satın alma ve süre baskısı olmamasına bakın. Ekran başında çocuğun yanında olun ve ne yaptığını sorun.' },
+      { id:'lm7', emoji:'🤝', title:'Öğretmenle İş Birliği', sub:'Köprü nasıl kurulur?', dur:'8 dk', level:2, text:'Okulların evde matematiği destekleyen uygulamaları, öğrencilerin matematik yeterliğiyle ilişkili bulunmuştur (Sheldon ve Epstein, 2005). Üç somut adım: (1) Dönem başında öğretmene sorun: hangi konular zor, evde nasıl destekleyebilirim? (2) Haftalık kısa not ile iletişimi sürdürün. (3) Çocuğun başarısını değil çabasını paylaşın.' },
+      { id:'lm8', emoji:'🧭', title:'Uzamsal Düşünme Neden Önemli?', sub:'Şekil, konum ve zihinde döndürme', dur:'10 dk', level:2, text:'5 yaşındaki bir çocuğun zihinsel döndürme becerisi, 6 yaşındaki sayı doğrusu başarısını öngörüyor (Gunderson et al., 2012). Blok oyunu, tangram, harita çizimi — bunların hepsi uzamsal düşünceyi besler. Uzamsal eğitimin matematik performansına katkısı küçük ama anlamlıdır (Hawes ve ark., 2022).' },
+      { id:'lm9', emoji:'📚', title:'Resimli Kitapla Matematik', sub:'Math talk rehberi', dur:'8 dk', level:1, text:'Resimli kitap okurken doğal matematik sohbetleri açılır: "Kaç tane vardı? Bir tane daha geldi, şimdi kaç oldu?" 3–5 yaşındaki 84 çocukla yapılan bir çalışmada, ailelerin dört hafta boyunca kitap okuyup matematik dili kullanması çocukların matematik dilini ve sayı becerisini artırdı (Purpura ve ark., 2021).', isSpecial:'books' },
+      { id:'lm10', emoji:'💬', title:'Sayı Sohbeti: Anında Sohbet Kartları', sub:'Araba, mutfak, market — her yerde', dur:'5 dk', level:1, text:'Matematik konuşması yapmak için etkinlik başlatmanıza gerek yok. Arabayla giderken: "Kaç tane kırmızı araba gördük?", markette: "Hangi kutu daha ağır?", akşam yemeğinde: "Kaç kişi masada? Herkese kaçar tabak lazım?" Bu kısa konuşmalar matematiği günlük hayatın parçası yapar.', isSpecial:'mathtalk' },
+      { id:'lm11', emoji:'💬', title:'Sayı Sohbeti+ (Genişletilmiş)', sub:'35 soru, 6 bağlam, 3 yaş grubu', dur:'10 dk', level:2, text:'Mutfak, banyo, yatma, yol, market ve oyun bağlamlarında 35 rehber soru. Yaş ve bağlama göre filtrelenir; rastgele soru çeker; sesli okur (TTS).', isSpecial:'mtext' },
       { id:'lm12', emoji:'💚', title:'ABMATO Hakkında', sub:'Misyonumuz ve platform', dur:'5 dk', level:1, text:'ABMATO, Her Çocuk Matematik Öğrenebilir erken matematik öğrenme platformunun bir parçası olarak geliştirilmiş ve tamamen ücretsiz olarak sunulmaktadır. "Herkes Matematik Öğrenebilir" ilkesiyle, okul öncesi ve ilkokul çağındaki her çocuğun matematiğe kaygısız bir başlangıç yapmasını hedefliyoruz. Ayrıntılar için Hakkında sayfasına göz atın.', isSpecial:'about' },
-      { id:'lm11', emoji:'🧘', title:'Kaygıyı Yönetin: Nefes Tekniği', sub:'Matematik yaparken sakin kalmak', dur:'6 dk', level:1, text:'Çocuğunuzla matematik yaparken gerginleştiğinizde: Derin nefes alın (4 saniye), tutun (4 saniye), verin (6 saniye). Bu tekniği çocuğunuza da öğretin. Araştırma bulgusu: ebeveyn kaygısı azaltılmadan ev aktivitelerinin etkisi sınırlı kalıyor (Cosso et al., 2023).', isSpecial:'breathing' },
+      { id:'lm-nefes', emoji:'🧘', title:'Kaygıyı Yönetin: Nefes Tekniği', sub:'Matematik yaparken sakin kalmak', dur:'6 dk', level:1, text:'Çocuğunuzla matematik yaparken gerginleştiğinizde: Derin nefes alın (4 saniye), tutun (4 saniye), verin (6 saniye). Bu tekniği çocuğunuza da öğretin. Gerginken devam etmek zorunda değilsiniz: ara verin, sonra dönün.', isSpecial:'breathing' },
 
       { id:'lm-skill', emoji:'📚', title:'Beceri Köprüsü', sub:'Adım adım matematik desteği', dur:'Kendi hızınızda', level:2, text:'Sayma, basamak değeri, toplama-çıkarma, sözel problem — 20 modül, her biri için ev yapımı araçlar ve özerklik destekleyici sorular.', isSpecial:'skill' },
-      { id:'lm13', emoji:'♻️', title:'Her Bütçeye Uygun Matematik', sub:'Fırsat eşitliği ve ev ortamı', dur:'7 dk', level:1, text:'Düşük sosyoekonomik düzeyli ailelerin çocukları evde matematik desteği alınca başarı farkı kapanıyor (Verdine ve ark., 2014). Pahalı materyale gerek yok: kuru bakliyat, gazete, yumurta kartonları, kapak ve düğmeler sayma, sınıflama, örüntü ve ölçme için yeterli. En etkili materyal ebeveynin dikkatidir. 5 dakika kaliteli soru-cevap, 1 saatlik desteksiz çalışma kitabından daha etkilidir.' },
-      { id:'lm14', emoji:'🌟', title:'Başarı Hikayeleri', sub:'Gerçek ailelerden deneyimler', dur:'5 dk', level:1, text:'Araştırmacılar farklı profilden ailelerle yaptıkları çalışmalarda ortak bir örüntü bulmuştur: başarıyı getiren aktivite değil, ebeveynin tutumudur. Matematiği eğlenceli ve anlamlı olarak çerçeveleyen her aile — gelir ve eğitim düzeyinden bağımsız — çocuklarında olumlu matematik tutumu geliştirmiştir (Muir, 2012; Skwarchuk, 2009). Siz de bu hikayelerin parçasısınız.', isSpecial:'stories' },
-      { id:'lm12', emoji:'🎓', title:'TYMM Müfredat Çerçevesi', sub:'Okul öncesi ve ilkokul matematik', dur:'8 dk', level:2, text:'Türkiye Yüzyılı Maarif Modeli matematik becerileri ve ABMATO etkinliklerinin bu çerçeveyle hizası.', isSpecial:'tymm' },
+      { id:'lm13', emoji:'♻️', title:'Her Bütçeye Uygun Matematik', sub:'Fırsat eşitliği ve ev ortamı', dur:'7 dk', level:1, text:'Pahalı materyale gerek yok: kuru bakliyat, gazete, yumurta kartonları, kapak ve düğmeler sayma, sınıflama, örüntü ve ölçme için yeterli. Malzemeden önce sizin ilginiz gelir: kısa ve sakin bir soru-cevap iyi bir başlangıçtır.' },
+      { id:'lm14', emoji:'🌟', title:'Aile Öyküleri', sub:'Kurgusal örnekler', dur:'5 dk', level:1, text:'Farklı koşullardaki ailelerin matematiği günlük hayata nasıl katabileceğini gösteren kısa, kurgusal öyküler. Gerçek kişileri anlatmaz.', isSpecial:'stories' },
+      { id:'lm-tymm', emoji:'🎓', title:'TYMM Müfredat Çerçevesi', sub:'Okul öncesi ve ilkokul matematik', dur:'8 dk', level:2, text:'Türkiye Yüzyılı Maarif Modeli matematik becerileri ve ABMATO etkinliklerinin bu çerçeveyle hizası.', isSpecial:'tymm' },
 
       // ── "Gelişimsel Diskalkuli — Ebeveyn Rehber Kitabı" temelli modüller ──
       { id:'lm-belirti', emoji:'🔍', title:'Diskalkuli Belirti Kontrol Listesi', sub:'Tıklamalı tarama — 1 dakikada', dur:'2 dk', level:2, isSpecial:'screener', text:'8 maddelik tıklamalı kontrol listesi. Son 3-6 ayda çocuğunuzda gözlemlediklerinizi işaretleyin, anında değerlendirme + RAM süreç rehberi alın. Bu bir tanı değildir — uzman değerlendirmesi için yönlendiricidir.' },
-      { id:'lm-tani', emoji:'🎯', title:'Erken Tanılama ve RAM Süreci', sub:'Ne zaman uzman desteği?', dur:'10 dk', level:2, text:'Diskalkulik çocuklar ilkokuldan itibaren yaşıtlarının gerisinde kalır; zaman ilerledikçe fark artar (Mutlu & Olkun, 2019). Erken tanı bu farkın büyümesini önler. Süreç dört aşamada: (1) FARKINA VARMA — ebeveyn/öğretmen akranlara göre belirgin gerilik gözler. (2) İLK YÖNLENDİRME — sınıf öğretmeniyle konuşun, çocuğun günlük performansını kayıt altına aldırın. (3) RAM BAŞVURUSU — e-Devlet üzerinden Rehberlik ve Araştırma Merkezi\'ne randevu alın. Süreç ücretsizdir, 60 gün içinde değerlendirme tamamlanır. (4) BİREYSEL EĞİTİM PLANI — tanı sonrası okuldaki destek eğitim odası ve özel eğitim hizmetlerinden yararlanılır. Tanı koyma yararı: çocuk yaşadığını anlar, ebeveyn nedenleri öğrenir, öğretmen gereksiz müdahalelerden kaçınır, depresyon riski azalır. Kaynak: Gelişimsel Diskalkuli — Ebeveyn Rehber Kitabı.' },
-      { id:'lm-cra', emoji:'🧱', title:'Somut → Soyut: CRA Yaklaşımı', sub:'En etkili öğretim sıralaması', dur:'12 dk', level:2, text:'Bilimsel dayanaklı en güçlü yaklaşımlardan biri: Somut → Yarı-Somut → Soyut (CRA, Bruner). Üç aşamada öğretim:\n\n1) SOMUT: Yeni bir kavramı her zaman gerçek nesnelerle başlatın — fasulye, mercimek, lego, kapak, parmak. Örnek: "5+3" için 5 fasulye + 3 fasulye birleştirip sayalım.\n\n2) YARI-SOMUT: Aynı kavram resimlerle modellenir. "5+3" için kağıda 5 daire + 3 daire çizin, birleştirip sayın. Çocuk hem nesneyi görsel olarak hatırlar hem soyuta köprü kurar.\n\n3) SOYUT: Yalnızca sembollerle çalışın: "5 + 3 = 8". Çocuk bu noktaya rahat hissetmeden geçmesin.\n\nÖnemli: Soyuta geçerken bir önceki aşamayı yanında bulundurun — fasulye ve çizimle birlikte semboller. Bu, diskalkulik çocuklarda kalıcılığı önemli ölçüde artırır. Pratik: Bu hafta yapacağınız her yeni matematik etkinliğinde önce malzeme, sonra çizim, sonra sayı sembolü sırasına uyun. Kaynak: Gelişimsel Diskalkuli — Ebeveyn Rehber Kitabı; Bruner, 1966.' },
-      { id:'lm-bellek', emoji:'🧠', title:'Çalışma Belleği Desteği', sub:'Diskalkulinin merkezindeki zorluk', dur:'10 dk', level:2, text:'Çalışma belleği, beynin "anlık not defteri"dir — bir bilgiyi (örn. 27) zihinde tutarken aynı anda başka bir şey yapma yeteneği (üzerine 8 ekleme). Araştırmalar diskalkulik çocuklarda bu belleğin akranlarından zayıf olduğunu gösteriyor (Geary ve ark., 2012). Bu yüzden çocuk basit gibi görünen işlemleri bile yapmakta zorlanır — sayıyı hatırlayamaz, ortada unutur.\n\nNe yapabilirsiniz?\n\n• İŞLEMİ GÖRSELLEŞTİRİN: "27 + 8" için 27\'yi kağıda yazın, çocuk üzerine eklesin — bellek yükü dışarı çıkar.\n\n• PARÇALA: Tek bir uzun işlem yerine küçük parçalara bölün: "Önce 27 + 3 = 30, sonra +5 = 35".\n\n• PARMAKLA SAYMAYI DESTEKLEYİN: Diskalkulili çocuklar için parmak bir tercih değil, çalışma belleğinin yedeği. Engellemeyin.\n\n• TEKRARLAYIN: Aynı tür problemi 4-5 farklı bağlamda yapın (mutfak, market, oyun). Tekrar = pekiştirme = bellek genişletme.\n\n• ZAMAN BASKISI YAPMAYIN: Süre baskısı çalışma belleğini daha da daraltır. "Düşünmen için zamanın var" deyin.\n\nKaynak: Baddeley (2003), Geary ve ark. (2012); Gelişimsel Diskalkuli — Ebeveyn Rehber Kitabı.' },
+      { id:'lm-tani', emoji:'🎯', title:'Erken Tanılama ve RAM Süreci', sub:'Ne zaman uzman desteği?', dur:'10 dk', level:2, text:'Diskalkulisi olan çocuklar ilkokuldan itibaren yaşıtlarının gerisinde kalabilir ve fark zamanla artabilir (Mutlu & Olkun, 2019). Bu yüzden destek beklemeden başlamalıdır. Süreç dört aşamada: (1) FARKINA VARMA — ebeveyn/öğretmen akranlara göre belirgin gerilik gözler. (2) İLK YÖNLENDİRME — sınıf öğretmeniyle konuşun, çocuğun günlük performansını kayıt altına aldırın. (3) RAM BAŞVURUSU — okulun yönlendirmesiyle ya da doğrudan veli olarak Rehberlik ve Araştırma Merkezi’ne (RAM) başvurabilirsiniz. Değerlendirme ücretsizdir. Randevu yolu, istenen belgeler ve süre değişebildiği için güncel bilgiyi bağlı olduğunuz RAM’den alın. (4) DESTEK PLANI — RAM kararına göre okulda destek eğitim odası ve bireyselleştirilmiş eğitim programı (BEP) planlanabilir. RAM eğitsel değerlendirme yapar; tıbbi tanıyı hekim koyar. Değerlendirme sayesinde çocuk ve aile yaşanan güçlüğü adlandırabilir, öğretmen desteği buna göre planlar. Kaynak: Gelişimsel Diskalkuli — Ebeveyn Rehber Kitabı.' },
+      { id:'lm-cra', emoji:'🧱', title:'Somut → Soyut: CRA Yaklaşımı', sub:'Nesneden resme, resimden sembole', dur:'12 dk', level:2, text:'Somut → Yarı-Somut → Soyut (CRA) sırası, öğrenme güçlüğü olan öğrencilerde işlem becerileri için kanıta dayalı bir uygulama kabul edilir (Bouck ve ark., 2018). Üç aşamada öğretim:\n\n1) SOMUT: Yeni bir kavramı her zaman gerçek nesnelerle başlatın — fasulye, mercimek, lego, kapak, parmak. Örnek: "5+3" için 5 fasulye + 3 fasulye birleştirip sayalım.\n\n2) YARI-SOMUT: Aynı kavram resimlerle modellenir. "5+3" için kağıda 5 daire + 3 daire çizin, birleştirip sayın. Çocuk hem nesneyi görsel olarak hatırlar hem soyuta köprü kurar.\n\n3) SOYUT: Yalnızca sembollerle çalışın: "5 + 3 = 8". Çocuk bu noktaya rahat hissetmeden geçmesin.\n\nÖnemli: Soyuta geçerken bir önceki aşamayı yanında bulundurun — fasulye ve çizimle birlikte semboller. Böylece çocuk takıldığında nesneye ya da çizime dönebilir. Pratik: Bu hafta yapacağınız her yeni matematik etkinliğinde önce malzeme, sonra çizim, sonra sayı sembolü sırasına uyun. Kaynak: Gelişimsel Diskalkuli — Ebeveyn Rehber Kitabı; Bruner, 1966.' },
+      { id:'lm-bellek', emoji:'🧠', title:'Çalışma Belleği Desteği', sub:'Zihinde tutma güçlüğü ve evde destek', dur:'10 dk', level:2, text:'Çalışma belleği, beynin "anlık not defteri"dir — bir bilgiyi (örn. 27) zihinde tutarken aynı anda başka bir şey yapma yeteneği (üzerine 8 ekleme). Araştırmalar diskalkulik çocuklarda bu belleğin akranlarından zayıf olduğunu gösteriyor (Geary ve ark., 2012). Bu yüzden çocuk basit gibi görünen işlemleri bile yapmakta zorlanır — sayıyı hatırlayamaz, ortada unutur.\n\nNe yapabilirsiniz?\n\n• İŞLEMİ GÖRSELLEŞTİRİN: "27 + 8" için 27\'yi kağıda yazın, çocuk üzerine eklesin — bellek yükü dışarı çıkar.\n\n• PARÇALA: Tek bir uzun işlem yerine küçük parçalara bölün: "Önce 27 + 3 = 30, sonra +5 = 35".\n\n• PARMAKLA SAYMAYI DESTEKLEYİN: Diskalkulili çocuklar için parmak bir tercih değil, çalışma belleğinin yedeği. Engellemeyin.\n\n• TEKRARLAYIN: Aynı tür problemi 4-5 farklı bağlamda yapın (mutfak, market, oyun). Tekrar, öğrenileni pekiştirir.\n\n• ZAMAN BASKISI YAPMAYIN: Süre baskısı çalışma belleğini daha da daraltır. "Düşünmen için zamanın var" deyin.\n\nKaynak: Baddeley (2003), Geary ve ark. (2012); Gelişimsel Diskalkuli — Ebeveyn Rehber Kitabı.' },
     ];
 
     // ── Resimli Kitap Kütüphanesi ──────────────────────────
@@ -379,6 +380,8 @@ class MatEvdeApp {
   /* ── ROUTING ───────────────────────────────────── */
 
   show(name, opts={}){
+    // Çocuk modu açıkken yalnız çocuk ekranları açılır; yetişkin ekranına giden her yol oyun seçimine döner.
+    if(this._kidsMode?.isOn() && !KIDS_VIEWS.has(name)) name = 'kids';
     // Navigation history stack — geri butonunu güçlendir
     const historyExclude = new Set(['splash','onboarding']);
     if(this._activeView && this._activeView !== name && !historyExclude.has(this._activeView)){
@@ -406,7 +409,7 @@ class MatEvdeApp {
       // PWA install banner — sadece splash/dashboard'da görünmesi gerekir
       this._maybeShowInstallBanner?.();
       // Sayfa başlığını güncelle
-      const titles = {'dashboard': 'ABMATO — Ana Sayfa', 'activities': 'ABMATO — Etkinlikler', 'learn': 'ABMATO — Akademi', 'progress': 'ABMATO — Gelişim', 'planner': 'ABMATO — Planlayıcı', 'teacher': 'ABMATO — Öğretmen İletişimi', 'skill': 'ABMATO — Beceri Köprüsü', 'books': 'ABMATO — Kitap & Sayı Sohbeti', 'mathtalk': 'ABMATO — Sayı Sohbeti', 'dyscalculia': 'ABMATO — Diskalkuli Bilgi', 'tymm': 'ABMATO — TYMM Müfredat', 'spatial': 'ABMATO — Uzamsal Düşünme', 'breathing': 'ABMATO — Nefes Egzersizi', 'profile': 'ABMATO — Profil', 'sms': 'ABMATO — Haftalık Görev', 'stories': 'ABMATO — Başarı Hikayeleri', 'notifications': 'ABMATO — Bildirimler', 'magnitude': 'ABMATO — Hangisi Büyük?', 'struct-sub': 'ABMATO — Yapılı Sayma', 'corsi': 'ABMATO — Hafıza Blokları', 'fact': 'ABMATO — Aralıklı Tekrar', 'strategies': 'ABMATO — Stratejiler', 'subtype': 'ABMATO — Alt-Tip Profili', 'embodied': 'ABMATO — Yer Sayı Doğrusu', 'mtext': 'ABMATO — Sayı Sohbeti+', 'errreport': 'ABMATO — Hata Deseni', 'a11y': 'ABMATO — Erişilebilirlik', 'kids': 'ABMATO — Çocuk Modu', 'admin': 'ABMATO — Yönetici Paneli', 'about': 'ABMATO — Hakkında'};
+      const titles = {'dashboard': 'ABMATO — Ana Sayfa', 'activities': 'ABMATO — Etkinlikler', 'learn': 'ABMATO — Akademi', 'progress': 'ABMATO — Gelişim', 'planner': 'ABMATO — Planlayıcı', 'teacher': 'ABMATO — Öğretmen Köprüsü', 'skill': 'ABMATO — Beceri Köprüsü', 'books': 'ABMATO — Kitap & Sayı Sohbeti', 'mathtalk': 'ABMATO — Sayı Sohbeti', 'dyscalculia': 'ABMATO — Diskalkuli Bilgi', 'tymm': 'ABMATO — TYMM Müfredat', 'spatial': 'ABMATO — Uzamsal Düşünme', 'breathing': 'ABMATO — Nefes Egzersizi', 'profile': 'ABMATO — Profil', 'sms': 'ABMATO — Haftalık Görev', 'stories': 'ABMATO — Başarı Hikayeleri', 'notifications': 'ABMATO — Bildirimler', 'magnitude': 'ABMATO — Hangisi Büyük?', 'struct-sub': 'ABMATO — Yapılı Sayma', 'corsi': 'ABMATO — Hafıza Blokları', 'fact': 'ABMATO — Aralıklı Tekrar', 'strategies': 'ABMATO — Stratejiler', 'subtype': 'ABMATO — Alt-Tip Profili', 'embodied': 'ABMATO — Yer Sayı Doğrusu', 'mtext': 'ABMATO — Sayı Sohbeti+', 'errreport': 'ABMATO — Hata Deseni', 'a11y': 'ABMATO — Erişilebilirlik', 'kids': 'ABMATO — Çocuk Modu', 'admin': 'ABMATO — Yönetici Paneli', 'about': 'ABMATO — Hakkında'};
       if(titles[name]) document.title = titles[name];
     }
     const renders = {
@@ -418,8 +421,6 @@ class MatEvdeApp {
       planner:()=>this._renderPlanner(),
       progress:()=>this._renderProgress(),
       dyscalculia:()=>this._renderDysc(),
-      sms:()=>this._renderSms(),
-      offline:()=>this._renderOffline(),
       notifications:()=>this._renderNotifs(),
       books:()=>this._renderBooks(),
       tymm:()=>this._renderTymm(),
@@ -484,6 +485,8 @@ class MatEvdeApp {
    * Üyelik/giriş yok — uygulama tamamen ücretsiz.
    */
   beginFree(){
+    // Cihazda tamamlanmış profil varsa üzerine yazma; kaldığı yerden aç.
+    if(this._storage.get('parent')?.onboardingComplete){ this.start(); return; }
     this._ob = { step:0, name:'', email:'', childName:'', ageGroup:'', style:'autonomy', anxiety:{}, resources:[] };
     this.show('onboarding');
     this._renderOb();
@@ -652,7 +655,7 @@ class MatEvdeApp {
         label:'Özerklik Destekleyici',
         subtitle:'(Önerilen yaklaşım)',
         desc:'Çocuğun kendi çözümünü bulmasına alan açarım. Soruyu sunarım, cevabı değil. Hata, öğrenmenin parçasıdır.',
-        research:'Araştırma: Bu yaklaşım çocukların içsel motivasyonunu ve matematik öz-yeterliğini artırır (Grolnick & Ryan, 1989; Pomerantz ve ark., 2005).',
+        research:'Araştırma: Özerklik desteği ile okul başarısı arasında küçük ama olumlu bir ilişki var (Vasquez ve ark., 2016).',
         highlight: true,
       },
       {
@@ -769,7 +772,7 @@ class MatEvdeApp {
       const level = pct<35 ? AnxietyLevel.LOW : pct<65 ? AnxietyLevel.MEDIUM : AnxietyLevel.HIGH;
       anxietyProfile = { level, score:pct, assessedAt:new Date(), assessed:true };
     } else {
-      anxietyProfile = { level: AnxietyLevel.MEDIUM, score: 50, assessedAt: null, assessed: false };
+      anxietyProfile = { level: null, score: null, assessedAt: null, assessed: false };
     }
 
     const cid = crypto.randomUUID();
@@ -786,27 +789,6 @@ class MatEvdeApp {
     this._childId = cid;
     this._storage.set('parent', this._parent);
 
-    // Kullanıcıyı login sistemine de kaydet
-    const existingUsers = this._eGetUsers();
-    const username = (this._ob.name||'kullanici').toLowerCase()
-      .replace(/\s+/g,'_')
-      .replace(/[^a-z0-9_]/g,'')
-      .substring(0,20) || 'kullanici';
-    // Aynı username yoksa ekle
-    if(!existingUsers.find(u=>u.username===username)){
-      existingUsers.push({
-        id: this._parent.id,
-        name: this._parent.name,
-        username: username,
-        email: this._parent.email||'',
-        pwdHash: '',
-        role: 'admin',
-        active: true,
-        createdAt: new Date().toISOString(),
-      });
-      this._eSaveUsers(existingUsers);
-    }
-
     this.show('dashboard');
     setTimeout(()=>this._toast(`Hoş geldin, ${this._parent.name}! 🎉`,'ok'), 400);
 
@@ -822,8 +804,7 @@ class MatEvdeApp {
           <div style="font-size:2.8rem;margin-bottom:.4rem">👋</div>
           <h3 style="margin-bottom:.25rem">İlk etkinliğini dene!</h3>
           <p class="muted" style="font-size:var(--t-md);margin-bottom:1.1rem;line-height:1.6">
-            Araştırmalar haftada <strong>yalnızca bir kez</strong> bile yapılan kaliteli etkileşimin fark yarattığını gösteriyor.
-            <span style="font-size:var(--t-xs);display:block;margin-top:.3rem;font-style:italic">Berkowitz ve ark., 2015 — Science dergisi</span>
+            Kısa bir etkinlikle başlayın. Birlikte geçirdiğiniz birkaç dakika yeter.
           </p>
           <div class="card card-sm" style="text-align:left;margin-bottom:1rem;cursor:default">
             <div class="card-body">
@@ -857,10 +838,6 @@ class MatEvdeApp {
     try { this._checkRoutineTriggers(); } catch(e) { /* sessiz */ }
     const rec = this._recEngine.recommend(p, c, 3, this._adaptEng);
     const done = (c.completedActivities||[]).length;
-    const anxLevel=p.anxietyProfile?.level;
-    const anxScore=p.anxietyProfile?.score||0;
-    const anxColor = anxLevel===AnxietyLevel.LOW?'var(--success)':anxLevel===AnxietyLevel.MEDIUM?'var(--amber)':'var(--danger)';
-    const anxEmoji = anxLevel===AnxietyLevel.LOW?'😌':anxLevel===AnxietyLevel.MEDIUM?'🤔':'😰';
     const hour=new Date().getHours();
     const greet = hour<12?'Günaydın':hour<18?'İyi günler':'İyi akşamlar';
     const planCount = Object.keys(this._plannerSvc.getWeekPlan()).length;
@@ -868,13 +845,6 @@ class MatEvdeApp {
     // R5 — Haftalık ritim (streak yerine)
     const rhythm = this._streakSvc.getWeeklyProgress();
     const todayDone = rhythm.todayDone;
-    // Geri uyum — eski kartlarda kullanılabilir
-    const streak = this._streakSvc.checkExpiry();
-
-    // Kaygı trendi
-    const anxTrend = this._anxTracker.getTrend();
-    const trendLabel = anxTrend==='improving' ? '📉 İyileşiyor' : anxTrend==='worsening' ? '📈 Yükseliyor' : '➡️ Stabil';
-    const trendColor = anxTrend==='improving' ? 'var(--success)' : anxTrend==='worsening' ? 'var(--danger)' : 'var(--muted)';
 
     document.getElementById('dash-body').innerHTML=`
       <!-- Greeting -->
@@ -885,7 +855,7 @@ class MatEvdeApp {
           ${(p.children?.length||1) > 1
             ? `<button onclick="App._openChildSwitcher()" aria-label="Aktif çocuğu değiştir"
                 style="margin-top:.25rem;display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .55rem;background:var(--teal-a);border:1px solid var(--border);border-radius:var(--r-full);font-family:var(--ff-body);font-size:var(--t-sm);color:var(--teal-d);font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent">
-                👶 ${this._esc(c.name)} · ${this._AGLabels[c.ageGroup]} <span style="font-size:.7rem;margin-left:.1rem">▾</span>
+                👶 ${this._esc(c.name)} · ${this._AGLabels[c.ageGroup]} <span style="font-size:.75rem;margin-left:.1rem">▾</span>
               </button>`
             : `<p style="font-size:var(--t-sm);color:var(--muted);margin-top:.2rem;font-weight:600">${this._esc(c.name)} · ${this._AGLabels[c.ageGroup]}</p>`
           }
@@ -907,10 +877,11 @@ class MatEvdeApp {
           {icon:'💬',label:'Sohbet',view:'mathtalk'},
           {icon:'📖',label:'Kitap',view:'books'},
           {icon:'📅',label:'Plan',view:'planner'},
+          {icon:'🤝',label:'Öğretmen',view:'teacher'},
           {icon:'🌿',label:'Nefes',view:'breathing'},
         ].map(q=>`<button onclick="App.show('${q.view}')" style="flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:.5rem .6rem;background:var(--surface);border:0.5px solid var(--border);border-radius:12px;cursor:pointer;min-width:54px;-webkit-tap-highlight-color:transparent" ontouchstart="this.style.opacity='.6';this.style.transform='scale(.92)'" ontouchend="this.style.opacity='';this.style.transform=''">
           <span style="font-size:1.35rem;line-height:1">${q.icon}</span>
-          <span style="font-size:.58rem;font-weight:700;color:var(--muted);white-space:nowrap">${q.label}</span>
+          <span style="font-size:.75rem;font-weight:700;color:var(--muted);white-space:nowrap">${q.label}</span>
         </button>`).join('')}
       </div>
 
@@ -936,37 +907,25 @@ class MatEvdeApp {
       </div>
 
       <!-- Kaygı profili — kompakt / R6: Henüz değerlendirilmediyse CTA -->
-      ${(p.anxietyProfile?.assessed===false)?`
+      ${!this._anxInfo().assessed?`
       <div style="background:linear-gradient(135deg,rgba(124,61,159,.08),rgba(124,61,159,.03));border:1.5px solid rgba(124,61,159,.25);border-radius:var(--r-lg);padding:.95rem 1rem;margin-bottom:1rem;cursor:pointer" onclick="App._openAnxAssessment()">
         <div style="display:flex;align-items:center;gap:.7rem">
           <div style="width:38px;height:38px;border-radius:10px;background:var(--purple-a);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0">📊</div>
           <div style="flex:1;min-width:0">
             <div style="font-size:var(--t-sm);font-weight:800;color:var(--purple)">Kısa değerlendirme (2 dk)</div>
-            <p style="font-size:var(--t-xs);color:var(--muted);margin-top:.1rem;line-height:1.5">8 soruluk matematik tutumu ölçeği — etkinlik önerilerimiz size özel hale gelir.</p>
+            <p style="font-size:var(--t-xs);color:var(--muted);margin-top:.1rem;line-height:1.5">Matematikle aranız nasıl? 8 kısa soru, önerileri size göre düzenler.</p>
           </div>
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--hint)" stroke-width="2" style="flex-shrink:0"><polyline points="9 18 15 12 9 6"/></svg>
         </div>
-      </div>`:(anxLevel!==undefined)?`
+      </div>`:`
       <div style="background:var(--surface);border-radius:var(--r-lg);padding:.875rem 1rem;border:0.5px solid var(--border);display:flex;align-items:center;gap:.8rem;margin-bottom:1rem;cursor:pointer" onclick="App.show('progress')">
-        <div style="width:40px;height:40px;border-radius:50%;background:${anxColor};display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;opacity:.9">${anxEmoji}</div>
+        <div style="width:40px;height:40px;border-radius:50%;background:${this._anxInfo().color};display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;opacity:.9">${this._anxInfo().emoji}</div>
         <div style="flex:1;min-width:0">
-          <div style="font-size:var(--t-sm);font-weight:800;color:var(--text)">Matematik Kaygısı: ${anxLevel===AnxietyLevel.LOW?'Düşük':anxLevel===AnxietyLevel.MEDIUM?'Orta':'Yüksek'}</div>
-          <div style="background:var(--raised);border-radius:99px;height:3px;margin-top:.35rem;overflow:hidden">
-            <div style="height:100%;width:${anxScore}%;background:${anxColor};border-radius:99px"></div>
-          </div>
+          <div style="font-size:var(--t-sm);font-weight:800;color:var(--text)">Matematikle aranız: ${this._anxInfo().label}</div>
+          <p style="font-size:var(--t-xs);color:var(--muted);margin-top:.15rem;line-height:1.5">${this._anxInfo().text}</p>
         </div>
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--hint)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-      </div>`:''}
-
-      <!-- Berkowitz — sadece ilk açılışta -->
-      ${streak.count===0?`
-      <div style="background:rgba(13,148,136,.06);border-radius:var(--r-md);padding:.8rem .9rem;border:0.5px solid rgba(13,148,136,.15);display:flex;gap:.6rem;align-items:flex-start;margin-bottom:1rem">
-        <span style="font-size:1rem;flex-shrink:0">📊</span>
-        <div>
-          <p style="font-size:var(--t-sm);font-weight:700;color:var(--teal)">Haftada bir kez bile yeter.</p>
-          <p style="font-size:var(--t-xs);color:var(--muted);margin-top:.15rem;line-height:1.55"><em>Berkowitz ve ark., 2015 — Science</em></p>
-        </div>
-      </div>`:''}
+      </div>`}
 
       <!-- ABMATO / HÇMÖ tanıtım banner'ı -->
       <div onclick="App.show('about')" role="button" tabindex="0"
@@ -1010,7 +969,7 @@ class MatEvdeApp {
       <div style="margin-bottom:1rem">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem">
           <span style="font-size:var(--t-xs);font-weight:900;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)">Şu an neredesiniz?</span>
-          <span style="font-size:.6rem;color:var(--hint)">bağlama göre etkinlik bul</span>
+          <span style="font-size:.75rem;color:var(--hint)">bağlama göre etkinlik bul</span>
         </div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem">
           ${contexts.map(ctx => `
@@ -1022,8 +981,8 @@ class MatEvdeApp {
               ontouchstart="this.style.transform='scale(.96)';this.style.background='var(--raised)'"
               ontouchend="this.style.transform='';this.style.background='var(--surface)'">
               <span style="font-size:1.35rem;line-height:1">${ctx.icon}</span>
-              <span style="font-size:.62rem;font-weight:800;color:var(--text2);line-height:1.2">${ctx.label}</span>
-              <span style="font-size:.55rem;color:var(--hint);font-weight:700">${byCtx[ctx.k] || 0} etkinlik</span>
+              <span style="font-size:.75rem;font-weight:800;color:var(--text2);line-height:1.2">${ctx.label}</span>
+              <span style="font-size:.75rem;color:var(--hint);font-weight:700">${byCtx[ctx.k] || 0} etkinlik</span>
             </button>
           `).join('')}
         </div>
@@ -1096,7 +1055,7 @@ class MatEvdeApp {
             <span style="font-size:1rem">🎯</span>
             <span style="font-size:var(--t-xs);font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--blue)">Bu Haftanın ${grade}. Sınıf Kazanımları</span>
           </div>
-          <button onclick="App.show('tymm')" style="font-size:.6rem;font-weight:700;color:var(--blue);background:none;border:none;cursor:pointer;padding:.2rem .4rem">Tümü →</button>
+          <button onclick="App.show('tymm')" style="font-size:.75rem;font-weight:700;color:var(--blue);background:none;border:none;cursor:pointer;padding:.2rem .4rem">Tümü →</button>
         </div>
         <div style="display:flex;flex-direction:column;gap:.5rem">
           ${results.map(r => {
@@ -1106,16 +1065,16 @@ class MatEvdeApp {
             return `
               <div style="background:var(--surface);border-radius:var(--r-md);padding:.55rem .7rem;border:1px solid rgba(17,138,178,.15)${isDone?';opacity:.72':''}">
                 <div style="display:flex;align-items:flex-start;gap:.4rem;margin-bottom:.3rem">
-                  <span style="background:var(--blue);color:#fff;font-size:.55rem;font-weight:800;padding:.12rem .35rem;border-radius:3px;flex-shrink:0;margin-top:.1rem">${o.code}</span>
-                  <p style="font-size:.68rem;font-weight:700;line-height:1.4;flex:1;color:var(--text2)">${o.title}</p>
+                  <span style="background:var(--blue);color:#fff;font-size:.75rem;font-weight:800;padding:.12rem .35rem;border-radius:3px;flex-shrink:0;margin-top:.1rem">${o.code}</span>
+                  <p style="font-size:.75rem;font-weight:700;line-height:1.4;flex:1;color:var(--text2)">${o.title}</p>
                 </div>
                 ${a ? `
                   <div onclick="App._openActivity('${a.id}')" style="display:flex;align-items:center;gap:.5rem;padding:.4rem .55rem;background:var(--raised);border-radius:var(--r-sm);cursor:pointer;margin-top:.3rem">
                     <span style="font-size:1.1rem;line-height:1">${a.emoji}</span>
                     <span style="flex:1;font-size:var(--t-xs);font-weight:700">${a.title}</span>
-                    ${isDone ? '<span style="color:var(--success);font-size:.8rem">✓</span>' : '<span style="color:var(--muted);font-size:.7rem">›</span>'}
+                    ${isDone ? '<span style="color:var(--success);font-size:.8rem">✓</span>' : '<span style="color:var(--muted);font-size:.75rem">›</span>'}
                   </div>
-                ` : `<p style="font-size:.6rem;color:var(--hint);font-style:italic">Uygun etkinlik yok</p>`}
+                ` : `<p style="font-size:.75rem;color:var(--hint);font-style:italic">Uygun etkinlik yok</p>`}
               </div>
             `;
           }).join('')}
@@ -1127,7 +1086,7 @@ class MatEvdeApp {
   /* ══════════════════════════════════════════════
      R1 — GÜNÜN PROBLEMİ (Bedtime Math tarzı)
      Her gün sabit, determinstik seçilmiş 1 etkinlik.
-     Kanıt: Schaeffer et al. 2018, d=0.82 (kaygılı ebeveynlerin çocuklarında)
+     Esin: Bedtime Math (Berkowitz vd., 2015; yeniden analiz: Frank, 2016)
   ══════════════════════════════════════════════ */
 
   // Bugün için seçilen etkinliği deterministik olarak döndürür.
@@ -1156,8 +1115,8 @@ class MatEvdeApp {
     return `
       <div style="background:linear-gradient(135deg,#FFF7ED 0%,#FEF3E7 100%);border:1.5px solid rgba(244,98,42,.25);border-radius:var(--r-xl);padding:1rem 1.05rem;margin-bottom:1rem;box-shadow:0 2px 8px rgba(244,98,42,.08);cursor:pointer" onclick="App._openActivity('${a.id}')">
         <div style="display:flex;align-items:center;gap:.45rem;margin-bottom:.55rem">
-          <span style="font-size:.65rem;font-weight:900;color:var(--orange-d);text-transform:uppercase;letter-spacing:.1em;background:rgba(244,98,42,.15);padding:.15rem .45rem;border-radius:99px">⭐ Günün Problemi</span>
-          <span style="font-size:.58rem;font-weight:700;color:var(--muted);margin-left:auto">≈5 dk</span>
+          <span style="font-size:.75rem;font-weight:900;color:var(--orange-d);text-transform:uppercase;letter-spacing:.1em;background:rgba(244,98,42,.15);padding:.15rem .45rem;border-radius:99px">⭐ Günün Problemi</span>
+          <span style="font-size:.75rem;font-weight:700;color:var(--muted);margin-left:auto">≈5 dk</span>
         </div>
         <div style="display:flex;align-items:center;gap:.7rem;margin-bottom:.6rem">
           <span style="font-size:2.2rem;line-height:1;flex-shrink:0">${a.emoji}</span>
@@ -1187,6 +1146,18 @@ class MatEvdeApp {
      parent.anxietyProfile'a işler.
   ══════════════════════════════════════════════ */
 
+  /** Ebeveyn soruları gerçekten yanıtlanmış mı? Yanıtlanmamışsa hiçbir ekranda düzey gösterilmez. */
+  _anxInfo(){
+    const a = this._parent?.anxietyProfile;
+    if(!a || a.assessed===false || !(a.assessed || a.assessedAt)) return { assessed:false };
+    const m = {
+      [AnxietyLevel.LOW]:   { label:'Rahat',  emoji:'😌', color:'var(--success)', text:'Matematikle aranız rahat görünüyor.' },
+      [AnxietyLevel.MEDIUM]:{ label:'Bazen gergin', emoji:'🤔', color:'var(--amber)', text:'Bazı durumlarda gerildiğinizi belirttiniz. Kısa ve oyunlu etkinlikler iyi bir başlangıçtır.' },
+      [AnxietyLevel.HIGH]:  { label:'Sık gergin', emoji:'💚', color:'var(--purple)', text:'Sık gerildiğinizi belirttiniz. Bu, çocuğunuza zarar vereceğiniz anlamına gelmez; kısa tutun, gerilince ara verin.' },
+    }[a.level] || null;
+    return m ? { assessed:true, ...m } : { assessed:false };
+  }
+
   _openAnxAssessment(){
     // Modal içi yerel durum — ob state'ini kirletme
     this._anxModalState = {};
@@ -1194,8 +1165,8 @@ class MatEvdeApp {
     const body = `
       <div style="padding:.2rem 0 .2rem">
         <h3 style="margin-bottom:.4rem">📊 Matematik ile Aranız</h3>
-        <p class="muted" style="font-size:var(--t-sm);margin-bottom:.85rem;line-height:1.55">Her ifadeyi şu anki durumunuza göre değerlendirin. Doğru ya da yanlış yanıt yoktur. Bu ölçek, etkinlik önerilerinizi kişiselleştirmek için kullanılır.</p>
-        <p style="font-size:var(--t-xs);color:var(--muted);background:var(--raised);border-radius:var(--r-sm);padding:.5rem .75rem;margin-bottom:1rem;line-height:1.55">📚 <em>MARS-R (Plake & Parker, 1982) · sMARS (Alexander & Martray, 1989) · Maloney ve ark. (2015)</em></p>
+        <p class="muted" style="font-size:var(--t-sm);margin-bottom:.85rem;line-height:1.55">Her ifadeyi şu anki durumunuza göre değerlendirin. Doğru ya da yanlış yanıt yoktur. Yanıtlarınız yalnız etkinlik önerilerini düzenlemek için kullanılır ve bu cihazda kalır.</p>
+        <p style="font-size:var(--t-xs);color:var(--muted);background:var(--raised);border-radius:var(--r-sm);padding:.5rem .75rem;margin-bottom:1rem;line-height:1.55">Bu sorular kendinizi tanımanız içindir; geçerliği sınanmış bir ölçek değildir ve tanı koymaz.</p>
         <div style="display:flex;flex-direction:column;gap:.9rem" id="anx-modal-qs">
           ${qs.map((q,i)=>`
             <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r-md);padding:.85rem">
@@ -1239,9 +1210,6 @@ class MatEvdeApp {
     const pct  = Math.round(norm.reduce((s,v)=>s+v,0) / (resp.length*5) * 100);
     const level = pct<35 ? AnxietyLevel.LOW : pct<65 ? AnxietyLevel.MEDIUM : AnxietyLevel.HIGH;
 
-    // Kaygı trendini kaydet
-    this._anxTracker.record(pct, level);
-
     this._parent = {
       ...this._parent,
       anxietyProfile: { level, score:pct, assessedAt:new Date(), assessed:true },
@@ -1249,8 +1217,7 @@ class MatEvdeApp {
     this._storage.set('parent', this._parent);
     this._closeModal();
 
-    const levelText = level===AnxietyLevel.LOW?'Düşük':level===AnxietyLevel.MEDIUM?'Orta':'Yüksek';
-    this._toast(`Teşekkürler! Kaygı düzeyiniz: ${levelText}`, 'ok');
+    this._toast('Teşekkürler! Önerileriniz buna göre düzenlendi.', 'ok');
     if(this._activeView==='dashboard') this._renderDash();
   }
 
@@ -1270,14 +1237,14 @@ class MatEvdeApp {
     const days = ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
 
     const headline = isGoalMet
-      ? `Bu hafta hedefi aştınız 🎉`
-      : `Bu hafta ${thisWeekCount}/${goal} etkinlik`;
+      ? `Bu haftaki hedefinize ulaştınız 🎉`
+      : `Bu hafta ${thisWeekCount}/${goal} gün`;
 
     const sub = isGoalMet
-      ? (bestWeek > thisWeekCount ? `En iyi haftanız ${bestWeek} etkinlikti.` : 'Bu haftaki rekorunuz!')
+      ? 'Birlikte vakit ayırdınız. Dinlenmek de olur.'
       : (todayDone
-          ? 'Bugünü tamamladınız — hafta sonuna kadar zamanınız var.'
-          : 'Haftanızı tamamlamak için ufak bir an yeter.');
+          ? 'Bugün birlikte çalıştınız.'
+          : 'Birkaç dakikalık bir etkinlik yeter.');
 
     return `
       <div style="background:${isGoalMet?'linear-gradient(135deg,var(--teal),var(--teal-d))':'var(--surface)'};color:${isGoalMet?'#fff':'var(--text)'};border-radius:var(--r-xl);padding:1rem 1.1rem;margin-bottom:1rem;border:${isGoalMet?'none':'0.5px solid var(--border)'};box-shadow:${isGoalMet?'var(--sh-btn)':'var(--sh-xs)'}">
@@ -1302,7 +1269,7 @@ class MatEvdeApp {
               : (isPast?'var(--raised)':isToday?'var(--teal)':'var(--border)');
             const fg = isGoalMet ? (i<=todayIdx?'var(--teal-d)':'rgba(255,255,255,.7)')
                                  : (isToday?'#fff':'var(--muted)');
-            return `<div style="flex:1;text-align:center;padding:.3rem .1rem;background:${bg};color:${fg};border-radius:6px;font-size:.58rem;font-weight:800">${d}</div>`;
+            return `<div style="flex:1;text-align:center;padding:.3rem .1rem;background:${bg};color:${fg};border-radius:6px;font-size:.75rem;font-weight:800">${d}</div>`;
           }).join('')}
         </div>
         ${completedWeeks >= 1 && !isGoalMet ? `
@@ -1322,64 +1289,52 @@ class MatEvdeApp {
   _factFor(a){
     const facts = {
       [Category.NUMBER]:
-        'Bu etkinlik çocuğun <strong>sayı hissini</strong> (number sense) destekler — sayıyı bir isim olarak değil miktar olarak kavraması. Erken sayı hissi, ilkokul matematiği için en güçlü yordayıcıdır (Jordan et al., 2009).',
+        'Bu etkinlik <strong>sayı hissini</strong> destekler: çocuk sayıyı yalnız bir isim olarak değil, bir miktar olarak düşünür. Erken sayı becerileri sonraki matematik başarısını yordar (Jordan et al., 2009).',
       [Category.PATTERNS]:
-        'Örüntü fark etme, <strong>cebirsel düşünmenin</strong> temelidir. Çocuk "sıradaki ne?" sorusunu yanıtlamayı öğrenirken beyni ileride değişken, fonksiyon ve denklemi kavrayacak nöral yolları kuruyor.',
+        'Örüntü fark etmek <strong>cebirsel düşünmenin</strong> ilk adımlarındandır. Çocuk "sıradaki ne, neden?" sorusuyla kuralı aramaya başlar.',
       [Category.GEOMETRY]:
-        'Şekil ve uzay farkındalığı, <strong>uzamsal akıl yürütmeyi</strong> güçlendirir — bu, STEM başarısının gizli anahtarıdır. 5 yaşındaki uzamsal beceri, 6 yaşındaki sayı doğrusu başarısını öngörüyor (Gunderson et al., 2012).',
+        'Şekilleri incelemek <strong>uzamsal akıl yürütmeyi</strong> çalıştırır. Uzamsal beceri ile sayı doğrusu becerisi birbiriyle ilişkilidir (Gunderson et al., 2012).',
       [Category.MEASUREMENT]:
-        'Ölçme, <strong>sayı ile gerçek dünyayı bağlayan köprüdür</strong>. Standart olmayan birimlerle başlamak (karış, adım), çocuğun ölçme kavramını sezgisel olarak kavramasını sağlar (Freudenthal, 1991).',
+        'Ölçme, <strong>sayı ile gerçek dünyayı bağlar</strong>. Karış ve adım gibi birimlerle başlamak, neden aynı birimi kullandığımızı konuşmaya kapı açar.',
       [Category.PROBLEM]:
-        'Problem kurma becerisi, problem çözme becerisinden <strong>daha üst düzey bir matematiksel düşünmedir</strong>. Kendi sorularını üreten çocuklar, daha karmaşık problemleri çözmeye daha hazır olur (Silver, 1994).',
+        'Kendi sorusunu kuran çocuk, verilenler ile sorulan arasındaki <strong>ilişkiyi</strong> düşünür. Problem kurma, problem çözmeyi tamamlar (Silver, 1994).',
       [Category.DAILY]:
-        'Günlük hayatta matematik, çocuğun "matematik = okul işi" ayrımını ortadan kaldırır. Bağlamlı öğrenme, transfer için en güçlü mekanizmadır (Lave, 1988).',
+        'Günlük işlerin içindeki matematik, çocuğa sayıların <strong>ne işe yaradığını</strong> gösterir.',
       [Category.SPATIAL]:
-        'Uzamsal eğitim, matematik performansına <strong>anlamlı transfer</strong> üretir: Hawes ve ark. (2022) meta-analizi 29 çalışmada ortalama etki g=0.28. Fiziksel materyaller dijital olanlardan daha güçlü.',
+        'Uzamsal eğitim matematik performansına <strong>küçük ama anlamlı</strong> katkı sağlar: 29 çalışmada ortalama g=0.28; somut malzeme daha etkili (Hawes ve ark., 2022).',
       [Category.KITCHEN]:
-        'Mutfak, <strong>kesir, oran ve ölçme kavramlarının doğal laboratuvarıdır</strong>. "Yarım bardak un" somut olarak deneyimlenir — soyut sembolden çok daha güçlüdür.',
+        'Mutfakta <strong>kesir, oran ve ölçme</strong> elle tutulur hâle gelir: "yarım bardak" gerçekten görülür ve dökülür.',
       [Category.MARKET]:
-        'Gerçek para ve gerçek fiyatlar, çocuğun matematik motivasyonu için en güçlü bağlamdır. Bedtime Math RCT: kaygılı ebeveynlerin çocuklarında d=0.82 etki (Schaeffer et al., 2018).',
+        'Gerçek fiyatlar, karşılaştırma ve tahmin için <strong>doğal bir neden</strong> sunar: "Hangisi daha ucuz? Nasıl anladın?"',
       [Category.TIME]:
-        'Zaman kavramı, <strong>sayı doğrusu sezgisini</strong> besler. "Kaç gün kaldı?" sorusu, çıkarma işleminin en doğal halidir ve motivasyon otomatiktir.',
+        'Takvim ve saat, <strong>sıra ve süre</strong> düşüncesini çalıştırır. "Kaç gün kaldı?" sorusu gündelik bir çıkarma sorusudur.',
       [Category.GAME]:
-        'Oyun sırasında öğrenme, <strong>içsel motivasyonu korur</strong>. Kamii (1985): rekabet değil, "ne fark ettin?" sorusu çocuğun matematiksel düşünmesini derinleştirir.',
+        'Kısa oyunlar çok sayıda yineleme sağlar. Sayı kutu oyunlarının etkisi <strong>küçük ama olumludur</strong> (Nelson ve ark., 2025). Kazananı değil, "nasıl karar verdin?" sorusunu öne alın.',
       [Category.NATURE]:
-        'Doğada sayma, sınıflama ve örüntü arama, <strong>bedenlenmiş öğrenmenin</strong> (embodied learning) en saf halidir. Çocuk yalnızca zihniyle değil duyularıyla öğrenir.',
+        'Doğada <strong>sayma, sınıflama ve örüntü arama</strong> için bol malzeme vardır; çocuk neyi sayacağını kendi seçebilir.',
     };
     return facts[a.category] ||
-      'Bu etkinlik çocuğun matematik becerilerini gerçek bir bağlamda destekler — ezberden çok daha güçlü bir öğrenme biçimidir.';
+      'Bu etkinlik matematiği çocuğun tanıdığı bir ortamda konuşmanızı sağlar.';
   }
 
-  // Tamamlamadan sonra "Ne değişti?" mesajı
+  // Tamamlamadan sonra "Bugün ne konuştunuz?" mesajı — ilerleme vaadi içermez
   _growthFor(a){
     const growths = {
-      [Category.NUMBER]:
-        'Çocuğunuz bugün sayıları sadece isim olarak değil, <strong>miktar</strong> olarak deneyimledi. Bu deneyim birikir — 3 hafta sonra yeniden deneyin, fark edilir ilerlemeyi göreceksiniz.',
-      [Category.PATTERNS]:
-        'Örüntü fark etme kası bugün çalıştı. Birkaç haftaya, çocuğunuz sizin fark etmediğiniz örüntüleri size gösterecek — bu algebraic düşünmenin ilk işaretidir.',
-      [Category.GEOMETRY]:
-        'Uzamsal dil ("kenar", "köşe", "yüz") bugün çocuğunuzun aktif kelime dağarcığına eklendi. Bir hafta sonra sokakta bir şekil görünce adlandıracaktır.',
-      [Category.MEASUREMENT]:
-        'Bugün çocuğunuz tahmin etti ve ölçtü — bu iki adım, bilimsel düşünmenin temelidir. Bir dahaki sefere tahminleri daha yakın olacak.',
-      [Category.PROBLEM]:
-        'Çocuğunuz bugün kendi sorusunu kurdu — bu, matematik öz-yeterliği için büyük bir adımdır. Soruyu kuran, çözebileceğine de inanır.',
-      [Category.DAILY]:
-        'Bugünkü etkinlik, çocuğunuza "matematik her yerde" mesajını verdi. Bu mesaj, okul matematiğine karşı direnci anlamlı biçimde azaltır.',
-      [Category.SPATIAL]:
-        'Uzamsal düşünme — matematik başarısının en güçlü öngörücülerinden biri — bugün çalıştı. Haftada 2-3 uzamsal etkinlik, ilkokul aritmetiğini bile destekliyor.',
-      [Category.KITCHEN]:
-        'Mutfakta geçirilen 15 dakika, test kitabındaki 30 dakikadan daha etkilidir. Kesir ve ölçü kavramı bugün duyularla pekişti.',
-      [Category.MARKET]:
-        'Gerçek para ile deneyim, soyut sayılardan çok daha güçlü. Çocuğunuz bugün "fiyat" kavramıyla aktif olarak çalıştı.',
-      [Category.TIME]:
-        'Zaman kavramı bugün somutlaştı. Bu deneyim, ileride takvim, saat ve süre hesaplarını çok daha kolay kılacak.',
-      [Category.GAME]:
-        'Oyun sırasında matematik yapmak, çocuğun matematik tutumunu olumlu yönde etkiler — ki bu, başarıdan daha uzun vadede önemli bir çıktıdır.',
-      [Category.NATURE]:
-        'Doğada yapılan matematik, hafızada daha uzun kalır. Bedenlenmiş öğrenme teorisi bunu açıklıyor.',
+      [Category.NUMBER]:'Bugün sayıları <strong>miktar</strong> olarak konuştunuz. Birkaç gün sonra başka nesnelerle yeniden deneyebilirsiniz.',
+      [Category.PATTERNS]:'Bugün bir <strong>kural</strong> aradınız. Yarın çocuğunuz size bir örüntü kursun, siz devam ettirin.',
+      [Category.GEOMETRY]:'Bugün şekilleri <strong>özellikleriyle</strong> konuştunuz. Sokakta benzer bir şekil görürseniz "Nereden anladın?" diye sorun.',
+      [Category.MEASUREMENT]:'Bugün <strong>tahmin edip ölçtünüz</strong>. Bir dahaki sefere tahminle sonucu yan yana yazın.',
+      [Category.PROBLEM]:'Bugün çocuğunuz <strong>kendi sorusunu</strong> kurdu. O soruyu başka birine de sorabilir.',
+      [Category.DAILY]:'Bugün matematiği <strong>günlük bir işin</strong> içinde konuştunuz.',
+      [Category.SPATIAL]:'Bugün <strong>konum ve dönme</strong> üzerine konuştunuz. Aynı parçalarla başka bir şey kurmayı deneyin.',
+      [Category.KITCHEN]:'Bugün <strong>ölçüleri</strong> elinizle gördünüz. Aynı tarifi yarım yapsanız ne değişirdi?',
+      [Category.MARKET]:'Bugün <strong>fiyatları karşılaştırdınız</strong>. Bir dahaki alışverişte tahmini çocuğunuz yapsın.',
+      [Category.TIME]:'Bugün <strong>zamanı</strong> konuştunuz. Yarın aynı işin ne kadar süreceğini birlikte tahmin edin.',
+      [Category.GAME]:'Bugün <strong>oynarken düşündünüz</strong>. Bir dahaki sefere kuralı çocuğunuz değiştirsin.',
+      [Category.NATURE]:'Bugün dışarıda <strong>saydınız ve grupladınız</strong>. Topladıklarınızı başka bir ölçüte göre de ayırabilirsiniz.',
     };
     return growths[a.category] ||
-      'Çocuğunuz bugün matematikle keyifli bir etkileşim yaşadı — bu tekrar ettikçe matematik tutumu olumluya döner.';
+      'Bugün matematiği birlikte konuştunuz.';
   }
 
   /* ══════════════════════════════════════════════
@@ -1406,15 +1361,15 @@ class MatEvdeApp {
         </div>
         <div style="display:flex;flex-direction:column;gap:.5rem">
           <div style="display:flex;gap:.55rem;align-items:flex-start">
-            <span style="font-size:.6rem;font-weight:900;background:var(--teal);color:#fff;padding:.15rem .4rem;border-radius:3px;flex-shrink:0;margin-top:.12rem">AÇIK</span>
+            <span style="font-size:.75rem;font-weight:900;background:var(--teal);color:#fff;padding:.15rem .4rem;border-radius:3px;flex-shrink:0;margin-top:.12rem">AÇIK</span>
             <p style="font-size:var(--t-sm);line-height:1.5;flex:1">${prompts.open}</p>
           </div>
           <div style="display:flex;gap:.55rem;align-items:flex-start">
-            <span style="font-size:.6rem;font-weight:900;background:var(--blue);color:#fff;padding:.15rem .4rem;border-radius:3px;flex-shrink:0;margin-top:.12rem">KAPALI</span>
+            <span style="font-size:.75rem;font-weight:900;background:var(--blue);color:#fff;padding:.15rem .4rem;border-radius:3px;flex-shrink:0;margin-top:.12rem">KAPALI</span>
             <p style="font-size:var(--t-sm);line-height:1.5;flex:1">${prompts.closed}</p>
           </div>
           <div style="display:flex;gap:.55rem;align-items:flex-start">
-            <span style="font-size:.6rem;font-weight:900;background:var(--purple);color:#fff;padding:.15rem .4rem;border-radius:3px;flex-shrink:0;margin-top:.12rem">YANSITICI</span>
+            <span style="font-size:.75rem;font-weight:900;background:var(--purple);color:#fff;padding:.15rem .4rem;border-radius:3px;flex-shrink:0;margin-top:.12rem">YANSITICI</span>
             <p style="font-size:var(--t-sm);line-height:1.5;flex:1">${reflective}</p>
           </div>
         </div>
@@ -1461,42 +1416,42 @@ class MatEvdeApp {
     // Yaş grubuna göre kırmızı bayraklar
     const byAge = {
       [AgeGroup.PRESCHOOL]: [
-        '1–5 arasındaki sayıları sırayla söylemekte tutarsız',
-        '3 nesneyi görünce saymadan "3" diyemiyor (subitizing yok)',
+        '1–5 arasındaki sayıları sırayla söylerken sık şaşırıyor',
+        '2–3 nesneyi görünce kaç tane olduğunu söyleyemiyor (4 yaş ve üstü)',
         '"Hangisi daha çok?" sorusuna sık yanlış cevap veriyor',
-        'Parmaklarını saymada hiç kullanmıyor veya tersini sayıyor',
-        'Sayı şarkılarını ezberliyor ama saymaya bağlamıyor',
-        'Aynı yaştaki çocuklara göre belirgin biçimde geride',
+        'Nesneleri sayarken atlıyor ya da aynı nesneyi iki kez sayıyor',
+        'Sayıları ezbere söylüyor ama "kaç tane?" sorusunu yanıtlayamıyor',
+        'Öğretmeni de sayılarla ilgili benzer bir güçlük görüyor',
       ],
       [AgeGroup.G1]: [
         '1–20 arasındaki sayıları sık sık karıştırıyor (12/21, 13/31)',
-        'Parmak saymayı başka çocuklara göre fazla sürdürüyor',
-        '"3+2" gibi tek haneli toplamayı ezberleyemiyor, her seferinde sayıyor',
-        'Sayı büyüklüğü hakkında (hangi daha fazla) sık hata yapıyor',
-        'Rakamları aynada yansımış gibi yazıyor (6↔9, 2↔5)',
+        '5’ten küçük toplamalarda bile hep baştan sayıyor',
+        'Sık karşılaştığı toplamaları (2+2, 5+1) yıl sonunda da hatırlamıyor',
+        'Hangi sayının daha büyük olduğunu sık karıştırıyor',
+        'Rakamları ters yazması 7 yaşından sonra da sık sürüyor',
         'Matematik deyince belirgin biçimde kaçınıyor ya da ağlıyor',
       ],
       [AgeGroup.G2]: [
         'Basamak değerini (onlar/birler) kavramakta zorlanıyor',
-        'Ezberleyemeyen tek çocuk olduğu hissi — toplama olgularını her seferinde parmakla sayıyor',
-        'Sözlü problem çözebiliyor ama aynı problemi yazılı göremiyor',
+        '20’ye kadar toplamalarda hâlâ hep baştan sayıyor',
+        'Sözle anlatılınca çözdüğü problemi yazılı görünce çözemiyor',
         'Sayı doğrusunda sayıların yerini bulamıyor',
         '"Kaç tane kaldı?" (çıkarma) sorusunu çok zor algılıyor',
         'Saat ve takvim kavramları yaşına göre çok geride',
       ],
       [AgeGroup.G3]: [
-        'Çarpım tablosunu 2\'nin katları ötesinde öğrenemiyor',
-        'Uzun bölmede adımları takip edemiyor',
+        '2 ve 5’in katları dışındaki çarpımlarda sürekli zorlanıyor',
+        'Çok adımlı işlemlerde nerede kaldığını unutuyor',
         'Problem çözmede "ne sorulduğunu" ayırt edemiyor',
         'Para, zaman, ölçü birimleri arasında dönüşüm yapamıyor',
-        'Aynı yaştaki okul arkadaşlarının gerisinde en az 1 yıl',
+        'Öğretmeni sınıf düzeyinin belirgin gerisinde olduğunu söylüyor',
         'Matematik ödevi karşısında belirgin kaygı (ağlama, kaçınma)',
       ],
       [AgeGroup.G4]: [
         'Basit kesirleri (1/2, 1/4) kavramakta çok zorlanıyor',
-        'Dört işlem becerilerinde akıcılık eksik, sürekli yavaş',
+        'Dört işlemde yaşıtlarına göre çok fazla zamana gereksinim duyuyor',
         'Sözel problemlerde "hangi işlem?" kararını veremiyor',
-        'Ondalık gösterim ve virgül kavramı yok',
+        'Ondalık gösterimi (0,5 gibi) anlamlandırmakta zorlanıyor',
         'Zaman ve süre hesaplarında ciddi güçlük',
         'Matematik dersinden kaçınma davranışı artıyor',
       ],
@@ -1506,14 +1461,14 @@ class MatEvdeApp {
 
     return `
       <div style="margin-bottom:1.4rem">
-        <div class="sec-header"><span class="sec-title">📋 Yaş-Bazlı Kontrol Listesi</span></div>
+        <div class="sec-header"><span class="sec-title">📋 Yaşa Göre Gözlem Listesi</span></div>
         <p class="muted" style="font-size:var(--t-sm);margin-bottom:.85rem;line-height:1.6">
-          <strong>${ageLabel}</strong> için gözlem maddeleri. Son 2 ayda düzenli olarak gözlemlediklerinizi işaretleyin.
+          <strong>${ageLabel}</strong> için gözlem maddeleri. Son iki ayda sık gördüklerinizi işaretleyin. Bu liste geçerliği sınanmış bir ölçek değildir ve tanı koymaz.
         </p>
         <div style="display:flex;flex-direction:column;gap:.45rem;margin-bottom:.85rem">
           ${items.map((t,i)=>`
             <label style="display:flex;align-items:flex-start;gap:.65rem;padding:.6rem .85rem;border:1px solid var(--border);border-radius:var(--r-sm);cursor:pointer;background:var(--surface)">
-              <input type="checkbox" id="dysc-chk-${i}" style="width:16px;height:16px;accent-color:var(--danger);flex-shrink:0;margin-top:.15rem" onchange="App._updateDyscChecklistCount()">
+              <input type="checkbox" id="dysc-chk-${i}" style="width:16px;height:16px;accent-color:var(--teal);flex-shrink:0;margin-top:.15rem" onchange="App._updateDyscChecklistCount()">
               <span style="font-size:var(--t-sm);line-height:1.5;color:var(--text2)">${t}</span>
             </label>
           `).join('')}
@@ -1538,19 +1493,13 @@ class MatEvdeApp {
       return;
     }
     el.style.display = 'block';
-    if(checked <= 1){
-      el.style.background = 'rgba(22,163,74,.08)';
-      el.style.border = '1px solid rgba(22,163,74,.25)';
-      el.innerHTML = `<strong style="color:var(--success)">🟢 1 işaret:</strong> Tek başına anlamlı değil — çocuklar zaman zaman zorlanabilir. Gözlem sürdür.`;
-    } else if(checked <= 3){
-      el.style.background = 'rgba(245,158,11,.08)';
-      el.style.border = '1px solid rgba(245,158,11,.3)';
-      el.innerHTML = `<strong style="color:var(--amber)">🟡 ${checked} işaret:</strong> Dikkat çekici. Öğretmenle paylaşın, evde destek stratejilerini uygulayın ve 2-3 ay sonra tekrar değerlendirin.`;
-    } else {
-      el.style.background = 'rgba(220,38,38,.07)';
-      el.style.border = '1px solid rgba(220,38,38,.3)';
-      el.innerHTML = `<strong style="color:var(--danger)">🔴 ${checked} işaret:</strong> Uzman değerlendirmesi öneriyoruz. Aşağıdaki <strong>RAM başvurusu</strong> adımlarını izleyin — süreç ücretsizdir ve erken müdahale büyük fark yaratır.`;
-    }
+    el.style.background = 'var(--raised)';
+    el.style.border = '1px solid var(--border)';
+    el.innerHTML = checked <= 1
+      ? '<strong>Gözlemeyi sürdürün.</strong> Bir işaret tek başına anlam taşımaz; çocuklar zaman zaman zorlanabilir.'
+      : checked <= 3
+      ? '<strong>Öğretmeniyle konuşun.</strong> Gördüklerinizi örnekleriyle anlatın, okulda da görülüp görülmediğini sorun.'
+      : '<strong>Sınıf öğretmeni ve okul rehber öğretmeniyle görüşün.</strong> Bu sayı bir sonuç ya da tanı değildir; gözlemlerinizi yanınızda götürün.';
   }
 
 
@@ -1614,7 +1563,7 @@ class MatEvdeApp {
         outcomes.forEach(o => {
           html += `<div style="background:var(--surface);border:1px solid rgba(45,106,79,.2);border-radius:var(--r-sm);padding:.6rem .75rem">
             <div style="display:flex;align-items:flex-start;gap:.45rem;margin-bottom:.25rem">
-              <span style="background:var(--teal-d);color:#fff;font-size:.6rem;font-weight:800;padding:.15rem .4rem;border-radius:3px;white-space:nowrap;margin-top:.1rem">${o.code}</span>
+              <span style="background:var(--teal-d);color:#fff;font-size:.75rem;font-weight:800;padding:.15rem .4rem;border-radius:3px;white-space:nowrap;margin-top:.1rem">${o.code}</span>
               <p style="font-size:var(--t-sm);font-weight:700;line-height:1.45;flex:1">${o.title}</p>
             </div>
             ${o.bullets.length ? `
@@ -1622,7 +1571,7 @@ class MatEvdeApp {
                 ${o.bullets.map(b => `<p style="font-size:var(--t-xs);color:var(--muted);line-height:1.55;margin:.1rem 0">${b}</p>`).join('')}
               </div>
             ` : ''}
-            <p style="font-size:.58rem;color:var(--hint);margin-top:.35rem;text-transform:uppercase;letter-spacing:.06em">
+            <p style="font-size:.75rem;color:var(--hint);margin-top:.35rem;text-transform:uppercase;letter-spacing:.06em">
               ${o.themeName} · ${o.dersSaati} saat
             </p>
           </div>`;
@@ -1644,24 +1593,6 @@ class MatEvdeApp {
 
     html += `<p style="font-size:var(--t-xs);color:var(--muted);margin-top:.6rem;opacity:.7">Kaynak: MEB TEGM OÖEP 2024 · MEB TYMM İlkokul Matematik Dersi Öğretim Programı 2024</p></div>`;
     return html;
-  }
-
-  _renderTeacherBanner(){
-    const note = this._teacherSvc.getWeeklyNote();
-    if(!note) return '';
-    return `<div style="background:linear-gradient(135deg,var(--blue) 0%,#0e6e8c 100%);border-radius:var(--r-lg);padding:1.1rem 1.3rem;margin-bottom:1.3rem;color:#fff;cursor:pointer;box-shadow:0 6px 20px rgba(17,138,178,.3)" onclick="App.show('teacher')">
-      <div style="font-size:var(--t-xs);font-weight:800;opacity:.75;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem">📋 ÖĞRETMENDEN HAFTALIK NOT</div>
-      <p style="font-size:var(--t-lg);line-height:1.5;opacity:.95">${note.text}</p>
-      <p style="font-size:var(--t-xs);opacity:.65;margin-top:.4rem">Öğretmen köprüsüne git →</p>
-    </div>`;
-  }
-
-  _renderSmsBanner(){
-    const task = this._smsSvc.getCurrentTask();
-    return `<div style="background:var(--raised);border:1.5px solid var(--border);border-radius:var(--r-lg);padding:var(--s-md) var(--s-lg);margin-bottom:1.3rem;cursor:pointer" onclick="App.show('sms')">
-      <div style="font-size:var(--t-xs);font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem">📱 BU HAFTALIK GÖREV</div>
-      <p style="font-size:var(--t-md);line-height:1.5;color:var(--text2)">${task.text}</p>
-    </div>`;
   }
 
   /* ══════════════════════════════════════════════
@@ -1823,7 +1754,7 @@ class MatEvdeApp {
   }
 
   _renderStories(){
-    this._renderBreadcrumb('stories-body', [{label:'Akademi',view:'learn'},{label:'Başarı Hikayeleri'}]);
+    this._renderBreadcrumb('stories-body', [{label:'Akademi',view:'learn'},{label:'Aile Öyküleri'}]);
     const el = document.getElementById('stories-body'); if(!el) return;
     // Başarı hikayeleri — Muir (2012), Skwarchuk (2009), Knapp ve ark. (2017)'den uyarlandı
     const stories = [
@@ -1832,7 +1763,7 @@ class MatEvdeApp {
         lesson:"Küçük, tekrarlayan anlar büyük farklılık yaratır.",
         tag:"Sayma ve Günlük Hayat" },
       { emoji:'👨\u200d🔧', family:"Ankara — 1 çocuk", age:"2. Sınıf", label:"Market Keşfi",
-        story:"Fişleri birlikte kontrol etmeye başladık. Bir gün marketten 3 TL hata buldu. O günden beri aile muhasebecimiz oldu. Matematik dersindeki tutumu tamamen değişti.",
+        story:"Fişleri birlikte kontrol etmeye başladık. Bir gün marketten 3 TL hata buldu. O günden beri aile muhasebecimiz oldu. Artık fişi o istiyor.",
         lesson:"Gerçek bağlam içsel motivasyonu besler.",
         tag:"Market Matematiği" },
       { emoji:'👩\u200d🎓', family:"İzmir — 3 çocuk", age:"48-60 ay", label:"Farklı Hızlar",
@@ -1840,11 +1771,11 @@ class MatEvdeApp {
         lesson:"Karma yaş etkinlikleri herkese kazandırır.",
         tag:"Ölçme ve Aile" },
       { emoji:'👨\u200d👩\u200d👧', family:"Konya — Düşük bütçe", age:"1. Sınıf", label:"Malzeme Değil, Dikkat",
-        story:"Tahta oyuncaklar yoktu. Kuru fasulyeyle saydık, gazete kesimleriyle şekil yaptık. En etkili materyal ebeveynin dikkatidir.",
+        story:"Tahta oyuncaklar yoktu. Kuru fasulyeyle saydık, gazete kesimleriyle şekil yaptık. Yan yana oturmak yetti.",
         lesson:"Pahalı araca gerek yok — merak her evde var.",
         tag:"Her Bütçeye Uygun" },
       { emoji:'👩\u200d💼', family:"İstanbul — Çalışan ebeveyn", age:"3. Sınıf", label:"5 Dakika Yeter",
-        story:"Sabah 5 dakikam vardı. Takvime baktık, haftaya kaç gün kaldı. Akşam 5 dakika: fişi kontrol ettik. Haftada 10 toplam dakika. Bir dönem sonra matematik notu 60dan 85e çıktı.",
+        story:"Sabah 5 dakikam vardı. Takvime baktık, haftaya kaç gün kaldı. Akşam 5 dakika: fişi kontrol ettik. Bir dönem sonra soruları o sormaya başladı.",
         lesson:"Rutinin süresi değil, kalitesi belirler.",
         tag:"Zaman Yönetimi" },
       { emoji:'👴', family:"Trabzon — Büyükbaba", age:"Okul öncesi", label:"Kuşaklar Arası",
@@ -1864,9 +1795,9 @@ class MatEvdeApp {
 
     el.innerHTML = '<div style="padding-bottom:2rem">' +
       '<div style="background:linear-gradient(135deg,rgba(255,209,102,.15),rgba(255,107,53,.08));border-radius:var(--r-lg);padding:var(--s-lg) 1.3rem;margin-bottom:1.5rem;border:1.5px solid rgba(255,209,102,.3)">' +
-        '<h3 style="color:var(--teal);margin-bottom:.35rem">🌟 Başarı Hikayeleri</h3>' +
-        '<p style="font-size:var(--t-md);line-height:1.65;color:var(--muted)">Araştırmalar şunu gösteriyor: başarıyı getiren aktivite değil, ebeveynin tutumudur. Bu aileler farklı koşullarda, aynı merakla başladı.</p>' +
-        '<p style="font-size:var(--t-xs);color:var(--muted);margin-top:.4rem;font-style:italic">Kaynak: Muir (2012), Skwarchuk (2009), Knapp ve ark. (2017) — uyarlanmış örnekler</p>' +
+        '<h3 style="color:var(--teal);margin-bottom:.35rem">🌟 Aile Öyküleri</h3>' +
+        '<p style="font-size:var(--t-md);line-height:1.65;color:var(--muted)">Farklı koşullardaki ailelerin matematiği günlük hayata nasıl katabileceğini gösteren kurgusal örnekler. Gerçek kişileri anlatmaz.</p>' +
+        '<p style="font-size:var(--t-xs);color:var(--muted);margin-top:.4rem;font-style:italic">Esin kaynağı: Muir (2012), Skwarchuk (2009), Knapp ve ark. (2017)</p>' +
       '</div>' +
       stories.map(s => '<div class="card" style="margin-bottom:.85rem"><div class="card-body">' +
         '<div style="display:flex;align-items:flex-start;gap:.85rem">' +
@@ -1957,9 +1888,9 @@ class MatEvdeApp {
             const pct=tot>0?Math.round(don/tot*100):0;
             return `<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:.65rem .8rem">
               <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.25rem">
-                <span style="background:var(--blue);color:#fff;font-size:.65rem;font-weight:800;padding:.15rem .4rem;border-radius:3px">${b.kod}</span>
+                <span style="background:var(--blue);color:#fff;font-size:.75rem;font-weight:800;padding:.15rem .4rem;border-radius:3px">${b.kod}</span>
                 <strong style="font-size:var(--t-sm)">${b.ad}</strong>
-                ${tot>0 ? `<span style="margin-left:auto;font-size:.65rem;color:var(--muted);font-weight:700">${don}/${tot}</span>` : ''}
+                ${tot>0 ? `<span style="margin-left:auto;font-size:.75rem;color:var(--muted);font-weight:700">${don}/${tot}</span>` : ''}
               </div>
               <p style="font-size:var(--t-xs);color:var(--muted);line-height:1.5">${b.aciklama}</p>
               ${tot>0 ? `<div class="progress" style="margin-top:.35rem"><div class="progress-fill" style="width:${pct}%"></div></div>` : ''}
@@ -1992,15 +1923,15 @@ class MatEvdeApp {
             const totalHours = t.altTemalar.reduce((s,st) => s + st.saat, 0);
             return `<div class="card"><div class="card-body">
               <div style="display:flex;align-items:flex-start;gap:.7rem;margin-bottom:.4rem">
-                <span style="background:var(--teal-d);color:#fff;font-size:.65rem;font-weight:800;padding:.2rem .5rem;border-radius:4px;flex-shrink:0;white-space:nowrap;margin-top:.1rem">${t.kod}</span>
+                <span style="background:var(--teal-d);color:#fff;font-size:.75rem;font-weight:800;padding:.2rem .5rem;border-radius:4px;flex-shrink:0;white-space:nowrap;margin-top:.1rem">${t.kod}</span>
                 <div style="flex:1;min-width:0">
                   <strong style="font-size:var(--t-lg);line-height:1.25;display:block">${t.ad}</strong>
-                  <p style="font-size:.65rem;color:var(--hint);margin-top:.15rem;text-transform:uppercase;letter-spacing:.05em">${totalHours} saat · ${themeOutcomes.length} kazanım</p>
+                  <p style="font-size:.75rem;color:var(--hint);margin-top:.15rem;text-transform:uppercase;letter-spacing:.05em">${totalHours} saat · ${themeOutcomes.length} kazanım</p>
                 </div>
               </div>
               ${t.altTemalar.length > 1 ? `
                 <div style="display:flex;gap:.3rem;flex-wrap:wrap;margin-bottom:.5rem">
-                  ${t.altTemalar.map(st => `<span style="font-size:.58rem;background:var(--raised);color:var(--muted);padding:.15rem .4rem;border-radius:3px;font-weight:700">${st.ad} (${st.saat}s)</span>`).join('')}
+                  ${t.altTemalar.map(st => `<span style="font-size:.75rem;background:var(--raised);color:var(--muted);padding:.15rem .4rem;border-radius:3px;font-weight:700">${st.ad} (${st.saat}s)</span>`).join('')}
                 </div>
               ` : ''}
               <details style="margin-top:.4rem">
@@ -2009,12 +1940,12 @@ class MatEvdeApp {
                   ${themeOutcomes.map(o => `
                     <div style="padding:.35rem 0">
                       <div style="display:flex;gap:.4rem;align-items:flex-start;margin-bottom:.15rem">
-                        <span style="background:rgba(45,106,79,.12);color:var(--teal-d);font-size:.55rem;font-weight:800;padding:.12rem .35rem;border-radius:3px;white-space:nowrap">${o.code}</span>
+                        <span style="background:rgba(45,106,79,.12);color:var(--teal-d);font-size:.75rem;font-weight:800;padding:.12rem .35rem;border-radius:3px;white-space:nowrap">${o.code}</span>
                         <p style="font-size:var(--t-xs);font-weight:600;line-height:1.5;flex:1">${o.title}</p>
                       </div>
                       ${o.bullets.length ? `
                         <div style="padding-left:.3rem;margin-top:.15rem">
-                          ${o.bullets.map(b => `<p style="font-size:.65rem;color:var(--muted);line-height:1.5;margin:.05rem 0">${b}</p>`).join('')}
+                          ${o.bullets.map(b => `<p style="font-size:.75rem;color:var(--muted);line-height:1.5;margin:.05rem 0">${b}</p>`).join('')}
                         </div>
                       ` : ''}
                     </div>
@@ -2100,7 +2031,7 @@ class MatEvdeApp {
         <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem">
           <span class="chip chip-blue">🔬 Royal Society, 2024</span>
           <span class="chip chip-green">✓ Öğretilebilir beceri</span>
-          <span class="chip chip-orange">⭐ STEM anahtarı</span>
+          
         </div>
       </div>
 
@@ -2111,7 +2042,7 @@ class MatEvdeApp {
           ${[
             {icon:'🧠', text:'5 yaşında zihinsel döndürme → 6 yaşında sayı doğrusu başarısı (Gunderson et al., 2012)'},
             {icon:'🎓', text:'Uzamsal beceri tüm STEM alanlarında başarıyı öngörüyor (Wai et al., 2009)'},
-            {icon:'🌱', text:'Düşük gelirli ailelerden çocuklar eğitimle en büyük ilerlemeyi gösteriyor (Verdine, 2014)'},
+            {icon:'🌱', text:'Uzamsal eğitim matematik performansına küçük ama anlamlı katkı sağlıyor (Hawes et al., 2022)'},
             {icon:'🔄', text:'Uzamsal beceri öğretilebilir — blok oyunu, bulmaca, harita çizimi etkili (Uttal et al., 2013)'},
           ].map(i=>`
             <div style="display:flex;gap:.75rem;align-items:flex-start;padding:.75rem;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r-md)">
@@ -2164,7 +2095,7 @@ class MatEvdeApp {
         ${books.map(b=>`
           <div class="card book-card">
             <div class="card-body">
-              ${b.forParents ? `<div style="display:inline-flex;align-items:center;gap:.3rem;background:var(--teal-a);color:var(--teal-d);font-size:.7rem;font-weight:800;padding:.18rem .55rem;border-radius:var(--r-full);margin-bottom:.6rem;letter-spacing:.02em">👨‍👩‍👧 EBEVEYN İÇİN</div>` : ''}
+              ${b.forParents ? `<div style="display:inline-flex;align-items:center;gap:.3rem;background:var(--teal-a);color:var(--teal-d);font-size:.75rem;font-weight:800;padding:.18rem .55rem;border-radius:var(--r-full);margin-bottom:.6rem;letter-spacing:.02em">👨‍👩‍👧 EBEVEYN İÇİN</div>` : ''}
               <div style="display:flex;align-items:flex-start;gap:.9rem;margin-bottom:.75rem">
                 ${b.cover
                   ? `<img src="${b.cover}" alt="${this._esc(b.title)} kapak" loading="lazy"
@@ -2254,12 +2185,11 @@ class MatEvdeApp {
         <div style="font-size:1.6rem;margin-bottom:.4rem">${featured.context}</div>
         <p style="font-size:var(--t-xl);font-weight:700;line-height:1.4">"${featured.prompt}"</p>
         <p style="font-size:var(--t-sm);opacity:.8;margin-top:.5rem">Kavram: ${featured.concept}</p>
-          ${this._editBar(m.id,'mt')}
       </div>
 
       <!-- Neden işe yarıyor? -->
       <div style="background:rgba(255,209,102,.15);border-radius:var(--r-md);padding:var(--s-md) var(--s-lg);margin-bottom:1.4rem;border:1.5px solid rgba(255,209,102,.3)">
-        <p style="font-size:var(--t-md);line-height:1.6;color:var(--text2)"><strong>Araştırma bulgusu:</strong> Yüksek SES ailelerinin günlük matematik konuşma sıklığı düşük SES ailelerine kıyasla 3 kat fazla. Bu fark okul başarısında erken ayrışmaya yol açıyor. Kısa sohbetler bu açığı kapatıyor (Lu et al., Child Dev., 2025).</p>
+        <p style="font-size:var(--t-md);line-height:1.6;color:var(--text2)"><strong>Dikkat:</strong> Amaç daha çok soru sormak değil, çocuğa düşünecek alan bırakmaktır. Bir çalışmada matematik konuşması özendirilen ebeveynler daha çok konuştu, ama çocuğun özerkliğini daha az destekledi (Lu ve ark., 2025). Bir soru sorun, bekleyin, dinleyin.</p>
       </div>
 
       <!-- Tüm kartlar -->
@@ -2518,7 +2448,7 @@ class MatEvdeApp {
       <div style="background:var(--teal-a);border-left:4px solid var(--teal);border-radius:0 var(--r-sm) var(--r-sm) 0;padding:.75rem 1rem;margin-bottom:1rem">
         <div style="display:flex;align-items:center;gap:.4rem;margin-bottom:.25rem">
           <span style="font-size:.95rem">🌱</span>
-          <strong style="font-size:var(--t-sm);color:var(--teal-d);text-transform:uppercase;letter-spacing:.05em">Ne değişti?</strong>
+          <strong style="font-size:var(--t-sm);color:var(--teal-d);text-transform:uppercase;letter-spacing:.05em">Bugün ne yaptınız?</strong>
         </div>
         <p style="font-size:var(--t-sm);line-height:1.55;color:var(--text2)">${this._growthFor(a)}</p>
       </div>` : ''}
@@ -2610,7 +2540,7 @@ class MatEvdeApp {
               <span style="font-size:1.4rem;line-height:1">${p.activity.emoji}</span>
               <div style="flex:1;min-width:0">
                 <div style="font-size:var(--t-sm);font-weight:700;line-height:1.3">${p.activity.title}</div>
-                <div style="font-size:.58rem;color:var(--muted);margin-top:.1rem">${p.score} etkileşim puanı</div>
+                <div style="font-size:.75rem;color:var(--muted);margin-top:.1rem">${p.score} etkileşim puanı</div>
               </div>
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--hint)" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
             </div>
@@ -2685,11 +2615,11 @@ class MatEvdeApp {
       this._confetti();
       setTimeout(()=>this._badgeModal(newBadges[0]), 350);
     } else if(rhythm.thisWeekCount >= rhythm.goal){
-      this._toast(`🌟 Bu hafta hedefi aştınız! (${rhythm.thisWeekCount}/${rhythm.goal})`, 'ok');
+      this._toast(`🌟 Bu haftaki hedefinize ulaştınız (${rhythm.thisWeekCount} gün)`, 'ok');
     } else if(rhythm.thisWeekCount === rhythm.goal - 1){
-      this._toast(`Harika! Hedefe 1 etkinlik kaldı 💪`, 'ok');
+      this._toast(`Etkinlik tamamlandı 🎉`, 'ok');
     } else {
-      this._toast(`Etkinlik tamamlandı 🎉 (${rhythm.thisWeekCount}/${rhythm.goal} bu hafta)`, 'ok');
+      this._toast(`Etkinlik tamamlandı 🎉 (bu hafta ${rhythm.thisWeekCount} gün)`, 'ok');
     }
 
     // Zorluk geri bildirimi iste (3. etkinlikten sonra, her 3'te bir)
@@ -2743,84 +2673,91 @@ class MatEvdeApp {
   ══════════════════════════════════════════════ */
 
   _renderTeacher(){
-    const msgs = this._teacherSvc.getMessages();
-    const prog = this._teacherSvc.getSubjectProgress();
-
+    const note  = this._teacherSvc.getWeeklyNote();
+    const notes = this._teacherSvc.getMyNotes();
     document.getElementById('teacher-body').innerHTML=`
-      <!-- Progress map -->
+      <p style="font-size:var(--t-md);line-height:1.6;color:var(--text2);background:var(--raised);border-radius:var(--r-md);padding:.8rem 1rem;margin-bottom:1.3rem">
+        Öğretmenle görüşmeden önce gözlemlerinizi ve sorularınızı burada toplayın. <strong>Notlar yalnız bu cihazda durur; öğretmene kendiliğinden gitmez.</strong> İsterseniz kopyalayıp kendiniz paylaşırsınız.
+      </p>
+
       <div style="margin-bottom:1.5rem">
-        <div class="sec-header"><span class="sec-title">📊 Konu İlerleme Haritası</span></div>
-        <div class="card">
-          <div class="card-body" style="display:flex;flex-direction:column;gap:1rem">
-            ${prog.map(p=>`
-              <div class="skill-bar">
-                <div class="skill-label"><span>${p.subject}</span><span style="color:var(--teal)">${p.pct}%</span></div>
-                <div class="progress"><div class="progress-fill" style="width:${p.pct}%"></div></div>
-              </div>`).join('')}
-            <p class="muted" style="font-size:var(--t-sm);margin-top:.3rem">* Öğretmen tarafından güncellenen veriler</p>
-          </div>
-        </div>
+        <div class="sec-header"><span class="sec-title">📋 Bu hafta okulda ne işleniyor?</span></div>
+        <div class="card"><div class="card-body">
+          <label for="teacher-note-inp" style="display:block;font-size:var(--t-sm);color:var(--muted);margin-bottom:.45rem">Öğretmenden ya da çocuğunuzdan öğrendiğinizi yazın.</label>
+          <textarea class="input" id="teacher-note-inp" maxlength="600" style="font-size:var(--t-md);min-height:74px">${this._esc(note?.text||'')}</textarea>
+          <button class="btn btn-blue btn-sm btn-block" style="margin-top:.6rem" onclick="App._saveTeacherNote()">Kaydet</button>
+        </div></div>
       </div>
 
-      <!-- Weekly note input -->
       <div style="margin-bottom:1.5rem">
-        <div class="sec-header"><span class="sec-title">📋 Bu Haftanın Konusu</span></div>
-        <div class="card">
-          <div class="card-body">
-            ${this._teacherSvc.getWeeklyNote()?
-              `<div style="background:var(--raised);border-radius:var(--r-md);padding:var(--s-sm) var(--s-sm);font-size:var(--t-lg);margin-bottom:.8rem;line-height:1.55">${this._teacherSvc.getWeeklyNote().text}</div>`:
-              `<p class="muted" style="font-size:var(--t-md);margin-bottom:.8rem">Öğretmenin bu haftaki notu henüz yok.</p>`}
-            <textarea class="input" id="teacher-note-inp" placeholder="Öğretmenin notu (simülasyon — gerçek uygulamada öğretmen girer)…" style="font-size:var(--t-md)"></textarea>
-            <button class="btn btn-blue btn-sm btn-block" style="margin-top:.6rem" onclick="App._saveTeacherNote()">Notu Kaydet</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Message thread -->
-      <div style="margin-bottom:1.2rem">
-        <div class="sec-header"><span class="sec-title">💬 Mesajlaşma</span></div>
-        <div class="card">
-          <div style="max-height:280px;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.55rem" id="msg-thread">
-            ${msgs.length?msgs.map(m=>`
-              <div style="display:flex;flex-direction:column;${m.isTeacher?'align-items:flex-start':'align-items:flex-end'}">
-                <div class="msg-bubble ${m.isTeacher?'msg-in':'msg-out'}">${m.text}</div>
-                <span class="msg-time">${m.isTeacher?'👩‍🏫 Öğretmen':'👤 Siz'} · ${this._relTime(m.date)}</span>
+        <div class="sec-header"><span class="sec-title">💬 Öğretmenle paylaşacaklarım</span></div>
+        <div class="card"><div class="card-body">
+          <div id="teacher-notes" style="display:flex;flex-direction:column;gap:.5rem;margin-bottom:.9rem">
+            ${notes.length?notes.map(n=>`
+              <div style="display:flex;gap:.6rem;align-items:flex-start;background:var(--raised);border-radius:var(--r-md);padding:.65rem .8rem">
+                <div style="flex:1;min-width:0">
+                  <p style="font-size:var(--t-md);line-height:1.5;overflow-wrap:anywhere">${this._esc(n.text)}</p>
+                  <span style="font-size:var(--t-xs);color:var(--muted)">${this._relTime(n.date)}</span>
+                </div>
+                <button onclick="App._deleteTeacherNote('${this._esc(n.id)}')" aria-label="Notu sil" style="background:none;border:none;cursor:pointer;font-size:1rem;min-width:40px;min-height:40px">🗑</button>
               </div>`).join('')
-              :`<p class="muted center" style="padding:.5rem;font-size:var(--t-md)">Henüz mesaj yok. İlk mesajı siz gönderin!</p>`}
+              :`<p class="muted" style="font-size:var(--t-md)">Henüz not yok. Örnek: “Toplarken hep baştan sayıyor. Sınıfta da böyle mi?”</p>`}
           </div>
-          <!-- Input -->
-          <div style="border-top:1.5px solid var(--border);padding:var(--s-sm) var(--s-sm) 1rem;display:flex;gap:.6rem">
-            <input class="input" id="msg-inp" placeholder="Mesajınızı yazın…" style="flex:1;padding:.65rem .9rem;font-size:var(--t-lg)" onkeydown="event.key==='Enter'&&App._sendMsg()">
-            <button class="btn btn-primary btn-sm" onclick="App._sendMsg()">Gönder</button>
+          <label for="msg-inp" style="display:block;font-size:var(--t-sm);color:var(--muted);margin-bottom:.45rem">Yeni not</label>
+          <div style="display:flex;gap:.6rem">
+            <input class="input" id="msg-inp" maxlength="400" style="flex:1;min-width:0;padding:.65rem .9rem;font-size:var(--t-md)" onkeydown="event.key==='Enter'&&App._sendMsg()">
+            <button class="btn btn-primary btn-sm" onclick="App._sendMsg()">Ekle</button>
           </div>
-        </div>
+        </div></div>
       </div>
 
-      <!-- Simulate teacher reply -->
-      <button class="btn btn-ghost btn-sm btn-block" onclick="App._teacherReply()">
-        🤖 Öğretmen Yanıtını Simüle Et
-      </button>
+      <div style="margin-bottom:1.5rem">
+        <div class="sec-header"><span class="sec-title">❓ Görüşmede sorabilirsiniz</span></div>
+        <ul style="font-size:var(--t-md);line-height:1.65;padding-left:1.2rem;color:var(--text2)">
+          <li>Çocuğum matematikte neyi rahat yapıyor, nerede takılıyor?</li>
+          <li>Bu konuyu sınıfta hangi yöntemle işliyorsunuz?</li>
+          <li>Evde ne yapmam, neyi size bırakmam iyi olur?</li>
+        </ul>
+      </div>
+
+      <div style="display:flex;gap:.6rem">
+        <button class="btn btn-soft" style="flex:1" onclick="App._shareTeacherNotes()">📋 Notları paylaş</button>
+        <button class="btn btn-soft" style="flex:1" onclick="App._exportSummary()">🖨️ Özet yazdır</button>
+      </div>
     `;
   }
 
   _saveTeacherNote(){
-    const text = document.getElementById('teacher-note-inp')?.value.trim();
-    if(!text){ this._toast('Not boş olamaz','err'); return; }
+    const text = document.getElementById('teacher-note-inp')?.value.trim() || '';
     this._teacherSvc.setWeeklyNote(text);
-    this._toast('Not kaydedildi ✓','ok');
+    this._toast('Kaydedildi ✓','ok');
+  }
+
+  _deleteTeacherNote(id){
+    this._teacherSvc.removeNote(id);
     this._renderTeacher();
+  }
+
+  async _shareTeacherNotes(){
+    const note = this._teacherSvc.getWeeklyNote()?.text;
+    const notes = this._teacherSvc.getMyNotes();
+    if(!note && !notes.length){ this._toast('Önce bir not ekleyin','err'); return; }
+    const text = [note?`Bu hafta okulda: ${note}`:'', notes.length?'Paylaşmak istediklerim:':'', ...notes.map(n=>'• '+n.text)].filter(Boolean).join('\n');
+    try {
+      if(navigator.share) await navigator.share({ title:'Öğretmenle görüşme notlarım', text });
+      else { await navigator.clipboard.writeText(text); this._toast('Notlar kopyalandı ✓','ok'); }
+    } catch(e){ if(e?.name!=='AbortError') this._toast('Paylaşılamadı','err'); }
   }
 
   _sendMsg(){
     const inp=document.getElementById('msg-inp'); if(!inp) return;
     const text=inp.value.trim(); if(!text) return;
-    this._teacherSvc.addMessage(text, false);
+    this._teacherSvc.addNote(text);
     inp.value='';
     // Badge check
     const p=this._parent;
     if(p){
-      const msgs=this._teacherSvc.getMessages();
-      if(msgs.filter(m=>!m.isTeacher).length===1){
+      if(this._teacherSvc.getMyNotes().length===1){
         this._parent={...p,teacherMessages:[...(p.teacherMessages||[]),{date:new Date()}]};
         this._storage.set('parent',this._parent);
         const badges=this._badgeEng.evaluate(this._parent, this._getChild());
@@ -2828,21 +2765,6 @@ class MatEvdeApp {
       }
     }
     this._renderTeacher();
-  }
-
-  _teacherReply(){
-    const replies=[
-      'Merhaba! Bu hafta kesirler konusunu işliyoruz. Evde somut materyallerle alıştırma yapabilirsiniz.',
-      'Ali bu hafta geometri konusunda çok güzel sorular sordu, tebrikler! 🌟',
-      'Toplama işlemlerinde hız artıyor. Günlük pratik çok faydalı olacaktır.',
-      'Bu haftaki ev etkinliği için teşekkürler, Ali sınıfta paylaştı 😊',
-    ];
-    const text=replies[Math.floor(Math.random()*replies.length)];
-    this._teacherSvc.addMessage(text, true);
-    this._notifSvc.addNotif({ emoji:'👩‍🏫', title:'Öğretmenden Yanıt', text });
-    this._toast('Öğretmen yanıt verdi!','ok');
-    this._renderTeacher();
-    this._updateNotifDot();
   }
 
   /* ══════════════════════════════════════════════
@@ -2961,15 +2883,8 @@ class MatEvdeApp {
     const catTotal={};
     allActs.forEach(a=>catTotal[a.category]=(catTotal[a.category]||0)+1);
 
-    // Streak
-    const streak = this._streakSvc.getData();
-
-    // Kaygı profili — eksik değişkenler
-    const anxLevel = p.anxietyProfile?.level;
-    const anxScore = p.anxietyProfile?.score||0;
-    const anxColor = anxLevel===AnxietyLevel.LOW?'var(--success)':anxLevel===AnxietyLevel.MEDIUM?'var(--amber)':'var(--danger)';
-    const anxEmoji = anxLevel===AnxietyLevel.LOW?'😌':anxLevel===AnxietyLevel.MEDIUM?'🤔':'😰';
-    const anxLabel = anxLevel===AnxietyLevel.LOW?'Düşük':anxLevel===AnxietyLevel.MEDIUM?'Orta':'Yüksek';
+    const anx = this._anxInfo();
+    const rhythm = this._streakSvc.getWeeklyProgress();
 
     document.getElementById('prog-body').innerHTML=`
       <!-- Genel İlerleme -->
@@ -2992,21 +2907,21 @@ class MatEvdeApp {
       </div>
 
       <!-- Metrikler -->
-      <div class="metric-row" style="margin-bottom:1rem">
+      <div class="metric-row" style="margin-bottom:1rem;grid-template-columns:repeat(3,1fr)">
         <div class="metric-cell">
           <div class="metric-icon">🎯</div>
           <div class="metric-val">${done.length}</div>
           <div class="metric-label">Etkinlik</div>
         </div>
         <div class="metric-cell">
-          <div class="metric-icon">${anxEmoji}</div>
-          <div class="metric-val" style="font-size:1.25rem;color:${anxColor}">${anxScore}%</div>
-          <div class="metric-label">Kaygı</div>
+          <div class="metric-icon">${anx.assessed?anx.emoji:'📊'}</div>
+          <div class="metric-val" style="font-size:.95rem;line-height:1.3;font-family:inherit">${anx.assessed?anx.label:'Yanıtlanmadı'}</div>
+          <div class="metric-label">Matematikle aranız</div>
         </div>
         <div class="metric-cell">
-          <div class="metric-icon">🔥</div>
-          <div class="metric-val">${streak.count}</div>
-          <div class="metric-label">Seri</div>
+          <div class="metric-icon">🌿</div>
+          <div class="metric-val">${rhythm.thisWeekCount}<span style="font-size:.6em;color:var(--muted)"> / ${rhythm.goal}</span></div>
+          <div class="metric-label">Bu hafta</div>
         </div>
       </div>
 
@@ -3018,7 +2933,7 @@ class MatEvdeApp {
             const d=catDone[cat]||0; const t=catTotal[cat]||0;
             if(t===0) return '';
             const cp=Math.round(d/t*100);
-            const bc=cp>=70?'var(--teal)':cp>=40?'var(--amber)':'var(--danger)';
+            const bc=cp>0?'var(--teal)':'var(--muted)';
             return '<div>'
               +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.25rem">'
               +'<span style="font-size:var(--t-sm);font-weight:700;color:var(--text)">'+this._CatEmoji[cat]+' '+label+'</span>'
@@ -3054,7 +2969,7 @@ class MatEvdeApp {
       <!-- Zhao 2023 -->
       <div style="background:var(--teal-a);border-radius:var(--r-md);padding:.875rem;border:0.5px solid var(--border);margin-bottom:1rem">
         <p style="font-size:var(--t-sm);color:var(--text2);line-height:1.65;font-style:italic">
-          "Gözlem notu yazan ebeveynler çocuklarındaki ilerlemeyi daha net görüyor" — <em style="color:var(--muted)">Zhao ve ark., 2023</em>
+          Kısa gözlem notları, çocuğunuzun neyi yapabildiğini hatırlamanızı ve öğretmeniyle paylaşmanızı kolaylaştırır.
         </p>
       </div>
     `  }
@@ -3070,23 +2985,23 @@ class MatEvdeApp {
 
   _renderDysc(){
     const signals=[
-      { level:'red',  text:'Sayı sırasını sık sık karıştırıyor (5, 3, 7 yerine 5, 7, 3)' },
-      { level:'red',  text:'Parmak saymayı ilerlemiş yaşta da bırakmıyor' },
-      { level:'red',  text:'Benzer rakamları (6-9, 2-5) sık sık karıştırıyor' },
-      { level:'yellow',text:'Basit toplama/çıkarma işlemlerinde diğer çocuklardan belirgin yavaş' },
+      { level:'red',  text:'Sayı sırasını yaşına göre sık karıştırıyor (5, 6, 7 yerine 5, 7, 6)' },
+      { level:'red',  text:'Küçük toplamaları uzun süredir her seferinde baştan sayarak buluyor' },
+      { level:'red',  text:'Hangi sayının daha büyük olduğunu sık karıştırıyor' },
+      { level:'yellow',text:'Rakamları ters yazıyor ya da 6 ile 9’u karıştırıyor (7 yaşa kadar sık görülür)' },
+      { level:'yellow',text:'Basit toplama ve çıkarmada yaşıtlarından belirgin biçimde yavaş' },
       { level:'yellow',text:'Saati, takvimi kavramakta güçlük çekiyor' },
-      { level:'yellow',text:'Para işlemlerinde çok zorlanıyor' },
-      { level:'green', text:'Sözel problem çözebiliyor ama sembolik işlemde zorlanıyor' },
-      { level:'green', text:'Geometri ve görsel-uzamsal becerilerde güçlü' },
+      { level:'yellow',text:'Para hesabında çok zorlanıyor' },
+      { level:'green', text:'Sözle anlatılan problemi çözüyor, yazılı işlemde zorlanıyor' },
     ];
     const emojiMap={ red:'🔴', yellow:'🟡', green:'🟢' };
     const strategies=[
-      { emoji:'🖐️', title:'Somut Nesnelerle Çalışın', desc:'Fasulye, taş, küp gibi nesneler soyut rakamların köprüsüdür. Çoklu duyusal yol (görsel+dokunsal) en etkili müdahaledir.' },
-      { emoji:'🎵', title:'Ritim ve Müzik Kullanın', desc:'Sayı şarkıları ve ritmik sayma, zayıf hafıza izlerini güçlendirir. Müzik eğitimi sayı sıralama becerisini artırıyor (EDSense, 2025).' },
-      { emoji:'⏱️', title:'Zaman Baskısını Kaldırın', desc:'Diskalkuli olan çocuklar baskı altında çok daha kötü performans gösterir. Süre vermeden çalışın.' },
-      { emoji:'📐', title:'Görsel Temsil Kullanın', desc:'Sayı doğrusu, onluk bloklar ve renk kodlaması etkilidir. Sayıyı renkle ve konumla ilişkilendirin.' },
-      { emoji:'🔄', title:'Tekrar ve Rutinle Pekiştirin', desc:'20 dakikalık bireysel seanslar uzun grup çalışmalarından daha etkili (MDPI Derleme, 2025).' },
-      { emoji:'💬', title:'Öğretmenle İş Birliği Yapın', desc:'Okul ve ev desteğinin koordineli olması kritiktir. Öğretmenden hangi alt becerinin eksik olduğunu sorun.' },
+      { emoji:'🖐️', title:'Somut Nesnelerle Çalışın', desc:'Fasulye, taş, küp gibi nesneler soyut rakamların köprüsüdür. Önce nesneyle, sonra çizimle, en son sembolle çalışın.' },
+      { emoji:'🎵', title:'Ritim ve Müzik Kullanın', desc:'Sayı şarkıları ve ritmik sayma, sayı sırasını yinelemenin eğlenceli bir yoludur.' },
+      { emoji:'⏱️', title:'Zaman Baskısını Kaldırın', desc:'Süre vermeden çalışın. Çocuğun düşünmesi için bekleyin.' },
+      { emoji:'📐', title:'Görsel Temsil Kullanın', desc:'Sayı doğrusu, onluk çerçeve ve çizimler sayıyı göz önüne getirir.' },
+      { emoji:'🔄', title:'Tekrar ve Rutinle Pekiştirin', desc:'Kısa ve sık yineleme, uzun tek bir çalışmadan daha kolay sürer. Çocuk yorulunca bırakın.' },
+      { emoji:'💬', title:'Öğretmenle İş Birliği Yapın', desc:'Öğretmene hangi konuda takıldığını ve sınıfta hangi yöntemin kullanıldığını sorun; evde aynı yoldan gidin.' },
     ];
 
     const el = document.getElementById('dysc-body'); if(!el) return;
@@ -3094,31 +3009,30 @@ class MatEvdeApp {
       <!-- Intro -->
       <div style="background:linear-gradient(135deg,rgba(17,138,178,.08) 0%,rgba(17,138,178,.03) 100%);border-radius:var(--r-lg);padding:var(--s-lg);margin-bottom:1.4rem;border:1.5px solid rgba(17,138,178,.2)">
         <h3 style="color:var(--blue);margin-bottom:.5rem">💙 Diskalkuli Nedir?</h3>
-        <p style="font-size:var(--t-lg);line-height:1.65">Diskalkuli, sayıları işlemede ve matematiksel hesaplarda yaşanan nörogelişimsel bir güçlüktür. Tembellik, dikkatsizlik veya zekâ düzeyiyle ilgisi yoktur. Okul çağı çocuklarının %5-7'sini etkiliyor — disleziyle aynı oran. Erken tanıma ve doğru destekle büyük fark yaratılabilir.</p>
+        <p style="font-size:var(--t-lg);line-height:1.65">Diskalkuli, sayıları işlemede ve matematiksel hesaplarda yaşanan nörogelişimsel bir güçlüktür. Tembellik, dikkatsizlik veya zekâ düzeyiyle ilgisi yoktur. Kullanılan ölçüte göre çocukların yaklaşık %3–8’inde görülür. Zorlanan her çocukta diskalkuli yoktur; ama zorlanan her çocuk destek alabilir.</p>
         <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.65rem">
-          <span class="chip chip-blue">%5-7 çocuk etkileniyor</span>
-          <span class="chip chip-green">Erken tanıma kritik</span>
-          <span class="chip chip-orange">3 yaşından tarama mümkün</span>
+          <span class="chip chip-blue">Yaklaşık %3–8</span>
+          <span class="chip chip-green">Destek için tanı beklenmez</span>
         </div>
       </div>
 
       <!-- MİNİ TARAMA OYUNU -->
       <div style="margin-bottom:1.4rem">
-        <div class="sec-header"><span class="sec-title">🔍 Alt Tip Rehberi</span></div>
-        <p class="muted" style="font-size:var(--t-sm);margin-bottom:.85rem;line-height:1.6">Diskalkuli homojen değil — alt tipler farklı yaklaşımlar gerektiriyor. <em style="font-size:var(--t-xs)">(Butterworth, 2019)</em></p>
+        <div class="sec-header"><span class="sec-title">🔍 Çocuğum en çok nerede zorlanıyor?</span></div>
+        <p class="muted" style="font-size:var(--t-sm);margin-bottom:.85rem;line-height:1.6">Güçlük her çocukta aynı görünmez. Aşağıdaki dört alan birbirini dışlamaz; tanı ya da alt tip değildir, evde nereden başlayacağınıza yardım eder.</p>
         <div style="display:flex;flex-direction:column;gap:.7rem;margin-bottom:1rem">
           ${[
-            { icon:'🔢', baslik:'Sayı Hissi Açığı', renk:'var(--blue)',
+            { icon:'🔢', baslik:'Sayı hissi', renk:'var(--blue)',
               belirtiler:'Nesneleri saymakta güçlük, büyüklük karşılaştırmasında tutarsızlık.',
-              yaklasim:'Beşlik/onluk kart, sayı doğrusu, subitizing (şipşak sayma) egzersizleri.' },
-            { icon:'⚡', baslik:'Olgu Hatırlama Güçlüğü', renk:'var(--teal)',
-              belirtiler:'4+3 gibi basit toplama olgularını her seferinde sayarak çözüyor.',
+              yaklasim:'Beşlik ve onluk kart, sayı doğrusu, az sayıda nesneyi bir bakışta görme oyunları.' },
+            { icon:'⚡', baslik:'Toplama ve çarpma bilgilerini hatırlama', renk:'var(--teal)',
+              belirtiler:'4+3 gibi küçük toplamaları her seferinde sayarak çözüyor.',
               yaklasim:'Ezberleme değil strateji: katlar, 10\'a tamamlama, sayı ailesi oyunları.' },
-            { icon:'🧠', baslik:'Çalışma Belleği Sorunları', renk:'var(--purple)',
+            { icon:'🧠', baslik:'Adımları akılda tutma', renk:'var(--purple)',
               belirtiler:'Adım adım işlemlerde ara sonuçları unutuyor, "ne soruluyordu?" diyor.',
               yaklasim:'Görsel destekler — kağıda yaz, adımları parçala, tek anda tek işlem.' },
-            { icon:'📍', baslik:'Uzamsal Sayı Temsili', renk:'var(--teal-d)',
-              belirtiler:'Sayı doğrusunda sayıların konumunu karıştırıyor, rakamları ters yazıyor.',
+            { icon:'📍', baslik:'Sayı doğrusu ve konum', renk:'var(--teal-d)',
+              belirtiler:'Sayıların sayı doğrusundaki yerini tahmin etmekte zorlanıyor.',
               yaklasim:'Yere büyük sayı doğrusu çiz, sayıları hareketle ilişkilendir.' },
           ].map(t=>`
             <div style="border:1.5px solid var(--border);border-radius:var(--r-md);overflow:hidden">
@@ -3127,14 +3041,14 @@ class MatEvdeApp {
                 <strong style="font-size:var(--t-md);color:${t.renk}">${t.baslik}</strong>
               </div>
               <div style="padding:.65rem .9rem">
-                <p style="font-size:var(--t-sm);color:var(--muted);margin-bottom:.3rem"><strong style="color:var(--text)">Belirtiler:</strong> ${t.belirtiler}</p>
+                <p style="font-size:var(--t-sm);color:var(--muted);margin-bottom:.3rem"><strong style="color:var(--text)">Nasıl görünür:</strong> ${t.belirtiler}</p>
                 <p style="font-size:var(--t-sm);line-height:1.55"><strong>Ne yapın:</strong> ${t.yaklasim}</p>
               </div>
             </div>
           `).join('')}
         </div>
         <div style="background:rgba(255,209,102,.12);border-radius:var(--r-md);padding:.75rem .9rem;border:1px solid rgba(255,209,102,.35);margin-bottom:1.4rem">
-          <p style="font-size:var(--t-sm);line-height:1.65">⚠️ <strong>Önemli:</strong> Diskalkuli tanısı yalnızca eğitim psikoloğu veya RAM tarafından konulabilir. Bu rehber bilgilendirme amaçlıdır — ciddi güçlük gözlemlenirse okul rehber öğretmenine başvurun.</p>
+          <p style="font-size:var(--t-sm);line-height:1.65">⚠️ <strong>Önemli:</strong> Bu rehber bilgi verir, tanı koymaz. Güçlük sürüyorsa önce sınıf öğretmeni ve okul rehber öğretmeniyle görüşün. RAM eğitsel değerlendirme yapar; tıbbi tanıyı hekim koyar.</p>
         </div>
       </div>
 
@@ -3143,22 +3057,22 @@ class MatEvdeApp {
         <div class="sec-header"><span class="sec-title">🎮 Mini Gözlem Oyunu (3+ yaş)</span></div>
         <div class="card">
           <div class="card-body" style="padding:var(--s-lg)">
-            <p style="font-size:var(--t-md);line-height:1.55;color:var(--muted);margin-bottom:1rem">Bu oyunu <strong>çocuğunuzla birlikte</strong> oynayın. Gözlemlerinizi işaretleyin. Bu bir tanı aracı değil — uzman görüşüne yönlendirecek erken sinyaller verir.</p>
+            <p style="font-size:var(--t-md);line-height:1.55;color:var(--muted);margin-bottom:1rem">Bu oyunu <strong>çocuğunuzla birlikte</strong> oynayın. Gözlemlerinizi işaretleyin. Bu üç soru tanı koymaz; yalnız gözleminizi not etmenize yardım eder.</p>
             <div id="dysc-game-container">
               <div id="dysc-game-step-0" style="display:block">
                 <div style="background:linear-gradient(135deg,rgba(17,138,178,.1),rgba(17,138,178,.04));border-radius:var(--r-lg);padding:var(--s-lg);margin-bottom:.9rem;text-align:center">
                   <div style="font-size:3rem;margin-bottom:.5rem">●  ●  ●</div>
                   <p style="font-weight:700;margin-bottom:.3rem">Kaç nokta var?</p>
-                  <p class="muted" style="font-size:var(--t-md)">Çocuğunuza sorun. Görmeden saymasını istemeden "kaç?" deyin.</p>
+                  <p class="muted" style="font-size:var(--t-md)">Çocuğunuza sorun. "Say" demeden yalnız "Kaç tane?" deyin.</p>
                 </div>
                 <p style="font-size:var(--t-md);font-weight:700;margin-bottom:.6rem">Çocuğunuz ne yaptı?</p>
                 <div style="display:flex;flex-direction:column;gap:.5rem" id="dysc-opts-0">
                   ${[
-                    {v:'ok', label:'Hemen "3" dedi (subitizing ✓)'},
-                    {v:'count', label:'Tek tek saydı (normal okul öncesi)'},
+                    {v:'ok', label:'Hemen "3" dedi'},
+                    {v:'count', label:'Tek tek saydı (küçük yaşta olağan)'},
                     {v:'wrong', label:'Yanlış söyledi veya çok zorlandı'},
                   ].map(o=>`<button style="display:flex;align-items:center;gap:.75rem;padding:var(--s-sm) var(--s-md);border:1.5px solid var(--border);border-radius:var(--r-md);background:var(--surface);cursor:pointer;text-align:left;width:100%;transition:var(--t)" onmouseover="this.style.borderColor='var(--teal)'" onmouseout="this.style.borderColor='var(--border)'" onclick="App._dyscGameNext(0,'${o.v}')">
-                    <span style="font-size:1.3rem">${o.v==='ok'?'😊':o.v==='count'?'🤔':'⚠️'}</span>
+                    <span style="font-size:1.3rem">${o.v==='ok'?'😊':o.v==='count'?'🤔':'💭'}</span>
                     <span style="font-size:var(--t-md)">${o.label}</span>
                   </button>`).join('')}
                 </div>
@@ -3177,7 +3091,7 @@ class MatEvdeApp {
                     {v:'slow',  label:'Doğru ama uzun sürdü / emin olamadı'},
                     {v:'wrong', label:'6 ve 9\'u karıştırdı veya yanlış seçti'},
                   ].map(o=>`<button style="display:flex;align-items:center;gap:.75rem;padding:var(--s-sm) var(--s-md);border:1.5px solid var(--border);border-radius:var(--r-md);background:var(--surface);cursor:pointer;text-align:left;width:100%;transition:var(--t)" onmouseover="this.style.borderColor='var(--teal)'" onmouseout="this.style.borderColor='var(--border)'" onclick="App._dyscGameNext(1,'${o.v}')">
-                    <span style="font-size:1.3rem">${o.v==='ok'?'😊':o.v==='slow'?'🤔':'⚠️'}</span>
+                    <span style="font-size:1.3rem">${o.v==='ok'?'😊':o.v==='slow'?'🤔':'💭'}</span>
                     <span style="font-size:var(--t-md)">${o.label}</span>
                   </button>`).join('')}
                 </div>
@@ -3186,16 +3100,16 @@ class MatEvdeApp {
               <div id="dysc-game-step-2" style="display:none">
                 <div style="background:linear-gradient(135deg,rgba(17,138,178,.1),rgba(17,138,178,.04));border-radius:var(--r-lg);padding:var(--s-lg);margin-bottom:.9rem;text-align:center">
                   <p style="font-size:1.3rem;font-weight:900">3 + 2 = ?</p>
-                  <p class="muted" style="font-size:var(--t-md);margin-top:.4rem">Kafadan söyleyin. Parmak kullanmasına izin verin.</p>
+                  <p class="muted" style="font-size:var(--t-md);margin-top:.4rem">Sözle sorun. İsterse parmaklarını kullansın.</p>
                 </div>
                 <p style="font-size:var(--t-md);font-weight:700;margin-bottom:.6rem">Çocuğunuz ne yaptı?</p>
                 <div style="display:flex;flex-direction:column;gap:.5rem">
                   ${[
                     {v:'ok',    label:'Hızlı / parmak kullanmadan doğru'},
-                    {v:'count', label:'Parmak sayarak buldu (yaşa göre normal)'},
+                    {v:'count', label:'Parmakla sayarak buldu (birçok çocukta olağan)'},
                     {v:'wrong', label:'Parmak saymasına rağmen yanlış / çok uzun sürdü'},
                   ].map(o=>`<button style="display:flex;align-items:center;gap:.75rem;padding:var(--s-sm) var(--s-md);border:1.5px solid var(--border);border-radius:var(--r-md);background:var(--surface);cursor:pointer;text-align:left;width:100%;transition:var(--t)" onmouseover="this.style.borderColor='var(--teal)'" onmouseout="this.style.borderColor='var(--border)'" onclick="App._dyscGameNext(2,'${o.v}')">
-                    <span style="font-size:1.3rem">${o.v==='ok'?'😊':o.v==='count'?'🤔':'⚠️'}</span>
+                    <span style="font-size:1.3rem">${o.v==='ok'?'😊':o.v==='count'?'🤔':'💭'}</span>
                     <span style="font-size:var(--t-md)">${o.label}</span>
                   </button>`).join('')}
                 </div>
@@ -3214,14 +3128,14 @@ class MatEvdeApp {
 
       <!-- Warning signals -->
       <div style="margin-bottom:1.4rem">
-        <div class="sec-header"><span class="sec-title">⚠️ İşaret Sinyalleri</span></div>
+        <div class="sec-header"><span class="sec-title">👀 Nelere dikkat edeyim?</span></div>
         <div style="display:flex;flex-direction:column;gap:.5rem">
           ${signals.map(s=>'<div class="dysc-signal '+s.level+'">'
             +'<span style="font-size:.9rem;flex-shrink:0;margin-top:.05rem">'+emojiMap[s.level]+'</span>'
             +'<span>'+s.text+'</span>'
             +'</div>').join('')}
         </div>
-        <p class="muted" style="font-size:var(--t-sm);margin-top:.7rem">🟢 Tek başına anlamlı değil · 🟡 Takip edin · 🔴 Uzman görüşü alın</p>
+        <p class="muted" style="font-size:var(--t-sm);margin-top:.7rem">🟢 Tek başına anlam taşımaz · 🟡 Gözlemeyi sürdürün · 🔴 Sürüyorsa öğretmeniyle görüşün</p>
       </div>
 
       <!-- R4 — Yaş-bazlı kontrol listesi (Mutlu multiple filter model uyarlaması) -->
@@ -3234,24 +3148,20 @@ class MatEvdeApp {
           <strong style="font-size:var(--t-lg);color:var(--blue)">RAM'e Başvuru</strong>
         </div>
         <p style="font-size:var(--t-sm);line-height:1.55;color:var(--text2);margin-bottom:.8rem">
-          Yukarıdaki kontrol listesinde birden fazla "evet" işaretlediyseniz, <strong>Rehberlik ve Araştırma Merkezi (RAM)</strong> eğitsel değerlendirme için başvuru yapabilirsiniz. Süreç ücretsizdir ve e-Devlet üzerinden randevu alınır. Değerlendirme 60 gün içinde tamamlanır.
+          Gözlemleriniz sürüyorsa önce <strong>sınıf öğretmeni ve okul rehberlik servisiyle</strong> görüşün. Rehberlik ve Araştırma Merkezine (RAM) okulun yönlendirmesiyle ya da doğrudan veli olarak başvurabilirsiniz. Değerlendirme ücretsizdir.
         </p>
         <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:.65rem .8rem;margin-bottom:.8rem">
           <p style="font-size:var(--t-xs);font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.35rem">📋 SÜREÇ</p>
           <ol style="font-size:var(--t-sm);line-height:1.6;padding-left:1.1rem;color:var(--text2);margin:0">
-            <li>e-Devlet "RAMDEVU" üzerinden randevu al</li>
-            <li>Öğretmenden kısa gözlem notu iste</li>
-            <li>RAM'de Özel Eğitim Değerlendirme Kurulu değerlendirir</li>
-            <li>Rapor + varsa destek eğitimi hakkı verilir</li>
+            <li>Gözlemlerinizi not edin, öğretmeniyle konuşun</li>
+            <li>Randevu yolunu, belgeleri ve süreyi bağlı olduğunuz RAM’den öğrenin</li>
+            <li>RAM’de Özel Eğitim Değerlendirme Kurulu eğitsel değerlendirme yapar</li>
+            <li>Karara göre okulda destek planlanır; tıbbi tanıyı hekim koyar</li>
           </ol>
         </div>
-        <a href="https://www.turkiye.gov.tr/meb-ramdevu-sistemi" target="_blank" rel="noopener"
-           class="btn btn-blue btn-block"
-           style="text-decoration:none;font-size:var(--t-md)">
-          🔗 e-Devlet RAMDEVU'ya Git
-        </a>
+        <button class="btn btn-blue btn-block" style="font-size:var(--t-md)" onclick="App.show('teacher')">🤝 Öğretmenle görüşme notu hazırla</button>
         <p style="font-size:var(--t-xs);color:var(--muted);margin-top:.55rem;line-height:1.5">
-          ⚠️ <strong>Not:</strong> Bu uygulama tanı koymaz. RAM, MEB'e bağlı resmi bir değerlendirme kurumudur. Başvuru zorunlu değildir — gözleminiz ağır basıyorsa önerilir.
+          ⚠️ <strong>Not:</strong> Bu uygulama tanı koymaz. RAM, MEB'e bağlı resmi bir değerlendirme kurumudur. Başvuru zorunlu değildir.
         </p>
       </div>
 
@@ -3284,23 +3194,23 @@ class MatEvdeApp {
 
       <!-- v4 — Yeni Müdahale Modülleri -->
       <div style="margin-top:1.6rem">
-        <div class="sec-header"><span class="sec-title">🎮 Kanıt-Temelli Müdahale Oyunları</span></div>
+        <div class="sec-header"><span class="sec-title">🎮 Birlikte Oynanacak Oyunlar</span></div>
         <p class="muted" style="font-size:var(--t-sm);line-height:1.6;margin-bottom:.7rem">
-          Çocuğunuzla birlikte oynayabileceğiniz, alt-tipe özel pratikler.
+          Kısa oyunlar. Süre yarışı yapmayın; çocuğunuz sıkılınca bırakın.
         </p>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem">
           ${[
-            { id:'magnitude',  emoji:'⚖️', title:'Hangisi Büyük?', sub:'Sayı hissi · Butterworth' },
-            { id:'struct-sub', emoji:'🎲', title:'Yapılı Sayma',   sub:'Subitizing · Clements' },
-            { id:'corsi',      emoji:'🧠', title:'Hafıza Blokları', sub:'Görsel-uzamsal WM' },
-            { id:'fact',       emoji:'⏰', title:'Aralıklı Tekrar', sub:'Olgu hatırlama · Leitner' },
+            { id:'magnitude',  emoji:'⚖️', title:'Hangisi Büyük?', sub:'İki miktarı karşılaştırma' },
+            { id:'struct-sub', emoji:'🎲', title:'Yapılı Sayma',   sub:'Bir bakışta görme' },
+            { id:'corsi',      emoji:'🧠', title:'Hafıza Blokları', sub:'Sırayı akılda tutma' },
+            { id:'fact',       emoji:'⏰', title:'Aralıklı Tekrar', sub:'Küçük toplamaları yineleme' },
             { id:'strategies', emoji:'🛠️', title:'Stratejiler',    sub:'10\'a tamamlama, parmak…' },
-            { id:'embodied',   emoji:'🚶', title:'Yer Sayı Doğrusu', sub:'Embodied · Fischer' },
+            { id:'embodied',   emoji:'🚶', title:'Yer Sayı Doğrusu', sub:'Yürüyerek sayma' },
           ].map(g => `
             <button onclick="App.show('${g.id}')" class="card" style="border:1.5px solid var(--border);background:var(--surface);cursor:pointer;padding:.85rem .7rem;border-radius:var(--r-md);text-align:left;font-family:var(--ff-body);min-height:90px">
               <div style="font-size:1.6rem;margin-bottom:.25rem">${g.emoji}</div>
               <strong style="font-size:var(--t-sm);display:block;line-height:1.3">${g.title}</strong>
-              <p class="muted" style="font-size:.65rem;margin-top:.2rem;line-height:1.4">${g.sub}</p>
+              <p class="muted" style="font-size:.75rem;margin-top:.2rem;line-height:1.4">${g.sub}</p>
             </button>
           `).join('')}
         </div>
@@ -3313,16 +3223,16 @@ class MatEvdeApp {
           <button class="card" onclick="App.show('subtype')" style="border:1.5px solid var(--border);background:var(--surface);cursor:pointer;padding:.85rem 1rem;border-radius:var(--r-md);text-align:left;font-family:var(--ff-body);display:flex;align-items:center;gap:.7rem">
             <span style="font-size:1.6rem">🎯</span>
             <div style="flex:1">
-              <strong style="font-size:var(--t-md)">Alt-Tip Profili</strong>
-              <p class="muted" style="font-size:var(--t-xs);margin-top:.15rem">Sayı hissi · Olgu · WM · Uzamsal</p>
+              <strong style="font-size:var(--t-md)">Destek Alanı Notları</strong>
+              <p class="muted" style="font-size:var(--t-xs);margin-top:.15rem">Oyunlardan ve gözlemden notlar; tanı değildir</p>
             </div>
             <span style="color:var(--muted)">→</span>
           </button>
           <button class="card" onclick="App.show('errreport')" style="border:1.5px solid var(--border);background:var(--surface);cursor:pointer;padding:.85rem 1rem;border-radius:var(--r-md);text-align:left;font-family:var(--ff-body);display:flex;align-items:center;gap:.7rem">
             <span style="font-size:1.6rem">🔍</span>
             <div style="flex:1">
-              <strong style="font-size:var(--t-md)">Hata Deseni Analizi</strong>
-              <p class="muted" style="font-size:var(--t-xs);margin-top:.15rem">Tekrarlayan hata kalıpları + öneri</p>
+              <strong style="font-size:var(--t-md)">Yinelenen Yanlışlar</strong>
+              <p class="muted" style="font-size:var(--t-xs);margin-top:.15rem">Hangi yanlışlar yineleniyor, ne denenebilir?</p>
             </div>
             <span style="color:var(--muted)">→</span>
           </button>
@@ -3360,18 +3270,18 @@ class MatEvdeApp {
 
       if(resultEl) resultEl.style.display = 'block';
 
-      if(warningCount === 0){
+      if(warningCount === 0 && slowCount < 2){
         if(iconEl) iconEl.textContent = '🌟';
-        if(titleEl) titleEl.textContent = 'Harika işaretler!';
-        if(textEl) textEl.textContent = 'Çocuğunuz bu gözlemde güçlü performans gösterdi. Rutin destekle devam edin. Zamanla değişim gözlemlenirse yeniden deneyin.';
-      } else if(warningCount === 1 || slowCount >= 2){
+        if(titleEl) titleEl.textContent = 'Bu üç soruda zorlanmadı';
+        if(textEl) textEl.textContent = 'Günlük etkinliklerle devam edin. Üç soru tek başına bir sonuç göstermez.';
+      } else if(warningCount <= 1){
         if(iconEl) iconEl.textContent = '🟡';
-        if(titleEl) titleEl.textContent = 'Bazı sinyaller var';
-        if(textEl) textEl.textContent = 'Birkaç dikkat çeken nokta var. Öğretmeninizle paylaşın. Ev destek stratejilerini uygulayın ve birkaç ay sonra tekrar deneyin.';
+        if(titleEl) titleEl.textContent = 'Biraz daha gözlemleyin';
+        if(textEl) textEl.textContent = 'Saymak ya da yavaş düşünmek birçok çocukta olağandır. Günlük hayatta da benzer güçlük görüyorsanız not alın ve öğretmeniyle paylaşın.';
       } else {
         if(iconEl) iconEl.textContent = '💙';
-        if(titleEl) titleEl.textContent = 'Uzman görüşü öneriliyor';
-        if(textEl) textEl.textContent = 'Birden fazla güçlü sinyal gözlemlendi. Bir gelişim uzmanına veya eğitim psikologuna danışmanızı öneririz. Erken müdahale büyük fark yaratır.';
+        if(titleEl) titleEl.textContent = 'Öğretmeniyle konuşmaya değer';
+        if(textEl) textEl.textContent = 'Üç soru bir sonuç göstermez ve tanı koymaz. Benzer güçlükleri günlük hayatta da sık görüyorsanız sınıf öğretmeni ve okul rehber öğretmeniyle görüşün.';
       }
       // v4: skorları subtype profiline aktar
       try { this._persistMiniGameToSubtype(); } catch(e) { /* sessiz */ }
@@ -3404,10 +3314,9 @@ class MatEvdeApp {
   _renderSubitizingGame(){
     return `
       <div style="margin-bottom:1.4rem">
-        <div class="sec-header"><span class="sec-title">🎯 Subitizing Oyunu (Birlikte Oynayın)</span></div>
+        <div class="sec-header"><span class="sec-title">🎯 Bir Bakışta Kaç Tane? (Birlikte Oynayın)</span></div>
         <p class="muted" style="font-size:var(--t-sm);margin-bottom:.85rem;line-height:1.6">
-          <strong>Subitizing</strong> = saymadan küçük grupları hızlıca görebilme. Sayı hissinin temelidir.
-          Aşağıdaki noktalara 1 saniye bakın, saymadan cevap verin. <em>(Wilson &amp; Dehaene, 2006)</em>
+          Az sayıda nesneyi saymadan, bir bakışta görme oyunu. Noktalar kısa süre görünür; çocuğunuz kaç tane gördüğünü söylesin.
         </p>
         <div class="card">
           <div class="card-body" style="text-align:center">
@@ -3421,7 +3330,7 @@ class MatEvdeApp {
               <button id="sub-start-btn" class="btn btn-primary btn-sm" onclick="App._subStart()">Başla →</button>
               <button id="sub-reset-btn" class="btn btn-ghost btn-sm" onclick="App._subReset()" style="display:none">Sıfırla</button>
             </div>
-            <p class="muted" style="font-size:.65rem;margin-top:.55rem;line-height:1.5">
+            <p class="muted" style="font-size:.75rem;margin-top:.55rem;line-height:1.5">
               💡 İpucu: Çocuğunuz 5\'e kadar gruplu noktaları "şip şak" görmeye başlarsa, sayı hissi gelişiyor demektir.
               Yavaş düşünmek de sorun değil — pratikle hızlanır.
             </p>
@@ -3529,7 +3438,7 @@ class MatEvdeApp {
     if(fb){
       fb.style.display = 'block';
       if(isCorrect && isFast){
-        fb.textContent = '⚡ Harika! Hızlı ve doğru!';
+        fb.textContent = '✓ Bir bakışta gördün!';
         fb.style.color = 'var(--success)';
       } else if(isCorrect){
         fb.textContent = '✓ Doğru';
@@ -3627,7 +3536,7 @@ class MatEvdeApp {
         <div class="sec-header"><span class="sec-title">📏 Sayı Doğrusu Oyunu</span></div>
         <p class="muted" style="font-size:var(--t-sm);margin-bottom:.85rem;line-height:1.6">
           Bir sayı verilir — <strong>hangi noktada</strong> olduğunu sayı doğrusunda tahmin edin.
-          Sayı doğrusu tahmini, sayı hissinin en güçlü yordayıcılarından biridir.
+          Sayı doğrusunda tahmin becerisi matematik başarısıyla ilişkilidir.
           <em>(Siegler &amp; Booth, 2004)</em>
         </p>
         <div class="card">
@@ -3659,7 +3568,7 @@ class MatEvdeApp {
               <button id="nl-start-btn" class="btn btn-primary btn-sm" onclick="App._nlStart()">Başla →</button>
               <button id="nl-reset-btn" class="btn btn-ghost btn-sm" onclick="App._nlReset()" style="display:none">Sıfırla</button>
             </div>
-            <p class="muted" style="font-size:.65rem;margin-top:.55rem;line-height:1.5">
+            <p class="muted" style="font-size:.75rem;margin-top:.55rem;line-height:1.5">
               💡 İpucu: Çocuğunuza "yarısı 50, yarının yarısı 25" gibi referansları hatırlatın.
               Zamanla sapma azalacaktır.
             </p>
@@ -3799,101 +3708,6 @@ class MatEvdeApp {
   }
 
   /* ══════════════════════════════════════════════
-     SMS BRIDGE (Faz 4)
-  ══════════════════════════════════════════════ */
-
-  _renderSms(){
-    const task = this._smsSvc.getCurrentTask();
-    const allTasks = SmsService.WEEKLY_TASKS;
-
-    document.getElementById('sms-body').innerHTML=`
-      <p class="muted" style="font-size:var(--t-md);margin-bottom:1.3rem">İnternetsiz ebeveynler için her hafta kısa bir görev SMS olarak gönderilebilir. Bu özellik uygulama entegrasyonu ile hayata geçirilir.</p>
-
-      <!-- Phone mockup -->
-      <div class="phone-frame" style="margin-bottom:1.4rem">
-        <div class="phone-screen">
-          <div class="sms-header">📱 ABMATO Görevi</div>
-          <div class="sms-body">
-            <div class="sms-msg" style="background:#e8e8ed">${task.text}</div>
-            <div class="sms-msg out" style="margin-top:.3rem">Teşekkürler! Bugün deneyeceğiz 🎉</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- All SMS tasks -->
-      <div class="sec-header"><span class="sec-title">📋 SMS Görev Bankası (5 Haftalık)</span></div>
-      <div style="display:flex;flex-direction:column;gap:.6rem;margin-bottom:1.3rem">
-        ${allTasks.map((t,i)=>`
-          <div style="background:var(--surface);border:1.5px solid ${i===allTasks.indexOf(task)?'var(--teal)':'var(--border)'};border-radius:var(--r-md);padding:var(--s-sm) var(--s-sm) 1rem;position:relative">
-            ${i===allTasks.indexOf(task)?`<span class="chip chip-orange" style="position:absolute;top:.6rem;right:.7rem">Bu Hafta</span>`:''}
-            <p style="font-size:var(--t-md);line-height:1.5;padding-right:${i===allTasks.indexOf(task)?'5.5rem':'0'}">${t.text}</p>
-          </div>`).join('')}
-      </div>
-
-      <!-- Simulate send -->
-      <div class="card">
-        <div class="card-body">
-          <h3 style="margin-bottom:.6rem">Telefon Numarası Ekle</h3>
-          <p class="muted" style="font-size:var(--t-md);margin-bottom:.8rem">Gerçek uygulamada görevler her pazartesi otomatik gönderilir.</p>
-          <div style="display:flex;gap:.6rem">
-            <input class="input" placeholder="+90 5XX XXX XX XX" style="flex:1">
-            <button class="btn btn-primary" onclick="App._simulateSms()">Gönder</button>
-          </div>
-        </div>
-      </div>
-    `;
-  }
-
-  _simulateSms(){ this._toast('SMS simüle edildi! Gerçek uygulamada gönderilirdi 📱','ok'); }
-
-  /* ══════════════════════════════════════════════
-     OFFLINE CARDS (Faz 4)
-  ══════════════════════════════════════════════ */
-
-  _renderOffline(){
-    const child=this._getChild();
-    const packs=[
-      { id:'op1', emoji:'📚', title:'Okul Öncesi Başlangıç Paketi', count:8, desc:'Sayma, şekil ve örüntü etkinlikleri. Materyal gerekmez.', forAg:[AgeGroup.PRESCHOOL] },
-      { id:'op2', emoji:'🔢', title:'1. Sınıf Sayı Hissi', count:6, desc:'Toplama, çıkarma ve sayı örüntüleri.', forAg:[AgeGroup.G1] },
-      { id:'op3', emoji:'📐', title:'Geometri Kartları (Tüm Seviyeler)', count:5, desc:'Şekil avı, tangram ve geometri yürüyüşü.', forAg:Object.values(AgeGroup) },
-      { id:'op4', emoji:'💙', title:'Diskalkuli Destek Kartları', count:7, desc:'Somut nesne odaklı, adım adım yönlendirmeli kartlar.', forAg:Object.values(AgeGroup) },
-      { id:'op5', emoji:'🏠', title:'Günlük Hayat Matematik', count:10, desc:'Mutfak, alışveriş ve takvim etkinlikleri.', forAg:Object.values(AgeGroup) },
-    ];
-
-    document.getElementById('offline-body').innerHTML=`
-      <p class="muted" style="font-size:var(--t-md);margin-bottom:1.2rem">İnternet bağlantısı olmayan aileler için yazdırılabilir etkinlik kartları. Her kart A5 boyutunda, siyah-beyaz baskıya uygun tasarlanmıştır.</p>
-
-      <div style="display:flex;flex-direction:column;gap:.85rem">
-        ${packs.map(pk=>{
-          const fits = !child || pk.forAg.includes(child.ageGroup);
-          return `<div class="pdf-card ${!fits?'opacity:.5':''}" onclick="App._downloadPack('${pk.id}')">
-            <div style="font-size:2.5rem;margin-bottom:.5rem">${pk.emoji}</div>
-            <h3 style="margin-bottom:.3rem">${pk.title}</h3>
-            <p class="muted" style="font-size:var(--t-md);margin-bottom:.5rem">${pk.desc}</p>
-            <div style="display:flex;align-items:center;justify-content:center;gap:.5rem;font-size:var(--t-sm);font-weight:700;color:var(--teal)">
-              <span>📄 ${pk.count} kart</span>
-              <span>·</span>
-              <span>⬇ İndir / Yazdır</span>
-            </div>
-          </div>`;
-        }).join('')}
-      </div>
-
-      <div style="background:var(--raised);border-radius:var(--r-md);padding:var(--s-md) var(--s-lg);margin-top:1.3rem;border:1.5px solid var(--border)">
-        <strong style="font-size:var(--t-md)">📌 Nasıl Kullanılır?</strong>
-        <ol style="font-size:var(--t-md);color:var(--muted);margin-top:.4rem;padding-left:1.1rem;display:flex;flex-direction:column;gap:.3rem;line-height:1.5">
-          <li>İlgili paketi indirin</li>
-          <li>A5 veya A4 kâğıda yazdırın</li>
-          <li>Kartları kesin ve saklamak için lamine yapın</li>
-          <li>Haftalık plan kutusuna yerleştirin</li>
-        </ol>
-      </div>
-    `;
-  }
-
-  _downloadPack(id){ this._toast('PDF hazırlanıyor… (Demo modda simüle edildi) 📄','ok'); }
-
-  /* ══════════════════════════════════════════════
      LEARN
   ══════════════════════════════════════════════ */
 
@@ -3933,7 +3747,7 @@ class MatEvdeApp {
   _showAnxGuide(){
     const items = [
       { ok:true,  text:'Soru sorun ve bekleyin — "Peki sen ne düşünüyorsun?"' },
-      { ok:true,  text:'Hata olursa "Hmmm, emin misin?" deyin — düzeltmeyin.' },
+      { ok:true,  text:'Doğruda da yanlışta da "Nasıl buldun?" diye sorun ve bekleyin.' },
       { ok:true,  text:'Sessizliği bozmayın. Çocuğun düşünmesine yer açın.' },
       { ok:false, text:'"Ben de matematiği sevmezdim" demeyin — bu mesaj geçer.' },
       { ok:false, text:'Cevabı göstermeyin — süreç sonuçtan önemlidir.' },
@@ -4060,12 +3874,10 @@ class MatEvdeApp {
   _renderProfile(){
     const p=this._parent; if(!p) return;
     const c=this._getChild();
-    const anxLevel=p.anxietyProfile?.level;
-    const anxScore=p.anxietyProfile?.score||0;
-    const anxColor=anxLevel===AnxietyLevel.LOW?'#22c55e':anxLevel===AnxietyLevel.MEDIUM?'#f59e0b':'#ef4444';
+    const anx=this._anxInfo();
     const styleInfo={
       autonomy:{label:'Özerklik Destekleyici 🌱',color:'var(--teal-d)',
-        desc:'Soruyu sunuyorsunuz, cevabı değil. SDT araştırmaları bu yaklaşımın içsel motivasyonu ve matematik öz-yeterliğini en güçlü biçimde beslediğini gösteriyor.'},
+        desc:'Soruyu sunuyorsunuz, cevabı değil. Özerklik desteği ile okul başarısı arasında küçük ama olumlu bir ilişki var.'},
       controlling:{label:'Yönlendirici 📋',color:'var(--blue)',
         desc:'Yapılandırılmış destek veriyorsunuz. Özerkliği artırmak için: bazen "nasıl yapardın?" diye sorup bekleyin.'},
       mixed:{label:'Duruma Göre ⚖️',color:'var(--amber)',
@@ -4094,45 +3906,16 @@ class MatEvdeApp {
         </div>
       </div>
 
-      ${this._auth?.needsFirstAdmin?.() ? `
-        <div style="margin:0 1.25rem 1rem;background:linear-gradient(135deg,#FFF3CD,#FFE69C);border:1.5px solid var(--amber);border-radius:var(--r-lg);padding:1rem 1.1rem">
-          <div style="display:flex;align-items:flex-start;gap:.7rem">
-            <span style="font-size:1.8rem;flex-shrink:0">⚠️</span>
-            <div style="flex:1">
-              <strong style="color:#92600A;font-size:var(--t-md);display:block">Yönetici Hesabı Yok</strong>
-              <p style="font-size:var(--t-sm);color:#5C3D00;line-height:1.55;margin-top:.25rem">
-                Bu cihazda henüz yönetici hesabı kurulmamış. Etkinlik/içerik düzenlemek için yönetici girişi gerekli.
-              </p>
-              <button class="btn btn-primary btn-sm" style="margin-top:.55rem;font-weight:800" onclick="App._openAdminSetup()">
-                👑 Yönetici Hesabı Kur →
-              </button>
-            </div>
-          </div>
-        </div>
-      ` : ''}
-
       <div style="padding:0 1.25rem 7rem;display:flex;flex-direction:column;gap:1.1rem">
 
-        <!-- Anxiety -->
+        <!-- Matematikle aranız -->
         <div class="card">
           <div class="card-body">
-            <h3 style="margin-bottom:.9rem">Matematik Kaygı Profili</h3>
-            <div style="display:flex;align-items:center;gap:1.1rem">
-              <div style="position:relative;width:78px;height:78px;flex-shrink:0">
-                <svg viewBox="0 0 36 36" style="width:78px;height:78px;transform:rotate(-90deg)">
-                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--border)" stroke-width="2.5"/>
-                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="${anxColor}" stroke-width="2.5"
-                    stroke-dasharray="${anxScore} ${100-anxScore}" stroke-linecap="round"/>
-                </svg>
-                <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:var(--t-xl);color:${anxColor}">${anxScore}%</div>
-              </div>
-              <div>
-                <p style="font-weight:700">${anxLevel===AnxietyLevel.LOW?'Düşük Kaygı':anxLevel===AnxietyLevel.MEDIUM?'Orta Kaygı':'Yüksek Kaygı'}</p>
-                <p style="font-size:var(--t-md);color:var(--muted);margin-top:.25rem;line-height:1.5">
-                  ${anxLevel===AnxietyLevel.LOW?'Harika! Düşük kaygı ile çok etkili destek verebilirsiniz.':anxLevel===AnxietyLevel.MEDIUM?'Orta düzey kaygı, farkındalıkla yönetilebilir.':'Yüksek kaygı. Önce kendinize karşı nazik olun.'}
-                </p>
-              </div>
-            </div>
+            <h3 style="margin-bottom:.6rem">Matematikle aranız</h3>
+            ${anx.assessed
+              ?`<p style="font-weight:700">${anx.emoji} ${anx.label}</p><p style="font-size:var(--t-md);color:var(--muted);margin:.25rem 0 .8rem;line-height:1.5">${anx.text}</p>`
+              :`<p style="font-size:var(--t-md);color:var(--muted);margin-bottom:.8rem;line-height:1.5">Henüz yanıtlamadınız. 8 kısa soru, etkinlik önerilerini size göre düzenler.</p>`}
+            <button class="btn btn-soft btn-block" style="font-size:var(--t-sm)" onclick="App._openAnxAssessment()">${anx.assessed?'Yeniden yanıtla':'Soruları yanıtla (2 dk)'}</button>
           </div>
         </div>
 
@@ -4190,7 +3973,7 @@ class MatEvdeApp {
             <div style="display:flex;justify-content:space-between;font-size:var(--fs-sm)"><span class="muted">Etkinlik bankası</span><span>${this._repo.all().length} etkinlik</span></div>
             <div style="display:flex;justify-content:space-between;font-size:var(--fs-sm)"><span class="muted">Kategoriler</span><span>${Object.keys(this._CatLabels).length} kategori</span></div>
             <div style="display:flex;justify-content:space-between;font-size:var(--fs-sm)"><span class="muted">Rozet sistemi</span><span>${BadgeEngine.DEFS.length} rozet</span></div>
-            <div style="border-top:1px solid var(--border);margin-top:.2rem;padding-top:.5rem;display:flex;justify-content:space-between;font-size:var(--t-md)"><span class="muted">Geliştirici</span><span style="font-weight:700">Prof. Dr. Yılmaz Mutlu</span></div>
+            <div style="border-top:1px solid var(--border);margin-top:.2rem;padding-top:.5rem;display:flex;justify-content:space-between;font-size:var(--t-md)"><span class="muted">Geliştirenler</span><span style="font-weight:700;text-align:right">Prof. Dr. Yılmaz Mutlu<br>Güldane Atmaca</span></div>
           </div>
         </div>
 
@@ -4219,6 +4002,7 @@ class MatEvdeApp {
         ${this._renderUserMgmt()}
         `:''}
 
+${this._canEdit()?`
         <!-- v6 — Hesap & Güvenlik -->
         <div class="card card-sm">
           <div class="card-body" style="display:flex;flex-direction:column;gap:.55rem">
@@ -4229,6 +4013,7 @@ class MatEvdeApp {
             <button class="btn btn-soft btn-block" style="font-size:var(--t-sm)" onclick="App._openAccountSecurity()">🔑 Hesap & Güvenlik →</button>
           </div>
         </div>
+`:''}
 
         <!-- v4 — Erişilebilirlik & Çocuk Modu -->
         <div class="card card-sm">
@@ -4296,6 +4081,7 @@ class MatEvdeApp {
         </div>
 
         <button class="btn btn-soft btn-block" onclick="App._logout()" style="margin-bottom:.5rem">Çıkış Yap</button><button class="btn btn-ghost btn-block" style="color:var(--muted);border-color:var(--muted)" onclick="App._confirmReset()">⚙ Sıfırla &amp; Yeniden Başla</button>
+        ${!this._canEdit() && this._auth?.needsFirstAdmin?.() ? `<button onclick="App._openAdminSetup()" style="background:none;border:none;color:var(--muted);font-size:var(--t-xs);text-decoration:underline;cursor:pointer;padding:.7rem;font-family:inherit">İçerik ekibi: düzenleyici hesabı kur</button>` : ''}
       </div>
     `;
   }
@@ -4353,13 +4139,6 @@ class MatEvdeApp {
                      newAnxScore < 65 ? AnxietyLevel.MEDIUM : AnxietyLevel.HIGH;
     this._anxTracker.record(newAnxScore, newLevel);
 
-    // Ebeveyn profilindeki kaygı skorunu güncelle
-    this._parent = {
-      ...this._parent,
-      anxietyProfile: { level:newLevel, score:newAnxScore, assessedAt:new Date() }
-    };
-    this._storage.set('parent', this._parent);
-
     this._closeModal();
     this._toast('Check-in kaydedildi! 🌿','ok');
     if(this._activeView==='dashboard') this._renderDash();
@@ -4410,7 +4189,7 @@ class MatEvdeApp {
       'tymm':'learn','stories':'learn',
       'books':'learn','mathtalk':'learn','dyscalculia':'learn',
       'spatial':'learn','breathing':'learn',
-      'teacher':'planner','sms':'planner',
+      'teacher':'planner',
       'notifications':'dashboard',
     };
     const activeNav = navMap[active] || active;
@@ -5008,8 +4787,8 @@ class MatEvdeApp {
       <div style="padding:.3rem .3rem 0">
         <div style="text-align:center;margin-bottom:1rem">
           <div style="font-size:2.4rem">🔍</div>
-          <h3 style="margin:.4rem 0">Diskalkuli Belirti Kontrol Listesi</h3>
-          <p style="font-size:.82rem;color:var(--muted);line-height:1.55;max-width:340px;margin:0 auto">Son 3-6 ayda çocuğunuzda gözlemlediklerinizi işaretleyin. Tanı değil — yönlendirici bir araçtır.</p>
+          <h3 style="margin:.4rem 0">Matematik Güçlüğü Gözlem Listesi</h3>
+          <p style="font-size:.82rem;color:var(--muted);line-height:1.55;max-width:340px;margin:0 auto">Son 3–6 ayda sık gördüklerinizi işaretleyin. Geçerliği sınanmış bir ölçek değildir, tanı koymaz.</p>
         </div>
         <div style="display:flex;flex-direction:column;gap:.5rem">
           ${items.map((it, i) => `
@@ -5020,9 +4799,9 @@ class MatEvdeApp {
           `).join('')}
         </div>
         <div id="screener-result" class="screener-result screener-result-empty">
-          ⬆️ Madde işaretledikçe değerlendirme burada görünecek
+          ⬆️ İşaretledikçe ne yapabileceğiniz burada görünür
         </div>
-        <p style="font-size:.7rem;color:var(--hint);margin-top:.9rem;line-height:1.5;text-align:center">
+        <p style="font-size:.75rem;color:var(--hint);margin-top:.9rem;line-height:1.5;text-align:center">
           Kaynak: Mutlu &amp; Çalışkan (2023), Gelişimsel Diskalkuli — Ebeveyn Rehber Kitabı
         </p>
       </div>
@@ -5041,21 +4820,21 @@ class MatEvdeApp {
     el.classList.remove('screener-result-empty','screener-result-low','screener-result-mid','screener-result-high');
     if(checked === 0){
       el.classList.add('screener-result-empty');
-      el.innerHTML = '⬆️ Madde işaretledikçe değerlendirme burada görünecek';
+      el.innerHTML = '⬆️ İşaretledikçe ne yapabileceğiniz burada görünür';
       return;
     }
     let level, advice, klass, cta = '';
     if(checked <= 2){
-      level = '🟢 Düşük belirti';
-      advice = 'Bu belirtiler her çocukta zaman zaman görülebilir. ABMATO etkinlikleriyle desteklemeye devam edin.';
+      level = 'Gözlemeyi sürdürün';
+      advice = 'Bunlar birçok çocukta zaman zaman görülür. ABMATO etkinlikleriyle desteklemeye devam edin.';
       klass = 'screener-result-low';
     } else if(checked <= 4){
-      level = '🟡 Orta düzey belirti';
-      advice = 'Öğretmeniyle konuşmanız iyi olur. Akademi\'de "Matematik Kaygısı", "Çalışma Belleği" ve "CRA Yaklaşımı" modüllerine bakın. Belirtiler 3 aydan uzun sürerse RAM değerlendirmesi düşünebilirsiniz.';
+      level = 'Öğretmeniyle konuşun';
+      advice = 'İşaretlediklerinizi örnekleriyle sınıf öğretmenine anlatın ve okulda da görülüp görülmediğini sorun.';
       klass = 'screener-result-mid';
     } else {
-      level = '🔴 Yüksek — uzman değerlendirmesi öneriyoruz';
-      advice = 'Bu işaretler diskalkulinin habercisi olabilir. Rehberlik ve Araştırma Merkezi (RAM) ücretsiz eğitsel değerlendirme yapar — başvuru e-Devlet üzerindendir, 60 gün içinde sonuçlanır. Erken müdahale uzun vadede büyük fark yaratır.';
+      level = 'Okul rehberlik servisiyle görüşün';
+      advice = 'Bu sayı bir sonuç ya da tanı değildir. Gözlemlerinizi sınıf öğretmeni ve okul rehber öğretmeniyle paylaşın; gerekirse RAM’de ücretsiz eğitsel değerlendirme istenebilir.';
       klass = 'screener-result-high';
       cta = `<button class="btn btn-primary btn-block" style="margin-top:.9rem;font-size:.88rem" onclick="App._closeModal();App._openLearn('lm-tani')">📋 RAM Süreç Rehberini Aç →</button>`;
     }
@@ -5367,16 +5146,16 @@ class MatEvdeApp {
         <div style="flex:1;min-width:0">
           <div style="font-size:var(--t-md);font-weight:700;display:flex;align-items:center;gap:.35rem">
             ${self._eesc(u.name)}
-            ${lockSec?`<span style="font-size:.65rem;color:var(--danger);font-weight:700">🔒 ${lockSec}s</span>`:''}
+            ${lockSec?`<span style="font-size:.75rem;color:var(--danger);font-weight:700">🔒 ${lockSec}s</span>`:''}
           </div>
           <div style="font-size:var(--t-xs);color:var(--muted)">@${u.username}${u.email?' · '+u.email:''} · ${u.role==='admin'?'Yönetici':'İçerik Üretici'}${u.active?'':' · <span style="color:var(--danger)">Pasif</span>'}</div>
-          ${u.lastLoginAt?`<div style="font-size:.65rem;color:var(--hint);margin-top:.1rem">Son giriş: ${self._relTime(u.lastLoginAt)}</div>`:''}
+          ${u.lastLoginAt?`<div style="font-size:.75rem;color:var(--hint);margin-top:.1rem">Son giriş: ${self._relTime(u.lastLoginAt)}</div>`:''}
         </div>
         <div style="display:flex;gap:.3rem;flex-wrap:wrap;justify-content:flex-end;max-width:130px">
           <button onclick="App._editUserModal('${u.id}')" class="btn btn-soft btn-sm" title="Düzenle">✏️</button>
-          ${lockSec?`<button onclick="App._unlockUser('${u.id}')" class="btn btn-sm" style="background:var(--amber-a);color:var(--amber);border:none;font-size:.7rem" title="Kilidi aç">🔓</button>`:''}
-          ${!isMe?`<button onclick="App._toggleUser('${u.id}')" class="btn btn-sm" style="background:${u.active?'rgba(220,38,38,.1)':'var(--teal-a)'};color:${u.active?'var(--danger)':'var(--teal-d)'};border:none;font-size:.7rem">${u.active?'Pasif':'Aktif'}</button>`:'<span style="font-size:var(--t-xs);color:var(--muted);padding:.3rem">Siz</span>'}
-          ${!isMe?`<button onclick="App._deleteUser('${u.id}')" class="btn btn-sm" style="background:rgba(220,38,38,.08);color:var(--danger);border:none;font-size:.7rem" title="Sil">🗑</button>`:''}
+          ${lockSec?`<button onclick="App._unlockUser('${u.id}')" class="btn btn-sm" style="background:var(--amber-a);color:var(--amber);border:none;font-size:.75rem" title="Kilidi aç">🔓</button>`:''}
+          ${!isMe?`<button onclick="App._toggleUser('${u.id}')" class="btn btn-sm" style="background:${u.active?'rgba(220,38,38,.1)':'var(--teal-a)'};color:${u.active?'var(--danger)':'var(--teal-d)'};border:none;font-size:.75rem">${u.active?'Pasif':'Aktif'}</button>`:'<span style="font-size:var(--t-xs);color:var(--muted);padding:.3rem">Siz</span>'}
+          ${!isMe?`<button onclick="App._deleteUser('${u.id}')" class="btn btn-sm" style="background:rgba(220,38,38,.08);color:var(--danger);border:none;font-size:.75rem" title="Sil">🗑</button>`:''}
         </div>
       </div>`;
     }).join('');
@@ -5393,9 +5172,9 @@ class MatEvdeApp {
     this._openModal(
       '<h3 style="margin-bottom:.9rem">👤 Yeni Kullanıcı</h3>'
       + this._eF('Ad Soyad *', this._eI('name',''))
-      + this._eF('Kullanıcı Adı * <span style="font-weight:400;color:var(--muted);font-size:.7rem">(3-30 karakter, harf/rakam/_)</span>', this._eI('uname',''))
-      + this._eF('E-posta <span style="font-weight:400;color:var(--muted);font-size:.7rem">(opsiyonel)</span>', this._eI('email','','email'))
-      + this._eF('Şifre * <span style="font-weight:400;color:var(--muted);font-size:.7rem">(en az 8 karakter)</span>',
+      + this._eF('Kullanıcı Adı * <span style="font-weight:400;color:var(--muted);font-size:.75rem">(3-30 karakter, harf/rakam/_)</span>', this._eI('uname',''))
+      + this._eF('E-posta <span style="font-weight:400;color:var(--muted);font-size:.75rem">(opsiyonel)</span>', this._eI('email','','email'))
+      + this._eF('Şifre * <span style="font-weight:400;color:var(--muted);font-size:.75rem">(en az 8 karakter)</span>',
           '<input id="ef-pwd" type="password" oninput="App._updatePwdMeter(\'ef-pwd\',\'pwd-meter\')" '
           + 'style="width:100%;background:var(--raised);border:1.5px solid var(--border);border-radius:var(--r-sm);padding:.48rem .75rem;color:var(--text);font-size:var(--t-md);outline:none;font-family:inherit;margin-top:.2rem">'
           + '<div id="pwd-meter" style="margin-top:.4rem"></div>'
@@ -5531,10 +5310,10 @@ class MatEvdeApp {
       '<h3 style="margin-bottom:.4rem">👑 Yönetici Hesabı Kur</h3>'
       + '<p style="font-size:var(--t-sm);color:var(--muted);line-height:1.55;margin-bottom:.85rem">Bu cihazda içerik yönetimi (etkinlik/kitap/hikaye ekleme) için bir yönetici hesabı oluşturun. Profil bilgileriniz ön doldurulmuştur — değiştirebilirsiniz.</p>'
       + this._eF('Ad Soyad *', this._eI('name', cur.name || ''))
-      + this._eF('Kullanıcı Adı * <span style="font-weight:400;color:var(--muted);font-size:.7rem">(3-30 karakter, harf/rakam/_)</span>',
+      + this._eF('Kullanıcı Adı * <span style="font-weight:400;color:var(--muted);font-size:.75rem">(3-30 karakter, harf/rakam/_)</span>',
           this._eI('uname', this._auth.normalizeUsername(cur.name || 'admin')))
       + this._eF('E-posta', this._eI('email', cur.email || '','email'))
-      + this._eF('Şifre * <span style="font-weight:400;color:var(--muted);font-size:.7rem">(en az 8 karakter)</span>',
+      + this._eF('Şifre * <span style="font-weight:400;color:var(--muted);font-size:.75rem">(en az 8 karakter)</span>',
           '<input id="ef-pwd" type="password" oninput="App._updatePwdMeter(\'ef-pwd\',\'pwd-meter\')" '
           + 'style="width:100%;background:var(--raised);border:1.5px solid var(--border);border-radius:var(--r-sm);padding:.48rem .75rem;color:var(--text);font-size:var(--t-md);outline:none;font-family:inherit;margin-top:.2rem">'
           + '<div id="pwd-meter" style="margin-top:.4rem"></div>'
@@ -5702,9 +5481,16 @@ class MatEvdeApp {
     this.show('kids');
   }
   _kidsPlay(gameId){
-    const map = { mag:'magnitude', ssub:'struct-sub', corsi:'corsi', nl:'dyscalculia', fact:'fact', sub:'dyscalculia' };
-    const target = map[gameId] || 'kids';
-    this.show(target);
+    const map = { mag:'magnitude', ssub:'struct-sub', corsi:'corsi', fact:'fact' };
+    if(map[gameId]){ this.show(map[gameId]); return; }
+    // Sayı çizgisi ve klasik sayma, diskalkuli rehberinin içindeki oyunlardır.
+    // Rehber metni açılmasın diye yalnız oyun kartı çocuk ekranına çizilir.
+    const el = document.getElementById('kids-body');
+    if(!el) return;
+    const guide = document.getElementById('dysc-body');
+    if(guide) guide.innerHTML = '';   // aynı id'ler iki kez bulunmasın
+    el.innerHTML = '<button class="btn btn-soft btn-sm" style="margin-bottom:1rem" onclick="App.show(\'kids\')">← Oyunlar</button>'
+      + '<div class="kids-game">' + (gameId==='nl' ? this._renderNumberLineGame() : this._renderSubitizingGame()) + '</div>';
   }
   _kidsExit(){
     if(this._kidsMode.hasPin()){

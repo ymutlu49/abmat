@@ -28,7 +28,7 @@ export class AboutView extends BaseView {
                style="width:96px;height:96px;border-radius:18px;background:#fff;padding:8px;margin-bottom:.7rem;box-shadow:0 4px 12px rgba(0,0,0,.18)">
           <h2 style="color:#fff;margin:0;font-size:1.35rem;letter-spacing:.02em">ABMATO</h2>
           <p style="color:rgba(255,255,255,.85);font-size:.9rem;margin:.35rem 0 0;font-style:italic">"Herkes Matematik Öğrenebilir"</p>
-          <p style="color:rgba(255,255,255,.6);font-size:.7rem;margin:.4rem 0 0;letter-spacing:.06em">Her Çocuk Matematik Öğrenebilir erken matematik platformu</p>
+          <p style="color:rgba(255,255,255,.6);font-size:.75rem;margin:.4rem 0 0;letter-spacing:.06em">Her Çocuk Matematik Öğrenebilir erken matematik platformu</p>
         </div>
       </div>
 
@@ -81,7 +81,7 @@ export class AboutView extends BaseView {
             için kanıt-temelli, kaygı dostu, TYMM (MEB 2024) müfredatı uyumlu matematik etkinlikleri sunar.
           </p>
           <p style="font-size:var(--t-sm);line-height:1.6;color:var(--text2);margin-bottom:.4rem">
-            <strong>Geliştiren:</strong> Prof. Dr. Yılmaz Mutlu<br>
+            <strong>Geliştirenler:</strong> Prof. Dr. Yılmaz Mutlu ve Güldane Atmaca<br>
             <strong>Platform:</strong> Her Çocuk Matematik Öğrenebilir erken matematik öğrenme platformu
           </p>
           <p style="font-size:var(--t-xs);color:var(--muted);line-height:1.55">

@@ -57,7 +57,7 @@ const STRATEGIES = [
     sub: 'Parmaklar matematiğin ilk somut aracı',
     target: 'number_sense',
     age: '4-7 yaş',
-    why: 'Araştırma: Açık parmak sayma eğitimi alan 5-6 yaş çocukların aritmetik başarısı %33\'ten %75\'e çıkıyor (SRCD, 2024). Parmak NumNum, sayı temsilinin doğal somut aracıdır.',
+    why: 'Parmaklar her zaman yanımızda olan somut malzemedir. Küçük yaşta parmakla saymak yanlış değil, işe yarayan bir basamaktır.',
     evidence: 'Berteletti & Booth (2024); Reeve & Humberstone (2011).',
     steps: [
       { eylem: 'Çocuğun her iki elini düz tutmasını sağlayın. "Bu beş, bu da beş, toplam on" deyin.', ipucu: '5 anchor olarak görmesini sağlayın.' },
@@ -114,7 +114,7 @@ export class StrategyView extends BaseView {
     el.innerHTML = `
       <div style="background:linear-gradient(135deg,rgba(13,148,136,.08),rgba(13,148,136,.02));border-radius:var(--r-lg);padding:var(--s-lg);margin-bottom:1rem;border:1.5px solid rgba(13,148,136,.2)">
         <h3 style="margin-bottom:.4rem">🛠️ Strateji Kütüphanesi</h3>
-        <p style="font-size:var(--t-md);line-height:1.6">Ezber yerine strateji. Diskalkuli için araştırma kanıtı en güçlü yaklaşım: az sayıda olguyu öğrenip diğerlerini stratejiyle türetmek. <em style="font-size:var(--t-xs)">(Baroody, 2006; NCTM)</em></p>
+        <p style="font-size:var(--t-md);line-height:1.6">Ezber yerine strateji. Az sayıda olguyu öğrenip diğerlerini stratejiyle türetmek. <em style="font-size:var(--t-xs)">(Baroody, 2006; NCTM)</em></p>
       </div>
 
       <div style="display:flex;flex-direction:column;gap:.6rem">

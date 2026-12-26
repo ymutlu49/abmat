@@ -165,7 +165,7 @@ const SB_MODULLER = Object.freeze([
     dikkatler: [
       'Çocuk saymadan önce tahmini sormayı atlamayın — tahmin, düşünmeyi başlatır.',
       '"Hayır, yanlış" demeyin. "Bir daha bakalım" deyin.',
-      'Hepsini en baştan saymak istiyorsa engelleyin — birebir eşleme önce gelir.',
+      'Hepsini baştan saymak istiyorsa saysın. Sonra "Buradan devam etsek ne olur?" diye sorun.',
     ],
     sesAlt: 'Fasulye yoksa: çamaşır klipsleri, küçük taşlar, plastik kapaklar — boyutu yakın olsun.',
     onKosul: null,
@@ -339,7 +339,7 @@ const SB_MODULLER = Object.freeze([
       '"Renkleri değiştirirsek sayı değişir mi?"',
     ],
     dikkatler: [
-      'Sayaçları rastgele koymaya izin vermeyin — soldan sağa kural kalıbı oluşturur.',
+      'Önce soldan sağa dizmeyi gösterin; kendi dizilişini denemek isterse sonra onu da konuşun.',
       'Tüm kombinasyonlara ulaşması için acele etmeyin.',
     ],
     sesAlt: 'Banttan 5 kutu zemine yapıştırın. Sayaç yerine küçük taşlar veya kapaklar kullanın.',
@@ -396,7 +396,7 @@ const SB_MODULLER = Object.freeze([
       '"Neden önce üstü doldurdun?"',
     ],
     dikkatler: [
-      'Üst satır 5 dolmadan alta geçmeye izin vermeyin.',
+      'Önce üst satırı doldurmayı deneyin; başka türlü dizerse "Hangisinde görmek daha kolay?" diye sorun.',
       'Sayıları yazmadan, sayarak keşfettirin.',
     ],
     sesAlt: 'Çerçeve yerine: yumurta kutusunun 10 gözü. Sayaç: misket, fasulye.',
@@ -1126,7 +1126,7 @@ const SB_MODULLER = Object.freeze([
       '"Bu problemde toplama mı yoksa çıkarma mı kullandın?"',
     ],
     dikkatler: [
-      '"Gördüğün sayıları topla" kısayolunu kullanmalarına izin vermeyin.',
+      'Sayıları hemen toplarsa "Hikâyede ne oluyor? Çizerek gösterir misin?" diye sorun.',
       '"Al götür" yerine "ayır", "toplam" yerine "birleştir" deyin.',
     ],
     sesAlt: 'Şema yoksa: iki avuca sayaç koyun, birleştirin.',
