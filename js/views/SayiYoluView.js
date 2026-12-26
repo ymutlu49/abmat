@@ -71,7 +71,7 @@ export class SayiYoluView extends BaseView {
   static kagit(app){
     const o = app._sy, el = document.getElementById('sayiyolu-body'), Y = YOLLAR[o.yol]; if(!el) return;
     el.innerHTML = `<div class="sy" data-oku-kap><h2 class="prog-baslik">${Y.ad} yolu, kâğıtta</h2>
-      <p class="mlz-satir"><span>🖨️ Yazıcınız varsa:</span><a href="${MALZEME_YOL}yol-tahtasi.pdf" target="_blank" rel="noopener">Hazır tahta (PDF)</a></p>
+      ${app._kidsMode?.isOn() ? '' : `<p class="mlz-satir"><span>🖨️ Yazıcınız varsa:</span><a href="${MALZEME_YOL}yol-tahtasi.pdf" target="_blank" rel="noopener">Hazır tahta (PDF)</a></p>`}
       <div class="kg-ust"><h3>Yazıcı yoksa çizin</h3>${app._a11y?.dinleButton?.('🔊 Dinle') || ''}</div>
       <ol class="kg-adim">${kagitYolAdimlari(o.yol).map((x) => `<li data-oku="">${x}</li>`).join('')}</ol>
       <p class="prog-not">Çocuk yanılırsa siz söylemeyin. “Neredeydin, bir sonraki ne?” diye sorun. Düğmeleri küçük kardeşten uzak tutun.</p>

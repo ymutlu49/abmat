@@ -63,7 +63,7 @@ export function okumaHub(P, ust){
   <section class="section"><div class="container container--narrow">
     <ol class="ok-yol"><li><b>Seçin.</b> Okuttuğunuz sınıftan bir bölüm açın.</li><li><b>İşaretleyin.</b> Her madde için “Uygun” ya da “Sorun var”.</li><li><b>Gönderin.</b> Sonunda oluşan metni, formu size ileten kişiye gönderin.</li></ol>
     <p class="muted mt-2">Yarım bırakabilirsiniz; aynı telefonda kaldığınız yerden sürer. İşaretler yalnız sizin cihazınızda durur, ABMATO’ya kendiliğinden gitmez. Adınızı yazmanız gerekmez.</p>
-    ${OKUMA_SINIF.map(([s, ad]) => `<h2 class="mt-4">${ad}</h2><div class="ok-liste mt-2">${P.filter((p) => p.s === s).map((p) => `<a class="ok-satir" href="/ogretmenler/okuma/${p.slug}"><span><b>${e(p.ad)}</b><small>${p.M.length} madde · yaklaşık ${p.dk} dakika</small></span><em data-okuma-durum="${p.slug}" data-toplam="${p.M.length}"></em></a>`).join('')}</div>`).join('')}
+    ${OKUMA_SINIF.map(([s, ad]) => `<h2 class="mt-4">${ad}</h2><div class="ok-liste mt-2">${P.filter((p) => p.s === s).map((p) => `<a class="ok-satir" href="/ogretmenler/okuma/${p.slug}"><span><b>${e(p.ad)}</b><small>${p.M.length} madde · yaklaşık ${p.dk} dakika</small></span><em data-okuma-durum="${p.slug}" data-toplam="${p.M.length}" data-oz="${p.M.map((x) => x.oz).join(' ')}"></em></a>`).join('')}</div>`).join('')}
   </div></section>`;
 }
 export function okumaSayfa(p, ust){

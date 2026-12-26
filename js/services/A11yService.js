@@ -112,7 +112,7 @@ class A11yService {
     // Kesilen eski sesin geç gelen bitiş haberi yenisini bozmasın.
     const bitti = (sonra) => { if(this._utterance !== u) return; this._onTtsEnd(); sonra?.(); };
     u.onend = () => bitti(opts.sonra);
-    u.onerror = () => bitti(null);
+    u.onerror = () => bitti(() => this._liste?.());
     this._utterance = u;
     this._isSpeaking = true;
     if(opts.btn){

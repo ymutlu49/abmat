@@ -1,6 +1,6 @@
 /* ABMATO — “Yaşa göre” notu: “36–48 ay: … 48–60 ay: …” metnini satırlara ayırır, çocuğun satırını bulur.
    Metinler: js/data/activity-curriculum.js → uyarla */
-const ET = /(?:^|(?<=[.!?”)]\s|,\s))((?:\d\d(?:–\d\d)? ay|Okul öncesi(?:nde)?|\d(?:–\d)?\. (?:ve \d\. )?sınıf(?:ın sonu)?|\d ve \d\. sınıf|\d(?:–\d)? yaş)(?: ve (?:\d\. sınıf|üstü))*):\s*/g;
+const ET = /(^|[.!?”)]\s|,\s)((?:\d\d(?:–\d\d)? ay|Okul öncesi(?:nde)?|\d(?:–\d)?\. (?:ve \d\. )?sınıf(?:ın sonu)?|\d ve \d\. sınıf|\d(?:–\d)? yaş)(?: ve (?:\d\. sınıf|üstü))*):\s*/g;
 const YAS = { '36-48':[36, '3'], '48-60':[48, '4'], '60-72':[60, '5'] };
 
 /** Etiket bu çocuğa uyuyor mu? sinif: 'preschool' | 'grade_1'… ; yas: '36-48'… */
@@ -18,7 +18,8 @@ export function etiketUyar(et, sinif, yas){
 export function yasaGore(not, sinif, yas){
   const P = [...String(not || '').matchAll(ET)];
   if(!P.length) return not ? [{ et:'', metin:not, benim:false }] : [];
-  const L = P.map((m, i) => ({ et:m[1], metin:not.slice(m.index + m[0].length, P[i + 1]?.index).trim().replace(/,$/, '') }));
-  if(P[0].index > 0) L.unshift({ et:'', metin:not.slice(0, P[0].index).trim() });
+  const bas = (m) => m && m.index + m[1].length;
+  const L = P.map((m, i) => ({ et:m[2], metin:not.slice(m.index + m[0].length, bas(P[i + 1])).trim().replace(/,$/, '') }));
+  if(bas(P[0]) > 0) L.unshift({ et:'', metin:not.slice(0, bas(P[0])).trim() });
   return L.map((x) => ({ ...x, metin:x.metin.charAt(0).toLocaleUpperCase('tr') + x.metin.slice(1), benim:!!sinif && !!x.et && etiketUyar(x.et, sinif, yas) }));
 }

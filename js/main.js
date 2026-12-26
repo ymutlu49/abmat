@@ -35,6 +35,13 @@ else basla();
    PWA — Service Worker kaydı
    Sessiz hata yönetimi: kayıt başarısız olursa app normal çalışır.
 ══════════════════════════════════════════════════════════ */
+/** Açık sayfa yayındaki sürümden eski mi? Sayfa çoğu kez ağdan yeni gelir; o zaman yenilemeye gerek yoktur.
+    Adresin sonu her seferinde değişir: servis işçisi elindeki eski kopyayı vermesin. */
+async function eskiMi() {
+  const s = document.querySelector('script[type=module][src*="main"]')?.getAttribute('src');
+  try { const r = await fetch('./index.html?s=' + Date.now(), { cache: 'no-store' }); return r.ok && !!s && !(await r.text()).includes(s); } catch { return false; }
+}
+
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
@@ -42,7 +49,7 @@ if ('serviceWorker' in navigator) {
       .then((reg) => {
         // Sayfa açıldığında zaten bekleyen yeni sürüm varsa kullanıcıya hemen söyle
         if (reg.waiting && navigator.serviceWorker.controller) {
-          window.App?._showUpdateReady?.(reg.waiting);
+          eskiMi().then((e) => e && window.App?._showUpdateReady?.(reg.waiting));
         }
         // Yeni güncelleme bulunduğunda
         reg.addEventListener('updatefound', () => {
@@ -51,7 +58,7 @@ if ('serviceWorker' in navigator) {
           installing.addEventListener('statechange', () => {
             if (installing.state === 'installed' && navigator.serviceWorker.controller) {
               // Yeni SW kuruldu ama eski aktif — kullanıcıya bildir
-              window.App?._showUpdateReady?.(installing);
+              eskiMi().then((e) => e && window.App?._showUpdateReady?.(installing));
             }
           });
         });
@@ -62,13 +69,16 @@ if ('serviceWorker' in navigator) {
         console.warn('[ABMATO] SW registration failed:', err);
       });
 
-    // Yeni SW aktif olduğunda sayfayı tek seferlik yenile
-    // (ilk ziyarette yenileme yapılmaz: o sırada açık form ya da oyun kaybolmasın)
-    let _refreshing = !navigator.serviceWorker.controller;
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (_refreshing) { _refreshing = false; return; }
-      _refreshing = true;
-      window.location.reload();
+    // Yeni sürüm devreye girince sayfa yalnız gerçekten eskiyse ve kimse bir iş yapmıyorsa kendiliğinden yenilenir.
+    // Açık soru, oyun ya da form varsa yalnız “Yeni sürüm hazır” denir: ailenin yaptığı iş kaybolmasın.
+    let ilk = !navigator.serviceWorker.controller, dokundu = false;
+    addEventListener('pointerdown', () => { dokundu = true; }, { once: true, capture: true });
+    addEventListener('keydown', () => { dokundu = true; }, { once: true, capture: true });
+    navigator.serviceWorker.addEventListener('controllerchange', async () => {
+      if (ilk) { ilk = false; return; }
+      if (!(await eskiMi())) return;
+      const bos = !dokundu && ['splash', 'dashboard'].includes(App._activeView) && !document.querySelector('.modal-overlay');
+      if (bos) location.reload(); else App._showUpdateReady(null);
     });
   });
 }

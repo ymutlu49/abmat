@@ -18,10 +18,11 @@ export class AnView extends BaseView {
   static cipler(secili){
     return `<div class="cip-sira" role="group" aria-label="Şu an ne yapıyorsunuz?">${Object.entries(ANLAR).map(([k, x]) => `<button class="sec-dugme" data-an="${k}"${secili ? ` aria-pressed="${k === secili}"` : ''} onclick="App._anAc('${k}')"><span aria-hidden="true">${x.ikon}</span> ${x.ad}</button>`).join('')}</div>`;
   }
-  static ac(app, k){ app._an = { k:ANLAR[k] ? k : 'meal', g:app._an?.g, i:0 }; app._an.L = this.#liste(app).map((a) => a.id); }
+  static ac(app, k){ app._a11y?.stop?.(); app._an = { k:ANLAR[k] ? k : 'meal', g:app._an?.g, i:0 }; app._an.L = this.#liste(app).map((a) => a.id); }
   static grup(app, g){ app._an.g = g; this.ac(app, app._an.k); this.render(app); document.querySelector(`#an-body [data-g="${g}"]`)?.focus({ preventScroll:true }); }
-  static baska(app){ const n = app._an; n.i = (n.i + 1) % n.L.length; n.son = null; this.render(app); this.#odak(); }
+  static baska(app){ app._a11y?.stop?.(); const n = app._an; n.i = (n.i + 1) % n.L.length; n.son = null; this.render(app); this.#odak(); }
   static yaptik(app){
+    app._a11y?.stop?.();
     const id = app._an.L[app._an.i]; app._an.son = id;
     if(app._getChild()) app._complete(id);
     this.render(app); this.#odak();
@@ -35,6 +36,7 @@ export class AnView extends BaseView {
   static render(app){
     const el = document.getElementById('an-body'); if(!el) return;
     if(!app._an) this.ac(app, 'meal');
+    if(!app._an.L.length){ el.innerHTML = `<div class="bos"><p>Bu an için etkinlik bulunamadı.</p></div>${this.cipler(app._an.k)}`; return; }
     const { k, L, i, son } = app._an, x = ANLAR[k], a = app._repo.byId(L[i]), g = this.#grup(app), soru = sorulacak(a, g);
     el.innerHTML = islemBag(`${app._getChild() ? '' : `<div class="cip-sira an-grup" role="group" aria-label="Çocuğunuzun sınıfı">${GRUP.map(([y, ad]) => `<button class="sec-dugme" data-g="${y}" aria-pressed="${y === g}" onclick="App._anGrup('${y}')">${ad}</button>`).join('')}</div>`}
       ${son ? `<section class="an-kart bitti"><small>${x.ikon} ${x.ad}</small><h2>Bugünlük bu yeter.</h2><p>Söylediğini duymanız, doğru söylemesinden önemli. Aynı soruyu haftaya yeniden sorabilirsiniz.</p>

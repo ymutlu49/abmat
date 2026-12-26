@@ -464,7 +464,7 @@ class MatEvdeApp {
         }
       }
     }
-    if(this._a11y?._dinleBtn) this._a11y.stop();
+    this._a11y?.stop?.();
     document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
     const el = document.getElementById(`view-${name}`);
     if(el){
@@ -570,7 +570,7 @@ class MatEvdeApp {
     const saved = this._storage.get('parent');
     if (saved?.onboardingComplete) {
       this._parent = saved;
-      this._childId = saved.children?.[0]?.id || null;
+      this._childId = this._sonCocuk(saved);
       this.show('dashboard');
       this._kaliciYap();
     } else this.show('splash');
@@ -649,6 +649,7 @@ class MatEvdeApp {
       });
     } catch(e) { console.warn('[ABMATO] update apply failed:', e); }
     this._toast('🔄 Yenileniyor...', 'ok');
+    setTimeout(() => location.reload(), 900); // yeni sürüm zaten devredeyse ayrıca haber gelmez
   }
 
   /* ══════════════════════════════════════════════
@@ -819,8 +820,12 @@ class MatEvdeApp {
     const listeye = this._oyun && this._oyunListeden;
     const tur = this._oyun?.atolye, yan = this._oyun?.yanlisId;
     this._oyun = null;
-    if(yan){ if(!this._rehber) this._rehber = 'yanlis'; return this.show('rehber'); }
-    if(tur) return this.show('problem');
+    if(yan && !this._rehber) this._rehber = 'yanlis';
+    if(yan || tur){ // geldiği ekrana döner; o ekran geçmişte ikinci kez durmasın
+      const e = yan ? 'rehber' : 'problem', G = this._navHistory || [];
+      if(G[G.length - 1] === e) G.pop();
+      return this.show(e, { isBack:true });
+    }
     if(listeye) return this.show('oyun');
     if(this._kidsMode?.isOn()) return this.show('kids');
     this.back(); // siteden doğrudan oyuna gelen, kaydı olmayan kişi açılış ekranına düşer
@@ -921,7 +926,7 @@ class MatEvdeApp {
       <div class="etk-liste">${kagitListesi(yas).map((k) => { const x = KAGIT_OYUN[k], m = MALZEME[x.mlz]; return `<button class="satir" data-kagit="${k}" onclick="App._kagitAc('${k}')"><span aria-hidden="true">${m.ikon}</span><span><strong>${x.ad}</strong><small>${m.ad} · ${x.dk} dk</small></span></button>`; }).join('')}</div>`);
   }
   _syYeni(){ SayiYoluView.basla(this); }
-  _syBirak(){ this._sy = { yol:this._sy.yol, kac:this._sy.kac }; SayiYoluView.render(this); }
+  _syBirak(){ this._a11y?.stop?.(); this._sy = { yol:this._sy.yol, kac:this._sy.kac }; SayiYoluView.render(this); }
   _syZar(){ SayiYoluView.zar(this); }
   _syKare(n){ SayiYoluView.kare(this, n); }
   _syYanit(){ this._sy.acik = true; SayiYoluView.render(this); }
@@ -3098,7 +3103,8 @@ ${this._canEdit()?`
     // html  : kayan gövde içeriği
     // footer: (opsiyonel) scroll alanı dışında sabit alt şerit
     // A11y: role=dialog, aria-modal, escape-to-close, focus trap, prev focus restore
-    this._prevFocus = document.activeElement;
+    const acik = document.querySelector('.modal-overlay'); // pencereden pencere açılırsa ilk odak korunur
+    if(!acik || !this._prevFocus) this._prevFocus = document.activeElement;
     document.getElementById('modals').innerHTML=`
       <div class="modal-overlay" onclick="if(event.target===this)App._closeModal()" role="presentation">
         <div class="modal" role="dialog" aria-modal="true" aria-label="Bilgi penceresi" tabindex="-1">
@@ -3168,11 +3174,15 @@ ${this._canEdit()?`
     if(this._modalKeyHandler){
       document.removeEventListener('keydown', this._modalKeyHandler);
     }
-    // Restore focus
-    if(this._prevFocus && typeof this._prevFocus.focus === 'function'){
-      try{ this._prevFocus.focus(); }catch(_){}
-    }
-    this._prevFocus = null;
+    if(this._siteden?.p) this._siteden = null;
+    // Odak geldiği yere döner; o düğme artık yoksa açık ekranın başlığına
+    const f = this._prevFocus; this._prevFocus = null;
+    if(!f) return;
+    if(f !== document.body && f.isConnected && f.offsetParent) return f.focus({ preventScroll:true });
+    setTimeout(() => {
+      const k = document.querySelector('.modal-overlay') || !['BODY', 'HTML'].includes(document.activeElement?.tagName) ? null : document.querySelector('.view.active :is(h1,h2)');
+      if(k){ if(!k.hasAttribute('tabindex')) k.tabIndex = -1; k.focus({ preventScroll:true }); }
+    }, 0);
   }
 
   _toast(msg, type=''){
@@ -3314,7 +3324,7 @@ ${this._canEdit()?`
         const saved = this._storage.get('parent');
         if(saved?.onboardingComplete){
           this._parent = saved;
-          this._childId = saved.children?.[0]?.id || null;
+          this._childId = this._sonCocuk(saved);
           this.show('dashboard');
         } else {
           this.show('splash');
@@ -3499,12 +3509,14 @@ ${this._canEdit()?`
      - _removeChild(id)      : çocuk sil (onayla)
      - _openChildSwitcher()  : dashboard’dan açılan switcher modalı
   ══════════════════════════════════════════════ */
+  /** Uygulama yeniden açılınca en son seçilen çocuk etkin kalır. */
+  _sonCocuk(p){ return (p?.children?.find((c) => c.id === p.aktif) || p?.children?.[0])?.id || null; }
   _setActiveChild(id){
     const p = this._parent; if(!p?.children?.length) return;
     const found = p.children.find(c => c.id === id);
     if(!found) return;
     this._childId = id; this._prSinif = null; this._sd = null;
-    this._storage.set('parent', p);
+    p.aktif = id; this._storage.set('parent', p);
     this._toast(`👶 Aktif: ${found.name}`, 'ok');
     this._closeModal();
     if(this._activeView === 'dashboard') this._renderDash();
@@ -3755,7 +3767,7 @@ ${this._canEdit()?`
       this._parent = { ...saved, id: u.id, name: u.name, email: u.email || saved.email, role: u.role, username: u.username };
       this._storage.set('parent', this._parent);
       this._storage.set('parent_' + u.id, this._parent);
-      this._childId = saved.children?.[0]?.id || null;
+      this._childId = this._sonCocuk(saved);
       this.show('dashboard');
       setTimeout(() => this._toast('Hoş geldiniz, ' + this._parent.name + '! 👋', 'ok'), 400);
     } else {
@@ -4434,7 +4446,10 @@ ${this._canEdit()?`
   _hydrateContentOverrides(){
     try {
       const aSnap = this._content.load('activities');
-      if(Array.isArray(aSnap)) this._repo._data = aSnap;
+      if(Array.isArray(aSnap)){ // eski kopyada bulunmayan yeni alanlar güncel veriden tamamlanır
+        const Y = new Map(this._repo._data.map((a) => [a.id, a]));
+        this._repo._data = aSnap.map((a) => ({ ...Y.get(a.id), ...a }));
+      }
       const lSnap = this._content.load('learn');
       if(Array.isArray(lSnap)) this._learnModules = lSnap;
       const bSnap = this._content.load('books');

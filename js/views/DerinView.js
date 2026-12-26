@@ -29,8 +29,8 @@ export class DerinView extends BaseView {
     const kod = derinVar(h) ? h : null, g = kod ? kod[4] : /^[1-4]$/.test(h) ? h : null;
     app._derin = g ? { g } : {}; app._derin.k = this.#sec(app, this.#sinif(app), kod); app._derinKonu = kod;
   }
-  static baska(app){ app._derin.k = this.#sec(app, this.#sinif(app), null, app._derin.k); this.render(app); this.#odak('#derin-kart .rhb-drn-soru'); }
-  static sinif(app, g){ app._derin = { g }; app._derin.k = this.#sec(app, g); app._derinKonu = null; this.render(app); this.#odak(`#derin-body [data-g="${g}"]`); }
+  static baska(app){ app._a11y?.stop?.(); app._derin.k = this.#sec(app, this.#sinif(app), null, app._derin.k); this.render(app); this.#odak('#derin-kart .rhb-drn-soru'); }
+  static sinif(app, g){ app._a11y?.stop?.(); app._derin = { g }; app._derin.k = this.#sec(app, g); app._derinKonu = null; this.render(app); this.#odak(`#derin-body [data-g="${g}"]`); }
   static #odak(s){ const e = document.querySelector(s); if(e){ e.tabIndex = e.tagName === 'BUTTON' ? 0 : -1; e.focus({ preventScroll:true }); } }
   static konustuk(app, k, b){
     const D = { ...this.#isaret(app) }, c = app._getChild();

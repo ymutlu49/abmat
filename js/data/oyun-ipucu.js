@@ -273,8 +273,8 @@ export const SORUYA = [
   [/^MAT\.4\.3\.2\/.*Kare ile dikdörtgen/, 'Karenin dört köşesi dik mi? Karşılıklı kenarları eş mi?'],
 ];
 /** “Buldun”, “saydın”, “eksikti” gibi bitmiş iş anlatan açıklama yanlış yanıttan sonra ipucu olamaz. */
-const GECMIS = /(?<!\p{L})(?!bütün|altın|kâğıdın|adın|şeridin)\p{L}+(?:[dt][ıiuü]n|oldu|eksikti)(?!\p{L})/iu;
-export const bitmis = (s) => s.split(/(?<=[.!?])\s+/).some((c) => !c.endsWith('?') && GECMIS.test(c));
+const GECMIS = /(?:^|[^\p{L}])(?!bütün|altın|kâğıdın|adın|şeridin)\p{L}+(?:[dt][ıiuü]n|oldu|eksikti)(?!\p{L})/iu;
+export const bitmis = (s) => s.replace(/([.!?])\s+/g, '$1\n').split('\n').some((c) => !c.endsWith('?') && GECMIS.test(c));
 
 /** Açıklama cevabı ele veriyor mu? Rakam ya da doğru seçeneğin sözcükleri geçiyorsa verir. */
 const eleVerir = (t) => {

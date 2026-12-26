@@ -15,6 +15,8 @@ const SOR = {
   u02:1, u08:'İki yol da aynı cevaba vardı. Hangisi daha kısa?', u09:2, u10:1, u12:2, u14:2, u20:1, u21:1, u23:'Bu köşe kâğıdın köşesinden küçük mü, büyük mü?', u25:1, u28:1, u30:'Araba geçemedi. Şimdi ne değiştirelim?', u32:1,
   v02:1, v03:1, v04:1, v10:2, v14:'Masa sende kaç karış, bende kaç? Neden farklı?', v18:'Bu karolar 20’den çok mu, 50’den az mı?', v21:'Tuttuğun sayıya sırayla ne yaptık?', v22:'Eline gelen şeyin köşesi var mı, yuvarlanır mı?', v24:1, v27:1, v29:2, v30:1, v31:1, v34:'Bu kare kaç yoldan ikiye katlanır?', v36:'Bu kaç çeyrek? Başka nasıl söyleriz?', v37:1, v40:1, v41:1, v46:'Bu yuvarlak mı, köşeli mi?', v49:1, v52:1, v53:1,
   w01:1, w06:1, w07:1, w08:'Hikâyede hiç sayı yok. Ne sorulabilir?',
+  s06:'Bu kutu her yandan aynı mı görünüyor?',
+  k07:'Üçünü yedik. Şimdi kaç kaldı?',
 };
 /** Etkinliğin tek sorusu; `sinif` verilirse o sınıfın sayılarıyla. */
 export function sorulacak(a, sinif){

@@ -168,6 +168,9 @@ self.addEventListener('fetch', (event) => {
   // Sadece GET isteklerini yönet
   if (request.method !== 'GET') return;
 
+  // “Saklama” denen istek (sürüm denetimi) doğrudan ağa gider
+  if (request.cache === 'no-store') return;
+
   // Chrome extensions vb. özel şemaları atla
   if (!url.protocol.startsWith('http')) return;
 

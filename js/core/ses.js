@@ -11,7 +11,7 @@ export const sese = (h) => String(h)
   .replace(/([?!:.,])((?:<\/\w+>)*)\s*<br>/g, '$1$2 ').replace(/<br>/g, '. ').replace(/<[^>]+>/g, ' ').replace(/&lt;/g, ' küçüktür ').replace(/&gt;/g, ' büyüktür ')
   .replace(/(\d)\s(?=\d{3}(?!\d))/g, '$1')
   .replace(/\s[−-]\s/g, ' eksi ').replace(/\s\+\s/g, ' artı ').replace(/\s×\s/g, ' çarpı ').replace(/\s÷\s/g, ' bölü ').replace(/\s=\s/g, ' eşittir ')
-  .replace(/▢|(?<=^|[\s,.])\?(?=\s*[,.]|\s*$)/g, ' boşluk ').replace(/…/g, ' ')
+  .replace(/▢|(^|[\s,.])\?(?=\s*[,.]|\s*$)/g, '$1 boşluk ').replace(/…/g, ' ')
   // Ardından büyük harfle adı yazılmışsa ("🍎 Elma") emoji okunmaz
   .replace(EMOJI_RE, (e, i, s) => /^\uFE0F?\s*\p{Lu}/u.test(s.slice(i + e.length)) ? '' : ` ${EMOJI[e]} `)
   .replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').replace(/\s+/g, ' ').replace(/ ([.,?!])/g, '$1').trim();

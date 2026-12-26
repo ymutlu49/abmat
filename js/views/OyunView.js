@@ -144,7 +144,7 @@ export class OyunView extends BaseView {
     const geri = `<div class="oy-geri${o.mesaj ? ' ' + o.mesajTur : ''}">${o.mesaj ? `<div>${o.mesaj}</div>${app._a11y?.ttsButton?.(sese(o.mesaj), { label:'🔊' }) || ''}` : ''}</div>`, ustte = t.pt && !o.bitti, tek = app._storage.get('tek') || {}, dur = o.bitti && o.dur === o.i && !app._kidsMode?.isOn() && !(tek.n >= 3 && Date.now() - tek.an < 12096e5); // problemde ipucu tuşların üstünde
     el.innerHTML = islemBag(`<div class="oy" data-tip="${t.tip}">
       <div class="oy-ilerleme" role="img" aria-label="${kac} sorudan ${o.i + 1}. soru">${Array.from({ length:kac }, (_, i) => `<i class="${i < o.i ? 'gecti' : i === o.i ? 'simdi' : ''}"></i>`).join('')}</div>
-      ${o.surdu ? `<p class="oy-yarim">Kaldığınız yerden sürüyor. <button class="baglanti" onclick="App._okulOyunu('${o.kod}'${o.yas ? `,'${o.yas}'` : ''},true)">Baştan başla</button></p>` : ''}
+      ${o.surdu ? `<p class="oy-yarim">Kaldığınız yerden sürüyor. <button class="baglanti" onclick="App._okulOyunu('${o.kod}',${o.yas ? `'${o.yas}'` : 'undefined'},true)">Baştan başla</button></p>` : ''}
       <div class="oy-soru"><p id="oy-soru" tabindex="-1">${t.soru}</p>${ses}</div>
       ${t.gorsel ? `<div class="oy-gorsel">${t.gorsel}</div>` : ''}
       ${t.serit ? this.#serit(t, o) : ''}
@@ -286,7 +286,7 @@ export class OyunView extends BaseView {
     /** İlk yanlışta neye bakacağı söylenir; `sinir` kez yanlışta doğrusu gösterilir. */
     const yanlis = (ipucu, odak, { goster, sifirla, sinir = 2 } = {}) => {
       if(++o.yanlis >= sinir){ goster?.(); this.#bitir(o, false); ciz('.oy-devam'); }
-      else { sifirla?.(); o.mesajTur = 'tekrar'; const k = t.ipucu ? '' : t.bak || konuIpucu(t, o.kod, o.yas); o.mesaj = k ? `${ipucu.split(/(?<=[.!?]) /)[0]} <b class="oy-bak">${k}</b>` : ipucu; ciz(odak); }
+      else { sifirla?.(); o.mesajTur = 'tekrar'; const k = t.ipucu ? '' : t.bak || konuIpucu(t, o.kod, o.yas); o.mesaj = k ? `${(/^.*?[.!?](?= )/s.exec(ipucu) || [ipucu])[0]} <b class="oy-bak">${k}</b>` : ipucu; ciz(odak); }
     };
     switch(is){
       case 'resim': o.resim = true; return ciz(t.tip === 'sayi' ? '[data-i="1"]' : '.oy-sec button');

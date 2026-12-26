@@ -554,5 +554,5 @@ function _yeniden(){
   fetch('service-worker.js', { cache:'no-store' }).then(function(r){ return r.text(); }).then(function(m){ return (m.match(/\.\/[\w\/.-]+\.(js|css)(?=')/g) || []).map(function(y){ return new URL(y, location.href).href; }); }).catch(function(){ return []; }).then(git);
 }
 </script>
-<script type="module" src="js/main.js" onload="try{sessionStorage.removeItem('_yuk')}catch(e){}" onerror="_yeniden()"></script>
+<script type="module" src="js/main.js" onload="try{sessionStorage.removeItem('_yuk')}catch(e){}if(!window.App||!App.show)_acilis('Bu tarayıcı uygulamayı açamadı. Telefonunuzu ya da tarayıcınızı güncelleyip yeniden deneyin.')" onerror="_yeniden()"></script>
 </html>

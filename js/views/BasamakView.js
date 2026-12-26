@@ -92,7 +92,7 @@ export class BasamakView extends BaseView {
     } else app._basamakSecim = D;
   }
   static async sec(app, n, soz = ''){
-    this.#yaz(app, app._basamak, n); app._basamakDegis = false; app._basamakSoz = soz;
+    app._a11y?.stop?.(); this.#yaz(app, app._basamak, n); app._basamakDegis = false; app._basamakSoz = soz;
     await this.render(app);
     const g = document.getElementById('basamak-body'); g?.closest('.view')?.scrollTo?.(0, 0); g?.scrollTo?.(0, 0); document.getElementById('bsm-soru')?.focus({ preventScroll:true });
   }

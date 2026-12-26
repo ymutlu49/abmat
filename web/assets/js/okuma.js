@@ -6,7 +6,8 @@
 
   /* Bölüm listesi: kaç madde okundu? */
   document.querySelectorAll('[data-okuma-durum]').forEach(function (el) {
-    var d = oku(el.dataset.okumaDurum), n = Object.keys(d.m || {}).filter(function (k) { return d.m[k].s; }).length, t = +el.dataset.toplam;
+    var gecerli = (el.dataset.oz || '').split(' '); // sonradan değişen metnin eski işareti sayılmaz
+    var d = oku(el.dataset.okumaDurum), n = Object.keys(d.m || {}).filter(function (k) { return d.m[k].s && gecerli.indexOf(k.split('#').pop()) > -1; }).length, t = +el.dataset.toplam;
     if (n) el.textContent = n >= t ? 'Bitti ✓' : n + ' / ' + t;
   });
 
