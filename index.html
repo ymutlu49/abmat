@@ -57,17 +57,17 @@ addEventListener('error',function(e){var l=e.target,n=l&&l.rel==='stylesheet'?+(
   <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 2rem 1rem;position:relative;z-index:1;text-align:center">
 
     <!-- Logo (Üçlü Kod işareti, saydam zemin) -->
-    <img src="./icons/acm-mark.svg" alt="ABMATO — Üçlü Kod işareti" width="160" height="160"
-         style="width:160px;height:160px;object-fit:contain;margin-bottom:1.6rem;filter:drop-shadow(0 4px 12px rgba(46,125,50,.15))">
+    <img src="./icons/acm-mark.svg" alt="ABMATO — Üçlü Kod işareti" width="132" height="132"
+         style="width:min(132px,20vh);height:auto;aspect-ratio:1;object-fit:contain;margin-bottom:1.1rem;filter:drop-shadow(0 4px 12px rgba(46,125,50,.15))">
 
     <!-- İsim -->
     <div style="font-family:'DM Mono',monospace;font-size:2.8rem;font-weight:700;letter-spacing:.16em;color:#1B5E20;line-height:1;margin-bottom:.45rem">ABMATO</div>
     <div style="font-size:.8125rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#6B6259;margin-bottom:.4rem">Anne-Baba Matematik Okulu</div>
-    <div style="font-size:.8125rem;font-style:italic;color:#2E7D32;font-weight:600;margin-bottom:1.4rem;letter-spacing:.02em">"Herkes Matematik Öğrenebilir" · HÇMÖ</div>
+    <div style="font-size:.8125rem;font-style:italic;color:#2E7D32;font-weight:600;margin-bottom:1.4rem;letter-spacing:.02em">“Herkes Matematik Öğrenebilir” · HÇMÖ</div>
 
     <!-- Açıklama -->
-    <p style="font-size:.9rem;color:#37433C;line-height:1.6;max-width:240px;margin-bottom:2rem;font-weight:500;letter-spacing:.01em">
-      Evde matematik.<br>Bilimsel. Etkili. Kolay.
+    <p style="font-size:1.05rem;color:#37433C;line-height:1.5;max-width:280px;margin-bottom:1.5rem;font-weight:600;letter-spacing:.01em">
+      Sofrada, yolda, yatmadan önce…<br>Siz sorun, birlikte bulun.
     </p>
 
     <!-- Butonlar -->
@@ -80,6 +80,7 @@ addEventListener('error',function(e){var l=e.target,n=l&&l.rel==='stylesheet'?+(
         onmouseup="this.style.transform='';this.style.opacity=''">
         Hemen Başla →
       </button>
+      <button onclick="App._anIlk()" style="width:100%;min-height:52px;padding:.8rem 1rem;background:#fff;color:#1B5E20;border:2px solid rgba(46,125,50,.35);border-radius:16px;font-family:var(--ff-body);font-size:1rem;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent">Önce bir soru göster</button>
       <p style="font-size:.8125rem;color:#2E7D32;margin:.5rem 0 0;line-height:1.55;text-align:center;font-weight:700">
         💚 Tamamen ücretsiz<br>
         <span style="color:#6B6259;font-weight:500">Hesap gerekmez · bilgileriniz bu cihazda kalır</span>
@@ -519,7 +520,7 @@ addEventListener('error',function(e){var l=e.target,n=l&&l.rel==='stylesheet'?+(
 <script>
 /* Yavaş bağlantıda uygulama birkaç saniye sonra hazır olur. O arada dokunulan düğme “Açılıyor…” der, dokunuş unutulmaz (js/main.js yerine getirir). */
 window.App = {};
-['beginFree', 'toggleLargeText', '_promptImportData'].forEach(function(ad){
+['beginFree', '_anIlk', 'toggleLargeText', '_promptImportData'].forEach(function(ad){
   App[ad] = function(){ var d = window.event && event.currentTarget; if(App.bekleyen || !d) return; var eski = d.innerHTML; App.bekleyen = ad; d.setAttribute('aria-busy', 'true'); if(ad !== 'toggleLargeText') d.textContent = 'Açılıyor…'; App.birak = function(){ d.innerHTML = eski; d.removeAttribute('aria-busy'); }; };
 });
 /* Yayım anında dosyalardan biri henüz gelmemiş olabilir; tarayıcı o “bulunamadı” yanıtını saklarsa yenilemek de işe yaramaz.

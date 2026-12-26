@@ -7,17 +7,17 @@
 Başlangıç ölçümü: 213 etkinlik; malzemesiz ve en çok 5 dakikalık 6 etkinlik; derine inme 88 soru (1–2. sınıf); ölçme 11 etkinlik; `App.js` 308 KB; 24 deneme temiz.
 Yayım bekleyen: açılış düzeltmesi (`baad48e`).
 
-### 1. tur (00.24–00.36) — Derine inme: 3. ve 4. sınıf
+### 1. tur (00.23–00.34) — Derine inme: 3. ve 4. sınıf
 - Program sınırları okundu (`ilk2026`): 3. sınıfta 1000’e kadar sayı, en çok 5 adımlı yönerge, en çok 2 işlemli problem; kilometre ve ton dönüşümü yok. 4. sınıfta en çok 6 basamak, dört basamaklı sayı yuvarlama, tek basamağa bölme, paydaları eşit kesirler.
 - 67 öğrenme çıktısına 134 soru yazıldı (toplam 222). Yaygın yanılgılar “Yanlışı bul” sorusu oldu: 305’i 3005 yazmak, büyükten küçüğü çıkarmak, kesirde paydaları toplamak, eşittir işaretini “sonucu yaz” diye okumak, açıyı kol boyuyla ölçmek.
 - Denetim 52 yanıtı yeniden hesaplıyor (küpün 11 açınımı da kurulup katlanarak sayılıyor). Bilerek bozulan 14 satırın 14’ü yakalandı.
 - Kesirler ekranda alt alta yazılıyor, sesli okumada “2 bölü 7” deniyor. PDF’te 3/8 biçiminde.
 - `derin` denemesi: 185 denetim temiz. **Sınıf öğretmeni okumadı, çocukla denenmedi.**
 
-### 2. tur (00.36–00.45) — Günün anına göre 36 kısa etkinlik (veri)
+### 2. tur (00.34–00.43) — Günün anına göre 36 kısa etkinlik (veri)
 - `y01`–`y36`: malzemesiz, en çok 5 dakika; sıra beklerken, alışverişte, sofrada, banyoda, yolda, yatmadan önce. Toplam 249 etkinlik. Program ve düzey denetimi temiz.
 
-### 3. tur (00.45–01.10) — Taze göz bulguları
+### 3. tur (00.43–01.07) — Taze göz bulguları
 Uygulamayı hiç bilmeyen dört kişi gibi gezen incelemenin 25 bulgusu tek tek doğrulandı ve düzeltildi.
 - Kurulum tek ekrana indi; ad ve sınıf sonradan düzeltilebiliyor. Yarım kalan oyun iki gün içinde kaldığı sorudan sürüyor. Oyun sırasında alt menü gizli.
 - Yanlış yanıttan sonra “Buldun: kare.” gibi bitiş cümleleri ipucu diye gösteriliyordu. 50 soru türüne kendi ipucu yazıldı; denetim artık bitmiş iş anlatan, cevabı söyleyen ya da uzun ipucunu yakalıyor.
@@ -28,7 +28,7 @@ Uygulamayı hiç bilmeyen dört kişi gibi gezen incelemenin 25 bulgusu tek tek 
 - %200 yakınlaştırmada etkinlik penceresi artık okunuyor; kapalı menü klavyede odak almıyor.
 - Yeni denemeler: `kurulum`, `yanlis`, `donus`. **Çocukla denenmedi.**
 
-### 4. tur (01.10–01.25) — Günün anı, hatırlatma, büyüğün sorusu
+### 4. tur (01.07–01.20) — Günün anı, hatırlatma, büyüğün sorusu
 Dayanak: `reports/gece-arastirmasi/1-aile-katilimi.md` (1–4 ve 7. öneriler).
 - **Günün anı** ekranı: sofrada, yolda, alışverişte, sıra beklerken, banyoda, yatmadan önce. Bugün ekranından bir dokunuş; tek soru, kısa adımlar, “Sorduk / Başka soru”. Siteden `/gunun-ani` ve sınıf sınıf tek sayfalık buzdolabı kartı (5 PDF). Kaydı olmayan aile de kullanır.
 - **Hatırlatma bir işe bağlandı:** “Sofra kurulunca: bir matematik sorusu.” Takvim kaydı o anın sorusunu açar. Dördüncü haftada bir kez “Size hâlâ uyuyor mu?” diye sorulur.
@@ -37,7 +37,7 @@ Dayanak: `reports/gece-arastirmasi/1-aile-katilimi.md` (1–4 ve 7. öneriler).
 - **Oyunun ortasında bir durak:** “Büyüğün sana sorsun: Nasıl buldun?” — “Konuştuk” / “Tek başıma oynuyorum”. Çocuk cevabı kendi bulduysa çıkar; üç kez “tek başıma” diyene iki hafta sorulmaz.
 - Yeni deneme `an` (214 denetim); `guven` içine durak denetimi. **Ailelerle denenmedi;** rapordaki vazgeçme ölçütü: beş aileden çoğunda soru sorulmuyor ve düğmeye hemen basılıyorsa durak kaldırılır.
 
-### 5. tur (01.25–02.00) — Eşitlik, okul öncesinde ölçme, kaynaklar, yeni yanlışlar
+### 5. tur (01.20–01.36) — Eşitlik, okul öncesinde ölçme, kaynaklar, yeni yanlışlar
 Dayanak: `reports/gece-arastirmasi/2-konu-ogretimi.md`.
 - **Eşit işareti (e01–e07):** işlemsiz başlıyor (iki tabak, 6 = 6), sonra yazım çeşitleniyor, aynı edenler eşleniyor, 38 + 6 = 37 + ▢ toplamadan bulunuyor, zincirleme eşittir onarılıyor. “Doğru mu Yanlış mı?” da artık 8 = 8 ile başlıyor. Yazdırılabilir eşitlik kartları (2 sayfa).
 - **Okul öncesinde ölçme (e08–e13):** her etkinlikte tek özellik: boy, ip aracılığıyla boy, ağırlık, kabın aldığı su, örtünün kapladığı yer, süre. Cetvel, santimetre ve dakika yok. Toplam 262 etkinlik.
@@ -49,7 +49,7 @@ Dayanak: `reports/gece-arastirmasi/2-konu-ogretimi.md`.
 - `yanlis` denemesi koyu görünümü yanlış anahtarla açıyordu; gerçekte açık görünümü deniyormuş. Düzeltildi.
 - Sınırlar: ölçme sırası yalnız uzunluk için sınanmış; öbürleri çıkarım. **Öğretmen okumadı, çocukla denenmedi.**
 
-### 6. tur (02.00–02.30) — Yavaş bağlantıda ilk açılış
+### 6. tur (01.36–01.43) — Yavaş bağlantıda ilk açılış
 Ölçüm: 360 px ekran, yavaşlatılmış işlemci, sıkıştırmalı yerel sunucu; servis işçisi kapalı (ilk kez gelen aile).
 
 | Bağlantı | Önce | Sonra |
@@ -63,7 +63,7 @@ Dayanak: `reports/gece-arastirmasi/2-konu-ogretimi.md`.
 - Ğ ğ İ Ş ş harfleri için 34 KB’lık dosya iniyordu; beş harflik 3 KB’lık dosya ayrıldı. Site de bundan yararlanıyor.
 - Bırakılan: etkinlik ve oyun verisini ekran ekran bölmek. Ana ekran ikisini de istiyor; kazanç az, bozma olasılığı yüksek.
 
-### 7. tur (02.00–02.45) — Okulda nasıl, yanıt verince, Akademi
+### 7. tur (01.43–01.54) — Okulda nasıl, yanıt verince, Akademi
 - **“Okulda nasıl öğretiliyor?”a 17 konu daha** (sayıyı parçalama, ölçme, saat, kesir, alan, açı, birim çevirme…). Sıra ve sınır programdan: 3. sınıfa kadar kesir yazımı yok, alan birim kareyle, açıölçer yok. **Öğretmen okumadı.**
 - **Etkinlikte “Yanıt verince” kutusu:** doğruysa, yanlışsa, susarsa, “bilmiyorum” derse ne söylenir? Her etkinlikte aynı duran genel sorular kalktı.
 - Hafta kartı hiç oynanmamış haftada “0 gün” yazmıyor.
@@ -72,7 +72,7 @@ Dayanak: `reports/gece-arastirmasi/2-konu-ogretimi.md`.
 - **Aile öyküleri** başarı anlatmıyor, sekiz kısa konuşma gösteriyor: soru, bekleme, yanıt. Yine kurgusal. **Kürtçe iki cümleyi ana dili Kürtçe olan biri okumalı.**
 - Uygulama ile site artık aynı dosyayı kullanıyor (`js/data/akademi.js`); iki kopya birbirinden ayrılmıştı.
 
-### 8. tur (02.45–03.10) — Öğretmen okuma formu
+### 8. tur (01.54–01.57) — Öğretmen okuma formu
 - **`/ogretmenler/okuma`:** bütün etkinlikler, derine inme soruları, akşam soruları, sık yanlışlar ve “Okulda nasıl?” konuları 42 bölüme ayrıldı. Her bölüm en çok 20 dakika; toplam yaklaşık 9 saat. Süre bir kestirimdir, öğretmenle ölçülmedi.
 - Öğretmen her maddeye “Uygun” ya da “Sorun var” der, isterse yazar. Sonunda hazır bir metin oluşur; öğretmen onu kendisi gönderir. Kayıt, ad ve sunucu yok; işaretler yalnız o cihazda.
 - Her maddenin yanında metnin kısa özeti (`#a1b2c`) durur: metin değişirse eski işaret sayılmaz, eski not yeni metne yazılmaz.
@@ -80,6 +80,6 @@ Dayanak: `reports/gece-arastirmasi/2-konu-ogretimi.md`.
 - Yeni deneme `okuma`: hiçbir içerik formun dışında kalmıyor.
 - **Bu form araştırma verisi toplamaz.** Öğretmen görüşü yayında kullanılacaksa ayrıca izin gerekir.
 
-### 9. tur (03.10–03.45) — Dinle, yazım
+### 9. tur (01.57–02.02) — Dinle, yazım
 - **“Dinle”:** Bugün kartında, etkinlikte ve Günün anında. Soruyu, malzemeyi, uyarıyı ve adımları sırayla okur; okuduğu yeri işaretler; ekran kapanınca susar. 262 etkinliğin tümü baştan sona denendi: okunamayan işaret kalmadı (×, −, →, “dk”). **Gerçek telefon sesiyle dinlenmedi.** Ses tek başına çözüm sayılmasın (Wolf ve Lichand, 2023).
 - **Yazım birliği:** işlemlerin iki yanında boşluk (4 + 3), aralıkta uzun çizgi (1–10), tırnak “ ”, “kâğıt”. Etkinlik, Beceri Köprüsü ve Evde Destek verisi.

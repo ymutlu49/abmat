@@ -25,7 +25,7 @@ const veli = (g) => ({ id:'p', name:'ilknur', onboardingComplete:true, activeChi
     (async () => { // kayıtsız aile, adres
       const p = await ac(360, 740); await p.goto(HOST + '/app/#an=commute'); await hazir(p, 'an'); t('adresten', /Yolda/.test(await p.innerText('.an-kart>small'))); t('sürücü uyarısı', /Direksiyon/.test(await p.innerText('.an-not')));
       await p.click('[data-g="grade_3"]'); t('sınıf seçilir', await p.getAttribute('[data-g="grade_3"]', 'aria-pressed') === 'true' && await p.evaluate(() => App._an.L.every((i) => App._repo.byId(i).ageGroups.includes('grade_3'))));
-      await p.click('button:has-text("Sorduk")'); t('kayıtsız bitiş', /Bugünlük/.test(await p.innerText('#an-body'))); await p.click('#an-body button:has-text("Ana sayfa")'); await hazir(p, 'splash'); t('kayıtsız ana sayfa', true);
+      await p.click('button:has-text("Sorduk")'); t('kayıtsız bitiş', /Bugünlük/.test(await p.innerText('#an-body'))); await p.click('#an-body button:has-text("Çocuğuma göre başlat")'); await hazir(p, 'onboarding'); t('kayıtsız kurulum', true);
       await p.goto(HOST + '/app/#an=yok'); await p.reload(); await p.waitForFunction(() => window.App?._activeView); t('bozuk adres', await p.evaluate(() => App._activeView !== 'an'));
     })(),
     (async () => { // hatırlatma bir ana bağlanır

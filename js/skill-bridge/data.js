@@ -717,7 +717,7 @@ const SB_MODULLER = Object.freeze([
       },
       {
         no: 3,
-        eylem: '“15–7 için hangi yol sana daha kolay geldi?” — kendi tercihini bulsun.',
+        eylem: '“15 − 7 için hangi yol sana daha kolay geldi?” — kendi tercihini bulsun.',
       },
       {
         no: 4,
@@ -758,7 +758,7 @@ const SB_MODULLER = Object.freeze([
     adimlar: [
       {
         no: 1,
-        eylem: '“15–7” için çizgi çizin. 15’i koyun.',
+        eylem: '“15 − 7” için çizgi çizin. 15’i koyun.',
       },
       {
         no: 2,
@@ -969,7 +969,7 @@ const SB_MODULLER = Object.freeze([
       },
       {
         no: 2,
-        eylem: '“Olgu ailesi”: 3, 5, 8 sayılarından kaç farklı denklem çıkar? (3 + 5, 5 + 3, 8–3, 8–5)',
+        eylem: '“Olgu ailesi”: 3, 5, 8 sayılarından kaç farklı denklem çıkar? (3 + 5, 5 + 3, 8 − 3, 8 − 5)',
         ipucu: 'Aile kavramı ezber ihtiyacını yarıya indirir.',
       },
       {

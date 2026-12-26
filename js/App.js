@@ -865,6 +865,7 @@ class MatEvdeApp {
   _tatilAc(p){ YazView.ac(this, p); }
   _yazSec(k){ YazView.sec(this, k); }
   _anAc(k){ AnView.ac(this, k); this.show('an'); }
+  _anIlk(){ this._anAc(AnView.simdi()); } // açılış ekranı: kurulumdan önce bir soru
   _anBaska(){ AnView.baska(this); }
   _anYaptik(){ AnView.yaptik(this); }
   _anGrup(g){ AnView.grup(this, g); }
@@ -2258,7 +2259,7 @@ class MatEvdeApp {
               yaklasim:'Ezberleme değil strateji: katlar, 10’a tamamlama, sayı ailesi oyunları.' },
             { icon:'🧠', baslik:'Adımları akılda tutma', renk:'var(--purple)',
               belirtiler:'Adım adım işlemlerde ara sonuçları unutuyor, "ne soruluyordu?" diyor.',
-              yaklasim:'Görsel destekler — kağıda yaz, adımları parçala, tek anda tek işlem.' },
+              yaklasim:'Görsel destekler — kâğıda yaz, adımları parçala, tek anda tek işlem.' },
             { icon:'📍', baslik:'Sayı doğrusu ve konum', renk:'var(--teal-d)',
               belirtiler:'Sayıların sayı doğrusundaki yerini tahmin etmekte zorlanıyor.',
               yaklasim:'Yere büyük sayı doğrusu çiz, sayıları hareketle ilişkilendir.' },

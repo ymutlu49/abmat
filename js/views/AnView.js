@@ -38,7 +38,7 @@ export class AnView extends BaseView {
     const { k, L, i, son } = app._an, x = ANLAR[k], a = app._repo.byId(L[i]), g = this.#grup(app), soru = sorulacak(a, g);
     el.innerHTML = islemBag(`${app._getChild() ? '' : `<div class="cip-sira an-grup" role="group" aria-label="Çocuğunuzun sınıfı">${GRUP.map(([y, ad]) => `<button class="sec-dugme" data-g="${y}" aria-pressed="${y === g}" onclick="App._anGrup('${y}')">${ad}</button>`).join('')}</div>`}
       ${son ? `<section class="an-kart bitti"><small>${x.ikon} ${x.ad}</small><h2>Bugünlük bu yeter.</h2><p>Söylediğini duymanız, doğru söylemesinden önemli. Aynı soruyu haftaya yeniden sorabilirsiniz.</p>
-        <div class="rhb-dug"><button class="btn btn-primary" onclick="App.show('${app._getChild() ? 'dashboard' : 'splash'}')">Ana sayfa</button>${L.length > 1 ? '<button class="btn btn-soft" onclick="App._anBaska()">Bir soru daha</button>' : ''}</div></section>`
+        <div class="rhb-dug">${app._getChild() ? `<button class="btn btn-primary" onclick="App.show('dashboard')">Ana sayfa</button>` : '<button class="btn btn-primary" onclick="App.beginFree()">Çocuğuma göre başlat</button>'}${L.length > 1 ? '<button class="btn btn-soft" onclick="App._anBaska()">Bir soru daha</button>' : ''}</div></section>`
       : `<section class="an-kart" data-oku-kap aria-label="Bunu sorun"><small>${x.ikon} ${x.ad} · ${a.dur} dk</small>
         <div class="an-soru"><h2>${soru}</h2>${app._a11y?.ttsButton?.(soru, { label:'🔊' }) || ''}</div>
         <p class="an-not">${x.not}</p>
