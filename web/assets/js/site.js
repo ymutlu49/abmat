@@ -27,12 +27,11 @@
       nav.setAttribute('data-open', String(!open));
       toggle.setAttribute('aria-expanded', String(!open));
     });
-    nav.querySelectorAll('.nav-links a').forEach(function (a) {
-      a.addEventListener('click', function () {
-        nav.setAttribute('data-open', 'false');
-        toggle.setAttribute('aria-expanded', 'false');
-      });
-    });
+    var kapat = function () { nav.setAttribute('data-open', 'false'); toggle.setAttribute('aria-expanded', 'false'); };
+    nav.querySelectorAll('.nav-links a').forEach(function (a) { a.addEventListener('click', kapat); });
+    /* Esc kapatır; odak menüden çıkınca menü arkada açık kalmaz. */
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nav.getAttribute('data-open') === 'true') { kapat(); toggle.focus(); } });
+    nav.addEventListener('focusout', function (e) { if (e.relatedTarget && !nav.contains(e.relatedTarget)) kapat(); });
   }
 
   /* Aktif menü bağlantısı (aria-current) */
@@ -58,6 +57,10 @@
   } else {
     reveals.forEach(function (el) { el.classList.add('in'); });
   }
+
+  /* “← Tüm etkinlikler”: listeden gelindiyse aynı süzgeçle döner. */
+  var liste = document.querySelector('[data-liste]');
+  if (liste && document.referrer.indexOf(location.origin + '/etkinlikler?') === 0) liste.href = document.referrer;
 
   /* Yıl */
   document.querySelectorAll('[data-year]').forEach(function (el) {

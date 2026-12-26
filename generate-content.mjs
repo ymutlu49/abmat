@@ -37,6 +37,7 @@ import {
   OO_YASLAR, OO_HARF, unitsByGrade, getOutcomesByAge, getOutcomesByGrade, getOutcomeByCode, activitiesForOutcome,
   ooBilesen, veliDili, programLink, TRAJ_PROG, programKodlari, ICERIK_PROG, bagCoz, bilesenListesi, etkinlikHarfleri,
 } from './js/core/tymm.js';
+import { yasaGore } from './js/core/yasa-gore.js';
 
 const SITE = 'https://abmato.com';
 
@@ -224,6 +225,10 @@ ${cards}
         if(show) n++;
         c.style.display = show && n<=limit ? '' : 'none';
       });
+      var p=new URLSearchParams(), y=location.pathname;
+      if(age!=='all') p.set('yas', age); if(cat!=='all') p.set('konu', cat); if(traj!=='all') p.set('yol', traj); if(search.value.trim()) p.set('ara', search.value.trim());
+      ['sure','mlz0','mlz1','kardes'].forEach(function(k){ if(H[k]) p.set(k, k==='kardes' && kardes ? kardes : '1'); }); if(limit>24) p.set('n', limit);
+      try{ history.replaceState(history.state, '', y + (p.toString() ? '?'+p : '') + location.hash); }catch(e){}
       count.textContent = n + ' etkinlik'; more.hidden = n<=limit; more.textContent = 'Daha fazla göster ('+(n-limit)+')';
       empty.style.display = n? 'none':'block';
     }
@@ -239,7 +244,18 @@ ${cards}
     bind('[data-filter-kardes]', function(b){ kardes=b.getAttribute('data-filter-kardes'); });
     bind('[data-filter-age]', function(b){ age=b.getAttribute('data-filter-age'); });
     if(trajSel)trajSel.addEventListener('change', function(){ traj=trajSel.value; apply(); });
-    search.addEventListener('input', function(){ limit=24; apply(); }); more.addEventListener('click', function(){ limit+=24; apply(); }); apply();
+    search.addEventListener('input', function(){ limit=24; apply(); }); more.addEventListener('click', function(){ limit+=24; apply(); });
+    /* Geri dönünce aynı süzgeç: seçimler adresten okunur, cihaza bir şey yazılmaz. */
+    (function(){
+      var q=new URLSearchParams(location.search);
+      function sec(ad, v){ var b=v && [].filter.call(document.querySelectorAll('['+ad+']'), function(x){ return x.getAttribute(ad)===v; })[0]; if(b){ document.querySelectorAll('['+ad+']').forEach(function(x){ x.classList.toggle('is-active', x===b); }); return v; } }
+      age=sec('data-filter-age', q.get('yas'))||age; cat=sec('data-filter-cat', q.get('konu'))||cat; kardes=sec('data-filter-kardes', q.get('kardes'))||kardes;
+      if(trajSel && q.get('yol')){ trajSel.value=q.get('yol'); if(trajSel.value) traj=trajSel.value; else trajSel.value='all'; }
+      if(cat!=='all'||traj!=='all') document.querySelector('.suz').open=true;
+      search.value=q.get('ara')||''; limit=Math.min(480, Math.max(24, +q.get('n')||24));
+      document.querySelectorAll('[data-hizli]').forEach(function(x){ var k=x.getAttribute('data-hizli'); H[k]=q.has(k); x.classList.toggle('is-active', H[k]); x.setAttribute('aria-pressed', H[k]); });
+      document.getElementById('ac-kardes').hidden=!H.kardes;
+    })(); apply();
   })();
   </script>`;
 
@@ -264,7 +280,7 @@ const PROG_NOT = `<p class="muted mt-3" style="font-size:.9rem">Resmî metinler:
 const etkLink = (id) => { const a = ACT_BY_ID.get(id); return `<a class="tag" href="/etkinlikler/${id}" style="text-decoration:none;font-size:.88rem;padding:.4rem .7rem">${a.emoji} ${escH(a.title)}</a>`; };
 
 const oyunHref = (code, y) => `/app/#oyun=${code}${y ? '@' + y : ''}`;
-const oyunLink = (code, y) => OYUN[code] ? `<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="${oyunHref(code, y)}">🎮 Oyunu aç: ${escH(OYUN[code].ad)}</a>` : '';
+const oyunLink = (code, y, yanlis) => yanlis ? `<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="/app/#yanlis=${yanlis}">🎮 Beş soruyla çalış</a>` : OYUN[code] ? `<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="${oyunHref(code, y)}">🎮 Oyunu aç: ${escH(OYUN[code].ad)}</a>` : '';
 /** Bir öğrenme çıktısı: oyunu, programdaki metni ve her süreç bileşeninin etkinlikleri */
 function cikti(o, y) {
   const acts = activitiesForOutcome(o.code, y), B = bilesenListesi(o.code, y);
@@ -357,7 +373,6 @@ function etkinlikProgram(a) {
     if (html) satirlar.push([`${s}. sınıf`, html]);
   }
   return `<div class="card mt-4"><h3>Okuldaki karşılığı</h3>
-        ${l.uyarla ? `<p class="mt-2"><strong>Yaşa göre:</strong> ${escH(l.uyarla)}</p>` : ''}
         ${satirlar.map(([ad, html]) => `<details class="mt-2"${satirlar.length < 3 ? ' open' : ''}><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:800;color:var(--green-d)">${ad} ▾</summary><ul class="prose">${html}</ul></details>`).join('')}
         <p class="muted mt-2" style="font-size:.85rem"><a href="/maarif-modeli">Maarif Modeli programları</a> (MEB, 2026). Bağı ABMATO ekibi kurmuştur; MEB onayı değildir.</p></div>`;
 }
@@ -397,6 +412,7 @@ function activityDetail(a, prev, next) {
       <p class="lead mt-2">${escH(a.desc)}</p>
       <div class="flex wrap gap mt-3">${chips}</div>
 
+      ${((L) => L.length ? `<div class="card mt-4 yasa-gore"><h2 style="font-size:1.1rem">Yaşa göre</h2>${L.map((x) => `<p class="mt-2">${x.et ? `<strong>${escH(x.et)}:</strong> ` : ''}${escH(x.metin)}</p>`).join('')}</div>` : '')(yasaGore(programLink(a.id)?.uyarla))}
       <div class="grid grid-2 mt-4" style="align-items:start">
         <div class="card">
           <h3>Gerekenler</h3>
@@ -422,7 +438,7 @@ function activityDetail(a, prev, next) {
       <div class="hero-cta mt-4">
         <a class="btn btn-ghost btn-lg" href="/etkinlikler/${a.id}.pdf" download><span aria-hidden="true">⬇</span> PDF olarak indir</a>
         <a class="btn btn-primary btn-lg" href="/app/#etkinlik=${a.id}">Uygulamada aç →</a>
-        <a class="btn btn-ghost btn-lg" href="/etkinlikler">← Tüm etkinlikler</a>
+        <a class="btn btn-ghost btn-lg" href="/etkinlikler" data-liste>← Tüm etkinlikler</a>
       </div>
       <p class="muted mt-2" style="font-size:.85rem">Yazdırılabilir A4 etkinlik kartı — malzeme, adımlar ve ipucu tek sayfada.</p>
       ${ETK_KAYNAK[a.id] ? `<p class="muted mt-2" style="font-size:.85rem;overflow-wrap:anywhere">Etkinliğin kaynağı: ${escH(ETK_KAYNAK[a.id])}</p>` : ''}
@@ -696,8 +712,9 @@ function aksamSorulari() {
 /* ── TAKILDIĞINIZDA ─────────────────────────────────────────── */
 function rehberSayfa() {
   const masa = (y) => `<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="/app/#masa=${y}">🧮 Masada göster</a>`;
+  const sinifCip = (id) => `<div class="fchips rs-cip" role="group" aria-label="Sınıf seçin" hidden>${REHBER_SINIF.filter(([k]) => id !== 'okul' || k !== 'oo').map(([k, ad]) => `<button type="button" class="fchip" data-rs-sec="${k}" aria-pressed="false">${ad}</button>`).join('')}</div>`;
   const bolum = (b) => `<section id="${b.id}" class="rhb-ic mt-4" style="scroll-margin-top:90px"><h2>${b.ikon} ${b.ad}</h2>${b.sinifli
-    ? REHBER_SINIF.filter(([k]) => b.id !== 'okul' || k !== 'oo').map(([k, ad], i) => `<h3 class="mt-3" id="${b.id}-${k}">${ad}</h3>${rehberHtml(b.id, k, oyunLink, masa).replace(/<p class="rhb-giris">.*?<\/p>/s, (m) => i ? '' : m)}`).join('')
+    ? REHBER_SINIF.filter(([k]) => b.id !== 'okul' || k !== 'oo').map(([k, ad], i) => `${i ? '' : /<p class="rhb-giris">.*?<\/p>/s.exec(rehberHtml(b.id, k))[0] + sinifCip(b.id)}<div data-rs="${k}"><h3 class="mt-3" id="${b.id}-${k}">${ad}</h3>${rehberHtml(b.id, k, oyunLink, masa).replace(/<p class="rhb-giris">.*?<\/p>/s, '')}</div>`).join('')
     : rehberHtml(b.id, '1', oyunLink, masa, `<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="/app/#problem">📖 Hikâye Problemleri</a>`)}</section>`;
   return page({
     title: 'Matematikte Takıldığınızda: Ödev, Problem, Çarpım Tablosu | ABMATO',
@@ -710,7 +727,26 @@ function rehberSayfa() {
     <nav class="flex wrap gap mt-3" aria-label="Bölümler">${BOLUM.map((b) => `<a class="btn btn-ghost" href="#${b.id}">${b.ikon} ${b.ad}</a>`).join('')}</nav>
   </div></section>
   <section class="section" style="padding-block:1.2rem 2.4rem"><div class="container container--narrow">${BOLUM.map(bolum).join('')}
-    <p class="muted mt-4" style="font-size:.9rem">Sınırlar ve adımlar Maarif Modeli programına göre yazıldı; örnekler ve ev önerileri ABMATO ekibinindir, MEB onayı değildir. Çocuğunuzun öğretmeni başka bir yol kullanabilir.</p></div></section>`,
+    <p class="muted mt-4" style="font-size:.9rem">Sınırlar ve adımlar Maarif Modeli programına göre yazıldı; örnekler ve ev önerileri ABMATO ekibinindir, MEB onayı değildir. Çocuğunuzun öğretmeni başka bir yol kullanabilir.</p></div></section>
+  <script>
+  /* Sınıf seçimi: seçilen sınıf ve açık başlıklar bu sayfanın geçmişinde durur; uygulamadan geri dönünce yer kaybolmaz. */
+  (function(){
+    var D=[].slice.call(document.querySelectorAll('[data-rs]')), B=[].slice.call(document.querySelectorAll('[data-rs-sec]')), A=[].slice.call(document.querySelectorAll('.rhb-ic details'));
+    var h=/-(oo|[1-4])$/.exec(location.hash), S=history.state||{}, s=S.rs||(h&&h[1])||'1';
+    function yaz(){ var y={}; for(var k in history.state||{}) y[k]=history.state[k]; y.rs=s; y.acik=A.map(function(d,i){ return d.open?i:-1; }).filter(function(i){ return i>-1; }); try{ history.replaceState(y,''); }catch(e){} }
+    function goster(){
+      document.querySelectorAll('.rhb-ic').forEach(function(b){ var L=D.filter(function(d){ return b.contains(d); }); if(!L.length) return;
+        var v=L.some(function(d){ return d.getAttribute('data-rs')===s; })?s:'1'; L.forEach(function(d){ d.hidden=d.getAttribute('data-rs')!==v; });
+        b.querySelectorAll('[data-rs-sec]').forEach(function(x){ var o=x.getAttribute('data-rs-sec')===v; x.classList.toggle('is-active',o); x.setAttribute('aria-pressed',o); }); });
+    }
+    document.querySelectorAll('.rs-cip').forEach(function(x){ x.hidden=false; });
+    B.forEach(function(b){ b.addEventListener('click', function(){ var y=b.getBoundingClientRect().top; s=b.getAttribute('data-rs-sec'); goster(); scrollBy(0, b.getBoundingClientRect().top-y); yaz(); }); });
+    (S.acik||[]).forEach(function(i){ if(A[i]) A[i].open=true; });
+    A.forEach(function(d){ d.addEventListener('toggle', yaz); });
+    goster(); if(h && !S.rs) document.querySelector(location.hash).scrollIntoView();
+    window.addEventListener('hashchange', function(){ var y=/-(oo|[1-4])$/.exec(location.hash); if(y){ s=y[1]; goster(); document.querySelector(location.hash).scrollIntoView(); } });
+  })();
+  </script>`,
   });
 }
 

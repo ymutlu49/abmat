@@ -1,0 +1,54 @@
+/* Siteden uygulamaya gidip dönmek: yer, süzgeç, sınıf kaybolmaz. Dar ekranda menü ve klavye. Büyük yazı. */
+const { chromium } = require('playwright');
+const HOST = process.argv[2] || 'http://localhost:8123', U = HOST.includes('localhost') ? '.html' : '';
+let gecti = 0; const kaldi = [], hata = [];
+const t = (ad, x) => x ? gecti++ : kaldi.push(ad);
+const yeni = async (b, w, h, k) => { const p = await (await b.newContext({ viewport:{ width:w, height:h }, serviceWorkers:'block' })).newPage(); p.on('pageerror', (e) => hata.push(e.message)); if(k) await p.addInitScript((k) => localStorage.setItem('matevde_v2:parent', JSON.stringify(k)), k); return p; };
+const uyg = (p, v) => p.waitForFunction((v) => window.App?._activeView === v, v);
+(async () => {
+  const b = await chromium.launch();
+  const kayit = (g, y) => ({ id:'p', name:'', onboardingComplete:true, activeChildId:'c', anxietyLevel:'low', children:[{ id:'c', name:'Deneme', ageGroup:g, programYas:y, supportLevel:'normal', xp:0 }] });
+  await Promise.all([
+    (async () => { // menü
+      const p = await yeni(b, 360, 740); await p.goto(HOST + '/');
+      const O = []; for(let i = 0; i < 5; i++){ await p.keyboard.press('Tab'); O.push(await p.evaluate(() => !!document.activeElement.closest('.nav-links'))); }
+      t('kapalı menü odak almaz', !O.some(Boolean));
+      await p.click('.nav-toggle'); await p.waitForTimeout(350); t('menü açılır', await p.locator('.drop a').first().isVisible());
+      await p.keyboard.press('Escape'); t('Esc kapatır', await p.getAttribute('.nav', 'data-open') === 'false' && await p.evaluate(() => document.activeElement.className === 'nav-toggle'));
+    })(),
+    (async () => { // süzgeç
+      const p = await yeni(b, 390, 800); await p.goto(HOST + '/etkinlikler' + U);
+      await p.click('[data-filter-age="grade_3"]'); await p.click('[data-hizli="mlz0"]'); await p.click('.suz summary'); const n = await p.innerText('#ac-count');
+      t('adrese yazılır', /yas=grade_3&mlz0=1/.test(p.url()));
+      await p.locator('.ac-card-wrap a:visible').first().click(); await p.waitForSelector('[data-liste]');
+      if(!U){ await p.click('[data-liste]'); await p.waitForSelector('#ac-count'); t('bağlantıyla dönüş', await p.innerText('#ac-count') === n); await p.goBack(); await p.waitForSelector('[data-liste]'); }
+      await p.goBack(); await p.waitForSelector('#ac-count'); t('geri tuşuyla dönüş', await p.innerText('#ac-count') === n && await p.getAttribute('[data-hizli="mlz0"]', 'aria-pressed') === 'true');
+      await p.goto(HOST + '/etkinlikler' + U + '?yas=yok&konu=%3Cb%3E&yol=yok&n=x'); t('bozuk adres', /249/.test(await p.innerText('#ac-count')));
+    })(),
+    (async () => { // rehber → masa → geri
+      const p = await yeni(b, 360, 740); await p.goto(HOST + '/takildiginizda' + U);
+      t('tek sınıf görünür', await p.locator('#okul [data-rs]:visible').count() === 1 && await p.locator('#yanlis [data-rs]:visible').count() === 1);
+      await p.click('#okul [data-rs-sec="4"]'); t('iki bölüm birden', await p.locator('#yanlis [data-rs="4"]').isVisible());
+      const d = p.locator('#okul details:visible').filter({ hasText:'Kesirlerle toplama' }); await d.locator('summary').click(); await d.locator('a:has-text("Masada göster")').click(); await uyg(p, 'masa');
+      await p.goBack(); await p.waitForURL(/takildiginizda/); await p.waitForTimeout(250);
+      t('telefon geri tuşu', await p.locator('#okul [data-rs="4"] details[open]').isVisible() && await p.evaluate(() => scrollY) > 500);
+      await d.locator('a:has-text("Masada göster")').click(); await uyg(p, 'masa'); await p.click('.view.active button[aria-label="Geri"]'); await p.waitForURL(/takildiginizda/); t('ekrandaki geri', true);
+      await p.goto(HOST + '/takildiginizda' + U + '#yanlis-3'); await p.waitForTimeout(150); t('adresten sınıf', await p.locator('#yanlis [data-rs="3"]').isVisible());
+      await p.click('#yanlis [data-rs="3"] summary >> nth=0'); await p.click('#yanlis [data-rs="3"] a:has-text("Beş soruyla")'); await uyg(p, 'oyun'); await p.goBack(); await p.waitForURL(/takildiginizda/); t('beş sorudan dönüş', true);
+      await p.goto(HOST + '/app/#masa=saat:3'); await uyg(p, 'masa'); await p.goBack(); await p.waitForTimeout(300); t('doğrudan gelen uygulamada kalır', await p.evaluate(() => window.App ? App._activeView === 'splash' : true));
+    })(),
+    (async () => { // etkinlikte yaşa göre, büyük yazı
+      const p = await yeni(b, 640, 400, kayit('preschool', '48-60')); await p.goto(HOST + '/app/'); await uyg(p, 'dashboard');
+      await p.evaluate(() => { App._a11y.set('xlarge', true); App.show('activities'); App._openActivity('u29'); }); await p.waitForTimeout(300);
+      t('yaş satırı öne çıkar', /^48–60 ay/.test(await p.innerText('.yasa-gore .benim')));
+      t('adımlardan önce', await p.evaluate(() => document.querySelector('.yasa-gore').compareDocumentPosition(document.querySelector('.adimlar')) & 4) === 4);
+      t('düğmeler içerikle kayar', await p.evaluate(() => document.querySelector('.modal').scrollHeight > document.querySelector('.modal').clientHeight + 200 && document.querySelector('.modal-footer').getBoundingClientRect().top > innerHeight));
+      await p.screenshot({ path:'/tmp/abmato-ekran/donus-buyuk.png' });
+      await p.evaluate(() => { App._closeModal(); App.show('dashboard'); });
+      t('alt menü yazıları ayrık', await p.evaluate(() => { const L = [...document.querySelectorAll('.view.active .nav-btn, .bottom-nav:not([hidden]) .nav-btn')].filter((e) => e.offsetParent).map((e) => { const r = document.createRange(); r.selectNodeContents(e.lastElementChild || e); return r.getBoundingClientRect(); }); return L.length > 4 && L.every((r, i) => !i || r.left < L[i - 1].left || r.left - L[i - 1].right > 2); }));
+      await p.setViewportSize({ width:360, height:740 }); await p.evaluate(async () => { App._okulOyunu('MAT.4.4.1'); for(let i = 0; i < 40 && App._oyun.L[App._oyun.i].tip !== 'ayir'; i++) App._okulOyunu('MAT.4.4.1', undefined, true); }); await p.waitForTimeout(300);
+      t('kutu adı taşmaz', await p.evaluate(() => [...document.querySelectorAll('.oy-kutular strong')].every((e) => e.scrollWidth <= e.closest('button').clientWidth))); await p.screenshot({ path:'/tmp/abmato-ekran/donus-kutu.png' });
+    })(),
+  ]);
+  await b.close(); console.log('geçti', gecti, 'kaldı', kaldi, 'hata', hata); process.exit(kaldi.length || hata.length ? 1 : 0);
+})();

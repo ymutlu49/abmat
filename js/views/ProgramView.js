@@ -170,7 +170,6 @@ export class ProgramView extends BaseView {
     }
     if(!bolum.some((b) => b.benim)) bolum[0].benim = true;
     return `<section class="prog-kutu"><h3>🎓 Okuldaki karşılığı</h3>
-      ${l.uyarla ? `<p class="prog-uyarla"><b>Yaşa göre:</b> ${app._esc(l.uyarla)}</p>` : ''}
       ${bolum.map((b) => `<details${b.benim ? ' open' : ''}><summary>${b.ad}</summary><ul>${b.html}</ul></details>`).join('')}
       <p class="prog-not">Maarif Modeli programları (MEB, 2026). ${NOT}</p></section>`;
   }

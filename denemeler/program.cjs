@@ -22,7 +22,7 @@ const bad=await p.evaluate(async()=>{const o=[];for(const a of App._repo.all()){
 await p.evaluate(()=>App._openActivity('r02'));await p.waitForTimeout(300);await p.locator('.prog-kutu').screenshot({path:'/tmp/abmato-ekran/p-kutu.png'});
 await p.evaluate(()=>{App._closeModal();App.show('activities')});await p.waitForTimeout(300);t('kart etiketi',await p.locator('.etk').count()>3);await p.screenshot({path:'/tmp/abmato-ekran/p-etk.png'});
 // okul öncesi
-await p.evaluate(()=>{App._addChild('Ada','preschool')});await p.waitForTimeout(200);await p.evaluate(()=>(App._okulAcik=true,App.show('dashboard')));await p.waitForTimeout(300);
+await p.evaluate(()=>{App._parent.children.push({id:'ada',name:'Ada',ageGroup:'preschool',supportLevel:'normal',xp:0,completedActivities:[]});App._setActiveChild('ada')});await p.waitForTimeout(200);await p.evaluate(()=>(App._okulAcik=true,App.show('dashboard')));await p.waitForTimeout(300);
 t('yaş sorusu',/kaç aylık/.test(await txt('.prog-hafta')));await p.locator('.prog-hafta').screenshot({path:'/tmp/abmato-ekran/p-yas.png'});
 await p.click('.prog-hafta .prog-sec >> nth=0');await p.waitForTimeout(200);k=await txt('.prog-hafta');t('36–48 kart',/36–48 ay/.test(k)&&await p.locator('.prog-hafta .prog-etk:not(.oyun)').count()===3);
 await p.click('.prog-hafta-ust button');await p.waitForTimeout(200);t('oö ekran',await p.locator('.prog-cikti').count()>0&&/36–48 ay ·/.test(await txt('.prog-baslik')));await p.screenshot({path:'/tmp/abmato-ekran/p-oo.png'});

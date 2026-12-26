@@ -2,6 +2,9 @@
 import { TYMM_IL_OUTCOMES } from '../js/data/tymm-ilkokul-outcomes.js';
 import { TYMM_OO_OUTCOMES, OO_HARF } from '../js/data/tymm-okuloncesi-outcomes.js';
 import { OYUN, turlar } from '../js/data/oyunlar.js';
+import { ipucu, SORUYA, bitmis } from '../js/data/oyun-ipucu.js';
+import { YANLIS } from '../js/data/rehber.js';
+import { YANLIS_TUR } from '../js/data/yanlis-tur.js';
 import { fileURLToPath } from 'node:url';
 
 const H = 'abcçdefgğh';
@@ -26,19 +29,40 @@ function tur(k, x){
   if(/\d[’'](?:de|da|den|dan|e|a|i|ı|in|ın)\b/.test(duz(x.soru)) && !/10’|12’|4’e|[01]’[ae] daha yakın|\d+’(?:şer|er|şar)/.test(x.soru)) ekle(k, `değişken sayıya ek: ${duz(x.soru).slice(0, 80)}`);
   tip[x.tip] = (tip[x.tip] || 0) + 1;
 }
+/* İpucu ilk yanlıştan sonra görünür: bitmiş bir işi anlatamaz, cevabı söyleyemez. */
+let gorulen = new Set();
+function ip(k, t, kod, yas){
+  const y = t.ipucu ? '' : t.bak || ipucu(t, kod, yas), s = duz(y); if(!s) return;
+  if(bitmis(s)) ekle(k, `ipucu bitmiş iş anlatıyor: ${s}`);
+  if(t.tip === 'sec' && /^\d{2,}$/.test(duz(t.secenek[t.dogru])) && new RegExp(`(?<!\\d)${duz(t.secenek[t.dogru])}(?!\\d)`).test(s) && !duz(t.soru).includes(duz(t.secenek[t.dogru]))) ekle(k, `ipucu cevabı söylüyor: ${s}`);
+  for(const c of s.split(/(?<=[.!?])\s+/)) if(c.split(/\s+/).length > 13) ekle(k, `ipucu uzun: ${c}`);
+  gorulen.add(y);
+}
 function denetle(kod, yas, bek){
   const t = turlar(kod, yas), ad = kod + (yas ? ` (${yas})` : '');
   if(!t || !OYUN[kod].ad) return ekle(ad, 'oyunu yok');
   const var_ = Object.keys(t); for(const h of bek) if(!t[h]) ekle(ad, `${h} bileşeni için tur yok`); for(const h of var_) if(!bek.includes(h)) ekle(ad, `${h} bileşeni programda yok`);
-  for(const h of var_) for(let i = 0; i < N; i++) try { tur(`${ad} ${h}`, t[h]()); } catch(e){ ekle(`${ad} ${h}`, e.message); }
+  for(const h of var_) for(let i = 0; i < N; i++) try { const x = t[h](); tur(`${ad} ${h}`, x); ip(`${ad} ${h}`, { ...x, harf:h }, kod, yas); } catch(e){ ekle(`${ad} ${h}`, e.message); }
 }
 /** Bütün oyunları `n` kez üretip denetler: { hata:[…], oyun, bilesen, tip } */
 export function oyunDenetimi(n = 60){
-  N = n; hata = new Map(); tip = {};
+  N = n; hata = new Map(); tip = {}; gorulen = new Set();
   let bil = 0;
   for(const o of TYMM_IL_OUTCOMES){ const b = o.bullets.length; bil += b || 1; denetle(o.code, null, b ? [...H].slice(0, b) : ['-']); }
   for(const o of TYMM_OO_OUTCOMES) for(const y in o.yas){ bil += o.yas[y].length; denetle(o.code, y, [...OO_HARF].slice(0, o.yas[y].length)); }
   for(const k in OYUN) if(![...TYMM_IL_OUTCOMES, ...TYMM_OO_OUTCOMES].some((o) => o.code === k)) ekle(k, 'programda yok');
+  for(const [k, y] of SORUYA) if(!gorulen.has(y) && n >= 40) ekle('SORUYA', `hiçbir soruya uymayan kalıp: ${k}`);
+  /* “Bu yanlış ne?” → beş soru */
+  for(const x of YANLIS){
+    if(!YANLIS_TUR[x.id]){ ekle(x.id, 'beş sorusu yok'); continue; }
+    for(let i = 0; i < N; i++){
+      const L = YANLIS_TUR[x.id]();
+      if(L.length !== 5) ekle(x.id, `${L.length} soru`);
+      if(new Set(L.map((t) => t.soru + (t.gorsel || '') + (t.cevap ?? t.secenek ?? ''))).size !== L.length) ekle(x.id, 'aynı soru iki kez');
+      L.forEach((t, j) => { tur(`${x.id} ${j + 1}`, t); if(!t.bak) ekle(`${x.id} ${j + 1}`, 'ipucu yok'); ip(`${x.id} ${j + 1}`, t); if(t.tip === 'sec' && t.secenek.length < 3 && x.id !== 'uzun') ekle(`${x.id} ${j + 1}`, 'iki seçenek'); });
+    }
+  }
+  for(const k in YANLIS_TUR) if(!YANLIS.some((x) => x.id === k)) ekle(k, 'rehberde yok');
   return { hata:[...hata].map(([k, m]) => `${k} (${m})`), oyun:Object.keys(OYUN).length, bilesen:bil, tip };
 }
 

@@ -35,24 +35,24 @@ export const OKUL = {
 
 /** Bu yanlış ne anlatıyor? */
 export const YANLIS = [
-  { s:'oo', kod:'MAB.1', yas:'48-60', gor:'5 düğmeye “altı” diyor.', dus:'Birini iki kez saymış olabilir.', sor:'Ayıcık saysın, sen bak: doğru mu saydı?', yap:'Sayılan düğmeyi kenara çekin.' },
-  { s:'oo', kod:'MAB.1', yas:'48-60', gor:'Saydı; “Kaç tane?” deyince baştan sayıyor.', dus:'Son söylenen sayının hepsini anlattığını henüz kurmamış olabilir.', sor:'Hepsi kaç?', yap:'Siz sayın; son sayıda elinizle hepsinin çevresini dolaşın.' },
-  { s:'oo', kod:'MAB.4', yas:'48-60', gor:'Seyrek dizilen beş taşı, sık dizilen beşten çok sanıyor.', dus:'Uzunluğa bakıyor.', sor:'Birer birer eşlesek artan olur mu?', yap:'Taşları karşılıklı eşleyin, sonra yeniden yayın.' },
-  { s:'1', kod:'MAT.1.2.1', masa:'dogru:20,8', gor:'8 + 3 = 10 yazıyor.', yanlis:1, dus:'8’i de saymış: 8, 9, 10.', sor:'8 cebinde. Bir tane eklersen kaç?', yap:'Sayı yolunda taşı 8’e koyun; ilk adım 9’dur.' },
-  { s:'1', kod:'MAT.1.2.4', masa:'onluk:5,7', gor:'5 + ▢ = 12 sorusuna 17 yazıyor.', dus:'+ işaretini görüp toplamış.', sor:'5 fasulyen var, 12 olsun istiyorsun. Kaç tane gerek?', yap:'5 ile başlayıp 12 olana kadar ekleyin.' },
-  { s:'1', kod:'MAT.1.2.4', gor:'▢ − 4 = 6 sorusuna 2 yazıyor.', dus:'− işaretini görüp çıkarmış.', sor:'Birinden 4 gitti, 6 kaldı. Başta daha mı çoktu, daha mı az?', yap:'Olayı geri sarın: 6 + 4 = 10.' },
-  { s:'1', kod:'MAT.1.2.3', masa:'terazi:5+3,2', gor:'5 + 3 = ▢ + 2 sorusunda kutuya 8 yazıyor.', dus:'“Eşittirden sonra sonuç gelir” diye düşünüyor.', sor:'İki yan dengede mi?', yap:'Ara sıra ters yazın: 8 = 5 + 3.' },
-  { s:'2', kod:'MAT.2.2.1', masa:'bloklar:0,5,2', gor:'52 − 27 = 35 yazıyor.', yanlis:1, dus:'Her basamakta büyükten küçüğü çıkarmış.', sor:'35’e 27 eklersen 52 olur mu?', yap:'52’yi 4 onluk 12 birlik yapın; 12 − 7 = 5.' },
-  { s:'2', kod:'MAT.2.1.2', masa:'bloklar:0,4,6', gor:'“Kırk altı”yı 406 yazıyor.', dus:'Duyduğunu sırayla yazmış: 40, sonra 6.', sor:'Kaç onluk, kaç birlik var?', yap:'4 onluk ve 6 birliği yan yana koyup rakamlarını yazın.' },
-  { s:'2', kod:'MAT.2.2.5', gor:'3 × ▢ = 12 sorusuna 36 yazıyor.', dus:'× işaretini görüp çarpmış.', sor:'3 tabakta 12 zeytin var. Bir tabakta kaç tane?', yap:'Zeytinleri üç tabağa dağıtın.' },
-  { s:'3', kod:'MAT.3.1.1', masa:'bloklar:3,0,2', gor:'3 yüzlük 2 birliği 32 yazıyor.', dus:'Boş onluğu atlamış.', sor:'Hiç onluk yoksa oraya ne yazarız?', yap:'302’yi basamak kartlarıyla kurun.' },
-  { s:'3', kod:'MAT.3.2.6', gor:'Hikâyede “fazla” gördü, hemen topladı.', dus:'İşlemi olaya değil, sözcüğe göre seçmiş.', sor:'Hikâyeyi sayı söylemeden anlat. Kimde çok?', yap:'Önce çizin, sonra işlemi seçin.' },
-  { s:'3', kod:'MAT.3.1.9', gor:'Eş olmayan 4 parçadan birine “dörtte bir” diyor.', dus:'Yalnız parça sayısına bakıyor.', sor:'Bu paylaşım adil mi?', yap:'Kâğıdı katlayarak eş parçalar yapın.' },
-  { s:'3', kod:'MAT.3.1.11', masa:'dogru:1,3/4', gor:'Sayı doğrusunda 3/4’ü 2/4’ün yerine işaretliyor.', yanlis:1, dus:'0’daki çizgiyi de saymış: bir, iki, üç.', sor:'0’dan kaç parça ilerledin?', yap:'Parmağınızı 0’a koyun. İlk parçanın sonunda “bir” deyin.' },
-  { s:'4', kod:'MAT.4.2.5', gor:'612 ÷ 6 = 12 yazıyor.', yanlis:1, dus:'Onluklar bölünmeyince geçmiş.', sor:'Bölüm kaç basamaklı olmalı?', yap:'Kontrol edin: 12 × 6 = 72. Doğrusu 102.' },
-  { s:'4', kod:'MAT.4.1.8', masa:'kesir:1/8,1/4', gor:'1/8’in 1/4’ten büyük olduğunu söylüyor.', dus:'8, 4’ten büyük diye düşünüyor.', sor:'Pizza 8 kişiye mi, 4 kişiye mi bölünürse dilim büyür?', yap:'İki şeridi 4 ve 8 eş parçaya katlayıp üst üste koyun.' },
-  { s:'4', kod:'MAT.4.1.11', masa:'kesir:5/8', gor:'2/8 + 3/8 = 5/16 yazıyor.', yanlis:1, dus:'Payı ve paydayı ayrı sayılar gibi toplamış.', sor:'2 dilim, 3 dilim daha. Dilimlerin boyu değişti mi?', yap:'Sekizde birleri sayın: 5 tane sekizde bir.' },
-  { s:'4', kod:'MAT.4.1.6', masa:'dogru:2,5/4', gor:'“5/4 diye kesir olmaz” diyor.', dus:'Kesri hep birden küçük sanıyor.', sor:'5 çeyrek ekmek kaç ekmek eder?', yap:'Çeyrekleri dörderli toplayın: 1 bütün, 1 çeyrek.' },
+  { id:'sayma', s:'oo', kod:'MAB.1', yas:'48-60', gor:'5 düğmeye “altı” diyor.', dus:'Birini iki kez saymış olabilir.', sor:'Ayıcık saysın, sen bak: doğru mu saydı?', yap:'Sayılan düğmeyi kenara çekin.' },
+  { id:'kackac', s:'oo', kod:'MAB.1', yas:'48-60', gor:'Saydı; “Kaç tane?” deyince baştan sayıyor.', dus:'Son söylenen sayının hepsini anlattığını henüz kurmamış olabilir.', sor:'Hepsi kaç?', yap:'Siz sayın; son sayıda elinizle hepsinin çevresini dolaşın.' },
+  { id:'uzun', s:'oo', kod:'MAB.4', yas:'48-60', gor:'Seyrek dizilen beş taşı, sık dizilen beşten çok sanıyor.', dus:'Uzunluğa bakıyor.', sor:'Birer birer eşlesek artan olur mu?', yap:'Taşları karşılıklı eşleyin, sonra yeniden yayın.' },
+  { id:'ustune', s:'1', kod:'MAT.1.2.1', masa:'dogru:20,8', gor:'8 + 3 = 10 yazıyor.', yanlis:1, dus:'8’i de saymış: 8, 9, 10.', sor:'8 cebinde. Bir tane eklersen kaç?', yap:'Sayı yolunda taşı 8’e koyun; ilk adım 9’dur.' },
+  { id:'eksiktop', s:'1', kod:'MAT.1.2.4', masa:'onluk:5,7', gor:'5 + ▢ = 12 sorusuna 17 yazıyor.', dus:'+ işaretini görüp toplamış.', sor:'5 fasulyen var, 12 olsun istiyorsun. Kaç tane gerek?', yap:'5 ile başlayıp 12 olana kadar ekleyin.' },
+  { id:'bastaki', s:'1', kod:'MAT.1.2.4', gor:'▢ − 4 = 6 sorusuna 2 yazıyor.', dus:'− işaretini görüp çıkarmış.', sor:'Birinden 4 gitti, 6 kaldı. Başta daha mı çoktu, daha mı az?', yap:'Olayı geri sarın: 6 + 4 = 10.' },
+  { id:'esittir', s:'1', kod:'MAT.1.2.3', masa:'terazi:5+3,2', gor:'5 + 3 = ▢ + 2 sorusunda kutuya 8 yazıyor.', dus:'“Eşittirden sonra sonuç gelir” diye düşünüyor.', sor:'İki yan dengede mi?', yap:'Ara sıra ters yazın: 8 = 5 + 3.' },
+  { id:'bozma', s:'2', kod:'MAT.2.2.1', masa:'bloklar:0,5,2', gor:'52 − 27 = 35 yazıyor.', yanlis:1, dus:'Her basamakta büyükten küçüğü çıkarmış.', sor:'35’e 27 eklersen 52 olur mu?', yap:'52’yi 4 onluk 12 birlik yapın; 12 − 7 = 5.' },
+  { id:'duydugu', s:'2', kod:'MAT.2.1.2', masa:'bloklar:0,4,6', gor:'“Kırk altı”yı 406 yazıyor.', dus:'Duyduğunu sırayla yazmış: 40, sonra 6.', sor:'Kaç onluk, kaç birlik var?', yap:'4 onluk ve 6 birliği yan yana koyup rakamlarını yazın.' },
+  { id:'eksikcarpan', s:'2', kod:'MAT.2.2.5', gor:'3 × ▢ = 12 sorusuna 36 yazıyor.', dus:'× işaretini görüp çarpmış.', sor:'3 tabakta 12 zeytin var. Bir tabakta kaç tane?', yap:'Zeytinleri üç tabağa dağıtın.' },
+  { id:'bosonluk', s:'3', kod:'MAT.3.1.1', masa:'bloklar:3,0,2', gor:'3 yüzlük 2 birliği 32 yazıyor.', dus:'Boş onluğu atlamış.', sor:'Hiç onluk yoksa oraya ne yazarız?', yap:'302’yi basamak kartlarıyla kurun.' },
+  { id:'fazla', s:'3', kod:'MAT.3.2.6', gor:'Hikâyede “fazla” gördü, hemen topladı.', dus:'İşlemi olaya değil, sözcüğe göre seçmiş.', sor:'Hikâyeyi sayı söylemeden anlat. Kimde çok?', yap:'Önce çizin, sonra işlemi seçin.' },
+  { id:'esparca', s:'3', kod:'MAT.3.1.9', gor:'Eş olmayan 4 parçadan birine “dörtte bir” diyor.', dus:'Yalnız parça sayısına bakıyor.', sor:'Bu paylaşım adil mi?', yap:'Kâğıdı katlayarak eş parçalar yapın.' },
+  { id:'sifirdan', s:'3', kod:'MAT.3.1.11', masa:'dogru:1,3/4', gor:'Sayı doğrusunda 3/4’ü 2/4’ün yerine işaretliyor.', yanlis:1, dus:'0’daki çizgiyi de saymış: bir, iki, üç.', sor:'0’dan kaç parça ilerledin?', yap:'Parmağınızı 0’a koyun. İlk parçanın sonunda “bir” deyin.' },
+  { id:'bolumsifir', s:'4', kod:'MAT.4.2.5', gor:'612 ÷ 6 = 12 yazıyor.', yanlis:1, dus:'Onluklar bölünmeyince geçmiş.', sor:'Bölüm kaç basamaklı olmalı?', yap:'Kontrol edin: 12 × 6 = 72. Doğrusu 102.' },
+  { id:'kesirbuyuk', s:'4', kod:'MAT.4.1.8', masa:'kesir:1/8,1/4', gor:'1/8’in 1/4’ten büyük olduğunu söylüyor.', dus:'8, 4’ten büyük diye düşünüyor.', sor:'Pizza 8 kişiye mi, 4 kişiye mi bölünürse dilim büyür?', yap:'İki şeridi 4 ve 8 eş parçaya katlayıp üst üste koyun.' },
+  { id:'kesirtop', s:'4', kod:'MAT.4.1.11', masa:'kesir:5/8', gor:'2/8 + 3/8 = 5/16 yazıyor.', yanlis:1, dus:'Payı ve paydayı ayrı sayılar gibi toplamış.', sor:'2 dilim, 3 dilim daha. Dilimlerin boyu değişti mi?', yap:'Sekizde birleri sayın: 5 tane sekizde bir.' },
+  { id:'bilesik', s:'4', kod:'MAT.4.1.6', masa:'dogru:2,5/4', gor:'“5/4 diye kesir olmaz” diyor.', dus:'Kesri hep birden küçük sanıyor.', sor:'5 çeyrek ekmek kaç ekmek eder?', yap:'Çeyrekleri dörderli toplayın: 1 bütün, 1 çeyrek.' },
 ];
 
 /** Ödevde takılınca */
@@ -160,7 +160,7 @@ export function rehberHtml(id, sinif, oyun = () => '', masa = () => '', hikaye =
     ${(OKUL[sinif] || []).map((x) => `<details class="rhb"><summary><span>${x.ad}</span><b>${x.soru}</b></summary><div><p>${x.sinir}</p><ol>${li(x.adim)}</ol>
       <p class="rhb-de"><b>Deyin:</b> “${x.deyin}”</p><p class="rhb-deme"><b>Demeyin:</b> “${x.demeyin}”</p><p class="rhb-eski"><b>Siz böyle öğrenmiş olabilirsiniz:</b> ${x.eski}</p><div class="rhb-dug">${x.masa ? masa(x.masa) : ''}${oyun(x.kod)}</div><small>${x.kod}</small></div></details>`).join('')}`;
   if(id === 'yanlis') return `<p class="rhb-giris">Tek bir yanlış, yanılgı demek değildir. Aynı yanlış benzer sorularda yineleniyorsa buraya bakın. Birkaç hafta sürüyorsa öğretmeniyle konuşun.</p>
-    ${YANLIS.filter((x) => x.s === sinif).map((x) => `<details class="rhb"><summary><span>${x.gor}</span></summary><div><p>${x.dus}</p><p class="rhb-de"><b>Sorun:</b> “${x.sor}”</p><p><b>Birlikte yapın:</b> ${x.yap}</p><div class="rhb-dug">${x.masa ? masa(x.masa) : ''}${oyun(x.kod, x.yas)}</div><small>${x.kod}</small></div></details>`).join('')}`;
+    ${YANLIS.filter((x) => x.s === sinif).map((x) => `<details class="rhb"><summary><span>${x.gor}</span></summary><div><p>${x.dus}</p><p class="rhb-de"><b>Sorun:</b> “${x.sor}”</p><p><b>Birlikte yapın:</b> ${x.yap}</p><div class="rhb-dug">${x.masa ? masa(x.masa) : ''}${oyun(x.kod, x.yas, x.id)}</div><small>${x.kod}</small></div></details>`).join('')}`;
   if(id === 'odev') return `<p class="rhb-giris">${ODEV.giris} Çözüldüğü basamakta durun.</p>
     <ol class="rhb-basamak">${ODEV.basamak.map(([a, b]) => `<li><b>${a}</b><span>“${b}”</span></li>`).join('')}</ol>
     <div class="rhb-kutu"><h3>Bir örnek</h3><p>Soru: ${ODEV.konusma.soru}. Çocuk ${ODEV.konusma.cevap} yazdı.</p><dl>${ODEV.konusma.satir.map(([k, m]) => `<div class="${k === 'siz' ? 'siz' : ''}"><dt>${k === 'siz' ? 'Siz' : 'Çocuk'}</dt><dd>${m}</dd></div>`).join('')}</dl></div>

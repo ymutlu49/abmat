@@ -39,7 +39,7 @@ export const V = {
       if(i % 5) { s += cizgi(x, 3, x, 25, 'og-c'); x += 6; }
       else { s += cizgi(x - 28, 23, x, 5, 'og-c'); x += 8; }
     }
-    return svg(Math.max(40, x + 2), 28, s, 'çetele');
+    return svg(Math.max(40, x + 2), 28, s, `çetele, ${n} çizgi`);
   },
   /** yüzlük tabla, onluk çubuk, birlik küp */
   blok(n){
@@ -74,7 +74,7 @@ export const V = {
       const [a, b] = nokta(30, (i / n) * 2 * Math.PI - Math.PI / 2), [c, d] = nokta(30, ((i + 1) / n) * 2 * Math.PI - Math.PI / 2);
       s += `<path class="${i < k ? 'og-a og-k1' : eksik ? 'og-kesik' : 'og-bos og-k1'}" d="M32 32 L${32 + a} ${32 + b} A30 30 0 0 1 ${32 + c} ${32 + d} Z"/>`;
     }
-    return svg(64, 64, s, `${n} eş parçaya bölünmüş daire`);
+    return svg(64, 64, s, `${n} eş parçaya bölünmüş daire${k ? `, ${k} parçası boyalı` : ''}`);
   },
   /** dairenin yalnız bir dilimi: n eş parçanın i.si, bütündeki yerinde ve büyüklüğünde */
   dilim(n, i = 0, k = 'og-a'){
@@ -87,7 +87,7 @@ export const V = {
     return svg(64, 64, daire(32, 32, 30, 'og-bos og-k1') + x.map((a) => { const h = Math.sqrt(900 - (a - 32) ** 2); return cizgi(a, 32 - h, a, 32 + h, 'og-c'); }).join(''), 'eş olmayan parçalar');
   },
   /** kesir şeridi */
-  ks(n, k, g = 120){ return svg(g, 24, Array.from({ length:n }, (_, i) => kare(1 + i * (g - 2) / n, 1, (g - 2) / n, 22, (i < k ? 'og-a' : 'og-bos') + ' og-k1', 0)).join(''), `${n} eş parçalı şerit`); },
+  ks(n, k, g = 120){ return svg(g, 24, Array.from({ length:n }, (_, i) => kare(1 + i * (g - 2) / n, 1, (g - 2) / n, 22, (i < k ? 'og-a' : 'og-bos') + ' og-k1', 0)).join(''), `${n} eş parçalı şerit${k ? `, ${k} parçası boyalı` : ''}`); },
   /** şekil: ucgen kare dikdortgen daire besgen altigen dortgen */
   sekil(ad, { don = 0, b = 1, k = 'og-a' } = {}){
     const cok = (n, r = 26, bas = -90) => Array.from({ length:n }, (_, i) => nokta(r, (bas + i * 360 / n) * Math.PI / 180).map((x) => x.toFixed(1)).join(',')).join(' ');
@@ -137,7 +137,7 @@ export const V = {
   /** boy karşılaştırma şeritleri (kare birimli); m: ortak ölçek için en uzun boy */
   boy(L, m = Math.max(...L)){
     const b = 14;
-    return svg(m * b + 4, L.length * 24, L.map((n, j) => Array.from({ length:n }, (_, i) => kare(2 + i * b, 4 + j * 24, b, b, (j ? 'og-b' : 'og-a') + ' og-i3', 0)).join('')).join(''), 'boy şeritleri');
+    return svg(m * b + 4, L.length * 24, L.map((n, j) => Array.from({ length:n }, (_, i) => kare(2 + i * b, 4 + j * 24, b, b, (j ? 'og-b' : 'og-a') + ' og-i3', 0)).join('')).join(''), `${L.join(' ve ')} kare uzunluğunda`);
   },
   /** birimi verilen uzun çubuk (tahmin için, bölmesiz) */
   cubuk(n, birim){

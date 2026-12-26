@@ -46,6 +46,8 @@ import { AksamView } from './views/AksamView.js';
 import { MasaView } from './views/MasaView.js';
 import { SayiYoluView } from './views/SayiYoluView.js';
 import { ProblemView } from './views/ProblemView.js';
+import { yasaGore } from './core/yasa-gore.js';
+import { programLink } from './core/tymm.js';
 import { SayiDogrusuView } from './views/SayiDogrusuView.js';
 import { BugunView } from './views/BugunView.js';
 import { RehberView } from './views/RehberView.js';
@@ -406,11 +408,18 @@ class MatEvdeApp {
      Ana ekran dışındayken geçmişte tek bir “bekçi” kaydı durur. Geri tuşu bu kaydı yer;
      biz de önce pencereyi kapatır, yoksa ekranın kendi Geri düğmesini çalıştırırız. */
   _bekciKoy(){ if(!history.state?.abmato) try{ history.pushState({ abmato:1 }, ''); }catch{} }
+  /** Sitenin bir sayfasından tek bir ekrana gelindiyse (ör. “Masada göster”) geri, o sayfaya döner. */
+  _sitedenKaydet(){
+    let ayni = false; try { const u = new URL(document.referrer); ayni = u.origin === location.origin && !u.pathname.startsWith('/app'); } catch {}
+    this._siteden = ayni && history.length > 2 ? { v:this._activeView, p:!!document.querySelector('.modal-overlay') } : null;
+  }
+  _sitedenMi(){ return !!this._siteden && this._siteden.v === this._activeView && this._siteden.p === !!document.querySelector('.modal-overlay'); }
   _bekciBasla(){
     if(this._bekci) return; this._bekci = true;
     window.addEventListener('popstate', () => {
       if(history.state?.abmato) return; // ileri tuşu
       const kok = this._activeView === 'splash' || this._activeView === 'dashboard' && !this._kidsMode?.isOn();
+      if(this._sitedenMi()) return history.back();
       if(document.querySelector('.modal-overlay')){ this._closeModal(); if(!kok) this._bekciKoy(); return; }
       if(kok) return history.back(); // ana ekranda uygulamadan çıkılır
       const b = document.querySelector('.view.active button[aria-label="Geri"]');
@@ -450,6 +459,7 @@ class MatEvdeApp {
   /* ── ROUTING ───────────────────────────────────── */
 
   show(name, opts={}){
+    if(this._siteden && name !== this._siteden.v) this._siteden = null;
     // Çocuk modu açıkken yalnız çocuk ekranları açılır; yetişkin ekranına giden her yol oyun seçimine döner.
     if(this._kidsMode?.isOn() && !KIDS_VIEWS.has(name)) name = 'kids';
     if(name === 'mathtalk') name = 'mtext'; // eski bağlantılar
@@ -543,6 +553,7 @@ class MatEvdeApp {
   }
 
   back(){
+    if(this._sitedenMi()) return history.go(history.state?.abmato ? -2 : -1);
     this._navHistory = this._navHistory || [];
     if(this._navHistory.length > 0){
       const prev = this._navHistory.pop();
@@ -808,19 +819,22 @@ class MatEvdeApp {
   _sdDokun(ev){ SayiDogrusuView.dokun(this, ev); }
   _problemSinif(g){ this._prSinif = g; ProblemView.render(this); document.querySelector('.pr-sinif [aria-pressed="true"]')?.focus(); }
   _problemAc(o){ this._closeModal?.(); this._a11y?.stop?.(); this._oyunListeden = false; if(OyunView.acAtolye(this, o)) this.show('oyun'); }
+  _yanlisAc(id){ this._closeModal?.(); this._a11y?.stop?.(); this._oyunListeden = false; if(OyunView.acYanlis(this, id)) this.show('oyun'); }
   _oy(is, v){ OyunView.hamle(this, is, v); }
   _oyunGeri(){
     this._a11y?.stop?.();
     const listeye = this._oyun && this._oyunListeden;
-    const tur = this._oyun?.atolye;
+    const tur = this._oyun?.atolye, yan = this._oyun?.yanlisId;
     this._oyun = null;
+    if(yan){ if(!this._rehber) this._rehber = 'yanlis'; return this.show('rehber'); }
     if(tur) return this.show('problem');
     if(listeye) return this.show('oyun');
     if(this._kidsMode?.isOn()) return this.show('kids');
     this.back(); // siteden doğrudan oyuna gelen, kaydı olmayan kişi açılış ekranına düşer
   }
   /** #oyun=MAT.1.1.1 ya da #oyun=MAB.1@48-60 adresiyle gelen doğrudan oyunu açar (profil gerekmez). */
-  _oyunAdresten(){
+  _oyunAdresten(){ const h = location.hash; this._adresAc(); if(h && !location.hash) this._sitedenKaydet(); }
+  _adresAc(){
     const q = /^#aksam(?:=(q-[a-z-]+))?$/.exec(location.hash);
     if(q){
       history.replaceState(history.state, '', location.pathname + location.search);
@@ -840,6 +854,8 @@ class MatEvdeApp {
     if(location.hash === '#birinci-sinif'){ history.replaceState(history.state, '', location.pathname + location.search); this.show('birinci'); return; }
     const r = /^#rehber(?:=([a-z]+))?$/.exec(location.hash);
     if(r){ history.replaceState(history.state, '', location.pathname + location.search); this._rehberAc(r[1] || null); return; }
+    const ys = /^#yanlis=([a-z]+)$/.exec(location.hash); // siteden “Beş soruyla çalış”
+    if(ys){ history.replaceState(history.state, '', location.pathname + location.search); this._rehber = 'yanlis'; this._yanlisAc(ys[1]); return; }
     const e = /^#etkinlik=([a-z]\d{2})$/.exec(location.hash); // siteden “Uygulamada aç”
     if(e && this._repo.byId(e[1])){ history.replaceState(history.state, '', location.pathname + location.search); this._suzAc({}); this._openActivity(e[1]); return; }
     const m = /^#oyun=([A-Z]{3}\.[\d.]+)(?:@([\d-]+))?$/.exec(location.hash);
@@ -1739,6 +1755,11 @@ class MatEvdeApp {
     return d ? `<div class="duzey"><p><strong>Zor geldiyse</strong>${d[0]}</p><p><strong>Kolay geldiyse</strong>${d[1]}</p></div>` : '';
   }
 
+  /** “Yaşa göre” notu adımlardan önce durur; çocuğun satırı öne çıkar. */
+  _yasaGore(id){
+    const c = this._getChild(), L = yasaGore(programLink(id)?.uyarla, c?.ageGroup, c?.programYas);
+    return L.length ? `<div class="yasa-gore"><h3>Yaşa göre</h3>${L.map((x) => `<p${x.benim ? ' class="benim"' : ''}>${x.et ? `<b>${this._esc(x.et)}:</b> ` : ''}${this._esc(x.metin)}</p>`).join('')}</div>` : '';
+  }
   _openActivity(id){
     const a = this._repo.byId(id); if(!a) return;
     const c = this._getChild();
@@ -1763,6 +1784,7 @@ class MatEvdeApp {
       ${malzemeler(id).length ? `<div class="mlz-satir"><span>🖨️ Yazdırıp kullanın:</span>${malzemeler(id).map(k=>`<a href="${MALZEME_YOL}${k}.pdf" target="_blank" rel="noopener">${MALZEME[k].ad}</a>`).join('')}</div>` : ''}
       ${ETK_DIKKAT[id] ? `<p class="dikkat"><strong>Dikkat:</strong> ${ETK_DIKKAT[id]}</p>` : ''}
 
+      ${this._yasaGore(id)}
       <h3 style="font-size:var(--t-lg);margin:0 0 .6rem">Nasıl yapılır?</h3>
       ${ETK_CIZIM[id] ? (([c, y])=>`<figure class="etk-cizim">${c}<figcaption>${y}</figcaption></figure>`)(ETK_CIZIM[id]()) : ''}
       <ol class="adimlar">${a.steps.map(s=>`<li>${s}</li>`).join('')}</ol>

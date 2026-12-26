@@ -13,3 +13,17 @@ Yayım bekleyen: açılış düzeltmesi (`baad48e`).
 - Denetim 52 yanıtı yeniden hesaplıyor (küpün 11 açınımı da kurulup katlanarak sayılıyor). Bilerek bozulan 14 satırın 14’ü yakalandı.
 - Kesirler ekranda alt alta yazılıyor, sesli okumada “2 bölü 7” deniyor. PDF’te 3/8 biçiminde.
 - `derin` denemesi: 185 denetim temiz. **Sınıf öğretmeni okumadı, çocukla denenmedi.**
+
+### 2. tur (00.36–00.45) — Günün anına göre 36 kısa etkinlik (veri)
+- `y01`–`y36`: malzemesiz, en çok 5 dakika; sıra beklerken, alışverişte, sofrada, banyoda, yolda, yatmadan önce. Toplam 249 etkinlik. Program ve düzey denetimi temiz.
+
+### 3. tur (00.45–01.10) — Taze göz bulguları
+Uygulamayı hiç bilmeyen dört kişi gibi gezen incelemenin 25 bulgusu tek tek doğrulandı ve düzeltildi.
+- Kurulum tek ekrana indi; ad ve sınıf sonradan düzeltilebiliyor. Yarım kalan oyun iki gün içinde kaldığı sorudan sürüyor. Oyun sırasında alt menü gizli.
+- Yanlış yanıttan sonra “Buldun: kare.” gibi bitiş cümleleri ipucu diye gösteriliyordu. 50 soru türüne kendi ipucu yazıldı; denetim artık bitmiş iş anlatan, cevabı söyleyen ya da uzun ipucunu yakalıyor.
+- “Bu yanlış ne?” bölümündeki 18 yanlışın her birine o yanlışı çalıştıran beş soru eklendi (`yanlis-tur.js`). 52 − 27 = 35 diyen çocuk artık onluk bozuyor.
+- 11 oyunda aynı cümle üç kez soruluyordu; oyun kurucu kalıbı bir kez veriyor.
+- Etkinlikte “Yaşa göre” notu adımların önüne geçti; çocuğun satırı renkli.
+- Siteden “Masada göster” deyip geri dönen, bıraktığı sınıfı ve açık başlığı buluyor. Etkinlik süzgeci adreste duruyor; cihaza bir şey yazılmıyor.
+- %200 yakınlaştırmada etkinlik penceresi artık okunuyor; kapalı menü klavyede odak almıyor.
+- Yeni denemeler: `kurulum`, `yanlis`, `donus`. **Çocukla denenmedi.**

@@ -14,6 +14,7 @@ import { ipucu as konuIpucu } from '../data/oyun-ipucu.js';
 import { YolService } from '../services/YolService.js';
 import { YolView } from './YolView.js';
 import { ProblemView } from './ProblemView.js';
+import { RehberView } from './RehberView.js';
 import { oyunKomsu } from '../data/oyun-yollari.js';
 import { DerinView } from './DerinView.js';
 import {
@@ -21,6 +22,8 @@ import {
 } from '../core/tymm.js';
 
 const GRADE = { grade_1:1, grade_2:2, grade_3:3, grade_4:4 };
+/** Beş soruluk alıştırmanın sahibi: hikâye problemleri ya da “Bu yanlış ne?” */
+const sahip = (o) => o.yanlisId ? RehberView : ProblemView;
 const yasAd = (y) => y.replace('-', '–') + ' ay';
 export const oyunAnahtar = (kod, yas) => yas ? `${kod}@${yas}` : kod;
 const YON = { u:[0, -1, '⬆️', 'yukarı'], d:[0, 1, '⬇️', 'aşağı'], l:[-1, 0, '⬅️', 'sola'], r:[1, 0, '➡️', 'sağa'] };
@@ -42,6 +45,9 @@ const sese = (h) => String(h)
   .replace(EMOJI_RE, (e, i, s) => /^\uFE0F?\s*\p{Lu}/u.test(s.slice(i + e.length)) ? '' : ` ${EMOJI[e]} `)
   .replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').replace(/\s+/g, ' ').replace(/ ([.,?!])/g, '$1').trim();
 
+/** Çizimin ekran okuyucudaki adı (resimli seçenekler “2. seçenek: üçgen” diye okunur). */
+const cizimAdi = (h) => [...String(h).matchAll(/<svg[^>]*?aria-label="([^"]*)"/g)].map((m) => m[1]).join(', ');
+
 /** Yan yana oynayan yetişkinin sorabileceği soru; tur bitince görünür. */
 const SOR = {
   sec:['Neden onu seçtin?', 'Ötekiler neden olmazdı?'], cok:['Hepsinde aynı olan ne?', 'Başka bir örnek bulabilir misin?'],
@@ -56,7 +62,7 @@ export class OyunView extends BaseView {
     const el = document.getElementById('oyun-body');
     if(!el) return;
     const ad = document.getElementById('oyun-ad');
-    if(ad) ad.textContent = app._oyun?.basla ? 'Nereden başlayalım?' : app._oyun?.karisik ? 'Karışık tekrar' : app._oyun?.atolye ? ProblemView.baslik(app._oyun) : app._oyun ? OYUN[app._oyun.kod].ad : 'Okul Oyunları';
+    if(ad) ad.textContent = app._oyun?.basla ? 'Nereden başlayalım?' : app._oyun?.karisik ? 'Karışık tekrar' : app._oyun?.atolye ? sahip(app._oyun).baslik(app._oyun) : app._oyun ? OYUN[app._oyun.kod].ad : 'Okul Oyunları';
     app._oyun ? this.#ciz(app) : this.#liste(app, el);
   }
 
@@ -123,6 +129,10 @@ export class OyunView extends BaseView {
     const o = ProblemView.ac(app, obek); if(!o) return false;
     this.#kur(app._oyun = o); return true;
   }
+  static acYanlis(app, id){
+    const o = RehberView.ac(app, id); if(!o) return false;
+    this.#kur(app._oyun = o); return true;
+  }
   /** Tura girerken oyuncunun yapacağı seçimleri sıfırlar. */
   static #kur(o){
     const t = o.L[o.i];
@@ -139,7 +149,7 @@ export class OyunView extends BaseView {
 
   static #ciz(app, odak){
     const el = document.getElementById('oyun-body'), o = app._oyun, t = o.L[o.i];
-    if(o.i >= o.L.length) return o.basla ? YolView.baslangicSonu(app, el, o) : o.karisik ? YolView.karisikSonu(app, el, o) : o.atolye ? ProblemView.son(app, el, o) : this.#son(app, el);
+    if(o.i >= o.L.length) return o.basla ? YolView.baslangicSonu(app, el, o) : o.karisik ? YolView.karisikSonu(app, el, o) : o.atolye ? sahip(o).son(app, el, o) : this.#son(app, el);
     const kac = o.toplam || o.L.length;
     const metin = `${sese(t.soru)}${this.#secenekSesi(t, o)}`;
     const ses = app._a11y?.ttsButton?.(metin, { label:'🔊' }) || '';
@@ -184,7 +194,7 @@ export class OyunView extends BaseView {
     const s = o.s, kapali = o.bitti ? 'disabled' : '';
     // Resimli seçenekler ekran okuyucuda aynı adı taşımasın.
     const adlar = (t.secenek || []).map((x) => sese(x)), adsiz = adlar.some((x) => !/[\p{L}\d]/u.test(x)) || new Set(adlar).size < adlar.length;
-    const no = (x, i) => adsiz ? ` aria-label="${i + 1}. seçenek${adlar[i] ? ': ' + adlar[i] : ''}"` : '';
+    const no = (x, i) => adsiz ? ` aria-label="${i + 1}. seçenek${adlar[i] ? ': ' + adlar[i] : cizimAdi(x) ? ': ' + cizimAdi(x) : ''}"` : '';
     const kontrol = (hazir, ad = 'Kontrol et') => o.bitti ? '' : `<button class="btn btn-primary btn-block oy-kontrol" ${hazir ? '' : 'disabled'} onclick="App._oy('kontrol')">${ad}</button>`;
     const resimli = t.secenek?.some((x) => /<svg|og-(emoji|tabak|yan|para)/.test(x));
     // Kısa seçenekler (sayı, tek resim) yan yana ve büyük durur.
@@ -362,7 +372,7 @@ export class OyunView extends BaseView {
   static #kaydet(app){
     const c = app._getChild(), o = app._oyun;
     if(!c) return;
-    if(o.atolye) return ProblemView.kaydet(app, o);
+    if(o.atolye) return sahip(o).kaydet(app, o);
     if(o.karisik) for(const k of new Set(o.sonuc.map((x) => oyunAnahtar(x.kod, x.yas)))){ const L = o.sonuc.filter((x) => oyunAnahtar(x.kod, x.yas) === k); YolService.isle(c, L[0].kod, L[0].yas, L); }
     else YolService.isle(c, o.kod, o.yas, o.sonuc);
     app._storage.set('parent', app._parent);
@@ -383,6 +393,7 @@ export class OyunView extends BaseView {
     const B = bilesenListesi(o.kod, o.yas), done = new Set(app._getChild()?.completedActivities || []);
     const durum = (h) => { const L = o.sonuc.filter((x) => x.harf === h), y = L.filter((x) => !x.atla); return !y.length ? '' : y.every((x) => x.ilk) ? 'ilk denemede' : y.every((x) => x.ok) ? 'yeniden deneyerek' : 'birlikte baktık'; };
     const zor = new Set(o.sonuc.filter((x) => !x.ok && !x.atla).map((x) => x.harf));
+    const soru = o.sonuc.filter((x) => !x.atla), ilk = soru.filter((x) => x.ilk).length, birlikte = soru.filter((x) => !x.ok).length;
     const etk = cocuk ? [] : activitiesForOutcome(o.kod, o.yas).map((x) => ({ a:app._repo.byId(x.id), ana:x.ana, uyan:etkinlikHarfleri(x.id, o.kod, o.yas).some((h) => zor.has(h)) }))
       .filter((x) => x.a).sort((x, y) => (y.uyan - x.uyan) || (y.ana - x.ana) || (done.has(x.a.id) - done.has(y.a.id))).slice(0, 3);
     el.innerHTML = `<div class="oy oy-son">
@@ -393,7 +404,8 @@ export class OyunView extends BaseView {
       ${this.#siradaki(app, o)}
       ${cocuk || !app._parent ? '' : '<button class="baglanti" onclick="App._yolAc()">Öğrenme haritasında gör →</button>'}
       ${cocuk ? '' : `<div class="kutu"><h3>Bu oyunda neler vardı?</h3><p>${app._esc(veliDili(o.kod, o.yas))}</p>
-        ${B.length ? `<ul class="oy-bil">${B.map((b) => `<li><span>${b.harf}) ${app._esc(b.metin)}</span><small>${durum(b.harf)}</small></li>`).join('')}</ul>` : ''}
+        ${soru.length ? `<p>${soru.length} sorunun ${ilk === soru.length ? 'hepsi' : ilk ? `${ilk} tanesi` : 'hiçbiri'} ilk denemede ${ilk ? 'oldu' : 'olmadı; yeniden denediniz'}.${birlikte ? ` ${birlikte} soruya birlikte baktınız.` : ''}</p>` : ''}
+        ${B.length ? `<details class="oy-bil-ac"><summary>Programdaki maddeler ▾</summary><ul class="oy-bil">${B.map((b) => `<li><span>${b.harf}) ${app._esc(b.metin)}</span><small>${durum(b.harf)}</small></li>`).join('')}</ul></details>` : ''}
         <p class="prog-not">Tek bir oyun çocuğun ne bildiğini göstermez. Maddeler Maarif Modeli programından (${o.kod}), eşleme ABMATO’dandır.</p></div>
       ${etk.length ? `<h3 class="prog-baslik">Ekransız devam edin</h3>${etk.map(({ a }) => `<button class="prog-etk" onclick="App._openActivity('${a.id}')"><span aria-hidden="true">${a.emoji}</span><span>${app._esc(a.title)}</span><span>${done.has(a.id) ? '✓' : a.dur + ' dk'}</span></button>`).join('')}` : ''}`}
     </div>`;

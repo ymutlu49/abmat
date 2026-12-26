@@ -54,7 +54,7 @@ export const Yap = (soru, ipucu, bitince = 'Yaptık') => ({ tip:'yap', soru, ipu
 
 export const kesir = (a, b) => `<span class="og-kesir"><b>${a}</b><b>${b}</b></span>`;
 export const tam = (t, a, b) => `<span class="og-kesir-t">${t} ${kesir(a, b)}</span>`;
-const ISIM = ['Elif', 'Can', 'Zeynep', 'Baran', 'Defne', 'Mert', 'Rojin', 'Ali', 'Ece', 'Umut'];
+export const ISIM = ['Elif', 'Can', 'Zeynep', 'Baran', 'Defne', 'Mert', 'Rojin', 'Ali', 'Ece', 'Umut'];
 export const isim = (n = 1) => n === 1 ? bir(ISIM) : al(ISIM, n);
 /** Üleştirme sayıları yazıyla yazılır (TDK). */
 export const USTE = { 2:'ikişer', 3:'üçer', 4:'dörder', 5:'beşer', 6:'altışar', 7:'yedişer', 8:'sekizer', 9:'dokuzar', 10:'onar' };

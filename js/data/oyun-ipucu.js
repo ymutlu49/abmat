@@ -1,5 +1,5 @@
 /* ABMATO — İlk yanlışta verilen ipucu: cevabı söylemeden nereye bakılacağını gösterir.
-   Sıra: 1) IPUCU[kod/harf ya da kod] 2) cevabı ele vermiyorsa sorunun kendi açıklaması 3) genel söz (OyunView). */
+   Sıra: 1) SORUYA (soru metnine göre), IPUCU[kod/harf ya da kod] 2) cevabı ele vermiyorsa sorunun kendi açıklaması 3) genel söz (OyunView). */
 const duz = (h) => String(h ?? '').replace(/<svg.*?<\/svg>/gs, '').replace(/<table.*?<\/table>/gs, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const kucuk = (x) => duz(x).toLocaleLowerCase('tr');
 
@@ -213,6 +213,69 @@ const IPUCU = {
   'MAB.12/a':'Tabaktaki elmaları say, sonra grafikteki elmaları say.',
 };
 
+/* Aynı süreç bileşeninde farklı sorular varsa ipucu soruya göre seçilir. Kalıp: “kod/harf|soru metni”. */
+export const SORUYA = [
+  [/^MAB\.1\/.*Küçükten büyüğe/, 'En az olan hangisi? Önce ona dokun.'],
+  [/^MAB\.1\/.*Büyükten küçüğe/, 'En çok olan hangisi? Önce ona dokun.'],
+  [/^MAB\.2\/.*birleşince/, 'Parçaları gözünde yan yana getir. Dış kenarı düz mü, yuvarlak mı?'],
+  [/^MAB\.2\/.*eksik parça/, 'Boş kalan yere bak. Hangi parça oraya tam oturur?'],
+  [/^MAB\.4\/.*aynısı hangisi/, 'Soldan başla; resimleri tek tek karşılaştır.'],
+  [/^MAB\.4\/.*Hangi şerit/, 'Şeritlerin başı aynı hizada. Sonlarına bak.'],
+  [/^MAB\.4\/.*daha (ağır|hafif)/, 'İkisini de eline aldığını düşün.'],
+  [/^MAB\.6\/.*Ne değişti/, 'Önce soldakileri say, sonra sağdakileri.'],
+  [/^MAB\.7\/.*Sonunda ne oldu/, 'Cümleyi bir daha dinle. Araba nereye gitti?'],
+  [/^MAB\.7\/.*neden aynı düştü/, 'Dağıtırken ne yaptığını düşün.'],
+  [/^MAB\.7\/.*neden devrilmedi/, 'Kulenin altına bak.'],
+  [/^MAB\.9\/.*Kare hangisi/, 'Dört kenarı da aynı boyda olanı ara.'],
+  [/^MAB\.9\/.*Dikdörtgen hangisi/, 'İki kenarı uzun, iki kenarı kısa olanı ara.'],
+  [/^MAB\.9\/.*Daire hangisi/, 'Hiç köşesi olmayanı ara.'],
+  [/^MAB\.9\/.*Üçgen hangisi/, 'Üç köşesi olanı ara.'],
+  [/^MAB\.10\/.*şekil.*neden/, 'Kenarlarını ve köşelerini say.'],
+  [/^MAB\.10\/.*neden benzer/, 'Rakamı söyle, sonra noktaları say.'],
+  [/^MAB\.10\/.*işaretleri/, 'Üç elman olsun. Biriyle ne olur, öbürüyle ne olur?'],
+  [/^MAB\.10\/.*neden farklı/, 'İkisini de parmaklarınla göster.'],
+  [/^MAB\.11\/.*renklerine göre/, 'Şimdi yalnız rengine bak.'],
+  [/^MAB\.11\/.*Benzeyenleri/, 'Kutunun adını oku. Elindeki de öyle mi?'],
+  [/^MAB\.11\/.*Sıraya koy/, 'Hangi iş olmadan ötekiler yapılamaz?'],
+  [/^MAB\.12\/.*bir bakışta/, 'Hangisinde saymadan da anlarsın?'],
+  [/^MAB\.13\/.*kaç kişi/, 'O resmin satırındaki kutuları say.'],
+  [/^MAT\.1\.1\.9\/.*(En büyük değerli|sırala)/, 'Paranın boyuna değil, üstündeki sayıya bak.'],
+  [/^MAT\..*\/.*Toplananlar hangileri/, '+ işaretinin iki yanındaki sayılara bak.'],
+  [/^MAT\..*\/.*Eksilen hangisi/, 'Çıkarmada azalan sayıya eksilen denir. Baştaki sayı mı azaldı, sondaki mi?'],
+  [/^MAT\..*\/.*kaç daire var/, 'Hiç köşesi olmayan parçaları ara.'],
+  [/^MAT\.1\.3\.5\/b/, 'Parmağını elindeki şeklin kenarında gezdir. Köşeye rastladın mı?'],
+  [/^MAT\.2\.1\.2\/.*onluk ve/, 'Önce onlukları onar onar say, sonra birlikleri ekle.'],
+  [/^MAT\.3\.1\.2\/.*yüzlük ve/, 'Önce yüzlükleri yüzer yüzer say, sonra onlukları ekle.'],
+  [/^MAT\.2\.1\.3\/.*sırala/, 'Önce onluklara bak. Onluklar aynıysa birliklere bak.'],
+  [/^MAT\.2\.1\.3\/.*nerede durur/, 'Önce tam ortayı düşün.'],
+  [/^MAT\.2\.1\.4\/.*son rakam/, 'Beşer beşer sesli say. Son rakamları dinle.'],
+  [/^MAT\.2\.1\.8\/.*kaç kuruştur/, 'Bir lira yüz kuruştur.'],
+  [/^MAT\.2\.1\.8\/.*Hepsi kaç/, 'Önce kuruşları birleştir: yüz kuruş bir lira eder.'],
+  [/^MAT\.2\.1\.9\/.*Saat kaçı/, 'Önce kısa kola bak: saat. Sonra uzun kola bak: dakika.'],
+  [/^MAT\.2\.1\.9\/.*hangi gün/, 'Günleri sırayla söyle. Saymaya yarından başla.'],
+  [/^MAT\.2\.1\.9\/.*hafta kaç gün/, 'Bir hafta yedi gündür. Yedişer say.'],
+  [/^MAT\.2\.1\.9\/.*hangi ay/, 'Ayları ocaktan başlayıp sırayla söyle.'],
+  [/^MAT\.2\.1\.11\/b.*(yükse|uzun|boy)/, 'Büyük bir adım yaklaşık bir metredir. Bununla karşılaştır.'],
+  [/^MAT\.2\.1\.11\/b.*kilogram/, 'Bir paket şeker bir kilogramdır. Bununla karşılaştır.'],
+  [/^MAT\.2\.2\.4\/.*koyuyoruz/, 'Her çıkarma bir tabaktır. Kaç kez çıkardık?'],
+  [/^MAT\.3\.1\.5\/a/, 'Eşi olmayan nokta kaldı mı?'],
+  [/^MAT\.3\.1\.14\/a/, 'En kısa süren hangisi? Onunla başla.'],
+  [/^MAT\.[34]\.2\.[45]\/b.* ise /, 'Hazır çarpma işlemine bak. Bölme onu geri alır.'],
+  [/^MAT\.3\.3\.2\/a/, 'Bir köşeden başla. Aynı köşeye dönene kadar say.'],
+  [/^MAT\.3\.3\.7\/b/, 'Boyalı karenin çizgiye uzaklığını say. Eşi öbür yanda o kadar uzakta.'],
+  [/^MAT\.3\.3\.8\/b/, 'Kareleri çizgiden başlayarak say.'],
+  [/^MAT\.4\.1\.4\/.*Kaç ilerledin/, 'Her adım bindir. Adımları biner biner say.'],
+  [/^MAT\.4\.1\.4\/.*Aynı yolu/, 'Önce kaç ilerlediğini bul. Sonra yeni adımla say.'],
+  [/^MAT\.4\.1\.6\/.*türüne göre/, 'Bir bütünden küçük mü? Değilse yanında tam sayı var mı?'],
+  [/^MAT\.4\.2\.1\/.*\d −/, 'Yuvarlak sayı çıkarılana göre fazla mı, eksik mi? Farkı düzelt.'],
+  [/^MAT\.4\.2\.4\/.*× /, 'On katını alınca her rakam bir basamak sola kayar.'],
+  [/^MAT\.4\.3\.5\/a/, 'Bir noktadan iki kol çıkıyor mu? Ya da bir şey dönüyor mu?'],
+  [/^MAT\.4\.3\.2\/.*Kare ile dikdörtgen/, 'Karenin dört köşesi dik mi? Karşılıklı kenarları eş mi?'],
+];
+/** “Buldun”, “saydın”, “eksikti” gibi bitmiş iş anlatan açıklama yanlış yanıttan sonra ipucu olamaz. */
+const GECMIS = /(?<!\p{L})(?!bütün|altın|kâğıdın|adın|şeridin)\p{L}+(?:[dt][ıiuü]n|oldu|eksikti)(?!\p{L})/iu;
+export const bitmis = (s) => s.split(/(?<=[.!?])\s+/).some((c) => !c.endsWith('?') && GECMIS.test(c));
+
 /** Açıklama cevabı ele veriyor mu? Rakam ya da doğru seçeneğin sözcükleri geçiyorsa verir. */
 const eleVerir = (t) => {
   const a = kucuk(t.acik);
@@ -220,4 +283,7 @@ const eleVerir = (t) => {
   const D = t.tip === 'sec' ? [t.secenek[t.dogru]] : t.tip === 'cok' ? t.dogru.map((i) => t.secenek[i]) : t.tip === 'sira' ? [] : t.tip === 'sayi' ? [] : ['?'];
   return D.some((x) => { const y = kucuk(x); return y && (a.includes(y) || y.split(' ').some((w) => w.length > 4 && a.includes(w.slice(0, 5)))); });
 };
-export const ipucu = (t, kod, yas) => IPUCU[`${kod}@${yas}/${t.harf}`] || IPUCU[`${kod}/${t.harf}`] || (eleVerir(t) ? IPUCU[kod] || '' : duz(t.acik));
+export const ipucu = (t, kod, yas) => {
+  const s = `${kod}/${t.harf}|${duz(t.soru)}`, o = SORUYA.find(([k]) => k.test(s));
+  return o ? o[1] : IPUCU[`${kod}@${yas}/${t.harf}`] || IPUCU[`${kod}/${t.harf}`] || (eleVerir(t) || bitmis(duz(t.acik)) ? IPUCU[kod] || '' : duz(t.acik));
+};
