@@ -9,6 +9,7 @@
 import { BaseView } from './BaseView.js';
 import { OYUN, oyunKur } from '../data/oyunlar.js';
 import { bs, kar } from '../data/oyun-cekirdek.js';
+import { oyunKomsu } from '../data/oyun-yollari.js';
 import {
   OO_YASLAR, unitsByGrade, getOutcomesByAge, activitiesForOutcome, bilesenListesi, etkinlikHarfleri, veliDili,
 } from '../core/tymm.js';
@@ -26,6 +27,15 @@ const sese = (h) => String(h)
   .replace(/(\d)\s(?=\d{3}(?!\d))/g, '$1')
   .replace(/\s[−-]\s/g, ' eksi ').replace(/\s\+\s/g, ' artı ').replace(/\s×\s/g, ' çarpı ').replace(/\s÷\s/g, ' bölü ').replace(/\s=\s/g, ' eşittir ')
   .replace(/▢|\?(?=\s*[,.])/g, ' boşluk ').replace(/…/g, ' ').replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').replace(/\s+/g, ' ').trim();
+
+/** Yan yana oynayan yetişkinin sorabileceği soru; tur bitince görünür. */
+const SOR = {
+  sec:['Neden onu seçtin?', 'Ötekiler neden olmazdı?'], cok:['Hepsinde aynı olan ne?', 'Başka bir örnek bulabilir misin?'],
+  sayi:['Nasıl buldun?', 'Başka bir yolla da bulabilir misin?'], sira:['Sıraya koyarken ilk neye baktın?', 'Araya bir şey daha koysak nereye gelirdi?'],
+  esle:['Bu ikisi neden eş?', 'En çok hangisinde düşündün?'], ayir:['Kutuları nasıl ayırdın?', 'Evde bu kutuya girecek ne var?'],
+  dog:['Yerini nasıl kestirdin?', 'Tam ortada hangi sayı var?'], boya:['Neden bu kareleri seçtin?', 'Başka türlü boyasak yine olur muydu?'],
+  yol:['Hangi adımı değiştirebilirdin?', 'Bana bu yolu sözle anlatır mısın?'], tahmin:['Tahmin ederken neye baktın?', 'Bir daha tahmin etsen ne derdin?'],
+};
 
 export class OyunView extends BaseView {
   static render(app){
@@ -88,6 +98,7 @@ export class OyunView extends BaseView {
       <div class="oy-alan">${this.#alan(t, o)}</div>
       <div class="oy-geri${o.mesaj ? ' ' + o.mesajTur : ''}" role="status">${o.mesaj}</div>
       ${o.bitti ? `<button class="btn btn-primary btn-block oy-devam" onclick="App._oy('ileri')">${o.i + 1 === o.L.length ? 'Bitir' : 'Sıradaki'}</button>` : ''}
+      ${o.bitti && SOR[t.tip] && !app._kidsMode?.isOn() ? `<p class="oy-sor"><span>Yan yanaysanız sorun</span>“${SOR[t.tip][o.i % 2]}”</p>` : ''}
       ${this.#bilesen(app, o, t)}</div>`;
     if(odak) el.querySelector(odak)?.focus({ preventScroll:odak !== '#oy-soru' });
     if(o.bitti) el.querySelector('.oy-devam')?.scrollIntoView({ block:'nearest' });
@@ -262,6 +273,16 @@ export class OyunView extends BaseView {
     c.ciktiOyun[k] = d;
     app._storage.set('parent', app._parent);
   }
+  /** Sonuca göre öne çıkan sıradaki oyun: çoğunda yardım gerektiyse kolayı, hepsi ilk denemede olduysa ilerisi. */
+  static #siradaki(app, o){
+    const y = o.sonuc.filter((x) => !x.atla), ilk = y.filter((x) => x.ilk).length, { once, sonra } = oyunKomsu(o.kod, o.yas);
+    const zor = y.length && ilk < y.length / 2, kolay = y.length && ilk === y.length;
+    const kart = (k, ad, on) => k ? `<button class="oy-yol${on ? ' on' : ''}" onclick="App._okulOyunu('${k.kod}'${k.yas ? `,'${k.yas}'` : ''})"><small>${ad} · ${k.yas ? yasAd(k.yas) : k.kod[4] + '. sınıf'}</small><strong><span aria-hidden="true">${OYUN[k.kod].ikon}</span> ${OYUN[k.kod].ad}</strong></button>` : '';
+    const a = kart(once, 'Biraz daha kolayı', zor), b = kart(sonra, 'Bir adım ilerisi', kolay);
+    if(!a && !b) return '';
+    const soz = zor && a ? 'Bu oyun biraz zor geldi. Önce kolayını oynayabilirsiniz.' : kolay && b ? 'Hepsi ilk denemede oldu. Bir adım ilerisini deneyebilirsiniz.' : 'Aynı konunun öbür oyunları';
+    return `<div class="oy-yollar"><p>${soz}</p><div>${a}${b}</div></div>`;
+  }
   static #son(app, el){
     const o = app._oyun, cocuk = app._kidsMode?.isOn(), arg = `'${o.kod}'${o.yas ? `,'${o.yas}'` : ''}`;
     const B = bilesenListesi(o.kod, o.yas), done = new Set(app._getChild()?.completedActivities || []);
@@ -274,6 +295,7 @@ export class OyunView extends BaseView {
       <h2 id="oy-soru" tabindex="-1">Oyun bitti</h2>
       <p class="oy-son-metin">Bir daha oynarsan sayılar ve sorular değişir.</p>
       <div class="oy-iki"><button class="btn btn-soft" onclick="App._oyunGeri()">Oyunlara dön</button><button class="btn btn-primary" onclick="App._okulOyunu(${arg})">Yeniden oyna</button></div>
+      ${this.#siradaki(app, o)}
       ${cocuk ? '' : `<div class="kutu"><h3>Bu oyunda neler vardı?</h3><p>${app._esc(veliDili(o.kod, o.yas))}</p>
         ${B.length ? `<ul class="oy-bil">${B.map((b) => `<li><span>${b.harf}) ${app._esc(b.metin)}</span><small>${durum(b.harf)}</small></li>`).join('')}</ul>` : ''}
         <p class="prog-not">Tek bir oyun çocuğun ne bildiğini göstermez. Maddeler Maarif Modeli programından (${o.kod}), eşleme ABMATO’dandır.</p></div>

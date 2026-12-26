@@ -11,6 +11,7 @@ import QRCode from 'qrcode';
 import { createWriteStream, existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import { ETK_DUZEY } from './js/data/etkinlik-duzey.js';
 import { ACTIVITIES } from './js/data/activities.js';
 
 // Font: Windows'ta Arial; Linux/CI (GitHub Actions, Cloudflare build) ve macOS'ta ilk bulunan
@@ -134,6 +135,16 @@ async function renderActivity(doc, a, ML, W) {
 
   heading(doc, 'KOÇLUK İPUCU', ML);
   box(doc, ML, doc.y, W, clean(a.tip), AMBER_BG, AMBER_INK);
+
+  const dz = ETK_DUZEY[a.id];
+  if (dz) {
+    heading(doc, 'ZOR YA DA KOLAY GELDİYSE', ML);
+    for (const [ad, m] of [['Zor geldiyse: ', dz[0]], ['Kolay geldiyse: ', dz[1]]]) {
+      doc.font('bold').fontSize(10.5).fillColor(GREEN2).text(ad, ML + 2, doc.y, { continued: true, width: W });
+      doc.font('reg').fillColor(INK2).text(clean(m));
+      doc.moveDown(0.18);
+    }
+  }
 
   if (a.sesAlt) {
     heading(doc, 'HER BÜTÇEYE UYGUN', ML);

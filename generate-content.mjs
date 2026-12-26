@@ -14,6 +14,8 @@
 
 import { writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import { ETK_DUZEY } from './js/data/etkinlik-duzey.js';
+import { AKSAM_SORULARI, AKSAM_DUZEY } from './js/data/aksam-sorulari.js';
 import { ACTIVITIES } from './js/data/activities.js';
 import { OYUN } from './js/data/oyunlar.js';
 import { SB_MODULLER, SB_BOLUM_META } from './js/skill-bridge/data.js';
@@ -377,6 +379,8 @@ function activityDetail(a, prev, next) {
 
       <div class="note note--amber mt-4"><span class="ni" aria-hidden="true">💡</span><div><strong>İpucu:</strong> ${escH(a.tip)}</div></div>
 
+      ${ETK_DUZEY[a.id] ? `<div class="grid grid-2 mt-3"><div class="card"><h2 style="font-size:1.1rem">Zor geldiyse</h2><p class="mt-2">${escH(ETK_DUZEY[a.id][0])}</p></div><div class="card"><h2 style="font-size:1.1rem">Kolay geldiyse</h2><p class="mt-2">${escH(ETK_DUZEY[a.id][1])}</p></div></div>` : ''}
+
       ${etkinlikProgram(a)}
       ${trajSection}
 
@@ -521,6 +525,36 @@ function mathTalk() {
   });
 }
 
+/* ── AKŞAM SORULARI ──────────────────────────────────────────── */
+function aksamSorulari() {
+  const ozet = 'style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:800;color:var(--green-d)"';
+  const kart = (q) => `<article class="card" id="${q.id}" style="scroll-margin-top:90px">
+      <h2 style="font-size:1.35rem"><span aria-hidden="true">${q.ikon}</span> ${escH(q.ad)}</h2>
+      <p class="mt-2" style="font-size:1.08rem;line-height:1.65">${escH(q.oyku)}</p>
+      ${q.s.map(([s, y, n, prog], i) => `<div class="mt-3" style="border-top:1px solid var(--line);padding-top:.8rem"><h3 style="font-size:.95rem;color:var(--green-d)">${AKSAM_DUZEY[i][0]}</h3>
+        <p style="font-weight:700">${escH(s)}</p>
+        <details><summary ${ozet}>Yanıtı göster ▾</summary><p><strong>${escH(y)}</strong></p><p>${escH(n)}</p><p style="font-size:.92rem;font-weight:700;margin-top:.6rem">Okuldaki karşılığı</p>${bagListe(prog)}</details></div>`).join('')}
+    </article>`;
+  return page({
+    title: 'Akşam Soruları — Yatmadan Önce Matematik | ABMATO',
+    desc: `Yatmadan önce okunacak ${AKSAM_SORULARI.length} kısa öykü. Her öyküde okul öncesi, 1–2. sınıf ve 3–4. sınıf için birer matematik sorusu ve yanıtı var.`,
+    canonical: SITE + '/aksam-sorulari',
+    body: `
+  <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)">
+    <div class="container">
+      <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Akşam Soruları</nav>
+      <div class="section-head" style="margin:1rem 0 0;max-width:820px">
+        <h1>Akşam Soruları</h1>
+        <p class="lead">Üç dakikalık ${AKSAM_SORULARI.length} öykü. Her birinde üç yaş düzeyine birer soru var; kardeşler aynı öyküyü birlikte dinler.</p>
+      </div>
+      <div class="note note--green" style="max-width:820px"><span class="ni" aria-hidden="true">🌙</span><div><strong>Öyküyü okuyun, soruyu sorun, bekleyin.</strong> Yanıtı açmadan önce “Nasıl buldun?” deyin. Çocuk yorgunsa yalnız öykü de yeter.</div></div>
+      <div class="hero-cta mt-3"><a class="btn btn-primary btn-lg" href="/app/#aksam">Bu akşamın sorusunu aç →</a></div>
+    </div>
+  </section>
+  <section class="section"><div class="container"><div class="grid grid-2" style="align-items:start">${AKSAM_SORULARI.map(kart).join('\n')}</div></div></section>`,
+  });
+}
+
 /* ── İÇERİK MERKEZİ (hub) ────────────────────────────────────── */
 function hub() {
   const body = `
@@ -541,6 +575,7 @@ function hub() {
         <a class="card card-hover yatay" href="/etkinlikler"><div class="card__icon" aria-hidden="true">📚</div><div><h3>Etkinlikler</h3><p>Yaşa ve konuya göre ${ACTIVITIES.length} etkinlik, yazdırılabilir kartlarıyla.</p></div></a>
         <a class="card card-hover yatay" href="/beceri-koprusu"><div class="card__icon" aria-hidden="true">🧱</div><div><h3>Beceri Köprüsü</h3><p>Sayılarla zorlanan çocuk için ${SB_MODULLER.length} adım: önce nesne, sonra çizim, sonra sayı.</p></div></a>
         <a class="card card-hover yatay" href="/sayi-sohbeti"><div class="card__icon" aria-hidden="true">💬</div><div><h3>Sayı Sohbeti</h3><p>Mutfakta, yolda, markette sorabileceğiniz ${MATH_TALK_EXTENDED.length} soru.</p></div></a>
+        <a class="card card-hover yatay" href="/aksam-sorulari"><div class="card__icon" aria-hidden="true">🌙</div><div><h3>Akşam Soruları</h3><p>Yatmadan önce kısa bir öykü ve üç yaş düzeyine birer soru.</p></div></a>
         <a class="card card-hover yatay" href="/akademi"><div class="card__icon" aria-hidden="true">📖</div><div><h3>Ebeveyn Akademisi</h3><p>${ACADEMY.length} kısa okuma: kaygı, evde ortam, öğretmenle iş birliği.</p></div></a>
         <a class="card card-hover yatay" href="/hikayeler"><div class="card__icon" aria-hidden="true">🌟</div><div><h3>Aile Öyküleri</h3><p>${STORIES.length} kurgusal örnek: farklı koşullarda evde matematik.</p></div></a>
         <a class="card card-hover yatay" href="/diskalkuli"><div class="card__icon" aria-hidden="true">🔍</div><div><h3>Diskalkuli Rehberi</h3><p>Gözlem maddeleri, evde destek ve RAM süreci.</p></div></a>
@@ -839,6 +874,8 @@ export async function generateContent(DIST) {
   routes.push('/beceri-koprusu');
   await write('sayi-sohbeti.html', mathTalk());
   routes.push('/sayi-sohbeti');
+  await write('aksam-sorulari.html', aksamSorulari());
+  routes.push('/aksam-sorulari');
   await write('akademi.html', academy());
   routes.push('/akademi');
   await write('hikayeler.html', storiesPage());

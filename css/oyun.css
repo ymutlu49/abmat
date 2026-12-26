@@ -164,3 +164,44 @@ body.a11y-contrast.a11y-dark{--og-a:#6CC071;--og-b:#EE9A63;--og-m:#E8C16C;--og-s
 .prog-bag ul{margin:.25rem 0 0 .6rem;font-size:var(--t-xs);color:var(--muted)}
 .soru{flex-wrap:wrap}
 .soru .prog-bag-ac{flex:1 0 100%;margin-top:-.2rem}
+
+/* ── Oyunda yetişkinin sorusu ve sıradaki oyun ── */
+.oy-sor{margin-top:1rem;padding:.8rem 1rem;border-radius:var(--r-md);background:var(--amber-a);font-size:var(--t-md);font-weight:700;line-height:1.45}
+.oy-sor span{display:block;font-size:var(--t-sm);font-weight:600;color:var(--text2)}
+.oy-yollar{margin:1.1rem 0;text-align:left}
+.oy-yollar>p{font-size:var(--t-md);font-weight:700;margin-bottom:.5rem}
+.oy-yollar>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.6rem}
+.oy-yol{min-height:64px;padding:.7rem .8rem;text-align:left;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-md);cursor:pointer}
+.oy-yol small{display:block;font-size:var(--t-sm);color:var(--text2);line-height:1.35}
+.oy-yol strong{display:block;font-size:var(--t-md);line-height:1.35;margin-top:.15rem}
+.oy-yol.on{border:2px solid var(--teal);background:var(--teal-a)}
+
+/* ── Etkinliğin kolay ve zor hâli ── */
+.duzey{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.6rem;margin-bottom:1.1rem}
+.duzey p{padding:.8rem .95rem;border:1px solid var(--border2);border-radius:var(--r-md);background:var(--surface);font-size:var(--t-md);line-height:1.5}
+.duzey strong{display:block;font-size:var(--t-sm);margin-bottom:.2rem;color:var(--teal-d)}
+
+/* ── Akşam sorusu ── */
+:root{--gece:#2B3A55;--gece-y:#F3EEDD}
+.aksam-kart,.aksam-oyku{background:var(--gece);color:var(--gece-y);border-radius:var(--r-lg);padding:1.1rem 1.15rem 1.2rem;margin-bottom:1.1rem}
+.aksam-kart small{display:block;font-size:var(--t-sm);font-weight:700}
+.aksam-kart>div{display:flex;gap:.9rem;align-items:flex-start;margin-top:.5rem}
+.aksam-kart>div>span{font-size:2.1rem;line-height:1.1}
+.aksam-kart h2,.aksam-oyku h1{color:var(--gece-y);font-size:1.35rem;line-height:1.25;margin:0 0 .3rem}
+.aksam-kart p{font-size:var(--t-md);line-height:1.5}
+.aksam-kart .btn{background:var(--gece-y);color:var(--gece);border:0;margin-top:.9rem;box-shadow:none}
+.aksam-oyku{padding:1.4rem 1.2rem}
+.aksam-oyku>span{font-size:2.8rem;line-height:1}
+.aksam-oyku h1{font-size:1.6rem;margin:.5rem 0;outline:0}
+.aksam-oyku p{font-size:var(--t-xl);line-height:1.6;margin-bottom:.9rem}
+.aksam-soru{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:1rem 1.1rem .4rem;margin-bottom:.8rem}
+.aksam-soru.benim{border:2px solid var(--teal)}
+.aksam-soru h2{font-size:var(--t-sm);color:var(--teal-d);font-weight:800}
+.aksam-soru h2 small{font-weight:600;color:var(--text2)}
+.aksam-s{display:flex;align-items:flex-start;gap:.7rem;margin-top:.3rem}
+.aksam-s p{flex:1;font-size:var(--t-lg);font-weight:700;line-height:1.45}
+.aksam-s .tts-btn{flex:0 0 44px;padding:0;justify-content:center}
+.aksam-yanit summary{min-height:48px;display:flex;align-items:center;font-weight:800;color:var(--teal-d);cursor:pointer}
+.aksam-yanit p{font-size:var(--t-md);line-height:1.55;margin-bottom:.5rem}
+.aksam-yanit p strong{font-size:var(--t-lg)}
+.aksam-not{font-size:var(--t-md);line-height:1.6;color:var(--text2);margin:.4rem 0 1.2rem}

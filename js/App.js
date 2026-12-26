@@ -40,6 +40,8 @@ import { StrategyView } from './views/StrategyView.js';
 import { SubtypeProfileView } from './views/SubtypeProfileView.js';
 import { EmbodiedNumberLineView } from './views/EmbodiedNumberLineView.js';
 import { MathTalkExtView } from './views/MathTalkExtView.js';
+import { AksamView } from './views/AksamView.js';
+import { ETK_DUZEY } from './data/etkinlik-duzey.js';
 import { ErrorReportView } from './views/ErrorReportView.js';
 import { A11ySettingsView } from './views/A11ySettingsView.js';
 import { KidsModeView } from './views/KidsModeView.js';
@@ -408,7 +410,7 @@ class MatEvdeApp {
       // PWA install banner — sadece splash/dashboard'da görünmesi gerekir
       this._maybeShowInstallBanner?.();
       // Sayfa başlığını güncelle
-      const titles = {'dashboard': 'ABMATO — Ana Sayfa', 'activities': 'ABMATO — Etkinlikler', 'learn': 'ABMATO — Akademi', 'progress': 'ABMATO — Gelişim', 'planner': 'ABMATO — Planlayıcı', 'teacher': 'ABMATO — Öğretmen Köprüsü', 'skill': 'ABMATO — Beceri Köprüsü', 'books': 'ABMATO — Kitap & Sayı Sohbeti', 'mathtalk': 'ABMATO — Sayı Sohbeti', 'dyscalculia': 'ABMATO — Diskalkuli Bilgi', 'tymm': 'ABMATO — Okulda Ne Öğreniliyor?', 'games': 'ABMATO — Oyunlar', 'oyun': 'ABMATO — Okul Oyunları', 'spatial': 'ABMATO — Uzamsal Düşünme', 'breathing': 'ABMATO — Nefes Egzersizi', 'profile': 'ABMATO — Profil', 'sms': 'ABMATO — Haftalık Görev', 'stories': 'ABMATO — Başarı Hikayeleri', 'notifications': 'ABMATO — Bildirimler', 'magnitude': 'ABMATO — Hangisi Büyük?', 'struct-sub': 'ABMATO — Yapılı Sayma', 'corsi': 'ABMATO — Hafıza Blokları', 'fact': 'ABMATO — Aralıklı Tekrar', 'strategies': 'ABMATO — Stratejiler', 'subtype': 'ABMATO — Alt-Tip Profili', 'embodied': 'ABMATO — Yer Sayı Doğrusu', 'mtext': 'ABMATO — Sayı Sohbeti+', 'errreport': 'ABMATO — Hata Deseni', 'a11y': 'ABMATO — Erişilebilirlik', 'kids': 'ABMATO — Çocuk Modu', 'admin': 'ABMATO — Yönetici Paneli', 'about': 'ABMATO — Hakkında'};
+      const titles = {'dashboard': 'ABMATO — Ana Sayfa', 'activities': 'ABMATO — Etkinlikler', 'learn': 'ABMATO — Akademi', 'progress': 'ABMATO — Gelişim', 'planner': 'ABMATO — Planlayıcı', 'teacher': 'ABMATO — Öğretmen Köprüsü', 'skill': 'ABMATO — Beceri Köprüsü', 'books': 'ABMATO — Kitap & Sayı Sohbeti', 'mathtalk': 'ABMATO — Sayı Sohbeti', 'dyscalculia': 'ABMATO — Diskalkuli Bilgi', 'tymm': 'ABMATO — Okulda Ne Öğreniliyor?', 'games': 'ABMATO — Oyunlar', 'oyun': 'ABMATO — Okul Oyunları', 'spatial': 'ABMATO — Uzamsal Düşünme', 'breathing': 'ABMATO — Nefes Egzersizi', 'profile': 'ABMATO — Profil', 'sms': 'ABMATO — Haftalık Görev', 'stories': 'ABMATO — Başarı Hikayeleri', 'notifications': 'ABMATO — Bildirimler', 'magnitude': 'ABMATO — Hangisi Büyük?', 'struct-sub': 'ABMATO — Yapılı Sayma', 'corsi': 'ABMATO — Hafıza Blokları', 'fact': 'ABMATO — Aralıklı Tekrar', 'strategies': 'ABMATO — Stratejiler', 'subtype': 'ABMATO — Alt-Tip Profili', 'embodied': 'ABMATO — Yer Sayı Doğrusu', 'mtext': 'ABMATO — Sayı Sohbeti', 'aksam': 'ABMATO — Akşam Sorusu', 'errreport': 'ABMATO — Hata Deseni', 'a11y': 'ABMATO — Erişilebilirlik', 'kids': 'ABMATO — Çocuk Modu', 'admin': 'ABMATO — Yönetici Paneli', 'about': 'ABMATO — Hakkında'};
       if(titles[name]) document.title = titles[name];
     }
     const renders = {
@@ -438,6 +440,7 @@ class MatEvdeApp {
       subtype:()=>SubtypeProfileView.render(this),
       embodied:()=>EmbodiedNumberLineView.render(this),
       mtext:()=>MathTalkExtView.render(this),
+      aksam:()=>AksamView.render(this),
       errreport:()=>ErrorReportView.render(this),
       a11y:()=>A11ySettingsView.render(this),
       kids:()=>KidsModeView.render(this),
@@ -857,7 +860,7 @@ class MatEvdeApp {
           : `<p style="font-size:var(--t-md);color:var(--muted);font-weight:600;margin-top:.15rem">${cocuk}</p>`}
       </div>
 
-      ${this._renderDailyProblemCard()}
+      ${hour >= 17 ? AksamView.kart(this) + this._renderDailyProblemCard() : this._renderDailyProblemCard() + AksamView.kart(this)}
       ${this._renderWeeklyRhythmCard(this._streakSvc.getWeeklyProgress())}
       ${hafta}
       ${this._renderContextPickerCard()}
@@ -948,11 +951,20 @@ class MatEvdeApp {
   }
   /** #oyun=MAT.1.1.1 ya da #oyun=MAB.1@48-60 adresiyle gelen doğrudan oyunu açar (profil gerekmez). */
   _oyunAdresten(){
+    const q = /^#aksam(?:=(q-[a-z-]+))?$/.exec(location.hash);
+    if(q){
+      history.replaceState(history.state, '', location.pathname + location.search);
+      if(this._parent) this._aksamAc(q[1]);
+      return;
+    }
     const m = /^#oyun=([A-Z]{3}\.[\d.]+)(?:@([\d-]+))?$/.exec(location.hash);
     if(!m) return;
     history.replaceState(history.state, '', location.pathname + location.search);
     this._okulOyunu(m[1], m[2]);
   }
+  _aksamAc(id){ AksamView.ac(this, id); this.show('aksam'); }
+  _aksamBaska(){ AksamView.baska(this); }
+  _aksamPaylas(){ AksamView.paylas(this); }
   _progSec(k){
     this._progSel = k;
     const c = this._getChild();
@@ -1758,6 +1770,12 @@ class MatEvdeApp {
       </button>${this._editBar(activity.id,'activity')}</div>`;
   }
 
+  /** Aynı etkinliğin kolay ve zor hâli */
+  _duzeyKutusu(id){
+    const d = ETK_DUZEY[id];
+    return d ? `<div class="duzey"><p><strong>Zor geldiyse</strong>${d[0]}</p><p><strong>Kolay geldiyse</strong>${d[1]}</p></div>` : '';
+  }
+
   _openActivity(id){
     const a = this._repo.byId(id); if(!a) return;
     const c = this._getChild();
@@ -1784,6 +1802,7 @@ class MatEvdeApp {
       <ol class="adimlar">${a.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
 
       <div class="kutu" style="background:var(--amber-a)"><h3>💡 İpucu</h3><p>${a.tip}</p></div>
+      ${this._duzeyKutusu(id)}
       ${this._renderQuestionPrompts(a)}
       ${kucuk('🧠','Neden işe yarar?',this._factFor(a))}
       ${ProgramView.activityBox(this, a)}
@@ -1880,9 +1899,10 @@ class MatEvdeApp {
       ...a.steps.map((s, i) => `${i+1}. ${s}`),
       '',
       '💡 ' + a.tip,
+      ...(ETK_DUZEY[id] ? ['', `🙂 Zor geldiyse: ${ETK_DUZEY[id][0]}`, `🚀 Kolay geldiyse: ${ETK_DUZEY[id][1]}`] : []),
       '',
       '— ABMATO · Anne-Baba Matematik Okulu',
-      'https://ymutlu49.github.io/abmat/',
+      'https://abmato.com/etkinlikler/' + id,
     ];
     const text = parts.join('\n');
     const url = 'https://wa.me/?text=' + encodeURIComponent(text);
@@ -3342,7 +3362,7 @@ ${this._canEdit()?`
     // Sub-view'lar için aktif nav item tespiti
     const navMap = {
       'tymm':'learn','stories':'learn',
-      'books':'learn','mtext':'learn','dyscalculia':'learn',
+      'books':'learn','mtext':'learn','aksam':'dashboard','dyscalculia':'learn',
       'spatial':'learn','breathing':'learn','oyun':'learn',
       'teacher':'planner',
       'notifications':'dashboard',

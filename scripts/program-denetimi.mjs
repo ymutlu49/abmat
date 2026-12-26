@@ -12,6 +12,18 @@ import { MATH_TALK_EXTENDED } from '../js/data/math-talk-extended.js';
 import { bilesenListesi } from '../js/core/tymm.js';
 import { VELI_DILI, VELI_DILI_YAS } from '../js/data/tymm-veli-dili.js';
 
+/** İçerik bağını (icerik-curriculum yazımı) denetler; hata listesi döner. */
+export function bagHatasi(ad, p){
+  const hata = [], IL = new Set(TYMM_IL_OUTCOMES.map((o) => o.code)), OO = new Map(TYMM_OO_OUTCOMES.map((o) => [o.code, o]));
+  for(const { kod, yas, harf } of bagCoz(p)){
+    if(!(yas ? OO.get(kod)?.yas[yas] : IL.has(kod))){ hata.push(`${ad}: ${kod} ${yas || ''} programda yok`); continue; }
+    const B = bilesenListesi(kod, yas).map((b) => b.harf);
+    if(B.length && !harf.length) hata.push(`${ad}: ${kod} için süreç bileşeni yazılmamış`);
+    for(const h of harf) if(!B.includes(h)) hata.push(`${ad}: ${kod}.${h} programda yok`);
+  }
+  return hata;
+}
+
 export function programDenetimi(){
   const hata = [], IL = new Map(TYMM_IL_OUTCOMES.map((o) => [o.code, o])), OO = new Map(TYMM_OO_OUTCOMES.map((o) => [o.code, o]));
   if(IL.size !== 111) hata.push(`ilkokul öğrenme çıktısı 111 değil: ${IL.size}`);
@@ -67,12 +79,7 @@ export function programDenetimi(){
   bag('yörünge', Object.keys(HOME_TRAJ.trajectories), TRAJ_PROG);
   for(const m of SB_MODULLER) if(ICERIK_PROG[m.id] === undefined) hata.push(`Beceri Köprüsü ${m.id}: program bağı yok`);
   const icerik = [...Object.entries(ICERIK_PROG), ...MATH_TALK_EXTENDED.map((t) => [`soru “${t.soru}”`, t.prog || '?'])];
-  for(const [ad, p] of icerik) for(const { kod, yas, harf } of bagCoz(p)){
-    if(!(yas ? OO.get(kod)?.yas[yas] : IL.has(kod))){ hata.push(`${ad}: ${kod} ${yas || ''} programda yok`); continue; }
-    const B = bilesenListesi(kod, yas).map((b) => b.harf);
-    if(B.length && !harf.length) hata.push(`${ad}: ${kod} için süreç bileşeni yazılmamış`);
-    for(const h of harf) if(!B.includes(h)) hata.push(`${ad}: ${kod}.${h} programda yok`);
-  }
+  for(const [ad, p] of icerik) hata.push(...bagHatasi(ad, p));
   // Etkinliklerde süreç bileşenleri: harfler geçerli mi, etkinliksiz bileşen var mı?
   const ilBil = new Set();
   for(const a of ACTIVITIES) for(const [kod, L] of Object.entries(programLink(a.id)?.bil || {})){

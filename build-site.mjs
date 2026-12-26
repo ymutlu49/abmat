@@ -21,6 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { generateContent } from './generate-content.mjs';
 import { programDenetimi } from './scripts/program-denetimi.mjs';
 import { oyunDenetimi } from './scripts/oyun-denetimi.mjs';
+import { duzeyDenetimi } from './scripts/duzey-denetimi.mjs';
 import { ACTIVITIES } from './js/data/activities.js';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -75,6 +76,9 @@ async function main() {
   log('program ilişkilendirmesi denetlendi');
   const oyun = oyunDenetimi(20);
   if (oyun.hata.length) throw new Error('Oyun denetimi:\n- ' + oyun.hata.join('\n- '));
+  const duzey = duzeyDenetimi();
+  if (duzey.hata.length) throw new Error('Düzey denetimi:\n- ' + duzey.hata.join('\n- '));
+  log(`${duzey.soru} akşam sorusu ve kolay/zor hâller denetlendi`);
   log(`${oyun.oyun} oyun, ${oyun.bilesen} süreç bileşeni denetlendi`);
 
   // 1) Temiz dist/
@@ -131,12 +135,12 @@ async function main() {
       .replace(/<!--\s*#header\s*-->/g, partials.header)
       .replace(/<!--\s*#footer\s*-->/g, partials.footer))
       .replace(/\{\{ETKINLIK\}\}/g, ACTIVITIES.length)
-      .replace(/\{\{OYUN\}\}/g, oyun.oyun);
+      .replace(/\{\{OYUN\}\}/g, oyun.oyun).replace(/\{\{AKSAM\}\}/g, duzey.soru);
     for (const [from, to] of Object.entries(assetMap)) html = html.split(from).join(to);
     await writeFile(file, html, 'utf8');
   }
   const llms = join(DIST, 'llms.txt');
-  await writeFile(llms, (await readFile(llms, 'utf8')).replace(/\{\{ETKINLIK\}\}/g, ACTIVITIES.length).replace(/\{\{OYUN\}\}/g, oyun.oyun), 'utf8');
+  await writeFile(llms, (await readFile(llms, 'utf8')).replace(/\{\{ETKINLIK\}\}/g, ACTIVITIES.length).replace(/\{\{OYUN\}\}/g, oyun.oyun).replace(/\{\{AKSAM\}\}/g, duzey.soru), 'utf8');
   await rm(partialsDir, { recursive: true, force: true });
   log(htmlFiles.length + ' sayfa: ortak parça + temiz URL');
 
