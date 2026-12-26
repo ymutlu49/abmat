@@ -357,6 +357,7 @@ strong { font-weight: 800; color: var(--ink); }
 .acc + .acc { margin-top: .7rem; }
 .acc summary { cursor: pointer; padding: 1.1rem 1.3rem; font-weight: 800; color: var(--ink); list-style: none; display: flex; justify-content: space-between; gap: 1rem; align-items: center; }
 .acc summary::-webkit-details-marker { display: none; }
+.acc summary small { display: block; margin-top: .3rem; font-size: .92rem; font-weight: 500; line-height: 1.45; color: var(--ink-2); }
 .acc summary::after { content: "+"; font-family: var(--ff-mono); font-size: 1.5rem; color: var(--green); transition: transform .2s; }
 .acc[open] summary::after { content: "−"; }
 .acc .acc-body { padding: 0 1.3rem 1.2rem; color: var(--ink-2); font-size: .98rem; }

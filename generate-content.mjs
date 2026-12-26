@@ -53,7 +53,7 @@ const TRAJ_BY_KEY = HOME_TRAJ.trajectories;
 const activitiesForTraj = (key) => ACTIVITIES
   .filter((a) => ACT_TRAJ[a.id] && ACT_TRAJ[a.id].traj.some((t) => t.traj === key))
   .sort((a, b) => ((ACT_TRAJ[a.id].primary === key ? 0 : 1) - (ACT_TRAJ[b.id].primary === key ? 0 : 1)));
-const lvlLabel = (lv) => (lv && lv.length && lv[1] != null && lv[1] !== lv[0]) ? `D${lv[0]}–D${lv[1]}` : `D${lv[0]}`;
+const lvlLabel = (lv) => (lv && lv.length && lv[1] != null && lv[1] !== lv[0]) ? `${lv[0]}–${lv[1]}. basamak` : `${lv[0]}. basamak`;
 
 const CAT = {
   number_sense:  { ad: 'Sayı & İşlem',        emoji: '🔢' },
@@ -179,9 +179,9 @@ function activitiesIndex() {
           ${catButtons}
         </div>
         <div class="fchips">
-          <label class="fchips-label" for="ac-traj">Öğrenme yörüngesi</label>
+          <label class="fchips-label" for="ac-traj">Konu</label>
           <select id="ac-traj">
-            <option value="all">Tüm öğrenme yörüngeleri</option>
+            <option value="all">Bütün konular</option>
             ${trajOptions}
           </select>
         </div>
@@ -350,7 +350,7 @@ function maarifHub() {
   <section class="section"><div class="container">
     <div class="grid grid-3">${kart}</div>
     <div class="note note--green mt-4" style="max-width:820px"><span class="ni" aria-hidden="true">🧭</span><div><strong>Nasıl kullanılır?</strong> Sınıfı açın, okulda işlenen temayı bulun, bir etkinlik seçin. Ayrıntısını sınıf öğretmeninize sorabilirsiniz.</div></div>
-    <p class="mt-3" style="max-width:820px">Program, o yaşta ya da sınıfta beklenen öğrenmeyi anlatır. <a href="/evde-destek">Öğrenme yörüngeleri</a> ise çocuğun şu an hangi basamakta olduğunu anlamaya yarar. Çocuğunuz zorlanıyorsa sınıf düzeyinden değil, bulunduğu basamaktan başlayın.</p>
+    <p class="mt-3" style="max-width:820px">Program, o yaşta ya da sınıfta beklenen öğrenmeyi anlatır. <a href="/evde-destek">Evde Destek</a> ise çocuğun şu an hangi basamakta olduğunu anlamaya yarar. Çocuğunuz zorlanıyorsa sınıf düzeyinden değil, bulunduğu basamaktan başlayın.</p>
     <div style="max-width:820px">${PROG_NOT}</div>
   </div></section>`;
   return page({
@@ -397,7 +397,7 @@ function activityDetail(a, prev, next) {
   const steps = a.steps.map((s, i) => `<div class="step"><div class="step__n">${i + 1}</div><div><p>${escH(s)}</p></div></div>`).join('\n');
   const materials = (a.materials || []).map((m) => `<li>${escH(m)}</li>`).join('');
   const at = ACT_TRAJ[a.id];
-  const trajSection = at ? `<div class="note mt-3"><span class="ni" aria-hidden="true">🎯</span><div><strong>Öğrenme yörüngesi:</strong> ${at.traj.map((t) => { const tt = TRAJ_BY_KEY[t.traj]; return tt ? `<a href="/evde-destek/${t.traj}" style="font-weight:600;text-decoration:none">${escH(tt.name)} (${lvlLabel(t.levels)})</a>` : ''; }).filter(Boolean).join(' · ')} · çocuğun basamağına göre <a href="/evde-destek/${at.primary}">evde destek etkinlikleri →</a></div></div>` : '';
+  const trajSection = at ? `<div class="note mt-3"><span class="ni" aria-hidden="true">🎯</span><div><strong>Hangi konuda işe yarar?</strong> ${at.traj.map((t) => { const tt = TRAJ_BY_KEY[t.traj]; return tt ? `<a href="/evde-destek/${t.traj}" style="font-weight:600;">${escH(tt.name)}, ${lvlLabel(t.levels)}</a>` : ''; }).filter(Boolean).join(' · ')}. Kolay ya da zor gelirse <a href="/evde-destek/${at.primary}">bir önceki, bir sonraki basamağa bakın →</a></div></div>` : '';
 
   const jsonld = JSON.stringify({
     '@context': 'https://schema.org',
@@ -1104,7 +1104,7 @@ const HT_STRAND = {
 const HT_CAT = {
   gunluk: { ad: 'Günlük hayatta',       emoji: '🏠', pill: 'pill--amber' },
   oyun:   { ad: 'Oyunla',               emoji: '🎲', pill: 'pill--blue' },
-  yaprak: { ad: 'Çalışma yaprağıyla',   emoji: '📝', pill: '' },
+  yaprak: { ad: 'Kâğıt üzerinde',   emoji: '📝', pill: '' },
 };
 
 function htActBlock(cat, a) {
@@ -1119,24 +1119,27 @@ function htActBlock(cat, a) {
       </div>`;
 }
 
+/** Basamağın kapalıyken de okunan satırı: çocuk o basamağı yapınca ne görülür? */
+const gorulen = (l) => { const x = (l.gunluk?.isaret || l.oyun?.isaret || '').replace(/^Çocuk /, ''); return x.charAt(0).toLocaleUpperCase('tr') + x.slice(1); };
+
 function evdeDestekTrajectory(key) {
   const t = HOME_TRAJ.trajectories[key];
   const st = HT_STRAND[t.strand] || { ad: t.strand, emoji: '🎯' };
   const accs = t.levels.map((l) => `<details class="acc">
-        <summary><span><span class="muted" style="font-weight:600">Düzey ${l.order}</span> · ${escH(l.kazanim)}</span></summary>
+        <summary><span><span class="muted" style="font-weight:600">${l.order}. basamak</span> · ${escH(l.kazanim)}<small>${escH(gorulen(l))}</small></span></summary>
         <div class="acc-body">${['gunluk', 'oyun', 'yaprak'].map((c) => htActBlock(c, l[c])).join('')}</div>
       </details>`).join('\n');
   const acts = activitiesForTraj(key);
   const pk = programKodlari(TRAJ_PROG[key]);
   const progSection = `<section class="section" style="padding-block:1rem"><div class="container container--narrow">
       <h2>Okuldaki karşılığı</h2>
-      <p class="muted mt-2">Yörünge çocuğun gelişim basamağını, program o yaşta ya da sınıfta beklenen öğrenmeyi anlatır. Aşağıdakiler aynı konunun <a href="/maarif-modeli">Maarif Modeli</a> programlarındaki yeridir.</p>
+      <p class="muted mt-2">Basamaklar çocuğun gelişimini, program o yaşta ya da sınıfta beklenen öğrenmeyi anlatır. Aşağıdakiler aynı konunun <a href="/maarif-modeli">Maarif Modeli</a> programlarındaki yeridir.</p>
       <ul class="prose mt-2">${kodListesi([...pk.oo, ...pk.il])}</ul>
     </div></section>`;
   const actSection = acts.length ? `<section class="section" style="padding-block:1rem"><div class="container container--narrow">
-      <div class="sb-sec"><h2>Bu yörünge için hazır etkinlikler</h2></div>
-      <p class="muted mt-2">Aşağıdaki ABMATO etkinlikleri bu yörüngeyi destekler — malzeme, adımlar ve indirilebilir PDF ile.</p>
-      <div class="grid grid-2 mt-3">${acts.map((a) => { const tt = ACT_TRAJ[a.id].traj.find((x) => x.traj === key) || {}; return `<a class="card ht-card" href="/etkinlikler/${a.id}" style="display:block;text-decoration:none"><div class="flex wrap gap" style="margin-bottom:.3rem">${ACT_TRAJ[a.id].primary === key ? '<span class="pill pill--purple">Birincil</span>' : ''}<span class="pill pill--amber">${lvlLabel(tt.levels || [])}</span><span class="pill">⏱ ${a.dur} dk</span></div><h3 style="margin:.2rem 0">${a.emoji} ${escH(a.title)}</h3><p class="muted" style="margin:0">${escH(a.desc)}</p></a>`; }).join('')}</div>
+      <div class="sb-sec"><h2>Bu konuda hazır etkinlikler</h2></div>
+      <p class="muted mt-2">Hepsinin malzemesi, adımları ve indirilebilir PDF’i var.</p>
+      <div class="grid grid-2 mt-3">${acts.map((a) => { const tt = ACT_TRAJ[a.id].traj.find((x) => x.traj === key) || {}; return `<a class="card ht-card" href="/etkinlikler/${a.id}" style="display:block;text-decoration:none"><div class="flex wrap gap" style="margin-bottom:.7rem;gap:.4rem">${ACT_TRAJ[a.id].primary === key ? '<span class="pill pill--purple">Asıl konusu</span>' : ''}<span class="pill pill--amber">${lvlLabel(tt.levels || [])}</span><span class="pill">⏱ ${a.dur} dk</span></div><h3 style="margin:.2rem 0">${a.emoji} ${escH(a.title)}</h3><p class="muted" style="margin:0">${escH(a.desc)}</p></a>`; }).join('')}</div>
     </div></section>` : '';
   const body = `
   <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)">
@@ -1146,20 +1149,20 @@ function evdeDestekTrajectory(key) {
         <h1>${escH(t.name)} — Evde Destek</h1>
         <p class="lead">${t.levels.length} basamak. Her birinde günlük hayatta, oyunla ve kâğıt üzerinde yapabileceğiniz birer etkinlik var.</p>
       </div>
-      <div class="note note--green" style="max-width:820px"><span class="ni" aria-hidden="true">🧭</span><div><strong>Nasıl kullanılır:</strong> Çocuğunuzun bulunduğu düzeyi açın; ne yapacağınız (adımlar), ne söyleyeceğiniz ve başarıyı nasıl anlayacağınız orada. Kaygısız, kısa ve olumlu tutun.</div></div>
+      <div class="note note--green" style="max-width:820px"><span class="ni" aria-hidden="true">🧭</span><div><strong>Nasıl kullanılır:</strong> Her basamağın altında, onu yapan çocukta ne göreceğiniz yazıyor. Çocuğunuzun rahat yaptığı son basamağı bulun, bir sonrakini açın. Ne yapacağınız ve ne soracağınız içinde.</div></div>
     </div>
   </section>
   <section class="section" style="padding-block:1.6rem"><div class="container container--narrow"><div class="mt-2">${accs}</div></div></section>
   ${actSection}
   ${progSection}
   <section class="section section--raised"><div class="container cta-band"><div class="card">
-    <h2>Çocuğun düzeyini bilmiyor musunuz?</h2>
+    <h2>Nereden başlayacağınızı bilmiyor musunuz?</h2>
     <p class="mt-2">Rahat yaptığı bir basamaktan başlayın, sırayla ilerleyin. Takıldığı yer şimdilik çalışacağınız yerdir.</p>
-    <div class="hero-cta jcc mt-3"><a class="btn btn-ondark btn-lg" href="/app/">Uygulamayı Aç →</a><a class="btn btn-outline-dark btn-lg" href="/evde-destek">Tüm yörüngeler</a></div>
+    <div class="hero-cta jcc mt-3"><a class="btn btn-ondark btn-lg" href="/app/">Uygulamayı Aç →</a><a class="btn btn-outline-dark btn-lg" href="/evde-destek">Bütün konular</a></div>
   </div></div></section>`;
   return page({
     title: `${t.name} — Evde Destek Etkinlikleri | ABMATO`,
-    desc: `${t.name} öğrenme yörüngesinin ${t.levels.length} düzeyi için eve özel matematik etkinlikleri: günlük hayat, oyun ve çalışma yaprağı. Adım adım veli yönergeleriyle.`,
+    desc: `${t.name}: ${t.levels.length} basamak. Her basamakta günlük hayatta, oyunla ve kâğıt üzerinde yapılacak birer ev etkinliği.`,
     canonical: SITE + '/evde-destek/' + key,
     body,
   });
@@ -1195,8 +1198,8 @@ function evdeDestek() {
   </section>
   ${sections}`;
   return page({
-    title: 'Evde Destek — 20 Yörünge, 223 Düzey için Ev Etkinlikleri | ABMATO',
-    desc: 'Clements & Sarama öğrenme yörüngelerinin 223 düzeyi için eve özel matematik etkinlikleri: günlük hayat, oyun, çalışma yaprağı. Adım adım veli yönergeleriyle.',
+    title: 'Evde Destek — 20 konuda, 223 basamakta ev etkinlikleri | ABMATO',
+    desc: 'Çocuğunuz hangi basamakta? 20 konu, 223 basamak. Her basamakta günlük hayatta, oyunla ve kâğıt üzerinde yapılacak kısa ev etkinlikleri.',
     canonical: SITE + '/evde-destek',
     body,
   });
