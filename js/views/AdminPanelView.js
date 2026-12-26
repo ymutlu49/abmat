@@ -33,11 +33,11 @@ export class AdminPanelView extends BaseView {
     const search = app._adminSearch || '';
     const counts = AdminPanelView._counts(app);
     el.innerHTML = `
-      <div style="background:linear-gradient(135deg,rgba(46,125,50,.08),rgba(46,125,50,.02));border-radius:var(--r-lg);padding:var(--s-lg);margin-bottom:1rem;border:1.5px solid rgba(46,125,50,.2)">
+      <div style="background:var(--raised);border-radius:var(--r-lg);padding:var(--s-lg);margin-bottom:1rem;border:1px solid var(--border)">
         <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.4rem">
           <span style="font-size:1.6rem">🛠️</span>
           <h3 style="margin:0">Yönetici Paneli</h3>
-          <span class="chip" style="background:${app._isAdmin()?'var(--teal-d)':'var(--blue)'};color:#fff;font-size:.75rem">${app._isAdmin()?'👑 Yönetici':'✍️ İçerik Üretici'}</span>
+          <span class="chip" style="background:${app._isAdmin()?'var(--teal-d)':'var(--blue)'};color:#fff;font-size:var(--t-xs)">${app._isAdmin()?'👑 Yönetici':'✍️ İçerik Üretici'}</span>
         </div>
         <p style="font-size:var(--t-sm);line-height:1.5">Tüm içerikleri tek yerden görün, düzenleyin veya yenisini ekleyin. Değişiklikler bu cihazın hafızasında saklanır.</p>
       </div>
@@ -58,7 +58,7 @@ export class AdminPanelView extends BaseView {
         <div style="flex:1;position:relative">
           <input type="search" placeholder="Bu listede ara..." value="${app._eesc(search)}"
             oninput="App._adminSearchSet(this.value)"
-            style="width:100%;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r-md);padding:.65rem .85rem .65rem 2.2rem;font-size:var(--t-md);color:var(--text);outline:none;font-family:inherit">
+            style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:.65rem .85rem .65rem 2.2rem;font-size:var(--t-md);color:var(--text);outline:none;font-family:inherit">
           <span style="position:absolute;left:.7rem;top:50%;transform:translateY(-50%);color:var(--muted);font-size:1rem">🔍</span>
         </div>
         <button class="btn btn-primary btn-sm" onclick="App._adminAdd('${tab}')" style="white-space:nowrap;font-weight:800">

@@ -54,7 +54,7 @@ button{cursor:pointer;border:none;background:none}
 /* Skip link — sadece klavye ile sekme atlanırken görünür */
 .skip-link{
   position:absolute;left:-9999px;top:0;z-index:9999;
-  background:var(--teal);color:#fff;
+  background:var(--dolgu);color:#fff;
   padding:.75rem 1rem;border-radius:0 0 var(--r-md) 0;
   font-weight:800;font-size:var(--t-md);
   text-decoration:none;
@@ -116,3 +116,5 @@ select:focus-visible,
   from{opacity:0;transform:translateY(8px) scale(.99)}
   to{opacity:1;transform:none}
 }
+
+:where(button){color:inherit}

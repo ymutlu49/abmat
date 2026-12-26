@@ -64,7 +64,7 @@ const STAGES = [
       'Bu etkinlik haftada 2-3 kez tekrarlanmalı.',
       'Her seferinde "yeni kural" ekleyin: tek sayılar, çift sayılar, 5\'in katları.',
       'İleri seviye: "5+3 nerededir?" → çocuk 5\'e gidip 3 adım daha atar.',
-      'Sayı doğrusunu tahta veya kâğıda da çizin — embodied → görsel transfer.',
+      'Sayı doğrusunu tahta veya kâğıda da çizin — böylece adımlar çizime dönüşür.',
     ],
   },
 ];
@@ -75,19 +75,14 @@ export class EmbodiedNumberLineView extends BaseView {
     if(!el) return;
     const ttsBtn = app._a11y ? app._a11y.ttsButton('Yer sayı doğrusu etkinliği. Çocuğunuz yere çizilmiş bir sayı doğrusunda yürüyerek tahmin yapar.') : '';
     el.innerHTML = `
-      <div style="background:linear-gradient(135deg,rgba(13,148,136,.1),rgba(13,148,136,.04));border-radius:var(--r-lg);padding:var(--s-lg);margin-bottom:1rem;border:1.5px solid rgba(13,148,136,.25)">
+      <div style="background:var(--raised);border-radius:var(--r-lg);padding:var(--s-lg);margin-bottom:1rem;border:1px solid var(--border)">
         <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.4rem">
           <span style="font-size:2rem">🚶‍♂️</span>
-          <h3 style="margin:0">Yer Sayı Doğrusu (Embodied)</h3>
+          <h3 style="margin:0">Yer Sayı Doğrusu</h3>
           ${ttsBtn}
         </div>
         <p style="font-size:var(--t-md);line-height:1.6">Yere çizilmiş sayı doğrusunda çocuk fiziksel olarak yürür. Böylece sayıların sırasını ve aralarındaki uzaklığı adımlarıyla yaşar. <em style="font-size:var(--t-xs)">(Fischer vd., 2011)</em></p>
-        <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.55rem">
-          <span class="chip chip-blue">5-9 yaş</span>
-          <span class="chip chip-green">Kısa tutun</span>
-          <span class="chip chip-orange">Haftada 2-3 kez</span>
-          <span class="chip">Materyal: tebeşir/bant + alan</span>
-        </div>
+        <p style="font-size:var(--t-sm);font-weight:700;color:var(--muted);margin-top:.5rem">5–9 yaş · Haftada 2–3 kez · Tebeşir ya da bant</p>
       </div>
 
       <!-- Aşamalar -->
@@ -96,7 +91,7 @@ export class EmbodiedNumberLineView extends BaseView {
           <div class="card">
             <div class="card-body">
               <div style="display:flex;align-items:center;gap:.7rem;margin-bottom:.55rem">
-                <span style="background:var(--teal);color:#fff;font-weight:900;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center">${s.no}</span>
+                <span style="background:var(--dolgu);color:#fff;font-weight:900;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center">${s.no}</span>
                 <span style="font-size:1.4rem">${s.icon}</span>
                 <strong style="font-size:var(--t-lg);flex:1">${s.baslik}</strong>
               </div>
@@ -108,15 +103,15 @@ export class EmbodiedNumberLineView extends BaseView {
         `).join('')}
       </div>
 
-      <div style="background:rgba(255,209,102,.15);border-radius:var(--r-md);padding:.8rem 1rem;border:1.5px solid rgba(255,209,102,.3);margin-bottom:1rem">
-        <strong style="color:#92600A;font-size:var(--t-md)">⚠️ Önemli</strong>
+      <div style="background:var(--amber-a);border-radius:var(--r-md);padding:.8rem 1rem;border:1px solid var(--border);margin-bottom:1rem">
+        <strong style="color:var(--orange-d);font-size:var(--t-md)">Yanlış yere giderse</strong>
         <p style="font-size:var(--t-sm);line-height:1.55;margin-top:.3rem">
           Yanlış tahminde "düzeltme" yerine "kontrol et" deyin. Süreç, sonuçtan önemlidir.
           Çocuk kendi hatasını bulduğunda öğrenme kalıcı olur.
         </p>
       </div>
 
-      <button class="btn btn-blue btn-block" onclick="App._embodiedComplete()">✓ Bu Etkinliği Yaptık</button>
+      <button class="btn btn-primary btn-block" onclick="App._embodiedComplete()">Bu etkinliği yaptık ✓</button>
     `;
   }
 }

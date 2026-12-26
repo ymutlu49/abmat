@@ -145,7 +145,7 @@ class A11yService {
     const safe = String(text).replace(/'/g, "\\'").replace(/\n/g, ' ').slice(0, 380);
     const cls = opts.cls || 'tts-btn';
     const label = opts.label || '🔊 Sesli oku';
-    return `<button class="${cls}" type="button" aria-label="${label}" aria-pressed="false"
+    return `<button class="${cls}" type="button" aria-label="${label === '🔊' ? 'Sesli oku' : label}" aria-pressed="false"
       onclick="App._a11y && App._a11y.speakFromBtn(this, '${safe}')">${label}</button>`;
   }
 }

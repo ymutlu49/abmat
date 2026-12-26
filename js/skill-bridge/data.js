@@ -223,7 +223,7 @@ const SB_MODULLER = Object.freeze([
     sira: 1,
     yorunge: { code: 'Y01', ad: 'Saymadan Anlık Bilme (Sanbil)', duzey: 'D5–D8 · Algısal Sanbil (4’e kadar) → Kavramsal Sanbil (7’ye kadar)' },
     emoji: '⚡',
-    baslik: 'Şipşak Sayma (Subitizing)',
+    baslik: 'Bir Bakışta Kaç?',
     altBaslik: 'Sayı örüntülerini tek bakışta tanıma',
     siniflar: [SB_SINIF.OO, SB_SINIF.S1],
     sure: 10,

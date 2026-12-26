@@ -26,8 +26,8 @@ class NotificationService {
 
   _defaults(){
     return [
-      { id:'n1', emoji:'📚', title:'Haftalık İpucu', text:'Bu hafta "Mutfakta Sayıyoruz" etkinliğini denediniz mi?', date:new Date(Date.now()-3600000).toISOString(), read:false },
-      { id:'n2', emoji:'🎉', title:'Harika Başlangıç!', text:'ABMATO\'a hoş geldiniz. İlk etkinliğinizi yapın ve rozetinizi kazanın!', date:new Date(Date.now()-86400000).toISOString(), read:false },
+      { id:'n1', emoji:'📚', title:'Bu haftanın önerisi', text:'Bu hafta "Mutfakta Sayıyoruz" etkinliğini denediniz mi?', date:new Date(Date.now()-3600000).toISOString(), read:false },
+      { id:'n2', emoji:'🎉', title:'Hoş geldiniz', text:'Ana sayfadaki etkinlikle başlayabilirsiniz. Beş on dakika yeter.', date:new Date(Date.now()-86400000).toISOString(), read:false },
     ];
   }
 }

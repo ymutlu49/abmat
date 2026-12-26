@@ -14,15 +14,12 @@ export class CorsiBlockGameView extends BaseView {
     const el = document.getElementById('corsi-body');
     if(!el) return;
     el.innerHTML = `
-      <div style="background:linear-gradient(135deg,rgba(124,58,237,.08),rgba(124,58,237,.02));border-radius:var(--r-lg);padding:var(--s-lg);margin-bottom:1rem;border:1.5px solid rgba(124,58,237,.2)">
-        <h3 style="margin-bottom:.4rem;color:var(--purple)">🧠 Hafıza Blokları (Corsi)</h3>
-        <p style="font-size:var(--t-md);line-height:1.6">Bloklar bir sırayla yanıp sönecek. Sen aynı sırayla tıkla. Sırayı akılda tutma becerisi matematikle ilişkilidir; ancak bu oyunu oynamak matematik başarısını tek başına artırmaz. <em style="font-size:var(--t-xs)">(Mammarella vd., 2018)</em></p>
-      </div>
+      <p class="giris">Kutular sırayla yanar; aynı sırayla dokunun. Bu oyun sırayı akılda tutmayı çalıştırır, matematik başarısını tek başına artırmaz.</p>
 
       <div class="card">
         <div class="card-body" style="text-align:center">
           <div id="corsi-hud" style="font-size:var(--t-sm);color:var(--muted);margin-bottom:.5rem">
-            Seviye: <strong id="corsi-level">2</strong> · En iyi: <strong id="corsi-best">${app._s?.get('corsi_best',0) ?? 0}</strong>
+            Uzunluk: <strong id="corsi-level">2</strong> · En iyi: <strong id="corsi-best">${app._s?.get('corsi_best',0) ?? 0}</strong>
           </div>
           <div id="corsi-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;max-width:280px;margin:0 auto;aspect-ratio:1;padding:.5rem"></div>
           <div id="corsi-status" style="margin-top:.6rem;font-size:var(--t-md);font-weight:700;min-height:1.5rem">Başlamak için "Başla" düğmesine basın.</div>
@@ -30,8 +27,8 @@ export class CorsiBlockGameView extends BaseView {
             <button id="corsi-start" class="btn btn-primary btn-sm" onclick="App._corsiStart()">Başla →</button>
             <button id="corsi-reset" class="btn btn-ghost btn-sm" onclick="App._corsiReset()" style="display:none">Sıfırla</button>
           </div>
-          <p class="muted" style="font-size:.75rem;margin-top:.6rem;line-height:1.5">
-            💡 İpucu: Konumları "yol" olarak hatırla — sol-üst → sağ-orta → alt vb.
+          <p class="muted" style="font-size:var(--t-xs);margin-top:.6rem;line-height:1.5">
+            İpucu: Yanan kutuları bir yol gibi düşünün.
           </p>
         </div>
       </div>
@@ -49,7 +46,7 @@ export class CorsiBlockGameView extends BaseView {
       b.dataset.idx = i;
       b.style.cssText = `
         background:var(--surface);
-        border:2px solid var(--border);
+        border:2px solid var(--alan);
         border-radius:var(--r-md);
         cursor:pointer;
         transition:transform .1s,background .15s,border-color .15s;

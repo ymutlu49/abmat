@@ -16,18 +16,14 @@ export class MagnitudeGameView extends BaseView {
   static render(app){
     const el = document.getElementById('magnitude-body');
     if(!el) return;
-    const noPressure = app._a11y?.prefs?.noPressure;
     el.innerHTML = `
-      <div style="background:linear-gradient(135deg,rgba(17,138,178,.08),rgba(17,138,178,.02));border-radius:var(--r-lg);padding:var(--s-lg);margin-bottom:1rem;border:1.5px solid rgba(17,138,178,.2)">
-        <h3 style="color:var(--blue);margin-bottom:.4rem">⚖️ Hangisi Daha Büyük?</h3>
-        <p style="font-size:var(--t-md);line-height:1.6">Sayı hissinin temeli: iki miktarı karşılaştırma. Düşük diskalkuli riski olan çocukların en zayıf alanı. <em style="font-size:var(--t-xs)">(Butterworth, 2010)</em></p>
-      </div>
+      <p class="giris">İki miktardan büyük olanı seçin. Sonra çocuğunuza “Nereden anladın?” diye sorun.</p>
 
       <div class="card">
         <div class="card-body" style="text-align:center;padding:var(--s-lg)">
           <div id="mag-hud" style="font-size:var(--t-sm);color:var(--muted);margin-bottom:.6rem">
             Tur: <strong id="mag-turn">0</strong> · Doğru: <strong id="mag-correct">0</strong>
-            ${noPressure ? '<span data-pressure-text>· Kendi hızınızda</span>' : '<span data-timer>· Hız: <strong id="mag-time">-</strong></span>'}
+            
           </div>
 
           <div style="display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin-bottom:.8rem">
@@ -36,7 +32,7 @@ export class MagnitudeGameView extends BaseView {
             <button class="btn btn-soft btn-sm" id="mag-mode-mixed" onclick="App._magSetMode('mixed')">🔀 Karışık</button>
           </div>
 
-          <div id="mag-question" style="display:flex;align-items:center;justify-content:center;gap:1.5rem;min-height:140px;background:linear-gradient(135deg,rgba(13,148,136,.05),rgba(13,148,136,.02));border-radius:var(--r-md);padding:1rem;margin-bottom:.8rem">
+          <div id="mag-question" style="display:flex;align-items:center;justify-content:center;gap:.6rem;min-height:140px;background:var(--raised);border-radius:var(--r-md);padding:1rem;margin-bottom:.8rem">
             <p class="muted" style="font-size:var(--t-md)">Başlamak için "Başla" düğmesine basın.</p>
           </div>
 
@@ -46,8 +42,8 @@ export class MagnitudeGameView extends BaseView {
             <button id="mag-start-btn" class="btn btn-primary btn-sm" onclick="App._magStart()">Başla →</button>
             <button id="mag-reset-btn" class="btn btn-ghost btn-sm" onclick="App._magReset()" style="display:none">Sıfırla</button>
           </div>
-          <p class="muted" style="font-size:.75rem;margin-top:.6rem;line-height:1.5">
-            💡 Yakın sayılar zorlaşır. Çocuğun "neden?" sorusuna cevabını dinleyin — sezgi vs sayma.
+          <p class="muted" style="font-size:var(--t-xs);margin-top:.6rem;line-height:1.5">
+            Sayılar birbirine yaklaştıkça soru zorlaşır.
           </p>
         </div>
       </div>
@@ -106,12 +102,12 @@ export class MagnitudeGameView extends BaseView {
     const useDotLeft = g.mode === 'dot' || (g.mode === 'mixed' && Math.random() < .5);
     const useDotRight = g.mode === 'dot' || (g.mode === 'mixed' && !useDotLeft);
     const renderSide = (n, isDot, side) => isDot
-      ? `<button onclick="App._magAnswer('${side}')" style="background:transparent;border:2px dashed var(--border);border-radius:var(--r-md);padding:.6rem;min-width:120px;min-height:120px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px">
+      ? `<button onclick="App._magAnswer('${side}')" style="background:transparent;border:2px solid var(--alan);border-radius:var(--r-md);padding:.6rem;min-width:0;flex:1;min-height:120px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px">
            ${'<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--teal)"></span>'.repeat(n)}
          </button>`
-      : `<button onclick="App._magAnswer('${side}')" style="background:transparent;border:2px solid var(--border);border-radius:var(--r-md);padding:1rem 1.5rem;min-width:120px;min-height:120px;cursor:pointer;font-size:3rem;font-weight:900;color:var(--text);font-feature-settings:'tnum'">${n}</button>`;
+      : `<button onclick="App._magAnswer('${side}')" style="background:transparent;border:2px solid var(--alan);border-radius:var(--r-md);padding:1rem 1.5rem;min-width:0;flex:1;min-height:120px;cursor:pointer;font-size:3rem;font-weight:900;color:var(--text);font-feature-settings:'tnum'">${n}</button>`;
     q.innerHTML = renderSide(g.current.left, useDotLeft, 'left') +
-      `<div style="font-size:1.5rem;color:var(--muted);font-weight:800">vs</div>` +
+      `<div style="font-size:var(--t-md);color:var(--muted);font-weight:800">mi?</div>` +
       renderSide(g.current.right, useDotRight, 'right');
     // Sesli oku (ttsEnabled ise) — soru
     if(app._a11y?.prefs?.ttsEnabled){

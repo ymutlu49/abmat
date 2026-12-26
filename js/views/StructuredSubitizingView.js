@@ -39,10 +39,7 @@ export class StructuredSubitizingView extends BaseView {
     const el = document.getElementById('struct-sub-body');
     if(!el) return;
     el.innerHTML = `
-      <div style="background:linear-gradient(135deg,rgba(245,158,11,.08),rgba(245,158,11,.02));border-radius:var(--r-lg);padding:var(--s-lg);margin-bottom:1rem;border:1.5px solid rgba(245,158,11,.25)">
-        <h3 style="margin-bottom:.4rem">🎲 Yapılandırılmış Subitizing</h3>
-        <p style="font-size:var(--t-md);line-height:1.6">Zar, çerçeve, parmak ve domino desenlerini saymadan tanıma. Gestalt algı sayı hissinin temelidir. <em style="font-size:var(--t-xs)">(Clements & Sarama, 2014)</em></p>
-      </div>
+      <p class="giris">Zar, parmak ve onluk kart düzenlerini saymadan tanıma oyunu. Beşi bir bütün olarak görmek, sayıları parçalamaya hazırlar.</p>
 
       <div class="card">
         <div class="card-body" style="text-align:center">
@@ -52,14 +49,14 @@ export class StructuredSubitizingView extends BaseView {
 
           <div style="display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center;margin-bottom:.8rem">
             <button class="btn btn-soft btn-sm" id="ssub-mode-dice" onclick="App._ssubMode('dice')">🎲 Zar</button>
-            <button class="btn btn-soft btn-sm" id="ssub-mode-frame" onclick="App._ssubMode('frame')">🔲 Çerçeve</button>
+            <button class="btn btn-soft btn-sm" id="ssub-mode-frame" onclick="App._ssubMode('frame')">🔲 Onluk kart</button>
             <button class="btn btn-soft btn-sm" id="ssub-mode-finger" onclick="App._ssubMode('finger')">🖐️ Parmak</button>
             <button class="btn btn-soft btn-sm" id="ssub-mode-domino" onclick="App._ssubMode('domino')">🁫 Domino</button>
             <button class="btn btn-soft btn-sm" id="ssub-mode-mix" onclick="App._ssubMode('mix')">🔀 Karışık</button>
           </div>
 
-          <div id="ssub-canvas" style="min-height:160px;background:linear-gradient(135deg,rgba(245,158,11,.05),rgba(245,158,11,.02));border-radius:var(--r-md);padding:1rem;display:flex;align-items:center;justify-content:center;margin-bottom:.7rem">
-            <p class="muted" style="font-size:var(--t-md)">"Başla" ya basın</p>
+          <div id="ssub-canvas" style="min-height:160px;background:var(--raised);border-radius:var(--r-md);padding:1rem;display:flex;align-items:center;justify-content:center;margin-bottom:.7rem">
+            <p class="muted" style="font-size:var(--t-md)">Başlamak için “Başla”ya dokunun.</p>
           </div>
 
           <div id="ssub-options" style="display:none;flex-wrap:wrap;gap:.35rem;justify-content:center;margin-bottom:.5rem"></div>
@@ -79,7 +76,7 @@ export class StructuredSubitizingView extends BaseView {
     ['dice','frame','finger','domino','mix'].forEach(m => {
       const b = document.getElementById('ssub-mode-' + m);
       if(b){
-        b.style.background = (m === mode) ? 'var(--amber)' : '';
+        b.style.background = (m === mode) ? 'var(--teal)' : '';
         b.style.color = (m === mode) ? '#fff' : '';
       }
     });
@@ -219,7 +216,7 @@ export class StructuredSubitizingView extends BaseView {
     app._ssub = null;
     document.getElementById('ssub-start').style.display = 'inline-flex';
     document.getElementById('ssub-reset').style.display = 'none';
-    document.getElementById('ssub-canvas').innerHTML = '<p class="muted" style="font-size:var(--t-md)">"Başla" ya basın</p>';
+    document.getElementById('ssub-canvas').innerHTML = '<p class="muted" style="font-size:var(--t-md)">Başlamak için “Başla”ya dokunun.</p>';
     document.getElementById('ssub-options').style.display = 'none';
     document.getElementById('ssub-feedback').textContent = '';
     ['ssub-turn','ssub-correct'].forEach(id => {

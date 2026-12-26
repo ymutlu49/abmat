@@ -80,6 +80,14 @@ ${body}
 
 const ageChips = (ageGroups) => ageGroups.map((g) => `<span class="pill">${AGE[g] || g}</span>`).join(' ');
 
+/** ['grade_1','grade_2'] → "1–2. sınıf"; ardışık olmayanlar tek tek yazılır */
+const yasOzet = (gs) => {
+  const n = gs.filter((g) => g.startsWith('grade_')).map((g) => +g.slice(6)).sort();
+  const ardisik = n.length > 1 && n[n.length - 1] - n[0] === n.length - 1;
+  const s = n.length ? (ardisik ? `${n[0]}–${n[n.length - 1]}` : n.join(', ')) + '. sınıf' : '';
+  return [gs.includes('preschool') ? 'Okul öncesi' : '', s].filter(Boolean).join(', ');
+};
+
 /* ── ETKİNLİKLER: kütüphane (filtreli) ───────────────────────── */
 function activitiesIndex() {
   const cards = ACTIVITIES.map((a) => {
@@ -87,14 +95,13 @@ function activitiesIndex() {
     const ages = a.ageGroups.join(' ');
     const at = ACT_TRAJ[a.id];
     const trajKeys = at ? at.traj.map((t) => t.traj).join(' ') : '';
-    const primName = at && TRAJ_BY_KEY[at.primary] ? TRAJ_BY_KEY[at.primary].name : '';
     return `<div class="ac-card-wrap" data-cat="${a.category}" data-age="${ages}" data-traj="${trajKeys}" data-text="${text}">
       <a class="ac-card" href="/etkinlikler/${a.id}">
         <span class="ac-emoji" aria-hidden="true">${a.emoji}</span>
-        <span class="ac-cat">${CAT[a.category]?.emoji || ''} ${escH(CAT[a.category]?.ad || a.category)}</span>
+        <span class="ac-cat">${escH(CAT[a.category]?.ad || a.category)}</span>
         <h3>${escH(a.title)}</h3>
         <p>${escH(a.desc)}</p>
-        <div class="ac-meta">${a.ageGroups.map((g) => `<span class="tag">${AGE_SHORT[g] || g}</span>`).join('')}<span class="tag">⏱ ${a.dur} dk</span>${a.anxFriendly ? '<span class="tag tag-ok">🌿 kaygı dostu</span>' : ''}${primName ? `<span class="tag" style="background:#ede9fe;color:#5b21b6">🎯 ${escH(primName)}</span>` : ''}</div>
+        <div class="ac-meta">${yasOzet(a.ageGroups)} · ${a.dur} dk</div>
       </a>
       <a class="ac-pdf" href="/etkinlikler/${a.id}.pdf" download title="Bu etkinliği PDF indir" aria-label="PDF indir">PDF</a>
     </div>`;
@@ -113,9 +120,8 @@ function activitiesIndex() {
     <div class="container">
       <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Etkinlikler</nav>
       <div class="section-head" style="margin:1rem 0 0;max-width:820px">
-        <span class="eyebrow">${ACTIVITIES.length} etkinlik · 12 kategori</span>
-        <h1>Etkinlik kütüphanesi</h1>
-        <p class="lead">Her etkinlik; malzeme listesi, adım adım yönerge, “nasıl soracağım?” ipucu ve okuldaki karşılığıyla (Maarif Modeli öğrenme çıktıları). Çoğu evde bulunan malzemelerle, 5–20 dakikada. <strong>Her birini yazdırılabilir PDF olarak indirebilirsiniz.</strong></p>
+        <h1>${ACTIVITIES.length} etkinlik</h1>
+        <p class="lead">Çoğu evdeki malzemelerle, 5–20 dakikada yapılır. Her birinde adımlar, sorabileceğiniz sorular ve okuldaki karşılığı var. PDF düğmesi yazdırılabilir kartı indirir.</p>
       </div>
     </div>
   </section>
@@ -123,13 +129,8 @@ function activitiesIndex() {
   <section class="section" style="padding-top:1.5rem">
     <div class="container">
       <div class="filterbar">
-        <input type="search" id="ac-search" class="fsearch" placeholder="🔎 Etkinlik ara… (ör. kesir, market, sayma, fasulye)" aria-label="Etkinlik ara">
-        <div class="fchips" role="group" aria-label="Kategori filtresi">
-          <span class="fchips-label">Kategori</span>
-          <button type="button" class="fchip is-active" data-filter-cat="all">Tümü</button>
-          ${catButtons}
-        </div>
-        <div class="fchips" role="group" aria-label="Yaş filtresi">
+        <input type="search" id="ac-search" class="fsearch" placeholder="Etkinlik ya da malzeme ara" aria-label="Etkinlik ara">
+        <div class="fchips" role="group" aria-label="Yaş">
           <span class="fchips-label">Yaş</span>
           <button type="button" class="fchip fchip-age is-active" data-filter-age="all">Tümü</button>
           <button type="button" class="fchip fchip-age" data-filter-age="preschool">Okul Öncesi</button>
@@ -138,18 +139,26 @@ function activitiesIndex() {
           <button type="button" class="fchip fchip-age" data-filter-age="grade_3">3. Sınıf</button>
           <button type="button" class="fchip fchip-age" data-filter-age="grade_4">4. Sınıf</button>
         </div>
-        <div class="fchips" role="group" aria-label="Yörünge filtresi">
-          <span class="fchips-label">Yörünge</span>
-          <select id="ac-traj" aria-label="Öğrenme yörüngesine göre filtrele" style="padding:.5rem .7rem;border:1px solid var(--line,#d1d5db);border-radius:8px;font:inherit;background:#fff;max-width:100%">
+        <details class="suz"><summary>Konuya göre daralt</summary><div>
+        <div class="fchips" role="group" aria-label="Konu">
+          <span class="fchips-label">Konu</span>
+          <button type="button" class="fchip is-active" data-filter-cat="all">Tümü</button>
+          ${catButtons}
+        </div>
+        <div class="fchips">
+          <label class="fchips-label" for="ac-traj">Öğrenme yörüngesi</label>
+          <select id="ac-traj">
             <option value="all">Tüm öğrenme yörüngeleri</option>
             ${trajOptions}
           </select>
         </div>
+        </div></details>
       </div>
       <p class="muted mt-2" id="ac-count" aria-live="polite"></p>
       <div class="ac-grid" id="ac-grid">
 ${cards}
       </div>
+      <p class="text-center mt-3"><button type="button" class="btn btn-ghost" id="ac-more" hidden>Daha fazla göster</button></p>
       <p class="muted text-center mt-4" id="ac-empty" style="display:none">Bu filtreye uygun etkinlik bulunamadı.</p>
     </div>
   </section>
@@ -157,7 +166,7 @@ ${cards}
   <section class="section section--raised">
     <div class="container cta-band">
       <div class="card">
-        <h2>İnteraktif sürüm uygulamada</h2>
+        <h2>Uygulamada sizin için seçilir</h2>
         <p class="mt-2">Uygulamada yaşa göre otomatik öneri, ilerleme takibi ve haftalık plan da var — ücretsiz.</p>
         <div class="hero-cta jcc mt-3"><a class="btn btn-ondark btn-lg" href="/app/">Uygulamayı Aç →</a><a class="btn btn-outline-dark btn-lg" href="/beceri-koprusu">Beceri Köprüsü</a></div>
       </div>
@@ -169,7 +178,7 @@ ${cards}
     var grid=document.getElementById('ac-grid'), cards=[].slice.call(grid.querySelectorAll('.ac-card-wrap'));
     var search=document.getElementById('ac-search'), count=document.getElementById('ac-count'), empty=document.getElementById('ac-empty');
     var trajSel=document.getElementById('ac-traj');
-    var cat='all', age='all', traj='all';
+    var cat='all', age='all', traj='all', limit=24, more=document.getElementById('ac-more');
     function apply(){
       var q=(search.value||'').trim().toLowerCase(), n=0;
       cards.forEach(function(c){
@@ -178,24 +187,24 @@ ${cards}
         var okTraj = traj==='all' || (c.getAttribute('data-traj')||'').split(' ').indexOf(traj)>-1;
         var okText = !q || c.getAttribute('data-text').indexOf(q)>-1;
         var show = okCat && okAge && okTraj && okText;
-        c.style.display = show ? '' : 'none';
         if(show) n++;
+        c.style.display = show && n<=limit ? '' : 'none';
       });
-      count.textContent = n + ' etkinlik gösteriliyor';
+      count.textContent = n + ' etkinlik'; more.hidden = n<=limit; more.textContent = 'Daha fazla göster ('+(n-limit)+')';
       empty.style.display = n? 'none':'block';
     }
     function bind(sel, set){
       document.querySelectorAll(sel).forEach(function(b){
         b.addEventListener('click', function(){
           document.querySelectorAll(sel).forEach(function(x){x.classList.remove('is-active')});
-          b.classList.add('is-active'); set(b); apply();
+          b.classList.add('is-active'); set(b); limit=24; apply();
         });
       });
     }
     bind('[data-filter-cat]', function(b){ cat=b.getAttribute('data-filter-cat'); });
     bind('[data-filter-age]', function(b){ age=b.getAttribute('data-filter-age'); });
     if(trajSel)trajSel.addEventListener('change', function(){ traj=trajSel.value; apply(); });
-    search.addEventListener('input', apply); apply();
+    search.addEventListener('input', function(){ limit=24; apply(); }); more.addEventListener('click', function(){ limit+=24; apply(); }); apply();
   })();
   </script>`;
 
@@ -270,7 +279,7 @@ function maarifHub() {
   const kart = PROG_SAYFA.map((p) => {
     const n = p.g ? getOutcomesByGrade(p.g).length : 13;
     const e = ACTIVITIES.filter((a) => a.ageGroups.includes(p.g ? `grade_${p.g}` : 'preschool')).length;
-    return `<a class="card card-hover" href="/maarif-modeli/${p.slug}"><h2 style="font-size:1.3rem">${p.ad}</h2><p>${n} öğrenme çıktısı · ${e} etkinlik</p><p class="muted">${p.g ? unitsByGrade(p.g).length + ' bölüm, işleniş sırasıyla' : '36–48, 48–60 ve 60–72 ay ayrı ayrı'}</p><p class="mt-2"><strong>Aç →</strong></p></a>`;
+    return `<a class="card card-hover" href="/maarif-modeli/${p.slug}"><h2 style="font-size:1.3rem">${p.ad}</h2><p>${n} öğrenme çıktısı · ${e} etkinlik</p><p class="muted">${p.g ? unitsByGrade(p.g).length + ' bölüm, işleniş sırasıyla' : '36–48, 48–60 ve 60–72 ay ayrı ayrı'}</p></a>`;
   }).join('\n');
   const body = `
   <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)">
@@ -313,7 +322,7 @@ function etkinlikProgram(a) {
       + l.kopru.filter((k) => k.sinif === s).map(({ code }) => { const h = getOutcomeByCode(code).grade; return li(code, ` <span class="muted">(${h}. sınıf konusu${h > s ? 'na hazırlık' : 'nun tekrarı'})</span>`); }).join('');
     if (html) satirlar.push([`${s}. sınıf`, html]);
   }
-  return `<div class="card mt-4"><h3>🎓 Okuldaki karşılığı</h3>
+  return `<div class="card mt-4"><h3>Okuldaki karşılığı</h3>
         ${l.uyarla ? `<p class="mt-2"><strong>Yaşa göre:</strong> ${escH(l.uyarla)}</p>` : ''}
         ${satirlar.map(([ad, html]) => `<details class="mt-2"${satirlar.length < 3 ? ' open' : ''}><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:800;color:var(--green-d)">${ad} ▾</summary><ul class="prose">${html}</ul></details>`).join('')}
         <p class="muted mt-2" style="font-size:.85rem"><a href="/maarif-modeli">Maarif Modeli programları</a> (MEB, 2026). Bağı ABMATO ekibi kurmuştur; MEB onayı değildir.</p></div>`;
@@ -324,18 +333,15 @@ function activityDetail(a, prev, next) {
   const c = CAT[a.category] || { ad: a.category, emoji: '' };
   const chips = [
     `<span class="pill">${c.emoji} ${escH(c.ad)}</span>`,
-    ...a.ageGroups.map((g) => `<span class="pill pill--blue">${AGE[g] || g}</span>`),
-    `<span class="pill pill--amber">⏱ ${a.dur} dakika</span>`,
-    a.difficulty ? `<span class="pill">Zorluk: ${DIFF[a.difficulty] || a.difficulty}</span>` : '',
-    a.anxFriendly ? `<span class="pill">🌿 Kaygı dostu</span>` : '',
-    a.dysc ? `<span class="pill pill--purple">🧩 Diskalkuli dostu</span>` : '',
+    `<span class="pill">${yasOzet(a.ageGroups)}</span>`,
+    `<span class="pill">${a.dur} dakika</span>`,
+    a.difficulty ? `<span class="pill">Zorluk: ${(DIFF[a.difficulty] || a.difficulty).toLocaleLowerCase('tr-TR')}</span>` : '',
   ].filter(Boolean).join(' ');
 
-  const steps = a.steps.map((s) => `<div class="step"><div class="step__n">•</div><div><p>${escH(s)}</p></div></div>`).join('\n');
+  const steps = a.steps.map((s, i) => `<div class="step"><div class="step__n">${i + 1}</div><div><p>${escH(s)}</p></div></div>`).join('\n');
   const materials = (a.materials || []).map((m) => `<li>${escH(m)}</li>`).join('');
-  const tags = (a.tags || []).map((t) => `<span class="tag">#${escH(t)}</span>`).join(' ');
   const at = ACT_TRAJ[a.id];
-  const trajSection = at ? `<div class="note mt-3" style="border-color:#ddd6fe;background:#f5f3ff"><span class="ni" aria-hidden="true">🎯</span><div><strong>Öğrenme yörüngesi (gelişimsel):</strong> ${at.traj.map((t) => { const tt = TRAJ_BY_KEY[t.traj]; return tt ? `<a href="/evde-destek/${t.traj}" style="color:#5b21b6;font-weight:600;text-decoration:none">${escH(tt.name)} (${lvlLabel(t.levels)})</a>` : ''; }).filter(Boolean).join(' · ')} — çocuğun düzeyine göre <a href="/evde-destek/${at.primary}" style="color:#5b21b6">evde destek etkinlikleri →</a></div></div>` : '';
+  const trajSection = at ? `<div class="note mt-3"><span class="ni" aria-hidden="true">🎯</span><div><strong>Öğrenme yörüngesi:</strong> ${at.traj.map((t) => { const tt = TRAJ_BY_KEY[t.traj]; return tt ? `<a href="/evde-destek/${t.traj}" style="font-weight:600;text-decoration:none">${escH(tt.name)} (${lvlLabel(t.levels)})</a>` : ''; }).filter(Boolean).join(' · ')} · çocuğun basamağına göre <a href="/evde-destek/${at.primary}">evde destek etkinlikleri →</a></div></div>` : '';
 
   const jsonld = JSON.stringify({
     '@context': 'https://schema.org',
@@ -356,27 +362,26 @@ function activityDetail(a, prev, next) {
       <h1>${escH(a.title)}</h1>
       <p class="lead mt-2">${escH(a.desc)}</p>
       <div class="flex wrap gap mt-3">${chips}</div>
-      ${trajSection}
 
       <div class="grid grid-2 mt-4" style="align-items:start">
         <div class="card">
-          <h3>🧰 Malzemeler</h3>
+          <h3>Gerekenler</h3>
           ${materials ? `<ul class="prose mt-2">${materials}</ul>` : '<p class="muted mt-2">Özel malzeme gerekmez.</p>'}
           ${a.sesAlt ? `<div class="note note--green mt-3"><span class="ni" aria-hidden="true">♻️</span><div><strong>Her bütçeye uygun:</strong> ${escH(a.sesAlt)}</div></div>` : ''}
         </div>
         <div class="card">
-          <h3>🎯 Nasıl yapılır?</h3>
+          <h3>Nasıl yapılır?</h3>
           <div class="steps mt-2">${steps}</div>
         </div>
       </div>
 
-      <div class="note note--amber mt-4"><span class="ni" aria-hidden="true">💡</span><div><strong>Koçluk ipucu:</strong> ${escH(a.tip)}</div></div>
+      <div class="note note--amber mt-4"><span class="ni" aria-hidden="true">💡</span><div><strong>İpucu:</strong> ${escH(a.tip)}</div></div>
 
       ${etkinlikProgram(a)}
-      ${tags ? `<div class="mt-3 flex wrap gap">${tags}</div>` : ''}
+      ${trajSection}
 
       <div class="hero-cta mt-4">
-        <a class="btn btn-accent btn-lg" href="/etkinlikler/${a.id}.pdf" download><span aria-hidden="true">⬇</span> PDF olarak indir</a>
+        <a class="btn btn-ghost btn-lg" href="/etkinlikler/${a.id}.pdf" download><span aria-hidden="true">⬇</span> PDF olarak indir</a>
         <a class="btn btn-primary btn-lg" href="/app/">Uygulamada aç →</a>
         <a class="btn btn-ghost btn-lg" href="/etkinlikler">← Tüm etkinlikler</a>
       </div>
@@ -431,11 +436,10 @@ function skillBridge() {
         </div>
       </details>`;
     }).join('\n');
-    return `<section class="section" style="padding-block:2rem">
+    return `<section class="section" style="padding-block:1rem">
       <div class="container container--narrow">
-        <div class="sb-sec" style="border-left:5px solid ${meta.renk}">
-          <span class="eyebrow" style="color:${meta.renk}">${meta.emoji} Bölüm</span>
-          <h2>${escH(meta.ad)}</h2>
+        <div class="sb-sec">
+          <h2>${escH(meta.ad.replace(/^Y\d+ · /, ''))}</h2>
         </div>
         <div class="mt-3">${cards}</div>
       </div>
@@ -447,7 +451,6 @@ function skillBridge() {
     <div class="container">
       <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Beceri Köprüsü</nav>
       <div class="section-head" style="margin:1rem 0 0;max-width:820px">
-        <span class="eyebrow">${SB_MODULLER.length} modül · Somut → Soyut (CRA)</span>
         <h1>Beceri Köprüsü</h1>
         <p class="lead">Öğrenme güçlüğü olan öğrencilerde işlem becerileri için kanıta dayalı kabul edilen öğretim sırası: önce <strong>somut</strong> (elle tutulur), sonra <strong>yarı-somut</strong> (resim), en son <strong>soyut</strong> (sembol). Her modül ev yapımı malzeme alternatifleriyle.</p>
       </div>
@@ -456,8 +459,8 @@ function skillBridge() {
   ${sections}
   <section class="section section--raised">
     <div class="container cta-band"><div class="card">
-      <h2>Adımları interaktif takip edin</h2>
-      <p class="mt-2">Uygulamada ilerleme kaydı, ön koşul kilidi ve kişisel öneriler de var.</p>
+      <h2>Uygulamada kaldığınız yeri kaydedin</h2>
+      <p class="mt-2">Uygulamada ilerleme kaydı, sıradaki adım önerisi de var.</p>
       <div class="hero-cta jcc mt-3"><a class="btn btn-ondark btn-lg" href="/app/">Uygulamayı Aç →</a><a class="btn btn-outline-dark btn-lg" href="/etkinlikler">Etkinlikler</a></div>
     </div></div>
   </section>`;
@@ -477,13 +480,11 @@ function mathTalk() {
     if (!items.length) return '';
     const cards = items.map((t) => `<div class="talk-card">
       <div class="talk-q">${escH(t.soru)}</div>
-      <div class="talk-meta"><span class="tag">${escH(t.age)} yaş</span><span class="tag">${escH(t.kategori)}</span></div>
-      ${t.neden ? `<div class="talk-why">💡 ${escH(t.neden)}</div>` : ''}
+      <div class="talk-why">${escH(t.age.replace('-', '–'))} yaş · ${escH(t.neden || t.kategori)}</div>
     </div>`).join('\n');
     return `<section class="section" style="padding-block:1.8rem">
       <div class="container">
-        <div class="sb-sec" style="border-left:5px solid ${ctx.renk || 'var(--green)'}">
-          <span class="eyebrow" style="color:${ctx.renk || 'var(--green-d)'}">${ctx.emoji} Bağlam</span>
+        <div class="sb-sec">
           <h2>${escH(ctx.ad)}</h2>
         </div>
         <div class="grid grid-3 mt-3">${cards}</div>
@@ -496,18 +497,17 @@ function mathTalk() {
     <div class="container">
       <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Sayı Sohbeti</nav>
       <div class="section-head" style="margin:1rem 0 0;max-width:820px">
-        <span class="eyebrow">${MATH_TALK_EXTENDED.length}+ soru · 6 bağlam</span>
         <h1>Sayı Sohbeti</h1>
-        <p class="lead">Matematiği bir “ders” değil, bir sohbet yapın. Mutfakta, yolda, markette — her an bir matematik fırsatı. İşte yaşa ve bağlama göre hazır sorular.</p>
+        <p class="lead">Mutfakta, yolda, markette sorabileceğiniz ${MATH_TALK_EXTENDED.length} soru. Günde bir tanesi yeter.</p>
       </div>
-      <div class="note note--green reveal" style="max-width:820px"><span class="ni" aria-hidden="true">🧭</span><div><strong>3 adım:</strong> Sor → 3 saniye bekle → genişlet. Cevabı siz vermeyin; çocuk kendi keşfetsin.</div></div>
+      <div class="note note--green reveal" style="max-width:820px"><span class="ni" aria-hidden="true">🧭</span><div><strong>Sorun, bekleyin, dinleyin.</strong> En az üç saniye bekleyin, sonra söylediğini genişletin. Cevabı siz vermeyin.</div></div>
     </div>
   </section>
   ${sections}
   <section class="section section--raised">
     <div class="container cta-band"><div class="card">
       <h2>Doğru anda doğru soru</h2>
-      <p class="mt-2">Uygulama, günün saatine ve bağlama göre size anında sohbet önerir.</p>
+      <p class="mt-2">Uygulama yaşa ve bulunduğunuz yere göre soru önerir.</p>
       <div class="hero-cta jcc mt-3"><a class="btn btn-ondark btn-lg" href="/app/">Uygulamayı Aç →</a><a class="btn btn-outline-dark btn-lg" href="/ebeveyn">Ebeveyn rehberi</a></div>
     </div></div>
   </section>`;
@@ -527,25 +527,24 @@ function hub() {
     <div class="container">
       <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › İçerik</nav>
       <div class="section-head" style="margin:1rem 0 0;max-width:820px">
-        <span class="eyebrow">Tarayıcıda takip edin</span>
-        <h1>İçerik merkezi</h1>
-        <p class="lead">Uygulamayı indirmeden, doğrudan web sitesinde: etkinlikler, adım adım beceri modülleri ve günlük sohbet soruları — geniş, sade, okunabilir.</p>
+        <h1>Bütün içerik</h1>
+        <p class="lead">Uygulamayı kurmadan hepsini burada okuyabilirsiniz.</p>
       </div>
     </div>
   </section>
   <section class="section">
     <div class="container">
       <div class="grid grid-3">
-        <a class="card card-hover" href="/maarif-modeli"><div class="card__icon" aria-hidden="true">🎓</div><h3>Maarif Modeli</h3><p>Okulda ne öğreniliyor? Yaş ve sınıfa göre öğrenme çıktıları, aile diliyle ve etkinlikleriyle.</p><p class="mt-2"><strong>Aç →</strong></p></a>
-        <a class="card card-hover" href="/evde-destek"><div class="card__icon" aria-hidden="true">🏠</div><h3>Evde Destek</h3><p>20 yörünge, ${HOME_TRAJ.meta.levelCount} düzey. Çocuğun düzeyine göre günlük hayat, oyun ve çalışma yaprağı etkinlikleri, adım adım.</p><p class="mt-2"><strong>Aç →</strong></p></a>
-        <a class="card card-hover" href="/etkinlikler"><div class="card__icon" aria-hidden="true">📚</div><h3>Etkinlik Kütüphanesi</h3><p>${ACTIVITIES.length} etkinlik, 12 kategori. Kategori ve yaşa göre filtreleyin; malzeme + adımlar + ipucu.</p><p class="mt-2"><strong>Aç →</strong></p></a>
-        <a class="card card-hover" href="/beceri-koprusu"><div class="card__icon" aria-hidden="true">🧱</div><h3>Beceri Köprüsü</h3><p>${SB_MODULLER.length} modül, somuttan soyuta (CRA). Beşlik/onluk kart, basamak değeri, sayı olguları.</p><p class="mt-2"><strong>Aç →</strong></p></a>
-        <a class="card card-hover" href="/sayi-sohbeti"><div class="card__icon" aria-hidden="true">💬</div><h3>Sayı Sohbeti</h3><p>${MATH_TALK_EXTENDED.length}+ hazır soru, 6 bağlam. Günlük anları matematik sohbetine dönüştürün.</p><p class="mt-2"><strong>Aç →</strong></p></a>
-        <a class="card card-hover" href="/akademi"><div class="card__icon" aria-hidden="true">🎓</div><h3>Ebeveyn Akademisi</h3><p>${ACADEMY.length} kısa, kanıt temelli ders: kaygı, otonomi, CRA, çalışma belleği.</p><p class="mt-2"><strong>Aç →</strong></p></a>
-        <a class="card card-hover" href="/hikayeler"><div class="card__icon" aria-hidden="true">🌟</div><h3>Aile Öyküleri</h3><p>${STORIES.length} kurgusal örnek: farklı koşullarda evde matematik.</p><p class="mt-2"><strong>Aç →</strong></p></a>
-        <a class="card card-hover" href="/diskalkuli"><div class="card__icon" aria-hidden="true">🔍</div><h3>Diskalkuli Rehberi</h3><p>Gözlem maddeleri, evde destek ve RAM süreci.</p><p class="mt-2"><strong>Aç →</strong></p></a>
-        <a class="card card-hover" href="/ozellikler"><div class="card__icon" aria-hidden="true">🧠</div><h3>Tüm Özellikler</h3><p>Oyunlar, akademi, planlayıcı, öğretmen köprüsü ve daha fazlası.</p><p class="mt-2"><strong>Aç →</strong></p></a>
-        <a class="card card-hover" href="/app/"><div class="card__icon" aria-hidden="true">📲</div><h3>Uygulama Olarak</h3><p>Telefona ekleyin: çevrimdışı çalışır, ilerleme takibi ve kişisel öneriler.</p><p class="mt-2"><strong>Uygulamayı Aç →</strong></p></a>
+        <a class="card card-hover yatay" href="/maarif-modeli"><div class="card__icon" aria-hidden="true">🎓</div><div><h3>Maarif Modeli</h3><p>Okulda ne öğreniliyor? Yaş ve sınıfa göre öğrenme çıktıları, aile diliyle ve etkinlikleriyle.</p></div></a>
+        <a class="card card-hover yatay" href="/evde-destek"><div class="card__icon" aria-hidden="true">🏠</div><div><h3>Evde Destek</h3><p>Sayma, toplama, şekil, ölçme: 20 konuda sıradaki basamağı görün.</p></div></a>
+        <a class="card card-hover yatay" href="/etkinlikler"><div class="card__icon" aria-hidden="true">📚</div><div><h3>Etkinlikler</h3><p>Yaşa ve konuya göre ${ACTIVITIES.length} etkinlik, yazdırılabilir kartlarıyla.</p></div></a>
+        <a class="card card-hover yatay" href="/beceri-koprusu"><div class="card__icon" aria-hidden="true">🧱</div><div><h3>Beceri Köprüsü</h3><p>Sayılarla zorlanan çocuk için ${SB_MODULLER.length} adım: önce nesne, sonra çizim, sonra sayı.</p></div></a>
+        <a class="card card-hover yatay" href="/sayi-sohbeti"><div class="card__icon" aria-hidden="true">💬</div><div><h3>Sayı Sohbeti</h3><p>Mutfakta, yolda, markette sorabileceğiniz ${MATH_TALK_EXTENDED.length} soru.</p></div></a>
+        <a class="card card-hover yatay" href="/akademi"><div class="card__icon" aria-hidden="true">📖</div><div><h3>Ebeveyn Akademisi</h3><p>${ACADEMY.length} kısa okuma: kaygı, evde ortam, öğretmenle iş birliği.</p></div></a>
+        <a class="card card-hover yatay" href="/hikayeler"><div class="card__icon" aria-hidden="true">🌟</div><div><h3>Aile Öyküleri</h3><p>${STORIES.length} kurgusal örnek: farklı koşullarda evde matematik.</p></div></a>
+        <a class="card card-hover yatay" href="/diskalkuli"><div class="card__icon" aria-hidden="true">🔍</div><div><h3>Diskalkuli Rehberi</h3><p>Gözlem maddeleri, evde destek ve RAM süreci.</p></div></a>
+        <a class="card card-hover yatay" href="/ozellikler"><div class="card__icon" aria-hidden="true">🧭</div><div><h3>Uygulamada neler var?</h3><p>Oyunlar, haftalık plan, öğretmen notu.</p></div></a>
+        <a class="card card-hover yatay" href="/app/"><div class="card__icon" aria-hidden="true">📲</div><div><h3>Telefona ekleyin</h3><p>İnternet yokken de çalışır, yaptıklarınızı kaydeder.</p></div></a>
       </div>
     </div>
   </section>`;
@@ -566,50 +565,50 @@ const ACADEMY = [
     text: `Matematik çocuğunuzun dünyayı anlamlandırma biçimidir — sınav notu değil. Mutfak, market ve park, sayıların ne işe yaradığını gösteren doğal ortamlardır. Evdeki matematik deneyimi ile çocuğun matematik başarısı arasında küçük ama olumlu bir ilişki vardır (Daucourt ve ark., 2021). Ebeveynin rolü öğretmek değil, merak ortamı oluşturmaktır. "Kaç tane?" ve ardından "Nasıl buldun?" diye sormak iyi bir başlangıçtır.` },
   { emoji: '❤️', title: 'Kaygıyı Tanıyın', sub: 'Sizden çocuğunuza ne geçer?', dur: '10 dk', level: 1,
     text: `Matematikten çekinmeniz, çocuğunuza zarar vereceğiniz anlamına gelmez. Bir çalışmada kaygılı ebeveynin sık ödev yardımı, çocuğun daha az öğrenmesiyle ilişkili bulundu (Maloney ve ark., 2015); daha büyük ve yeni bir çalışmada bu örüntü yinelenmedi (Poisall ve ark., 2026). Sizin değiştirebileceğiniz şey yardımın biçimidir: işi çocuğun elinden almadan, gerginleşince ara vererek yardım edin. Kendi kaygınızı çocuğunuza değil, bir not defterine söyleyin. "Ben de bazen matematikten çekiniyordum — ama birlikte bakalım" cümlesi, kaygıyı normalleştirir ve birlikteliği güçlendirir.` },
-  { emoji: '🌱', title: 'Otonomi Destekleyici Olmak', sub: 'Baskı değil, keşif ortamı', dur: '12 dk', level: 2,
+  { emoji: '🌱', title: 'Cevabı Değil Soruyu Verin', sub: 'Çocuğa düşünecek alan bırakmak', dur: '12 dk', level: 2,
     text: `Özerklik destekleyici ebeveyn, cevabı değil soruyu sunar. "Kaç tane?" yerine "Nasıl buldun?" sorusu, çocuğun düşünme sürecini görünür kılar. Ebeveynin özerklik desteği ile çocuğun okul başarısı arasında küçük ama olumlu bir ilişki vardır (Vasquez ve ark., 2016). Deneyin: Bu hafta doğru yanıtta da yanlış yanıtta da aynı soruyu sorun — "Nasıl buldun?" Sonra bekleyin ve çocuğun anlatmasına izin verin.` },
   { emoji: '🏠', title: 'Ev Ortamı Nasıl Düzenlenmeli?', sub: 'Matematik köşesi oluşturun', dur: '8 dk', level: 2,
     text: `Ailenin evde çocukla yaptığı öğrenme etkinlikleri, çocuğun okuldaki başarısıyla ilişkilidir (Melhuish ve ark., 2008). Pahalı materyallere gerek yok. Sayıları günlük hayatın içinde konuşmak için ders vermeniz gerekmez. Üç somut adım: (1) Sofrada takvimden gün sayın, (2) Markette fiyatları karşılaştırın, (3) Yatarken "bugün kaç tane... gördün?" diye sorun. Üçü de birkaç dakika sürer ve her hafta yinelenebilir.` },
-  { emoji: '🧘', title: 'Kaygıyı Yönetin: Nefes Tekniği', sub: 'Matematik yaparken sakin kalmak', dur: '6 dk', level: 1,
+  { emoji: '🧘', title: 'Nefes Molası', sub: 'Matematik yaparken sakin kalmak', dur: '6 dk', level: 1,
     text: `Çocuğunuzla matematik yaparken gerginleştiğinizde: Derin nefes alın (4 saniye), tutun (4 saniye), verin (6 saniye). Bu tekniği çocuğunuza da öğretin. Gerginken devam etmek zorunda değilsiniz: ara verin, sonra dönün.` },
   { emoji: '📱', title: 'Teknolojiyi Akıllıca Kullanın', sub: 'Uygulamalar ve sınırlılıkları', dur: '10 dk', level: 2,
     text: `Dijital matematik oyunları destekleyici olabilir ancak ebeveyn etkileşiminin yerini tutamaz. İyi bir sıra: önce somut deneyim, sonra sizin sorularınız, isterseniz en son dijital araç. Uygulama seçerken reklam, satın alma ve süre baskısı olmamasına bakın. Ekran başında çocuğun yanında olun ve ne yaptığını sorun.` },
   { emoji: '🤝', title: 'Öğretmenle İş Birliği', sub: 'Köprü nasıl kurulur?', dur: '8 dk', level: 2,
     text: `Okulların evde matematiği destekleyen uygulamaları, öğrencilerin matematik yeterliğiyle ilişkili bulunmuştur (Sheldon ve Epstein, 2005). Üç somut adım: (1) Dönem başında öğretmene sorun: hangi konular zor, evde nasıl destekleyebilirim? (2) Haftalık kısa not ile iletişimi sürdürün. (3) Çocuğun başarısını değil çabasını paylaşın.` },
   { emoji: '🧭', title: 'Uzamsal Düşünme Neden Önemli?', sub: 'Şekil, konum ve zihinde döndürme', dur: '10 dk', level: 2,
-    text: `5 yaşındaki bir çocuğun zihinsel döndürme becerisi, 6 yaşındaki sayı doğrusu başarısını öngörüyor (Gunderson et al., 2012). Blok oyunu, tangram, harita çizimi — bunların hepsi uzamsal düşünceyi besler. Uzamsal eğitimin matematik performansına katkısı küçük ama anlamlıdır (Hawes ve ark., 2022).` },
-  { emoji: '♻️', title: 'Her Bütçeye Uygun Matematik', sub: 'Fırsat eşitliği ve ev ortamı', dur: '7 dk', level: 1,
+    text: `5 yaşındaki bir çocuğun zihinsel döndürme becerisi, 6 yaşındaki sayı doğrusu becerisiyle ilişkili bulundu (Gunderson ve ark., 2012). Blok oyunu, tangram, harita çizimi — bunların hepsi uzamsal düşünceyi besler. Uzamsal eğitimin matematik performansına katkısı küçük ama anlamlıdır (Hawes ve ark., 2022).` },
+  { emoji: '♻️', title: 'Her Bütçeye Uygun Matematik', sub: 'Fasulye, düğme ve kâğıtla', dur: '7 dk', level: 1,
     text: `Pahalı materyale gerek yok: kuru bakliyat, gazete, yumurta kartonları, kapak ve düğmeler sayma, sınıflama, örüntü ve ölçme için yeterli. Malzemeden önce sizin ilginiz gelir: kısa ve sakin bir soru-cevap iyi bir başlangıçtır.` },
-  { emoji: '🎯', title: 'Erken Tanılama ve RAM Süreci', sub: 'Ne zaman uzman desteği?', dur: '10 dk', level: 2,
+  { emoji: '🎯', title: 'Değerlendirme ve RAM Süreci', sub: 'Ne zaman uzman desteği?', dur: '10 dk', level: 2,
     text: `Diskalkulisi olan çocuklar ilkokuldan itibaren yaşıtlarının gerisinde kalabilir ve fark zamanla artabilir (Mutlu & Olkun, 2019). Bu yüzden destek beklemeden başlamalıdır. Süreç dört aşamada: (1) FARKINA VARMA — ebeveyn/öğretmen akranlara göre belirgin gerilik gözler. (2) İLK YÖNLENDİRME — sınıf öğretmeniyle konuşun, çocuğun günlük performansını kayıt altına aldırın. (3) RAM BAŞVURUSU — okulun yönlendirmesiyle ya da doğrudan veli olarak Rehberlik ve Araştırma Merkezi’ne (RAM) başvurabilirsiniz. Değerlendirme ücretsizdir. Randevu yolu, istenen belgeler ve süre değişebildiği için güncel bilgiyi bağlı olduğunuz RAM’den alın. (4) DESTEK PLANI — RAM kararına göre okulda destek eğitim odası ve bireyselleştirilmiş eğitim programı (BEP) planlanabilir. RAM eğitsel değerlendirme yapar; tıbbi tanıyı hekim koyar. Değerlendirme sayesinde çocuk ve aile yaşanan güçlüğü adlandırabilir, öğretmen desteği buna göre planlar. Kaynak: Gelişimsel Diskalkuli — Ebeveyn Rehber Kitabı.` },
-  { emoji: '🧱', title: 'Somut → Soyut: CRA Yaklaşımı', sub: 'Nesneden resme, resimden sembole', dur: '12 dk', level: 2,
+  { emoji: '🧱', title: 'Önce Nesne, Sonra Çizim, Sonra Sayı', sub: 'Yeni bir konuya nasıl başlanır?', dur: '12 dk', level: 2,
     text: `Somut → Yarı-Somut → Soyut (CRA) sırası, öğrenme güçlüğü olan öğrencilerde işlem becerileri için kanıta dayalı bir uygulama kabul edilir (Bouck ve ark., 2018). Üç aşamada öğretim:\n\n1) SOMUT: Yeni bir kavramı her zaman gerçek nesnelerle başlatın — fasulye, mercimek, lego, kapak, parmak. Örnek: "5+3" için 5 fasulye + 3 fasulye birleştirip sayalım.\n\n2) YARI-SOMUT: Aynı kavram resimlerle modellenir. "5+3" için kağıda 5 daire + 3 daire çizin, birleştirip sayın. Çocuk hem nesneyi görsel olarak hatırlar hem soyuta köprü kurar.\n\n3) SOYUT: Yalnızca sembollerle çalışın: "5 + 3 = 8". Çocuk bu noktaya rahat hissetmeden geçmesin.\n\nÖnemli: Soyuta geçerken bir önceki aşamayı yanında bulundurun — fasulye ve çizimle birlikte semboller. Böylece çocuk takıldığında nesneye ya da çizime dönebilir. Kaynak: Gelişimsel Diskalkuli — Ebeveyn Rehber Kitabı; Bruner, 1966.` },
-  { emoji: '🧠', title: 'Çalışma Belleği Desteği', sub: 'Zihinde tutma güçlüğü ve evde destek', dur: '10 dk', level: 2,
+  { emoji: '🧠', title: 'Adımları Aklında Tutamıyorsa', sub: 'Çalışma belleğine evde destek', dur: '10 dk', level: 2,
     text: `Çalışma belleği, beynin "anlık not defteri"dir — bir bilgiyi (örn. 27) zihinde tutarken aynı anda başka bir şey yapma yeteneği (üzerine 8 ekleme). Araştırmalar diskalkulik çocuklarda bu belleğin akranlarından zayıf olduğunu gösteriyor (Geary ve ark., 2012). Bu yüzden çocuk basit gibi görünen işlemleri bile yapmakta zorlanır — sayıyı hatırlayamaz, ortada unutur.\n\nNe yapabilirsiniz?\n\n• İŞLEMİ GÖRSELLEŞTİRİN: "27 + 8" için 27'yi kağıda yazın, çocuk üzerine eklesin — bellek yükü dışarı çıkar.\n\n• PARÇALA: Tek bir uzun işlem yerine küçük parçalara bölün: "Önce 27 + 3 = 30, sonra +5 = 35".\n\n• PARMAKLA SAYMAYI DESTEKLEYİN: Diskalkulili çocuklar için parmak bir tercih değil, çalışma belleğinin yedeği. Engellemeyin.\n\n• TEKRARLAYIN: Aynı tür problemi 4-5 farklı bağlamda yapın (mutfak, market, oyun). Tekrar, öğrenileni pekiştirir.\n\n• ZAMAN BASKISI YAPMAYIN: Süre baskısı çalışma belleğini daha da daraltır. "Düşünmen için zamanın var" deyin.\n\nKaynak: Baddeley (2003), Geary ve ark. (2012); Gelişimsel Diskalkuli — Ebeveyn Rehber Kitabı.` },
 ];
 
 const STORIES = [
   { emoji: '👩‍🍳', family: 'Erzurum — 2 çocuk', age: '36-48 ay', label: 'Sabırlı Başlangıç',
-    story: 'Mutfakta pirinç tanelerini sayarken başladık. İlk hafta 5e kadar sayabiliyordu. Üç ay sonra 30a kadar kolayca sayıyor, beni sınıflandırma hakkında sorularla bunaltıyor.',
-    lesson: 'Küçük, tekrarlayan anlar büyük farklılık yaratır.', tag: 'Sayma ve Günlük Hayat' },
+    story: 'Mutfakta pirinç tanelerini sayarken başladık. İlk hafta 5’e kadar sayabiliyordu. Üç ay sonra 30’a kadar kolayca sayıyor, çorapları, kapakları kendi kendine grupluyor.',
+    lesson: 'Kısa ama sık anlar işe yarar.', tag: 'Sayma ve Günlük Hayat' },
   { emoji: '👨‍🔧', family: 'Ankara — 1 çocuk', age: '2. Sınıf', label: 'Market Keşfi',
     story: 'Fişleri birlikte kontrol etmeye başladık. Bir gün marketten 3 TL hata buldu. O günden beri aile muhasebecimiz oldu. Artık fişi o istiyor.',
-    lesson: 'Gerçek bağlam içsel motivasyonu besler.', tag: 'Market Matematiği' },
+    lesson: 'Gerçek bir iş, çocuğa sayılar için bir neden verir.', tag: 'Market Matematiği' },
   { emoji: '👩‍🎓', family: 'İzmir — 3 çocuk', age: '48-60 ay', label: 'Farklı Hızlar',
     story: 'Üç çocuğum var, üçü de farklı hızda öğreniyor. Ölçme etkinliklerinde herkes aynı masada farklı şeyler keşfetti. En küçüğü kardeşini izleyerek öğrendi.',
-    lesson: 'Karma yaş etkinlikleri herkese kazandırır.', tag: 'Ölçme ve Aile' },
-  { emoji: '👨‍👩‍👧', family: 'Konya — Düşük bütçe', age: '1. Sınıf', label: 'Malzeme Değil, Dikkat',
+    lesson: 'Aynı masada herkes kendi düzeyinde çalışabilir.', tag: 'Ölçme ve Aile' },
+  { emoji: '👨‍👩‍👧', family: 'Konya — 1 çocuk', age: '1. Sınıf', label: 'Malzeme Değil, Dikkat',
     story: 'Tahta oyuncaklar yoktu. Kuru fasulyeyle saydık, gazete kesimleriyle şekil yaptık. Yan yana oturmak yetti.',
     lesson: 'Pahalı araca gerek yok — merak her evde var.', tag: 'Her Bütçeye Uygun' },
   { emoji: '👩‍💼', family: 'İstanbul — Çalışan ebeveyn', age: '3. Sınıf', label: '5 Dakika Yeter',
     story: 'Sabah 5 dakikam vardı. Takvime baktık, haftaya kaç gün kaldı. Akşam 5 dakika: fişi kontrol ettik. Bir dönem sonra soruları o sormaya başladı.',
-    lesson: 'Rutinin süresi değil, kalitesi belirler.', tag: 'Zaman Yönetimi' },
+    lesson: 'Kısa ama düzenli olması yeter.', tag: 'Zaman Yönetimi' },
   { emoji: '👴', family: 'Trabzon — Büyükbaba', age: 'Okul öncesi', label: 'Kuşaklar Arası',
     story: 'Torunumla bahçede sebze yetiştirdik. Büyüme günlüğü tuttuk, her gün cetvel koyduk. Ben matematik bilmiyorum ama sayıları ve ölçmeyi öğrettim. İkimiz de öğrendik.',
     lesson: 'Matematiği bilmek zorunda değilsiniz — merak etmeniz yeterli.', tag: 'Doğa ve Nesil' },
   { emoji: '👩‍👦', family: 'Diyarbakır — 2 çocuk', age: '1. ve 3. Sınıf', label: 'Dil Köprüsü',
     story: 'Evde Kürtçe konuşuyoruz, okulda Türkçe matematik öğreniyorlar. Sayıları her iki dilde birlikte saydık. Mutfakta ölçerken iki dilli konuştuk. Matematik dili ne olursa olsun aynı — bu bizi çok rahatlattı.',
-    lesson: 'Matematik evrensel bir dil — anadil ne olursa desteklemek mümkün.', tag: 'Çok Dilli Aile' },
+    lesson: 'Evde hangi dili konuşuyorsanız matematiği o dilde konuşabilirsiniz.', tag: 'Çok Dilli Aile' },
   { emoji: '👨‍👩‍👦‍👦', family: 'Van — 4 çocuk', age: 'Okul öncesi ve 2. Sınıf', label: 'Kış Matematiği',
     story: "Van'ın kışı uzun, çok dışarı çıkamıyoruz. Pencereden kar tanelerini saydık, sobanın odunlarını grupladık, yemek tariflerini ölçeklendirdik. Ev zaten bir matematik laboratuvarıymış.",
     lesson: 'Her koşulda, her evde matematik var — görmek yeterli.', tag: 'Ev Ortamı' },
@@ -629,12 +628,12 @@ function academy() {
     const cards = items.map((l) => `<details class="acc">
       <summary><span>${l.emoji} ${escH(l.title)} <span class="muted" style="font-weight:600">· ${escH(l.sub)}</span></span></summary>
       <div class="acc-body">
-        <div class="flex wrap gap" style="margin-bottom:.7rem"><span class="pill pill--amber">⏱ ${escH(l.dur)}</span><span class="pill">Seviye ${l.level}</span></div>
+        <div class="flex wrap gap" style="margin-bottom:.7rem"><span class="pill">${escH(l.dur)}</span></div>
         <div class="prose">${para(l.text)}</div>
       </div>
     </details>`).join('\n');
     return `<section class="section" style="padding-block:1.6rem"><div class="container container--narrow">
-      <div class="sb-sec" style="border-left:5px solid var(--green)"><span class="eyebrow">${LV[lvl]}</span><h2>${lvl === 1 ? 'Temeller' : lvl === 2 ? 'Derinleşme' : 'Uzmanlaşma'}</h2></div>
+      <div class="sb-sec"><h2>${lvl === 1 ? 'Buradan başlayın' : 'Devam edin'}</h2></div>
       <div class="mt-3">${cards}</div></div></section>`;
   }).join('\n');
 
@@ -643,20 +642,19 @@ function academy() {
     <div class="container">
       <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Ebeveyn Akademisi</nav>
       <div class="section-head" style="margin:1rem 0 0;max-width:820px">
-        <span class="eyebrow">${ACADEMY.length} mikro-ders · 5–12 dakika</span>
         <h1>Ebeveyn Akademisi</h1>
-        <p class="lead">Çocuğunuza matematiği sevdiren ebeveyn olmanın kısa, kanıt temelli rehberleri: kaygıyı tanımak, özerklik desteklemek, somuttan soyuta öğretmek ve daha fazlası.</p>
+        <p class="lead">Çocuğunuza matematiği sevdiren ebeveyn olmanın kısa okumaları. İstediğinizden başlayın.</p>
       </div>
     </div>
   </section>
   ${sections}
   <section class="section">
     <div class="container container--narrow">
-      <div class="section-head"><span class="eyebrow">Ayrıca</span><h2>İlgili bölümler</h2></div>
+      <div class="section-head"><h2>İlgili bölümler</h2></div>
       <div class="grid grid-3">
-        <a class="card card-hover" href="/diskalkuli"><div class="card__icon" aria-hidden="true">🔍</div><h3>Diskalkuli Rehberi</h3><p>Kırmızı bayraklar ve RAM süreci.</p></a>
-        <a class="card card-hover" href="/sayi-sohbeti"><div class="card__icon" aria-hidden="true">💬</div><h3>Sayı Sohbeti</h3><p>Günlük hayatta hazır sorular.</p></a>
-        <a class="card card-hover" href="/hikayeler"><div class="card__icon" aria-hidden="true">🌟</div><h3>Aile Öyküleri</h3><p>Farklı koşullardan kurgusal örnekler.</p></a>
+        <a class="card card-hover yatay" href="/diskalkuli"><div class="card__icon" aria-hidden="true">🔍</div><div><h3>Diskalkuli Rehberi</h3><p>Nelere dikkat edilir, kime başvurulur?</p></div></a>
+        <a class="card card-hover yatay" href="/sayi-sohbeti"><div class="card__icon" aria-hidden="true">💬</div><div><h3>Sayı Sohbeti</h3><p>Günlük hayatta hazır sorular.</p></div></a>
+        <a class="card card-hover yatay" href="/hikayeler"><div class="card__icon" aria-hidden="true">🌟</div><div><h3>Aile Öyküleri</h3><p>Farklı koşullardan kurgusal örnekler.</p></div></a>
       </div>
     </div>
   </section>
@@ -691,7 +689,6 @@ function storiesPage() {
     <div class="container">
       <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Aile Öyküleri</nav>
       <div class="section-head" style="margin:1rem 0 0;max-width:820px">
-        <span class="eyebrow">${STORIES.length} kurgusal örnek</span>
         <h1>Aile öyküleri</h1>
         <p class="lead">Farklı bütçe, dil ve zaman koşullarındaki aileler matematiği günlük hayata nasıl katabilir? Bu kısa öyküler fikir vermek için yazıldı.</p>
       </div>
@@ -741,7 +738,7 @@ function htActBlock(cat, a) {
         <div class="flex wrap gap" style="margin-bottom:.35rem"><span class="pill ${c.pill}">${c.emoji} ${c.ad}</span><strong>${escH(a.t || '')}</strong></div>
         ${steps ? `<div class="steps mt-1">${steps}</div>` : ''}
         ${a.soyle ? `<div class="note note--green mt-1"><span class="ni" aria-hidden="true">🗣️</span><div><strong>Şunu söyleyin:</strong> ${escH(a.soyle)}</div></div>` : ''}
-        ${a.isaret ? `<p class="mt-1"><strong>✓ Başarı işareti:</strong> ${escH(a.isaret)}</p>` : ''}
+        ${a.isaret ? `<p class="mt-1"><strong>Olduğunu nasıl anlarım?</strong> ${escH(a.isaret)}</p>` : ''}
       </div>`;
 }
 
@@ -760,7 +757,7 @@ function evdeDestekTrajectory(key) {
       <ul class="prose mt-2">${kodListesi([...pk.oo, ...pk.il])}</ul>
     </div></section>`;
   const actSection = acts.length ? `<section class="section" style="padding-block:1rem"><div class="container container--narrow">
-      <div class="sb-sec" style="border-left:5px solid #7c3aed"><span class="eyebrow" style="color:#7c3aed">🧰 ABMATO etkinlikleri</span><h2>Bu yörünge için hazır etkinlikler</h2></div>
+      <div class="sb-sec"><h2>Bu yörünge için hazır etkinlikler</h2></div>
       <p class="muted mt-2">Aşağıdaki ABMATO etkinlikleri bu yörüngeyi destekler — malzeme, adımlar ve indirilebilir PDF ile.</p>
       <div class="grid grid-2 mt-3">${acts.map((a) => { const tt = ACT_TRAJ[a.id].traj.find((x) => x.traj === key) || {}; return `<a class="card ht-card" href="/etkinlikler/${a.id}" style="display:block;text-decoration:none"><div class="flex wrap gap" style="margin-bottom:.3rem">${ACT_TRAJ[a.id].primary === key ? '<span class="pill pill--purple">Birincil</span>' : ''}<span class="pill pill--amber">${lvlLabel(tt.levels || [])}</span><span class="pill">⏱ ${a.dur} dk</span></div><h3 style="margin:.2rem 0">${a.emoji} ${escH(a.title)}</h3><p class="muted" style="margin:0">${escH(a.desc)}</p></a>`; }).join('')}</div>
     </div></section>` : '';
@@ -769,9 +766,8 @@ function evdeDestekTrajectory(key) {
     <div class="container container--narrow">
       <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › <a href="/evde-destek">Evde Destek</a> › ${escH(t.name)}</nav>
       <div class="section-head" style="margin:1rem 0 0">
-        <span class="eyebrow">${st.emoji} ${escH(st.ad)} · ${t.code} · ${t.levels.length} düzey</span>
         <h1>${escH(t.name)} — Evde Destek</h1>
-        <p class="lead">Bu öğrenme yörüngesinin her düzeyi için eve özel, adım adım etkinlikler: <strong>günlük hayatta</strong>, <strong>oyunla</strong> ve <strong>çalışma yaprağıyla</strong>. Her etkinlik o düzeye bağlıdır.</p>
+        <p class="lead">${t.levels.length} basamak. Her birinde günlük hayatta, oyunla ve kâğıt üzerinde yapabileceğiniz birer etkinlik var.</p>
       </div>
       <div class="note note--green" style="max-width:820px"><span class="ni" aria-hidden="true">🧭</span><div><strong>Nasıl kullanılır:</strong> Çocuğunuzun bulunduğu düzeyi açın; ne yapacağınız (adımlar), ne söyleyeceğiniz ve başarıyı nasıl anlayacağınız orada. Kaygısız, kısa ve olumlu tutun.</div></div>
     </div>
@@ -781,7 +777,7 @@ function evdeDestekTrajectory(key) {
   ${progSection}
   <section class="section section--raised"><div class="container cta-band"><div class="card">
     <h2>Çocuğun düzeyini bilmiyor musunuz?</h2>
-    <p class="mt-2">ADIM / Numap değerlendirmesi çocuğun tam düzeyini belirler; bu etkinlikler oraya göre önerilir.</p>
+    <p class="mt-2">Rahat yaptığı bir basamaktan başlayın, sırayla ilerleyin. Takıldığı yer şimdilik çalışacağınız yerdir.</p>
     <div class="hero-cta jcc mt-3"><a class="btn btn-ondark btn-lg" href="/app/">Uygulamayı Aç →</a><a class="btn btn-outline-dark btn-lg" href="/evde-destek">Tüm yörüngeler</a></div>
   </div></div></section>`;
   return page({
@@ -802,12 +798,11 @@ function evdeDestek() {
     const items = byStrand[sk];
     if (!items || !items.length) return '';
     const cards = items.map(([key, t]) => `<a class="card ht-card" href="/evde-destek/${key}" style="display:block;text-decoration:none">
-        <div class="flex wrap gap" style="margin-bottom:.3rem"><span class="pill">${t.code}</span><span class="pill pill--amber">${t.levels.length} düzey</span></div>
         <h3 style="margin:.2rem 0">${escH(t.name)}</h3>
-        <p class="muted" style="margin:0">Günlük · Oyun · Yaprak — her düzey için adım adım ev etkinlikleri →</p>
+        <p class="muted" style="margin:0">${t.levels.length} basamak</p>
       </a>`).join('\n');
     return `<section class="section" style="padding-block:1.4rem"><div class="container">
-      <div class="sb-sec" style="border-left:5px solid var(--green)"><span class="eyebrow">${sm.emoji} Şerit</span><h2>${escH(sm.ad)}</h2></div>
+      <div class="sb-sec"><h2>${escH(sm.ad)}</h2></div>
       <div class="grid grid-3 mt-3">${cards}</div>
     </div></section>`;
   }).join('\n');
@@ -816,9 +811,8 @@ function evdeDestek() {
     <div class="container">
       <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Evde Destek</nav>
       <div class="section-head" style="margin:1rem 0 0;max-width:860px">
-        <span class="eyebrow">20 öğrenme yörüngesi · ${HOME_TRAJ.meta.levelCount} düzey · Clements & Sarama</span>
-        <h1>Evde Destek — Yörüngeye Göre Etkinlikler</h1>
-        <p class="lead">Çocuğun gelişim yörüngesindeki her düzey için eve özel etkinlikler: <strong>günlük hayatta</strong>, <strong>oyunla</strong>, <strong>çalışma yaprağıyla</strong>. Hepsi adım adım veli yönergesi, ne söyleneceği ve başarı işaretiyle. ADIM bireysel öğretim planının Adım 6'sı da bu içerikten beslenir.</p>
+        <h1>Çocuğum hangi basamakta?</h1>
+        <p class="lead">20 konu, ${HOME_TRAJ.meta.levelCount} basamak (Clements ve Sarama). Konuyu açın, çocuğunuzun rahat yaptığı son basamağı bulun, bir sonrakini deneyin.</p>
       </div>
     </div>
   </section>

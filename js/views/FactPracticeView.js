@@ -16,22 +16,19 @@ export class FactPracticeView extends BaseView {
     if(!el) return;
     const decks = Object.values(app._spaced.decks());
     el.innerHTML = `
-      <div style="background:linear-gradient(135deg,rgba(13,148,136,.08),rgba(13,148,136,.02));border-radius:var(--r-lg);padding:var(--s-lg);margin-bottom:1rem;border:1.5px solid rgba(13,148,136,.2)">
-        <h3 style="margin-bottom:.4rem">⏰ Aralıklı Tekrar (Leitner)</h3>
-        <p style="font-size:var(--t-md);line-height:1.6">Sayı olgularını uzun vadeli akıcılığa taşır. Doğru cevaplanan kart bir sonraki tekrara: 1 → 2 → 4 → 7 → 14 → 30 gün. <em style="font-size:var(--t-xs)">(Roediger; Ophuis-Cox 2023)</em></p>
-      </div>
+      <p class="giris">Bilinen kart giderek daha seyrek sorulur: 1, 2, 4, 7, 14, 30 gün sonra. Bilinmeyen kart ertesi gün yeniden gelir.</p>
 
       <div style="display:flex;flex-direction:column;gap:.6rem">
         ${decks.map(d => {
           const sum = app._spaced.summary(d.id);
           return `
-            <div class="card" onclick="App._factOpen('${d.id}')" style="cursor:pointer">
+            <div class="card" role="button" tabindex="0" onclick="App._factOpen('${d.id}')" onkeydown="if(event.key==='Enter')this.click()" style="cursor:pointer">
               <div class="card-body" style="display:flex;align-items:center;gap:.85rem">
                 <span style="font-size:2rem">${d.emoji}</span>
                 <div style="flex:1">
                   <strong style="font-size:var(--t-lg);display:block">${d.ad}</strong>
                   <p class="muted" style="font-size:var(--t-sm);margin-top:.2rem">
-                    Mezun: <strong>${sum.mastered}/${sum.total}</strong> (%${sum.masteryPct}) ·
+                    Öğrenilen: <strong>${sum.mastered}/${sum.total}</strong> ·
                     Bugün: <strong>${sum.dueNow}</strong> kart
                   </p>
                   <div class="progress" style="height:6px;margin-top:.4rem">
@@ -46,7 +43,7 @@ export class FactPracticeView extends BaseView {
       </div>
 
       <p class="muted" style="font-size:var(--t-sm);margin-top:1rem;line-height:1.55">
-        💡 <strong>Strateji öncelikli:</strong> Çocuğunuz bir olguyu hatırlamıyorsa, "10'a tamamlama" veya "ikileme" stratejisini hatırlatın. Asla saymadan ezber zorlamayın.
+        Çocuğunuz hatırlamıyorsa söylemek yerine “10’a tamamlasak?” diye sorun. Parmakla bulması da olur.
       </p>
     `;
   }
@@ -103,8 +100,8 @@ export class FactPracticeView extends BaseView {
                 onclick="App._factAnswer(${v})">${v}</button>
             `).join('')}
           </div>
-          <p class="muted" style="font-size:.75rem;margin-top:.7rem;line-height:1.5">
-            Cevabı bilmiyorsan tahmin et — yanlış cevap = bu kartı yarın yine göreceğiz.
+          <p class="muted" style="font-size:var(--t-xs);margin-top:.7rem;line-height:1.5">
+            Bilmiyorsan tahmin et. Bu kartı yarın yine görürüz.
           </p>
         </div>
       </div>
@@ -131,7 +128,7 @@ export class FactPracticeView extends BaseView {
     // Inline feedback
     const el = document.getElementById('fact-body');
     const fbColor = isCorrect ? 'var(--success)' : 'var(--danger)';
-    const fbText = isCorrect ? '✓ Doğru!' : `✗ Doğrusu: ${card.a}`;
+    const fbText = isCorrect ? '✓ Doğru!' : `Doğrusu: ${card.a}`;
     el.querySelectorAll('button').forEach(b => b.disabled = true);
     const fb = document.createElement('div');
     fb.style.cssText = `text-align:center;font-size:var(--t-lg);font-weight:800;color:${fbColor};margin-top:.7rem`;
@@ -152,8 +149,8 @@ export class FactPracticeView extends BaseView {
     el.innerHTML = `
       <div style="text-align:center;padding:1.5rem 1rem">
         <div style="font-size:3.5rem;margin-bottom:.4rem">${pct >= 80 ? '🌟' : pct >= 60 ? '👍' : '💪'}</div>
-        <h3>Oturum Tamamlandı</h3>
-        <p class="muted" style="font-size:var(--t-md);margin-bottom:1rem">Doğru: <strong>${sess.correct}/${sess.cards.length}</strong> (%${pct})</p>
+        <h3>Bugünkü kartlar tamam</h3>
+        <p class="muted" style="font-size:var(--t-md);margin-bottom:1rem">Doğru: <strong>${sess.correct}/${sess.cards.length}</strong></p>
         <button class="btn btn-primary btn-sm" onclick="App._factHome()">← Destelere dön</button>
       </div>
     `;

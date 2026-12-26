@@ -12,10 +12,7 @@ export class ErrorReportView extends BaseView {
     if(!el) return;
     const a = app._errPatterns.analyze(80);
     el.innerHTML = `
-      <div style="background:linear-gradient(135deg,rgba(13,148,136,.08),rgba(13,148,136,.02));border-radius:var(--r-lg);padding:var(--s-lg);margin-bottom:1rem;border:1.5px solid rgba(13,148,136,.2)">
-        <h3 style="margin-bottom:.4rem">🔍 Yinelenen Yanlışlar</h3>
-        <p style="font-size:var(--t-md);line-height:1.6">Son ${a.totalSeen} cevaptan ${a.totalErrors} yanlış incelendi. Bu ekran yalnız yinelenen yanlışları gösterir. Neden yaptığını en iyi çocuğunuza “Nasıl buldun?” diye sorarak öğrenirsiniz.</p>
-      </div>
+      <p class="giris">Son ${a.totalSeen} cevaptan ${a.totalErrors} yanlışa bakıldı. Neden öyle yaptığını en iyi çocuğunuza “Nasıl buldun?” diye sorarak öğrenirsiniz.</p>
 
       ${a.significant.length ? `
         <div style="display:flex;flex-direction:column;gap:.6rem;margin-bottom:1rem">
@@ -27,8 +24,8 @@ export class ErrorReportView extends BaseView {
                   <div style="flex:1">
                     <strong style="font-size:var(--t-lg);display:block">${s.ad}</strong>
                     <p class="muted" style="font-size:var(--t-sm);margin-top:.2rem">${s.aciklama}</p>
-                    <div style="background:rgba(13,148,136,.08);border-left:3px solid var(--teal);padding:.5rem .75rem;border-radius:0 var(--r-sm) var(--r-sm) 0;margin-top:.5rem">
-                      <p style="font-size:var(--t-sm);line-height:1.55"><strong style="color:var(--teal-d)">💡 Öneri:</strong> ${s.oneri}</p>
+                    <div style="background:rgba(46,125,50,.08);border-left:3px solid var(--teal);padding:.5rem .75rem;border-radius:0 var(--r-sm) var(--r-sm) 0;margin-top:.5rem">
+                      <p style="font-size:var(--t-sm);line-height:1.55"><strong style="color:var(--teal-d)">Deneyin:</strong> ${s.oneri}</p>
                     </div>
                     <p style="font-size:var(--t-xs);color:var(--muted);margin-top:.4rem">Kaç kez: <strong>${s.count}</strong></p>
                   </div>
@@ -43,7 +40,7 @@ export class ErrorReportView extends BaseView {
             <div style="font-size:2.5rem;margin-bottom:.4rem">${a.totalSeen < 10 ? '🌱' : '🌟'}</div>
             <p style="font-size:var(--t-md);line-height:1.55">
               ${a.totalSeen < 10
-                ? 'Henüz yeterli veri yok. Birkaç oyun oynadıktan sonra tekrar bakın.'
+                ? 'Henüz yeterli oyun oynanmadı. Birkaç oyun oynadıktan sonra tekrar bakın.'
                 : 'Yinelenen bir yanlış türü görünmüyor.'}
             </p>
           </div>

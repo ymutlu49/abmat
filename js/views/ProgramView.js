@@ -4,13 +4,12 @@
      render()      → program ekranı (yaş / sınıf seç → öğrenme çıktısı → etkinlik)
      weeklyCard()  → ana sayfadaki "Bu hafta" kartı
      activityBox() → etkinlik ayrıntısındaki program kutusu
-     chip()        → etkinlik kartındaki tema etiketi
    Çocuğun seçimleri profilinde durur: child.programYas, child.programUnite
 ══════════════════════════════════════════════════════════ */
 import { BaseView } from './BaseView.js';
 import {
-  OO_YASLAR, OO_HARF, OO_BECERI, unitsByGrade, getOutcomesByAge, getOutcomesByGrade, getOutcomeByCode,
-  activitiesForOutcome, ooBilesen, programLink, temaAdi, veliDili,
+  OO_YASLAR, OO_HARF, unitsByGrade, getOutcomesByAge, getOutcomesByGrade, getOutcomeByCode,
+  activitiesForOutcome, ooBilesen, programLink, veliDili,
 } from '../core/tymm.js';
 
 const GRADE = { grade_1:1, grade_2:2, grade_3:3, grade_4:4 };
@@ -78,12 +77,12 @@ export class ProgramView extends BaseView {
   }
 
   /* ── Ana sayfa: bu hafta ────────────────────────────────── */
-  static weeklyCard(app){
+  static weeklyCard(app, kullanilan = new Set()){
     const c = app._getChild();
     if(!c) return '';
     const g = GRADE[c.ageGroup];
     const kutu = (baslik, ic) => `<section class="prog-hafta" aria-label="Bu hafta programda">
-      <div class="prog-hafta-ust"><strong>🎯 ${baslik}</strong><button onclick="App._progAc()">Tümü →</button></div>${ic}</section>`;
+      <div class="prog-hafta-ust"><h2>${baslik}</h2><button onclick="App._progAc()">Tümü →</button></div>${ic}</section>`;
     if(!g && !c.programYas) return kutu('Okul öncesi programı', `
       <p class="prog-not">Öneriler yaşa göre değişir. ${app._esc(c.name)} kaç aylık?</p>
       <div class="prog-secim">${OO_YASLAR.map((y) => `<button class="prog-sec" onclick="App._progYas('${y}')">${yasAd(y)}</button>`).join('')}</div>`);
@@ -91,17 +90,17 @@ export class ProgramView extends BaseView {
     const unite = g && unitsByGrade(g).find((u) => u.id === c.programUnite);
     const havuz = g ? (unite ? unite.outcomes : getOutcomesByGrade(g)) : getOutcomesByAge(c.programYas);
     const hafta = Math.floor(Date.now() / 6048e5), n = Math.min(3, havuz.length);
-    const done = new Set(c.completedActivities || []), kullanilan = new Set();
+    const done = new Set(c.completedActivities || []);
     const satir = Array.from({ length:n }, (_, i) => havuz[(hafta * 3 + i) % havuz.length]).map((o) => {
       const a = activitiesForOutcome(o.code, g ? undefined : c.programYas)
         .map((x) => ({ ana:x.ana, a:app._repo.byId(x.id) })).filter((x) => x.a)
         .sort((x, y) => (kullanilan.has(x.a.id) - kullanilan.has(y.a.id)) || (done.has(x.a.id) - done.has(y.a.id)) || (y.ana - x.ana)
           || ((KOLAY[x.a.difficulty] ?? 1) - (KOLAY[y.a.difficulty] ?? 1)) || (x.a.dur - y.a.dur))[0]?.a;
       if(a) kullanilan.add(a.id);
-      return `<div class="prog-hafta-satir"><p>${app._esc(veliDili(o.code, g ? undefined : c.programYas))} <small>${o.code}</small></p>
+      return `<div class="prog-hafta-satir"><p>${app._esc(veliDili(o.code, g ? undefined : c.programYas))}</p>
         ${a ? `<button class="prog-etk" onclick="App._openActivity('${a.id}')"><span aria-hidden="true">${a.emoji}</span><span>${app._esc(a.title)}</span><span>${done.has(a.id) ? '✓' : a.dur + ' dk'}</span></button>` : ''}</div>`;
     }).join('');
-    return kutu(g ? (unite ? `Okulda: ${unite.ad}` : `Bu hafta · ${g}. sınıf`) : `Bu hafta · ${yasAd(c.programYas)}`,
+    return kutu(g ? (unite ? `Okulda: ${unite.ad}` : `Bu hafta okulda · ${g}. sınıf`) : `Bu hafta · ${yasAd(c.programYas)}`,
       satir + (g && !unite ? `<p class="prog-not">Okulda işlenen temayı <button class="prog-baglanti" onclick="App._progAc()">buradan seçin</button>, öneriler ona uysun.</p>` : ''));
   }
 
@@ -134,20 +133,5 @@ export class ProgramView extends BaseView {
       ${l.uyarla ? `<p class="prog-uyarla"><b>Yaşa göre:</b> ${app._esc(l.uyarla)}</p>` : ''}
       ${bolum.map((b) => `<details${b.benim ? ' open' : ''}><summary>${b.ad}</summary><ul>${b.html}</ul></details>`).join('')}
       <p class="prog-not">Maarif Modeli programları (MEB, 2026). ${NOT}</p></section>`;
-  }
-
-  /* ── Etkinlik kartı etiketi ─────────────────────────────── */
-  static chip(app, a){
-    const l = programLink(a.id), c = app._getChild(), g = GRADE[c?.ageGroup];
-    if(!l || !c) return '';
-    let ad = '';
-    if(g){
-      const k = [...l.ana, ...l.destek].find((x) => x.startsWith(`MAT.${g}.`));
-      if(k) ad = temaAdi(getOutcomeByCode(k).themeCode);
-    } else {
-      const k = (l.oo[c.programYas] || Object.values(l.oo)[0])?.[0];
-      if(k) ad = OO_BECERI[getOutcomeByCode(k.code).skill];
-    }
-    return ad ? `<span class="prog-chip">${ad}</span>` : '';
   }
 }

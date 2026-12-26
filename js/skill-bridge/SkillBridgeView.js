@@ -30,13 +30,15 @@ class SkillBridgeView {
     const next     = this.#progressSvc.nextRecommended();
     const bolumler = this.#repo.bolumler();
 
+    const gruplar  = bolumler.map(bl => [bl, modules.filter(m => m.bolum === bl)]).filter(([, l]) => l.length);
+
     this.#container.innerHTML = `
       ${this.#renderHeader(summary)}
-      ${this.#renderFilters(bolumler, filterBolum)}
       ${next && !filterBolum ? this.#renderNextCard(next) : ''}
-      <div class="sb-module-list">
-        ${modules.map(m => this.#renderModuleCard(m)).join('')}
-      </div>
+      ${this.#renderFilters(bolumler, filterBolum)}
+      ${gruplar.map(([bl, l]) => `
+        <h3 class="sb-grup">${this.#bolumMeta[bl].ad.replace(/^Y\d+ · /, '')}<span>${l.filter(m => this.#progressSvc.isCompleted(m.id)).length} / ${l.length}</span></h3>
+        <div class="sb-module-list">${l.map(m => this.#renderModuleCard(m)).join('')}</div>`).join('')}
     `;
 
     // Event delegation — tek listener, sınıf tabanlı
@@ -57,7 +59,8 @@ class SkillBridgeView {
     this.#container.innerHTML = `
       <div class="sb-detail">
         ${this.#renderDetailHeader(mod, completed)}
-        ${locked ? this.#renderLockNotice(mod) : this.#renderDetailBody(mod, completed, note)}
+        ${locked && !completed ? this.#renderLockNotice(mod) : ''}
+        ${this.#renderDetailBody(mod, completed, note)}
       </div>
     `;
 
@@ -86,104 +89,72 @@ class SkillBridgeView {
   #renderHeader({ tamamlanan, toplam, yuzde }) {
     return `
       <div class="sb-header">
-        <h2 class="sb-title">📚 Beceri Köprüsü</h2>
-        <p class="sb-subtitle">Evde matematik desteğinin adım adım rehberi</p>
-        <div class="sb-progress-bar">
-          <div class="sb-progress-fill" style="width:${yuzde}%"></div>
-        </div>
-        <p class="sb-progress-text">${tamamlanan} / ${toplam} modül tamamlandı</p>
+        <p class="sb-subtitle">Bir beceriyi önce nesneyle, sonra çizimle, en son sayıyla çalıştıran ${toplam} adım. Önerilen sıra budur; çocuğunuzun bildiği adımı atlayabilirsiniz.</p>
+        <div class="sb-progress-bar"><div class="sb-progress-fill" style="width:${yuzde}%"></div></div>
+        <p class="sb-progress-text">${toplam} adımdan ${tamamlanan} tanesini tamamladınız</p>
       </div>
     `;
   }
 
   #renderFilters(bolumler, active) {
-    const meta = this.#bolumMeta;
-    const allBtn = `
-      <button class="sb-filter-btn ${!active ? 'active' : ''}" data-sb-filter="">
-        🔍 Tümü
-      </button>`;
-    const bolumBtns = bolumler.map(b => `
-      <button class="sb-filter-btn ${active === b ? 'active' : ''}" data-sb-filter="${b}">
-        ${meta[b].emoji} ${meta[b].ad}
-      </button>`).join('');
-    return `<div class="sb-filters">${allBtn}${bolumBtns}</div>`;
+    const btn = (b, ad) => `<button class="sec-dugme" aria-pressed="${(active || '') === b}" data-sb-filter="${b}">${ad}</button>`;
+    return `<div class="secenek">${btn('', 'Tümü')}${bolumler.filter(b => this.#repo.byBolum(b).length > 1)
+      .map(b => btn(b, this.#bolumMeta[b].ad.replace(/^Y\d+ · | \(.*/g, ''))).join('')}</div>`;
   }
 
   #renderNextCard(mod) {
     return `
-      <div class="sb-next-card" data-sb-open="${mod.id}">
-        <span class="sb-next-label">▶ Sıradaki</span>
-        <span class="sb-next-emoji">${mod.emoji}</span>
-        <div>
-          <strong>${mod.baslik}</strong>
-          <p>${mod.altBaslik}</p>
-        </div>
-        <span class="sb-next-arrow">→</span>
-      </div>
+      <button class="sb-next-card" data-sb-open="${mod.id}">
+        <span class="sb-next-emoji" aria-hidden="true">${mod.emoji}</span>
+        <span><small>Sıradaki adım · ${mod.sure} dk</small><strong>${mod.baslik}</strong><small>${mod.altBaslik}</small></span>
+      </button>
     `;
+  }
+
+  static #sinifAd(mod) {
+    const l = mod.siniflar.map(String);
+    return l.length > 1 ? `${l[0]} – ${l[l.length - 1]}` : l[0];
   }
 
   #renderModuleCard(mod) {
     const completed = this.#progressSvc.isCompleted(mod.id);
-    const locked    = this.#progressSvc.isLocked(mod.id);
-    const meta      = this.#bolumMeta[mod.bolum];
-
-    const stateClass = completed ? 'sb-card--done' : locked ? 'sb-card--locked' : '';
-    const stateIcon  = completed ? '✅' : locked ? '🔒' : '';
-
     return `
-      <div class="sb-card ${stateClass}" data-sb-open="${mod.id}">
-        <div class="sb-card-emoji">${mod.emoji}</div>
-        <div class="sb-card-body">
-          <div class="sb-card-meta">
-            <span class="sb-card-bolum" style="color:${meta.renk}">${meta.emoji} ${meta.ad}</span>
-            <span class="sb-card-sure">⏱ ${mod.sure} dk</span>
-          </div>
-          <h3 class="sb-card-title">${mod.baslik}</h3>
-          <p class="sb-card-sub">${mod.altBaslik}</p>
-          <div class="sb-card-siniflar">
-            ${mod.siniflar.map(s => `<span class="sb-sinif-chip">${s}</span>`).join('')}
-          </div>
-        </div>
-        <div class="sb-card-state">${stateIcon || '›'}</div>
-      </div>
+      <button class="sb-card ${completed ? 'sb-card--done' : ''}" data-sb-open="${mod.id}">
+        <span class="sb-card-emoji" aria-hidden="true">${mod.emoji}</span>
+        <span class="sb-card-body">
+          <span class="sb-card-title">${mod.baslik}</span>
+          <span class="sb-card-sub">${SkillBridgeView.#sinifAd(mod)} · ${mod.sure} dk</span>
+        </span>
+        <span class="sb-card-state">${completed ? '✓ Bitti' : '›'}</span>
+      </button>
     `;
   }
 
   #renderDetailHeader(mod, completed) {
-    const meta = this.#bolumMeta[mod.bolum];
+    const y = mod.yorunge;
     return `
       <div class="sb-detail-header">
-        <button class="sb-back-btn" data-sb-back>← Geri</button>
-        <div class="sb-detail-emoji">${mod.emoji}</div>
-        <div class="sb-detail-bolum" style="color:${meta.renk}">
-          ${meta.emoji} ${meta.ad}
+        <button class="baglanti" data-sb-back>← Tüm adımlar</button>
+        <div style="display:flex;gap:.9rem;align-items:center;margin:.3rem 0 .6rem">
+          <span style="font-size:2.4rem;line-height:1" aria-hidden="true">${mod.emoji}</span>
+          <div>
+            <h2 style="font-size:var(--t-2xl)">${mod.baslik}</h2>
+            <p class="sb-card-sub" style="font-size:var(--t-md)">${mod.altBaslik}</p>
+          </div>
         </div>
-        <h2 class="sb-detail-title">${mod.baslik}</h2>
-        <p class="sb-detail-sub">${mod.altBaslik}</p>
-        <div class="sb-detail-chips">
-          <span>⏱ ${mod.sure} dk</span>
-          ${mod.siniflar.map(s => `<span class="sb-sinif-chip">${s}</span>`).join('')}
-          ${completed ? '<span class="sb-done-chip">✅ Tamamlandı</span>' : ''}
-        </div>
-        ${mod.yorunge ? `<div class="sb-detail-yorunge" style="margin-top:.7rem;padding:.55rem .85rem;background:${meta.renk}14;border:1px solid ${meta.renk}55;border-radius:12px;font-size:.82rem;line-height:1.45;color:${meta.renk}">
-          🎯 <b>Öğrenme Yörüngesi · ${mod.yorunge.code} ${mod.yorunge.ad}</b><br>
-          <span style="color:var(--text,#334155);opacity:.9">${mod.yorunge.duzey}</span>
-        </div>` : ''}
+        <p class="sb-progress-text">${SkillBridgeView.#sinifAd(mod)} · ${mod.sure} dk${completed ? ' · <span style="color:var(--teal-d)">✓ Bitti</span>' : ''}</p>
+        ${y ? `<details class="bolum" style="margin-top:.8rem"><summary><span aria-hidden="true">🪜</span><span>Gelişim sırasındaki yeri</span></summary>
+          <div><p style="font-size:var(--t-sm);line-height:1.55"><b>${y.ad}</b><br>${y.duzey}</p></div></details>` : ''}
       </div>
     `;
   }
 
   #renderLockNotice(mod) {
-    const prereq = this.#repo.byId(mod.onKosul);
+    const once = this.#repo.byId(mod.onKosul);
     return `
-      <div class="sb-lock-notice">
-        <div class="sb-lock-icon">🔒</div>
-        <p>Bu modülü açmak için önce şunu tamamlayın:</p>
-        <strong>${prereq?.baslik ?? mod.onKosul}</strong>
-        <button class="sb-btn sb-btn-ghost" data-sb-open="${mod.onKosul}">
-          Oraya git →
-        </button>
+      <div class="kutu" style="margin-top:.8rem">
+        <p>Bu adımdan önce <strong>${once?.baslik ?? mod.onKosul}</strong> adımı önerilir. Çocuğunuz onu rahatça yapıyorsa buradan devam edin.</p>
+        <button class="baglanti" data-sb-open="${mod.onKosul}">Önce onu aç →</button>
       </div>
     `;
   }
@@ -192,16 +163,16 @@ class SkillBridgeView {
     return `
       <!-- Hedef -->
       <div class="sb-section sb-hedef">
-        <h4>🎯 Bu modülde ne öğreneceğiz?</h4>
+        <h4>Bu adımda ne var?</h4>
         <p>${mod.hedef}</p>
       </div>
 
       <!-- Araçlar -->
       <div class="sb-section sb-araclar">
-        <h4>🛠️ Gerekli Araçlar</h4>
+        <h4>Gerekenler</h4>
         ${mod.araclar.zorunlu.length
           ? `<ul>${mod.araclar.zorunlu.map(a => `<li>${a}</li>`).join('')}</ul>`
-          : '<p class="sb-muted">Ekstra materyal gerekmez</p>'
+          : '<p class="sb-muted">Malzeme gerekmez</p>'
         }
         ${mod.araclar.evYapimi
           ? `<div class="sb-ev-yapimi">♻️ <strong>Ev yapımı:</strong> ${mod.araclar.evYapimi}</div>`
@@ -211,7 +182,7 @@ class SkillBridgeView {
 
       <!-- Adımlar -->
       <div class="sb-section sb-adimlar">
-        <h4>📋 Adım Adım Uygulama</h4>
+        <h4>Nasıl yapılır?</h4>
         <ol class="sb-steps">
           ${mod.adimlar.map(s => `
             <li class="sb-step">
@@ -229,8 +200,8 @@ class SkillBridgeView {
 
       <!-- Sorular -->
       <div class="sb-section sb-sorular">
-        <h4>🗣️ Özerklik Destekleyici Sorular</h4>
-        <p class="sb-muted">Bu soruları cevap beklemeden, düşündürmek için sorun:</p>
+        <h4>Sorabileceğiniz sorular</h4>
+        <p class="sb-muted">Sorun, bekleyin, dinleyin. Doğru cevabı hemen beklemeyin.</p>
         <ul class="sb-q-list">
           ${mod.sorular.map(q => `<li>${q}</li>`).join('')}
         </ul>
@@ -239,7 +210,7 @@ class SkillBridgeView {
       <!-- Dikkat -->
       ${mod.dikkatler.length ? `
       <div class="sb-section sb-dikkatler">
-        <h4>⚠️ Yapmamanız Gerekenler</h4>
+        <h4>Bunlardan kaçının</h4>
         <ul class="sb-d-list">
           ${mod.dikkatler.map(d => `<li>${d}</li>`).join('')}
         </ul>
@@ -248,7 +219,7 @@ class SkillBridgeView {
       <!-- SES Alternatifi -->
       ${mod.sesAlt ? `
       <div class="sb-section sb-sesalt">
-        <h4>♻️ Her Bütçeye Uygun Alternatif</h4>
+        <h4>Malzeme yoksa</h4>
         <p>${mod.sesAlt}</p>
       </div>` : ''}
 
@@ -256,7 +227,7 @@ class SkillBridgeView {
 
       <!-- Gözlem Notu -->
       <div class="sb-section sb-not">
-        <h4>📝 Gözlem Notunuz</h4>
+        <h4>Gözlem notunuz</h4>
         <textarea
           class="sb-not-input"
           placeholder="Nasıl geçti? Ne fark ettiniz? Çocuğunuz ne söyledi?"
@@ -267,7 +238,7 @@ class SkillBridgeView {
       <!-- Tamamla butonu -->
       <div class="sb-actions">
         ${completed
-          ? `<div class="sb-done-badge">✅ Bu modülü tamamladınız!</div>`
+          ? `<div class="sb-done-badge">✓ Bu adımı tamamladınız</div>`
           : `<button class="sb-btn sb-btn-primary" data-sb-complete>
                Tamamladım ✓
              </button>`
@@ -282,7 +253,7 @@ class SkillBridgeView {
     if (!kodlar.length) return '';
     return `
       <div class="sb-section">
-        <h4>🎓 Okuldaki karşılığı</h4>
+        <h4>Okuldaki karşılığı</h4>
         <ul style="margin:.3rem 0 0 1.1rem;line-height:1.55">
           ${kodlar.map((k) => `<li>${veliDili(k)} <span class="sb-muted">${k.startsWith('MAB') ? 'Okul öncesi' : k[4] + '. sınıf'} · ${k}</span></li>`).join('')}
         </ul>

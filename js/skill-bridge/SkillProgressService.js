@@ -9,7 +9,7 @@ class SkillProgressService {
     this.#repo = repo;
   }
 
-  /** Modülün kilitli olup olmadığı */
+  /** Önerilen önceki adım henüz bitmedi mi? (Yalnız öneridir; modül yine açılabilir.) */
   isLocked(moduleId) {
     const mod = this.#repo.byId(moduleId);
     if (!mod || !mod.onKosul) return false;
@@ -21,7 +21,6 @@ class SkillProgressService {
   }
 
   complete(moduleId) {
-    if (this.isLocked(moduleId)) return { ok: false, reason: 'locked' };
     this.#store.markComplete(moduleId);
     return { ok: true };
   }

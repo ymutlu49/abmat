@@ -1,16 +1,16 @@
 /* ══════════════════════════════════════════════════════════
    ABMATO — Genişletilmiş Math Talk Sözlüğü
    Levine ve ark. (2010) → ev içi math talk → erken sayı becerisi.
-   60+ tetikleyici cümle, gün içine dağılmış 6 bağlamda:
+   Günün 6 anı için hazır sorular:
    • mutfak / banyo / yatma / araba-yol / market / oyun
 ══════════════════════════════════════════════════════════ */
 
 export const MATH_TALK_CONTEXTS = Object.freeze([
-  { id: 'kitchen', emoji: '🍳', ad: 'Mutfakta', renk: '#F59E0B' },
+  { id: 'kitchen', emoji: '🍳', ad: 'Mutfakta' },
   { id: 'bath',    emoji: '🛁', ad: 'Banyoda',  renk: '#06B6D4' },
-  { id: 'bedtime', emoji: '🌙', ad: 'Yatma Vakti', renk: '#8B5CF6' },
+  { id: 'bedtime', emoji: '🌙', ad: 'Yatmadan' },
   { id: 'commute', emoji: '🚗', ad: 'Yolda',    renk: '#10B981' },
-  { id: 'market',  emoji: '🛒', ad: 'Markette', renk: '#EF4444' },
+  { id: 'market',  emoji: '🛒', ad: 'Markette' },
   { id: 'play',    emoji: '🎲', ad: 'Oyunda',   renk: '#0D9488' },
 ]);
 
@@ -37,7 +37,7 @@ export const MATH_TALK_EXTENDED = Object.freeze([
   { ctx: 'bedtime', age: '3-5', kategori: 'sıralama', soru: 'Hangi hikâyeyi önce okuyalım?', neden: 'Karar + sıralama' },
   { ctx: 'bedtime', age: '5-7', kategori: 'zaman', soru: 'Yarın saat kaçta kalkacaksın?', neden: 'Saat okuma' },
   { ctx: 'bedtime', age: '5-7', kategori: 'mantık', soru: 'Bugün ne öğrendin? Yarın ne yapacaksın?', neden: 'Yansıma + planlama' },
-  { ctx: 'bedtime', age: '7-10', kategori: 'olasılık', soru: 'Yarın yağmur olma ihtimali ne?', neden: 'Olasılık sezgisi' },
+  { ctx: 'bedtime', age: '7-10', kategori: 'olasılık', soru: 'Sence yarın yağmur yağar mı? Bunu nereden anlarız?', neden: 'Olasılık sezgisi' },
 
   // ─── YOLDA ──────────────────────────────────────
   { ctx: 'commute', age: '3-5', kategori: 'sayma', soru: 'Kaç kırmızı araba görüyorsun?', neden: 'Görsel sayma' },
@@ -52,15 +52,15 @@ export const MATH_TALK_EXTENDED = Object.freeze([
   { ctx: 'market', age: '5-7', kategori: 'para', soru: '5 lira veriyoruz, 3 lira tutuyor. Üstü kaç?', neden: 'Çıkarma uygulaması' },
   { ctx: 'market', age: '5-7', kategori: 'tahmin', soru: 'Ne dersin, sepetimiz 50 lirayı geçer mi?', neden: 'Toplama tahmini' },
   { ctx: 'market', age: '7-10', kategori: 'oran', soru: 'Kilo 20 lira; yarım kilosu kaç eder?', neden: 'Yarı + çarpma' },
-  { ctx: 'market', age: '7-10', kategori: 'indirim', soru: '%20 indirimli; 100 liralık ürün kaç olur?', neden: 'Yüzde uygulaması' },
+  { ctx: 'market', age: '7-10', kategori: 'para', soru: 'Tanesi 40 lira, üç alana iki öde. Üçüne kaç lira öderiz?', neden: 'Çarpma + karar' },
 
   // ─── OYUN ──────────────────────────────────────
   { ctx: 'play', age: '3-5', kategori: 'örüntü', soru: 'Renkleri sıralayalım: kırmızı, mavi, kırmızı, mavi… sonra hangisi?', neden: 'Örüntü tanıma' },
-  { ctx: 'play', age: '3-5', kategori: 'şekil', soru: 'Bu yapı kaç bloktan oluşuyor?', neden: 'Geometri + sayma' },
-  { ctx: 'play', age: '5-7', kategori: 'oyun', soru: 'Zarın kaç olma ihtimali yüksek? Tahmin et.', neden: 'Olasılık' },
+  { ctx: 'play', age: '3-5', kategori: 'sayma', soru: 'Bu yapı kaç bloktan oluşuyor?', neden: 'Geometri + sayma' },
+  { ctx: 'play', age: '5-7', kategori: 'oyun', soru: 'İki zar atsak toplam en çok kaç gelebilir? Deneyelim mi?', neden: 'Toplama + tahmin' },
   { ctx: 'play', age: '5-7', kategori: 'strateji', soru: 'Bu oyunu kazanmak için en iyi yol nedir?', neden: 'Mantıksal düşünme' },
   { ctx: 'play', age: '7-10', kategori: 'koordinat', soru: '"3 sağa, 2 yukarı" git — nereye varacaksın?', neden: 'Uzamsal koordinat' },
-  { ctx: 'play', age: '7-10', kategori: 'olasılık', soru: 'Madeni para 10 atışta 5 kez yazı geldi — bekleyebilir misin?', neden: 'Olasılık sezgisi' },
+  { ctx: 'play', age: '7-10', kategori: 'olasılık', soru: 'Parayı 10 kez atsak sence kaç kez yazı gelir? Deneyelim mi?', neden: 'Olasılık sezgisi' },
 ]);
 
 /* ─── Yardımcı: rastgele bir soru çek ──────────────── */

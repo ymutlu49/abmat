@@ -55,6 +55,9 @@ class StreakService {
     };
   }
 
+  /** Bu hafta etkinlik yapılan günler (toDateString biçiminde) */
+  weekDates(){ return this._loadWeeks().weeks[this._weekKey()] || []; }
+
   setWeeklyGoal(n){
     const data = this._loadWeeks();
     data.goal = Math.max(1, Math.min(7, n|0));

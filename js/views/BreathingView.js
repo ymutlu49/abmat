@@ -24,7 +24,7 @@ export class BreathingView extends BaseView {
 
       <!-- Nefes egzersizi -->
       <div style="margin-bottom:1.4rem">
-        <div class="sec-header"><span class="sec-title">🧘 4-4-6 Nefes Tekniği</span></div>
+        <div class="sec-header"><span class="sec-title">Üç derin nefes</span></div>
         <div class="card">
           <div class="card-body" style="text-align:center;padding:1.5rem">
             <div id="breath-icon" style="font-size:4rem;margin-bottom:.5rem;transition:transform .5s ease" aria-hidden="true">🫁</div>

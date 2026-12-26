@@ -12,6 +12,8 @@
 body.a11y-contrast {
   --bg: #ffffff;
   --surface: #ffffff;
+  --raised: #f2f2f2;
+  --alan: #000000;
   --text: #000000;
   --text2: #0a0a0a;
   --muted: #1a1a1a;
@@ -32,6 +34,8 @@ body.a11y-contrast {
 body.a11y-contrast.a11y-dark {
   --bg: #000000;
   --surface: #0a0a0a;
+  --raised: #1f1f1f;
+  --alan: #ffffff;
   --text: #ffffff;
   --text2: #f0f0f0;
   --muted: #d0d0d0;
@@ -48,7 +52,11 @@ body.a11y-contrast.a11y-dark {
   --danger: #ff6060;
   --success: #60ff80;
   --purple: #c080ff;
+  --orange-d: #ffb870;
+  --cubuk: #0a0a0a;
 }
+body.a11y-dark .gunun,
+body.a11y-dark .btn-primary { border: 2px solid var(--teal-d); }
 
 body.a11y-contrast .card,
 body.a11y-contrast .btn,
@@ -67,8 +75,8 @@ body.a11y-contrast .btn-blue {
 
 /* ─── Büyük Tipografi Modu ─────────────────────────────── */
 body.a11y-large {
-  --t-xs: .85rem;
-  --t-sm: .95rem;
+  --t-xs: .95rem;
+  --t-sm: 1rem;
   --t-md: 1.1rem;
   --t-lg: 1.25rem;
   --t-xl: 1.5rem;
@@ -76,8 +84,8 @@ body.a11y-large {
   font-size: 1.08rem;
 }
 body.a11y-large.a11y-xlarge {
-  --t-xs: .95rem;
-  --t-sm: 1.05rem;
+  --t-xs: 1.05rem;
+  --t-sm: 1.12rem;
   --t-md: 1.2rem;
   --t-lg: 1.4rem;
   --t-xl: 1.7rem;
@@ -210,7 +218,8 @@ body.a11y-large *:focus-visible {
 
 /* ─── TTS Konuşma Düğmesi ────────────────────────────── */
 .tts-btn {
-  display: inline-flex; align-items: center; gap: .25rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: .25rem;
+  min-width: 44px; min-height: 44px; flex-shrink: 0;
   background: var(--teal-a);
   border: 1px solid var(--border);
   border-radius: var(--r-sm);
@@ -229,6 +238,6 @@ body.a11y-large *:focus-visible {
   animation: tts-pulse 1.2s ease-in-out infinite;
 }
 @keyframes tts-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(13,148,136,.4); }
-  50% { box-shadow: 0 0 0 6px rgba(13,148,136,0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(46,125,50,.4); }
+  50% { box-shadow: 0 0 0 6px rgba(46,125,50,0); }
 }
