@@ -11,7 +11,7 @@ import QRCode from 'qrcode';
 import { createWriteStream, existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { ETK_DUZEY } from './js/data/etkinlik-duzey.js';
+import { ETK_DUZEY, ETK_DIKKAT } from './js/data/etkinlik-duzey.js';
 import { ATOLYE, masaEtkinlik } from './ogretmen-icerik.mjs';
 import { MALZEME } from './js/data/malzeme.js';
 import { MALZEME_SET, SAYFA, sayfaPdf, sayfaSvg } from './malzeme-cizim.mjs';
@@ -126,6 +126,8 @@ async function renderActivity(doc, a, ML, W) {
     doc.font('reg').fontSize(10.5).fillColor(INK2);
     for (const m of a.materials) doc.text('•   ' + clean(m), ML + 4, doc.y, { width: W - 4 });
   }
+
+  if (ETK_DIKKAT[a.id]) { heading(doc, 'DİKKAT', ML); box(doc, ML, doc.y, W, clean(ETK_DIKKAT[a.id]), AMBER_BG, AMBER_INK); }
 
   heading(doc, 'ADIMLAR', ML);
   doc.fontSize(10.5);

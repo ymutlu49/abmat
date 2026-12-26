@@ -23,7 +23,8 @@
 <link rel="apple-touch-icon" href="icons/acm-mark.svg">
 </head>
 <body>
-<a href="#main-content" class="skip-link">Ana içeriğe atla</a>
+<a href="#app" class="skip-link" onclick="event.preventDefault();document.querySelector('[role=main]')?.focus()">Ana içeriğe atla</a>
+<div id="canli" class="sr-only" aria-live="polite"></div>
 <div id="app-root">
 <div id="app">
 
@@ -80,6 +81,10 @@
         💚 Tamamen ücretsiz<br>
         <span style="color:#6B6259;font-weight:500">Hesap gerekmez · bilgileriniz bu cihazda kalır</span>
       </p>
+      <p style="display:flex;justify-content:center;gap:1.2rem;font-size:.875rem;font-weight:700;margin:0">
+        <button onclick="App._promptImportData()" style="min-height:44px;padding:0 .4rem;background:none;border:0;font:inherit;color:#1B5E20;text-decoration:underline;text-underline-offset:3px;cursor:pointer">Yedeğim var</button>
+        <a href="https://abmato.com/gizlilik" target="_blank" rel="noopener" style="min-height:44px;display:inline-flex;align-items:center;color:#1B5E20;text-underline-offset:3px">Gizlilik</a>
+      </p>
     </div>
   </div>
 
@@ -125,7 +130,6 @@
     </button>
   </div>
   <div class="page" id="dash-body"></div>
-  <nav class="bottom-nav" id="bnav-1"></nav>
 </div>
 
 <!-- ═══════════════════ ACTIVITIES ════════════════════ -->
@@ -137,7 +141,6 @@
   </div>
   <div id="act-filter-panel" style="display:none;background:var(--surface);border-bottom:1.5px solid var(--border);padding:.4rem .875rem 1.1rem"></div>
   <div class="page" id="act-body"></div>
-  <nav class="bottom-nav" id="bnav-2"></nav>
 </div>
 
 <!-- ═══════════════════ TEACHER BRIDGE (Faz 2) ════════ -->
@@ -157,14 +160,12 @@
     <button class="btn btn-soft btn-sm" onclick="App.autoplan()">Hafta öner</button>
   </div>
   <div class="page" id="planner-body"></div>
-  <nav class="bottom-nav" id="bnav-7"></nav>
 </div>
 
 <!-- ═══════════════════ LEARN ═════════════════════════ -->
 <div id="view-learn" class="view">
   <div class="navbar"><span class="navbar-title">Ebeveyn Akademisi</span></div>
   <div class="page" id="learn-body"></div>
-  <nav class="bottom-nav" id="bnav-4"></nav>
 </div>
 
 <!-- ═══════════════════ PROGRESS (Faz 3) ════════════ -->
@@ -175,7 +176,6 @@
     <button class="btn btn-soft btn-sm" onclick="App.showShareProgress()">Paylaş</button>
   </div>
   <div class="page" id="prog-body"></div>
-  <nav class="bottom-nav" id="bnav-5"></nav>
 </div>
 
 <!-- ═══════════════════ DYSCALCULIA (Faz 3) ═════════ -->
@@ -205,7 +205,6 @@
     <div class="spacer"></div>
   </div>
   <div class="page sb-root" id="skill-body"></div>
-  <nav class="bottom-nav" id="bnav-3"></nav>
 </div>
 
 <!-- ═══════════════════ AİLE ÖYKÜLERİ ══════════════════ -->
@@ -435,7 +434,7 @@
 <!-- Scroll to top -->
 <button id="scroll-top-btn" class="scroll-top-btn" onclick="document.querySelector('.view.active .page')?.scrollTo({top:0,behavior:'smooth'})" aria-label="Yukarı çık">↑</button>
 <canvas id="confetti-canvas" style="position:absolute;inset:0;pointer-events:none;z-index:9997;display:none"></canvas>
-  <nav class="bottom-nav" id="bnav-6"></nav>
+  <nav class="bottom-nav" id="bnav" aria-label="Ana menü" hidden></nav>
 </div>
 
 <script>

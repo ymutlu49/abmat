@@ -17,7 +17,7 @@ import { join } from 'node:path';
 import { ETK_CIZIM } from './js/data/etkinlik-cizim.js';
 import { MALZEME, malzemeler } from './js/data/malzeme.js';
 import { MALZEME_SET, SAYFA } from './malzeme-cizim.mjs';
-import { ETK_DUZEY } from './js/data/etkinlik-duzey.js';
+import { ETK_DUZEY, ETK_DIKKAT } from './js/data/etkinlik-duzey.js';
 import { AKSAM_SORULARI, AKSAM_DUZEY } from './js/data/aksam-sorulari.js';
 import { ACTIVITIES } from './js/data/activities.js';
 import { OYUN } from './js/data/oyunlar.js';
@@ -373,6 +373,7 @@ function activityDetail(a, prev, next) {
         <div class="card">
           <h3>Gerekenler</h3>
           ${materials ? `<ul class="prose mt-2">${materials}</ul>` : '<p class="muted mt-2">Özel malzeme gerekmez.</p>'}
+          ${ETK_DIKKAT[a.id] ? `<p class="note note--amber mt-2"><b>Dikkat:</b> ${escH(ETK_DIKKAT[a.id])}</p>` : ''}
           ${a.sesAlt ? `<div class="note note--green mt-3"><span class="ni" aria-hidden="true">♻️</span><div><strong>Her bütçeye uygun:</strong> ${escH(a.sesAlt)}</div></div>` : ''}
           ${malzemeler(a.id).length ? `<p class="mt-3" style="font-weight:700">Yazdırıp kullanın</p><ul class="prose">${malzemeler(a.id).map((k) => `<li><a href="/malzemeler/${k}.pdf">${MALZEME[k].ikon} ${MALZEME[k].ad} (PDF)</a></li>`).join('')}</ul>` : ''}
         </div>

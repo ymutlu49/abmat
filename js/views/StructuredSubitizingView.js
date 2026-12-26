@@ -95,7 +95,7 @@ export class StructuredSubitizingView extends BaseView {
     const g = app._ssub;
     if(!g) return;
     if(g.turn >= g.total){ StructuredSubitizingView.finish(app); return; }
-    g.turn++;
+    g.turn++; g.bekle = false;
     const mode = g.mode === 'mix'
       ? ['dice','frame','finger','domino'][Math.floor(Math.random() * 4)]
       : g.mode;
@@ -169,10 +169,10 @@ export class StructuredSubitizingView extends BaseView {
 
   static answer(app, val){
     const g = app._ssub;
-    if(!g || !g.current) return;
+    if(!g || !g.current || g.bekle) return;
+    g.bekle = true;
     const elapsed = Date.now() - g.showAt;
     const isCorrect = (val === g.current.n);
-    const isFast = elapsed < 2200;
     if(isCorrect) g.correct++;
     if(app._errPatterns){
       app._errPatterns.logAnswer({
@@ -183,14 +183,10 @@ export class StructuredSubitizingView extends BaseView {
     if(!isCorrect && app._subtype){
       app._subtype.addScores({ number_sense: 1 }, 'structured_sub');
     }
-    const fb = document.getElementById('ssub-feedback');
-    if(fb){
-      if(isCorrect && isFast){ fb.textContent = '✓ Bir bakışta gördün!'; fb.style.color = 'var(--success)'; }
-      else if(isCorrect){ fb.textContent = '✓ Doğru'; fb.style.color = 'var(--teal-d)'; }
-      else { fb.textContent = `✗ Doğrusu: ${g.current.n}`; fb.style.color = 'var(--danger)'; }
-    }
+    const metin = `${isCorrect ? 'Doğru:' : 'Birlikte bakalım:'} ${g.current.n} tane.`;
+    document.querySelectorAll('#ssub-options button').forEach(b => { b.disabled = true; });
     document.getElementById('ssub-correct').textContent = g.correct;
-    setTimeout(() => StructuredSubitizingView.next(app), 1000);
+    app._sirada(document.getElementById('ssub-feedback')?.parentElement, metin, isCorrect, () => { if(app._ssub === g) StructuredSubitizingView.next(app); });
   }
 
   static finish(app){
@@ -214,6 +210,7 @@ export class StructuredSubitizingView extends BaseView {
 
   static reset(app){
     app._ssub = null;
+    document.querySelector('#struct-sub-body .siradaki')?.remove();
     document.getElementById('ssub-start').style.display = 'inline-flex';
     document.getElementById('ssub-reset').style.display = 'none';
     document.getElementById('ssub-canvas').innerHTML = '<p class="muted" style="font-size:var(--t-md)">Başlamak için “Başla”ya dokunun.</p>';

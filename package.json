@@ -6,6 +6,7 @@
   "description": "ABMATO — Anne-Baba Matematik Okulu · web sitesi + uygulama (Her Çocuk Matematik Öğrenebilir platformu)",
   "scripts": {
     "build": "node build-site.mjs",
+    "test": "node denemeler/calistir.mjs",
     "deploy": "node build-site.mjs && wrangler pages deploy dist --project-name abmato --branch main --commit-dirty=true"
   },
   "dependencies": {

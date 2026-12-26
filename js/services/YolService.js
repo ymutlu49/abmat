@@ -1,8 +1,9 @@
 /* ABMATO — YolService: oyun kayıtlarından öğrenme haritası ve sıradaki adımlar.
-   Kayıt: child.ciktiOyun[kod ya da kod@yaş] = { n:kaç kez, son:tarih, b:{harf:[soru, ilk denemede]}, s:[[ilk, soru], …son 3 oyun] }
+   Kayıt: child.ciktiOyun[kod ya da kod@yaş] = { n:kaç kez, son:tarih, b:{harf:[soru, ilk denemede]}, s:[[ilk, soru, gün], …son 5 oyun], t:tekrar basamağı }
           child.baslangic = { tarih, alan:{ sayi:{ kod, yas }, … } }
    Kurallar ABMATO’nundur; ölçme aracı değildir, yalnız öneri sırası kurar. */
 import { oyunKur } from '../data/oyunlar.js';
+import { kar } from '../data/oyun-cekirdek.js';
 import { oyunKomsu } from '../data/oyun-yollari.js';
 import { getOutcomesByGrade, getOutcomesByAge, activitiesForOutcome, etkinlikHarfleri } from '../core/tymm.js';
 
@@ -18,6 +19,9 @@ export const ALAN = {
   oruntu:{ ad:'Örüntüler', oo:'MAB.4', okul:['1.1.6', '2.1.5', '3.1.7', '4.1.5'] },
 };
 export const BAS_SORU = 8;
+/** Tekrar aralıkları (gün): başarılı her tekrarda bir sonrakine geçilir. */
+const ARALIK = [2, 3, 7, 21, 60];
+const KARISIK_KONU = 3, KARISIK_SORU = 6;
 const SORULUR = ['sec', 'cok', 'sayi', 'esle', 'sira', 'ayir'];
 /** Okul öncesi oyunlarında yalnız alanın kendi soruları (aynı oyunda ay, saat, grafik soruları da var). */
 const HARF = { sekil:['a', 'a', 'a'], oruntu:['ab', 'bc', 'bc'] };
@@ -56,18 +60,56 @@ export class YolService {
     }));
   }
 
-  /* ── Durum ──────────────────────────────────────────────── */
+  /* ── Karışık tekrar ─────────────────────────────────────── */
+  /** Zamanı gelen üç konudan ikişer soru, karışık sırada. */
+  static karisik(konular){
+    const L = konular.flatMap(({ kod, yas }) => { const T = kar(oyunKur(kod, yas).filter((t) => SORULUR.includes(t.tip))), gor = new Set();
+      return T.filter((t) => !gor.has(t.harf) && gor.add(t.harf)).concat(T).filter((t, i, A) => A.indexOf(t) === i).slice(0, KARISIK_SORU / konular.length).map((t) => ({ ...t, kod, yas })); });
+    const S = []; // aynı konu art arda gelmesin
+    for(let i = 0; i < 2; i++) S.push(...L.filter((_, j) => j % 2 === i));
+    return { karisik:true, L:S, i:0, sonuc:[], kod:S[0].kod, yas:S[0].yas };
+  }
+
+  /* ── Durum ────────────────────────────────────────────────
+     Bir oyunda 4–8 soru var; tek oyun tesadüfe çok açık. Bu yüzden:
+     zor   → son iki oyunda en az 8 puanlı soru, birlikte de sonuncuda da yarıdan azı ilk denemede
+     rahat → en az iki ayrı gün, son üç oyunda en az 10 soru, birlikte de sonuncuda da en az %80
+     Eşiklerin yönü araştırmaya dayanır, tam sayıları ABMATO’nundur (docs/gelistirme-istemi.md). */
   /** null: oynanmadı · 'rahat' · 'surer' · 'zor' */
   static durum(c, kod, yas){
     const d = c?.ciktiOyun?.[anahtar(kod, yas)];
     if(!d) return null;
-    const S = d.s?.length ? d.s : [Object.values(d.b || {}).reduce((t, x) => [t[0] + x[1], t[1] + x[0]], [0, 0])];
-    const L = S.filter((x) => x[1]).map((x) => x[0] / x[1]);
-    if(!L.length) return 'surer';
-    if(L.at(-1) < .5) return 'zor';
-    return d.n > 1 && L.at(-1) >= .8 && (L.length < 2 || L.at(-2) >= .6) ? 'rahat' : 'surer';
+    const topla = (L) => L.reduce((t, x) => [t[0] + x[0], t[1] + x[1]], [0, 0]), oran = ([a, b]) => b ? a / b : 0;
+    const S = (d.s || []).filter((x) => x[1]);
+    if(!S.length){ // eski kayıt: yalnız toplamlar var
+      const T = Object.values(d.b || {}).reduce((t, x) => [t[0] + x[1], t[1] + x[0]], [0, 0]);
+      return d.n < 2 ? 'surer' : T[1] >= 10 && oran(T) >= .8 ? 'rahat' : T[1] >= 8 && oran(T) < .5 ? 'zor' : 'surer';
+    }
+    const son = oran(S.at(-1)), iki = topla(S.slice(-2)), uc = topla(S.slice(-3));
+    if(S.length > 1 && iki[1] >= 8 && oran(iki) < .5 && son < .5) return 'zor';
+    return new Set(S.map((x) => x[2] || d.son)).size > 1 && uc[1] >= 10 && oran(uc) >= .8 && son >= .8 ? 'rahat' : 'surer';
   }
-  static gun(tarih){ return Math.round((Date.now() - new Date(tarih + 'T12:00').getTime()) / 864e5); }
+
+  /* ── Kayıt ve tekrar aralığı ────────────────────────────── */
+  /** Bir oyunun sonucunu konunun kaydına işler. sonuc: [{ harf, ilk, atla, tahminli }] */
+  static isle(c, kod, yas, sonuc, bugun = new Date().toISOString().slice(0, 10)){
+    const K = (c.ciktiOyun ||= {}), k = anahtar(kod, yas), d = K[k] || { n:0, b:{} };
+    const y = sonuc.filter((x) => !x.atla), p = y.filter((x) => !x.tahminli); // iki seçenekli sorular duruma katılmaz
+    const ara = d.son ? this.gun(d.son, bugun) : null;
+    d.n++;
+    for(const s of y){ const b = d.b[s.harf] || [0, 0]; d.b[s.harf] = [b[0] + 1, b[1] + (s.ilk ? 1 : 0)]; }
+    if(p.length){
+      const ilk = p.filter((x) => x.ilk).length, o = ilk / p.length, t = d.t || 0;
+      d.s = [...(d.s || []), [ilk, p.length, bugun]].slice(-5);
+      // Basamak yalnız aralık dolunca yükselir; aynı gün art arda oynamak saymaz
+      if(p.length >= 3) d.t = o < .6 ? Math.max(0, t - 1) : o >= .8 && (ara === null || ara >= Math.ceil(ARALIK[t] * .6)) ? Math.min(ARALIK.length - 1, t + 1) : t;
+    }
+    d.son = bugun;
+    K[k] = d;
+  }
+  /** Konunun tekrar zamanı geldi mi? Gelmediyse 0, geldiyse kaç kat geciktiği. */
+  static gecikme(d){ const g = this.gun(d.son), a = ARALIK[d.t || 0]; return g >= a ? g / a : 0; }
+  static gun(tarih, bugun = new Date().toISOString().slice(0, 10)){ return Math.round((Date.parse(bugun) - Date.parse(tarih)) / 864e5); }
   static konular(sel){ return sel.includes('-') ? getOutcomesByAge(sel).map((o) => ({ kod:o.code, yas:sel })) : getOutcomesByGrade(+sel).map((o) => ({ kod:o.code })); }
   static oynadi(c){ return Object.keys(c?.ciktiOyun || {}).length > 0; }
 
@@ -84,9 +126,14 @@ export class YolService {
       ekle('zor', kod, yas, 'Oyunda zorlayan konu. Önce elle, ekransız deneyin.', { etkinlik:a?.id });
     }
     for(const { kod, yas } of Object.values(c?.baslangic?.alan || {})) if(!K[anahtar(kod, yas)]) ekle('bas', kod, yas, 'Başlangıç oyununa göre iyi bir ilk konu.');
-    for(const { kod, yas, d, hal } of tum) if(hal === 'rahat'){
-      const s = oyunKomsu(kod, yas).sonra, g = this.gun(d.son);
-      if(g >= 10) ekle('tekrar', kod, yas, `${g} gündür oynamadınız. Kısa bir tekrar unutmayı azaltır.`);
+    const gec = tum.filter((x) => x.hal !== 'zor' && this.gecikme(x.d)).sort((x, y) => this.gecikme(y.d) - this.gecikme(x.d));
+    if(this.seviye(c) >= 4 && gec.length >= KARISIK_KONU){
+      tur.tekrar.push({ tur:'karisik', neden:'Birkaç günden beri oynamadığınız konulardan karışık sorular.', konular:gec.slice(0, KARISIK_KONU).map(({ kod, yas }) => ({ kod, yas })) });
+      gec.slice(0, KARISIK_KONU).forEach((x) => var_.add(anahtar(x.kod, x.yas)));
+    }
+    for(const { kod, yas, d, hal } of gec) ekle('tekrar', kod, yas, `${this.gun(d.son)} gün önce oynadınız. ${hal === 'rahat' ? 'Kısa bir tekrar unutmayı azaltır.' : 'Bir tur daha iyi gelir.'}`);
+    for(const { kod, yas, hal } of tum) if(hal === 'rahat'){
+      const s = oyunKomsu(kod, yas).sonra;
       // En çok bir sınıf ilerisi önerilir
       if(s && !K[anahtar(s.kod, s.yas)] && (s.yas || +s.kod[4] + 2 <= this.seviye(c) + 1)) ekle('ileri', s.kod, s.yas, 'Bir önceki konu rahat geliyor. Bir adım ilerisi.');
     }

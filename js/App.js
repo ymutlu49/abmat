@@ -42,7 +42,7 @@ import { EmbodiedNumberLineView } from './views/EmbodiedNumberLineView.js';
 import { MathTalkExtView } from './views/MathTalkExtView.js';
 import { AksamView } from './views/AksamView.js';
 import { takvimKaydi, HAFTA } from './services/TakvimService.js';
-import { ETK_DUZEY } from './data/etkinlik-duzey.js';
+import { ETK_DUZEY, ETK_DIKKAT } from './data/etkinlik-duzey.js';
 import { ErrorReportView } from './views/ErrorReportView.js';
 import { A11ySettingsView } from './views/A11ySettingsView.js';
 import { KidsModeView } from './views/KidsModeView.js';
@@ -50,6 +50,7 @@ import { AdminPanelView } from './views/AdminPanelView.js';
 import { AboutView } from './views/AboutView.js';
 import { ICERIK_PROG } from './data/icerik-curriculum.js';
 import { OyunView } from './views/OyunView.js';
+import { YolService } from './services/YolService.js';
 import { YolView } from './views/YolView.js';
 import { ETK_CIZIM } from './data/etkinlik-cizim.js';
 import { MALZEME, MALZEME_YOL, malzemeler } from './data/malzeme.js';
@@ -381,6 +382,51 @@ class MatEvdeApp {
     this._hydrateContentOverrides();
   }
 
+  /* ── TARAYICI GERİ TUŞU ─────────────────────────────
+     Ana ekran dışındayken geçmişte tek bir “bekçi” kaydı durur. Geri tuşu bu kaydı yer;
+     biz de önce pencereyi kapatır, yoksa ekranın kendi Geri düğmesini çalıştırırız. */
+  _bekciKoy(){ if(!history.state?.abmato) try{ history.pushState({ abmato:1 }, ''); }catch{} }
+  _bekciBasla(){
+    if(this._bekci) return; this._bekci = true;
+    window.addEventListener('popstate', () => {
+      if(history.state?.abmato) return; // ileri tuşu
+      const kok = this._activeView === 'splash' || this._activeView === 'dashboard' && !this._kidsMode?.isOn();
+      if(document.querySelector('.modal-overlay')){ this._closeModal(); if(!kok) this._bekciKoy(); return; }
+      if(kok) return history.back(); // ana ekranda uygulamadan çıkılır
+      const b = document.querySelector('.view.active button[aria-label="Geri"]');
+      b && b.offsetParent ? b.click() : this.back();
+    });
+  }
+
+  /** Ekran okuyucuya kısa bilgi verir. Bölge sayfada hep durur; yalnız metni değişir. */
+  _duyur(metin){
+    const c = document.getElementById('canli'); if(!c) return;
+    c.textContent = ''; clearTimeout(this._duyurT);
+    if(metin) this._duyurT = setTimeout(() => { c.textContent = metin; }, 60);
+  }
+  /** Eğitsel oyunlarda sonucu gösterir; çocuk hazır olunca “Sıradaki” ile geçer. */
+  _sirada(kap, metin, dogru, devam){
+    kap?.querySelector('.siradaki')?.remove();
+    if(!kap) return devam();
+    const d = document.createElement('div');
+    d.className = 'siradaki';
+    d.innerHTML = `<p class="${dogru ? 'iyi' : ''}"></p><button type="button" class="btn btn-primary btn-block">Sıradaki</button>`;
+    d.firstChild.textContent = metin;
+    d.lastChild.onclick = () => { d.remove(); devam(); };
+    kap.append(d); this._duyur(metin); d.lastChild.focus({ preventScroll:true }); d.scrollIntoView({ block:'nearest' });
+  }
+
+  /** Kayıt yazılamadı (dolu ya da kapalı depolama): bir kez söyle, yedek öner. */
+  _kayitHatasi(){
+    if(this._kayitUyari || !this._parent) return; this._kayitUyari = true;
+    setTimeout(() => this._openModal(`<h2>Kaydedilemedi</h2>
+      <p style="margin:.6rem 0 1rem;line-height:1.55">Telefonda yer kalmamış ya da gizli sekmede olabilirsiniz. Bu ekran açık kaldığı sürece bir şey kaybolmaz; kapatmadan önce yedek alın.</p>
+      <button class="btn btn-primary btn-block" onclick="App._closeModal();App._exportData()">Yedek al</button>
+      <button class="btn btn-ghost btn-block" style="margin-top:.5rem" onclick="App._closeModal()">Şimdi değil</button>`), 300);
+  }
+  /** Tarayıcıdan kayıtları kendiliğinden silmemesini ister (Firefox soru sorduğu için orada istenmez). */
+  _kaliciYap(){ if(!/firefox/i.test(navigator.userAgent)) navigator.storage?.persist?.().catch?.(() => {}); }
+
   /* ── ROUTING ───────────────────────────────────── */
 
   show(name, opts={}){
@@ -414,7 +460,7 @@ class MatEvdeApp {
       // PWA install banner — sadece splash/dashboard'da görünmesi gerekir
       this._maybeShowInstallBanner?.();
       // Sayfa başlığını güncelle
-      const titles = {'dashboard': 'ABMATO — Ana Sayfa', 'activities': 'ABMATO — Etkinlikler', 'learn': 'ABMATO — Akademi', 'progress': 'ABMATO — Gelişim', 'planner': 'ABMATO — Planlayıcı', 'teacher': 'ABMATO — Öğretmen Köprüsü', 'skill': 'ABMATO — Beceri Köprüsü', 'books': 'ABMATO — Kitap & Sayı Sohbeti', 'mathtalk': 'ABMATO — Sayı Sohbeti', 'dyscalculia': 'ABMATO — Diskalkuli Bilgi', 'tymm': 'ABMATO — Okulda Ne Öğreniliyor?', 'games': 'ABMATO — Oyunlar', 'oyun': 'ABMATO — Okul Oyunları', 'spatial': 'ABMATO — Uzamsal Düşünme', 'breathing': 'ABMATO — Nefes Egzersizi', 'profile': 'ABMATO — Profil', 'sms': 'ABMATO — Haftalık Görev', 'stories': 'ABMATO — Başarı Hikayeleri', 'notifications': 'ABMATO — Bildirimler', 'magnitude': 'ABMATO — Hangisi Büyük?', 'struct-sub': 'ABMATO — Yapılı Sayma', 'corsi': 'ABMATO — Hafıza Blokları', 'fact': 'ABMATO — Aralıklı Tekrar', 'strategies': 'ABMATO — Stratejiler', 'subtype': 'ABMATO — Alt-Tip Profili', 'embodied': 'ABMATO — Yer Sayı Doğrusu', 'mtext': 'ABMATO — Sayı Sohbeti', 'aksam': 'ABMATO — Akşam Sorusu', 'errreport': 'ABMATO — Hata Deseni', 'a11y': 'ABMATO — Erişilebilirlik', 'kids': 'ABMATO — Çocuk Modu', 'admin': 'ABMATO — Yönetici Paneli', 'about': 'ABMATO — Hakkında'};
+      const titles = {'dashboard': 'ABMATO — Ana Sayfa', 'activities': 'ABMATO — Etkinlikler', 'learn': 'ABMATO — Akademi', 'progress': 'ABMATO — Gelişim', 'planner': 'ABMATO — Planlayıcı', 'teacher': 'ABMATO — Öğretmen Köprüsü', 'skill': 'ABMATO — Beceri Köprüsü', 'books': 'ABMATO — Kitap & Sayı Sohbeti', 'mathtalk': 'ABMATO — Sayı Sohbeti', 'dyscalculia': 'ABMATO — Diskalkuli Bilgi', 'tymm': 'ABMATO — Okulda Ne Öğreniliyor?', 'games': 'ABMATO — Oyunlar', 'oyun': 'ABMATO — Okul Oyunları', 'spatial': 'ABMATO — Uzamsal Düşünme', 'breathing': 'ABMATO — Nefes Egzersizi', 'profile': 'ABMATO — Profil', 'sms': 'ABMATO — Haftalık Görev', 'stories': 'ABMATO — Başarı Hikâyeleri', 'notifications': 'ABMATO — Bildirimler', 'magnitude': 'ABMATO — Hangisi Büyük?', 'struct-sub': 'ABMATO — Yapılı Sayma', 'corsi': 'ABMATO — Hafıza Blokları', 'fact': 'ABMATO — Aralıklı Tekrar', 'yol': 'ABMATO — Öğrenme Haritası', 'strategies': 'ABMATO — Stratejiler', 'subtype': 'ABMATO — Alt-Tip Profili', 'embodied': 'ABMATO — Yer Sayı Doğrusu', 'mtext': 'ABMATO — Sayı Sohbeti', 'aksam': 'ABMATO — Akşam Sorusu', 'errreport': 'ABMATO — Hata Deseni', 'a11y': 'ABMATO — Erişilebilirlik', 'kids': 'ABMATO — Çocuk Modu', 'admin': 'ABMATO — Yönetici Paneli', 'about': 'ABMATO — Hakkında'};
       if(titles[name]) document.title = titles[name];
     }
     const renders = {
@@ -453,6 +499,16 @@ class MatEvdeApp {
       about:()=>AboutView.render(this),
     };
     renders[name]?.();
+    // Ekran okuyucu ve klavye: etkin ekran ana bölge olur, odak onun başına gelir.
+    document.querySelectorAll('[role="main"]').forEach(x => x.removeAttribute('role'));
+    const ana = el?.querySelector('.page') || el;
+    if(ana){
+      ana.setAttribute('role', 'main'); ana.tabIndex = -1;
+      ana.setAttribute('aria-label', document.title.replace('ABMATO — ', ''));
+      if(this._ilkAcilis && !el.contains(document.activeElement)) ana.focus({ preventScroll:true });
+      this._ilkAcilis = true;
+    }
+    if(name !== 'splash' && name !== 'dashboard') this._bekciKoy();
     this._updateBnavs(name);
     this._updateNotifDot();
   }
@@ -478,12 +534,20 @@ class MatEvdeApp {
 
     /* ÜCRETSİZ: Üyelik / giriş şartı yok. Kayıtlı profil varsa dashboard'a,
        yoksa splash’a (Hemen Başla) yönlendir. */
+    this._storage.hataOlunca = () => this._kayitHatasi();
+    this._bekciBasla();
+    const bozuk = this._storage.bozukMu('parent');
     const saved = this._storage.get('parent');
     if (saved?.onboardingComplete) {
       this._parent = saved;
       this._childId = saved.children?.[0]?.id || null;
       this.show('dashboard');
+      this._kaliciYap();
     } else this.show('splash');
+    if(bozuk) this._openModal(`<h2>Kayıt okunamadı</h2>
+      <p style="margin:.6rem 0 1rem;line-height:1.55">Bu cihazdaki kayıt bozulmuş. Yedeğiniz varsa geri yükleyebilirsiniz. Bozuk kaydın bir kopyasını sakladık; yeniden başlarsanız silinmez.</p>
+      <button class="btn btn-primary btn-block" onclick="App._closeModal();App._promptImportData()">Yedekten geri yükle</button>
+      <button class="btn btn-ghost btn-block" style="margin-top:.5rem" onclick="App._closeModal()">Baştan başla</button>`);
     this._oyunAdresten();
   }
 
@@ -585,16 +649,12 @@ class MatEvdeApp {
         <p style="color:var(--muted);margin-top:.4rem;font-size:var(--t-md);line-height:1.6;max-width:280px;margin-inline:auto">Çocuğunuzun matematiğini evde keyifle destekleyin. Başlamak için adınızı öğrenelim.</p>
       </div>
       <div class="field">
-        <label>Adınız</label>
+        <label for="ob-name">Adınız</label>
         <input class="input" id="ob-name" placeholder="Örn: Zeynep" value="${this._esc(this._ob.name)}" style="font-size:var(--t-lg)">
-      </div>
-      <div class="field">
-        <label>E-posta <span style="font-weight:400;color:var(--muted)">(isteğe bağlı)</span></label>
-        <input class="input" id="ob-email" type="email" placeholder="ornek@mail.com" value="${this._esc(this._ob.email)}">
       </div>
       <div style="background:var(--teal-a);border-radius:var(--r-md);padding:.7rem .9rem;display:flex;align-items:center;gap:.6rem">
         <span style="font-size:1.1rem">🔒</span>
-        <p style="font-size:var(--t-xs);color:var(--teal-d);line-height:1.55">Yazdıklarınız ve yanıtlarınız yalnız bu cihazda saklanır.</p>
+        <p style="font-size:var(--t-xs);color:var(--teal-d);line-height:1.55">Yazdıklarınız ve oyun kayıtlarınız yalnız bu cihazda saklanır. <a href="https://abmato.com/gizlilik" target="_blank" rel="noopener" style="color:inherit">Gizlilik</a></p>
       </div>
       <button class="btn btn-primary btn-block" style="font-size:var(--t-lg);padding:.88rem" onclick="App._obNext()">Devam →</button>
     </div>`;
@@ -620,15 +680,15 @@ class MatEvdeApp {
   _obStep2(el){
     el.innerHTML=`<div style="padding:1.8rem 1.5rem 2rem;max-width:100%;margin:0 auto">
       <div class="center" style="margin-bottom:1.4rem"><div style="font-size:3rem">👧🏻</div><h2 style="margin-top:.5rem">Çocuğunuzu Tanıyalım</h2></div>
-      <div class="field" style="margin-bottom:1.2rem"><label>Çocuğunuzun Adı <span style="font-weight:400;color:var(--muted)">(isteğe bağlı)</span></label><input class="input" id="ob-cname" placeholder="Örn: Ali" value="${this._esc(this._ob.childName)}"></div>
+      <div class="field" style="margin-bottom:1.2rem"><label for="ob-cname">Çocuğunuzun adı ya da takma adı <span style="font-weight:400;color:var(--muted)">(isteğe bağlı)</span></label><input class="input" id="ob-cname" placeholder="Örn: Ali" value="${this._esc(this._ob.childName)}"></div>
       <div class="field"><label>Sınıf / Yaş Grubu</label>
         <div style="display:flex;flex-direction:column;gap:.55rem;margin-top:.25rem">
           ${Object.entries(this._AGLabels).map(([k,v])=>`
-            <div style="display:flex;align-items:center;gap:.8rem;padding:.82rem 1rem;border:2px solid ${this._ob.ageGroup===k?'var(--teal)':'var(--border)'};border-radius:var(--r-md);cursor:pointer;transition:var(--t);background:${this._ob.ageGroup===k?'var(--teal-a)':'var(--surface)'}" onclick="App._agSel('${k}')">
+            <button type="button" aria-pressed="${this._ob.ageGroup===k}" style="font:inherit;color:inherit;text-align:left;width:100%;display:flex;align-items:center;gap:.8rem;padding:.82rem 1rem;border:2px solid ${this._ob.ageGroup===k?'var(--teal)':'var(--border)'};border-radius:var(--r-md);cursor:pointer;transition:var(--t);background:${this._ob.ageGroup===k?'var(--teal-a)':'var(--surface)'}" onclick="App._agSel('${k}')">
               <span style="font-size:1.35rem">${k===AgeGroup.PRESCHOOL?'🎒':k===AgeGroup.G1?'1️⃣':k===AgeGroup.G2?'2️⃣':k===AgeGroup.G3?'3️⃣':'4️⃣'}</span>
               <strong style="font-size:var(--t-lg)">${v}</strong>
               ${this._ob.ageGroup===k?'<span style="margin-left:auto;color:var(--teal);font-weight:900">✓</span>':''}
-            </div>`).join('')}
+            </button>`).join('')}
         </div>
       </div>
       <!-- SES: Evde mevcut kaynaklar -->
@@ -732,13 +792,13 @@ class MatEvdeApp {
         if(inp){
           inp.style.borderColor='var(--danger)';
           inp.style.boxShadow='0 0 0 3px rgba(220,38,38,.12)';
+          inp.setAttribute('aria-invalid','true');
           inp.focus();
           inp.scrollIntoView({ behavior:'smooth', block:'center' });
         }
         return;
       }
       this._ob.name=n;
-      this._ob.email=document.getElementById('ob-email')?.value.trim()||'';
     }
     if(step===1){
       if(!this._ob.ageGroup){
@@ -785,7 +845,7 @@ class MatEvdeApp {
     const cid = crypto.randomUUID();
     this._parent = {
       id: crypto.randomUUID(),
-      name: this._ob.name, email: this._ob.email,
+      name: this._ob.name,
       onboardingComplete: true,
       children:[{ id:cid, name:this._ob.childName, ageGroup:this._ob.ageGroup, completedActivities:[], badges:[] }],
       anxietyProfile,
@@ -795,6 +855,7 @@ class MatEvdeApp {
     };
     this._childId = cid;
     this._storage.set('parent', this._parent);
+    this._kaliciYap();
 
     this.show('dashboard');
     setTimeout(()=>this._toast(`Hoş geldin, ${this._parent.name}! 🎉`,'ok'), 400);
@@ -950,6 +1011,11 @@ class MatEvdeApp {
   _yolAc(){ this._oyun = null; this._yolSel = null; this.show('yol'); }
   _yolSec(k){ this._yolSel = k; YolView.render(this); }
   _yolKonu(kod, yas){ YolView.konu(this, kod, yas); }
+  _karisik(){
+    const x = YolService.oneriler(this, 9).find((y)=>y.tur === 'karisik');
+    if(!x) return;
+    this._a11y?.stop?.(); this._oyunListeden = false; OyunView.acKarisik(this, x.konular); this.show('oyun');
+  }
   _baslangic(){ this._a11y?.stop?.(); this._oyunListeden = false; OyunView.acBaslangic(this); this.show('oyun'); }
   _oy(is, v){ OyunView.hamle(this, is, v); }
   _oyunGeri(){
@@ -1848,6 +1914,7 @@ class MatEvdeApp {
         ${a.sesAlt?`<p style="font-size:var(--t-sm);margin-top:.4rem"><strong>Yoksa:</strong> ${a.sesAlt}</p>`:''}</div>`
         : a.sesAlt?`<div class="kutu"><h3>Malzeme yoksa</h3><p>${a.sesAlt}</p></div>`:''}
       ${malzemeler(id).length ? `<div class="mlz-satir"><span>🖨️ Yazdırıp kullanın:</span>${malzemeler(id).map(k=>`<a href="${MALZEME_YOL}${k}.pdf" target="_blank" rel="noopener">${MALZEME[k].ad}</a>`).join('')}</div>` : ''}
+      ${ETK_DIKKAT[id] ? `<p class="dikkat"><strong>Dikkat:</strong> ${ETK_DIKKAT[id]}</p>` : ''}
 
       <h3 style="font-size:var(--t-lg);margin:0 0 .6rem">Nasıl yapılır?</h3>
       ${ETK_CIZIM[id] ? (([c, y])=>`<figure class="etk-cizim">${c}<figcaption>${y}</figcaption></figure>`)(ETK_CIZIM[id]()) : ''}
@@ -3432,16 +3499,15 @@ ${this._canEdit()?`
         svgFill:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 13h4v8H4zM10 4h4v17h-4zM16 9h4v12h-4z"/></svg>`
       },
     ];
-    const html = items.map(n=>`<button class="nav-btn ${n.id===activeNav?'active':''}" onclick="App.show('${n.id}')" aria-label="${n.label}" title="${n.label}">
+    const html = items.map(n=>`<button class="nav-btn ${n.id===activeNav?'active':''}" onclick="App.show('${n.id}')" ${n.id===activeNav?'aria-current="page" ':''}aria-label="${n.label}" title="${n.label}">
       <div class="nav-icon">${n.id===activeNav?n.svgFill||n.svg:n.svg}</div>
       <span>${n.label}</span>
     </button>`).join('');
     const noNavViews = new Set(['splash','login','onboarding']);
-    if(noNavViews.has(active)) return;
-    ['bnav-1','bnav-2','bnav-3','bnav-4','bnav-5','bnav-6','bnav-7'].forEach(id=>{
-      const el=document.getElementById(id);
-      if(el) el.innerHTML=html;
-    });
+    const el = document.getElementById('bnav');
+    if(!el) return;
+    el.hidden = noNavViews.has(active) || !!this._kidsMode?.isOn();
+    el.innerHTML = html;
   }
 
   /* ══════════════════════════════════════════════
@@ -3467,6 +3533,9 @@ ${this._canEdit()?`
           ${footer?`<div class="modal-footer">${footer}</div>`:''}
         </div>
       </div>`;
+    const bas = document.querySelector('#modals .modal-body :is(h1,h2,h3)');
+    if(bas){ bas.id ||= 'modal-baslik'; const m = document.querySelector('#modals .modal'); m.removeAttribute('aria-label'); m.setAttribute('aria-labelledby', bas.id); }
+    this._bekciKoy();
     // Bind escape-to-close and focus trap
     if(!this._modalKeyHandler){
       this._modalKeyHandler = (e) => this._handleModalKey(e);
@@ -3621,6 +3690,7 @@ ${this._canEdit()?`
       a.click();
       document.body.removeChild(a);
       setTimeout(()=>URL.revokeObjectURL(url), 1000);
+      this._storage.set('son_yedek', stamp);
       this._toast('Yedek dosyası indirildi ✓','ok');
     } catch(err) {
       console.error('[ABMATO] Export failed:', err);
@@ -3636,9 +3706,9 @@ ${this._canEdit()?`
         <h2>Yedekten Geri Yükle</h2>
         <p class="muted" style="margin:.6rem auto 1.1rem;max-width:280px;font-size:var(--t-md);line-height:1.55">
           Yükleyeceğiniz yedek dosyası mevcut tüm ABMATO verilerinin yerini alır.
-          Mevcut durumun kaybolmasını istemiyorsanız önce "Dışa Aktar" ile yedek alın.
+          Bu cihazda kayıt varsa önce onun yedeğini alın.
         </p>
-        <input type="file" id="abmat-import-file" accept="application/json,.json"
+        <input type="file" id="abmat-import-file" aria-label="Yedek dosyası" accept="application/json,.json"
           style="display:block;margin:0 auto 1rem;max-width:260px;font-family:var(--ff-body);font-size:var(--t-sm)">
         <div style="display:flex;gap:.8rem">
           <button class="btn btn-ghost" style="flex:1" onclick="App._closeModal()">İptal</button>
@@ -4067,6 +4137,8 @@ ${this._canEdit()?`
             Safari uygulamadan ana ekrana eklemek için:
           </p>
         </div>
+        ${this._parent ? `<div class="dikkat"><strong>Önce yedek alın.</strong> Ana ekrana eklenen uygulama Safari’deki kayıtlarınızı görmez. Yedeği alın, ekledikten sonra ilk ekrandaki “Yedeğim var” ile geri yükleyin.
+          <button class="btn btn-soft btn-sm" style="margin-top:.5rem" onclick="App._exportData()">Yedek al</button></div>` : ''}
         <ol style="padding-left:1.2rem;margin:0;display:flex;flex-direction:column;gap:.85rem">
           <li style="font-size:.95rem;line-height:1.55">
             Ekranın alt çubuğundaki

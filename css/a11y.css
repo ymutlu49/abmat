@@ -93,6 +93,10 @@ body.a11y-large.a11y-xlarge {
   font-size: 1.18rem;
 }
 
+/* rem ile yazılmış boylar da büyür */
+html:has(body.a11y-large) { font-size: 106.25%; }
+html:has(body.a11y-xlarge) { font-size: 112.5%; }
+
 body.a11y-large .btn { padding: .9rem 1.2rem; min-height: 48px; }
 body.a11y-large input,
 body.a11y-large textarea,

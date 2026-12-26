@@ -127,17 +127,13 @@ export class FactPracticeView extends BaseView {
     }
     // Inline feedback
     const el = document.getElementById('fact-body');
-    const fbColor = isCorrect ? 'var(--success)' : 'var(--danger)';
-    const fbText = isCorrect ? '✓ Doğru!' : `Doğrusu: ${card.a}`;
+    const fbText = isCorrect ? `Doğru: ${card.q} = ${card.a}` : `Birlikte bakalım: ${card.q} = ${card.a}`;
     el.querySelectorAll('button').forEach(b => b.disabled = true);
-    const fb = document.createElement('div');
-    fb.style.cssText = `text-align:center;font-size:var(--t-lg);font-weight:800;color:${fbColor};margin-top:.7rem`;
-    fb.textContent = fbText;
-    el.querySelector('.card .card-body')?.appendChild(fb);
-    setTimeout(() => {
+    app._sirada(el.querySelector('.card .card-body'), fbText, isCorrect, () => {
+      if(app._factSession !== sess) return;
       sess.idx++;
       FactPracticeView._renderCard(app);
-    }, 1100);
+    });
   }
 
   static _finish(app){

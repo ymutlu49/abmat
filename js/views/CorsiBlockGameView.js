@@ -140,7 +140,8 @@ export class CorsiBlockGameView extends BaseView {
           document.getElementById('corsi-status').innerHTML = `<span style="color:var(--success)">🌟 Mükemmel! Maksimum seviyeye ulaştınız.</span>`;
           return;
         }
-        setTimeout(() => CorsiBlockGameView.next(app), 1100);
+        g.isShowing = true;
+        CorsiBlockGameView._sirada(app, `Doğru: ${g.level - 1} kareyi sırayla buldun.`, true, () => CorsiBlockGameView.next(app));
       }
     } else {
       b.style.background = 'var(--danger)';
@@ -153,17 +154,24 @@ export class CorsiBlockGameView extends BaseView {
       if(app._subtype){
         app._subtype.addScores({ working_memory: 1 }, 'corsi_game');
       }
-      document.getElementById('corsi-status').innerHTML = `<span style="color:var(--danger)">✗ En iyi seviyen: ${g.level - 1}</span>`;
-      setTimeout(() => {
+      document.getElementById('corsi-status').innerHTML = `<span style="color:var(--danger)">Sıra şaştı.</span>`;
+      g.isShowing = true;
+      CorsiBlockGameView._sirada(app, 'Sıra şaştı. Bir kare eksiğiyle yeniden deneyelim.', false, () => {
         // Bir alt seviyede yeniden dene
         g.level = Math.max(2, g.level - 1);
         CorsiBlockGameView.next(app);
-      }, 1500);
+      });
     }
+  }
+
+  static _sirada(app, metin, dogru, devam){
+    const g = app._corsi;
+    app._sirada(document.getElementById('corsi-status')?.parentElement, metin, dogru, () => { if(app._corsi === g) devam(); });
   }
 
   static reset(app){
     app._corsi = null;
+    document.querySelector('#corsi-body .siradaki')?.remove();
     document.getElementById('corsi-start').style.display = 'inline-flex';
     document.getElementById('corsi-reset').style.display = 'none';
     document.getElementById('corsi-level').textContent = '2';

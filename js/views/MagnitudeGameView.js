@@ -78,7 +78,7 @@ export class MagnitudeGameView extends BaseView {
     const g = app._mag;
     if(!g) return;
     if(g.turn >= g.total){ MagnitudeGameView.finish(app); return; }
-    g.turn++;
+    g.turn++; g.bekle = false;
     // Adaptive zorluk: doğruluk oranına göre ratio güncelle
     const prevAcc = g.turn > 1 ? g.correct / (g.turn - 1) : .5;
     if(prevAcc > .7) g.ratio = Math.max(1.15, g.ratio - .15);
@@ -117,7 +117,8 @@ export class MagnitudeGameView extends BaseView {
 
   static answer(app, side){
     const g = app._mag;
-    if(!g || !g.current) return;
+    if(!g || !g.current || g.bekle) return;
+    g.bekle = true;
     const elapsed = Date.now() - g.startedAt;
     const isCorrect = (side === g.current.correct);
     if(isCorrect) g.correct++;
@@ -134,20 +135,11 @@ export class MagnitudeGameView extends BaseView {
     if(!isCorrect && app._subtype){
       app._subtype.addScores({ number_sense: 1 }, 'magnitude_game');
     }
-    // Feedback
-    const fb = document.getElementById('mag-feedback');
-    if(fb){
-      if(isCorrect){
-        fb.textContent = elapsed < 1500 ? '✓ Bir bakışta gördün!' : '✓ Doğru';
-        fb.style.color = 'var(--success)';
-      } else {
-        const big = Math.max(g.current.left, g.current.right);
-        fb.textContent = `Doğrusu: ${big} daha büyük`;
-        fb.style.color = 'var(--danger)';
-      }
-    }
+    const [az, cok] = [g.current.left, g.current.right].sort((a, b) => a - b);
+    const metin = `${isCorrect ? 'Doğru:' : 'Birlikte bakalım:'} ${cok}, ${az} sayısından büyük.`;
+    document.querySelectorAll('#mag-question button').forEach(b => { b.disabled = true; });
     document.getElementById('mag-correct').textContent = g.correct;
-    setTimeout(() => MagnitudeGameView.next(app), 900);
+    app._sirada(document.getElementById('mag-feedback')?.parentElement, metin, isCorrect, () => { if(app._mag === g) MagnitudeGameView.next(app); });
   }
 
   static finish(app){
@@ -170,6 +162,7 @@ export class MagnitudeGameView extends BaseView {
 
   static reset(app){
     app._mag = null;
+    document.querySelector('#magnitude-body .siradaki')?.remove();
     document.getElementById('mag-start-btn').style.display = 'inline-flex';
     document.getElementById('mag-reset-btn').style.display = 'none';
     document.getElementById('mag-question').innerHTML =

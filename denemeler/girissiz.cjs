@@ -1,0 +1,8 @@
+const {boot,onboard,url}=require('./lib.cjs');(async()=>{const o='http://localhost:8123';
+ const x=await boot({gate:true});const {p,c,errs}=x;const dis=new Set();p.on('request',r=>{const h=new URL(r.url()).hostname;if(h!=='localhost'&&!r.url().startsWith('data'))dis.add(h)});
+ const r={};for(const u of ['/','/etkinlikler.html','/etkinlikler/a01.html','/evde-destek.html','/akademi.html','/beceri-koprusu.html','/hikayeler.html','/app/']){const s=await p.goto(o+u,{waitUntil:'load'});await p.waitForTimeout(250);r[u]=await p.evaluate(()=>({durum:getComputedStyle(document.body.firstElementChild).visibility,kapi:!!document.querySelector('#numap-gate,.numap-gated'),giris:/NuMap ile gir|giriş gerektirir/i.test(document.body.innerText),yazi:document.body.innerText.length}));r[u].http=s.status()}
+ console.log(r);await onboard(p);console.log('ilk kurulum sonrası:',await p.evaluate(()=>App._activeView));
+ await p.evaluate(()=>{localStorage.numap_token='eski';localStorage.numap_user='{}'});await p.goto(url+'?sso=bilet123&x=1');await p.waitForTimeout(500);console.log('eski oturum:',await p.evaluate(()=>[location.search,localStorage.numap_token||null,localStorage.numap_user||null,App._parent?.name]));
+ await p.evaluate(()=>{localStorage.numap_token='eski'});await p.goto(o+'/akademi.html?sso=b');await p.waitForTimeout(300);console.log('site:',await p.evaluate(()=>[location.search,localStorage.numap_token||null]));
+ console.log('dış istek:',[...dis],'konsol:',errs.slice(0,4));
+ await p.setViewportSize({width:1280,height:800});await p.goto(o+'/');await p.waitForTimeout(400);await p.screenshot({path:'/tmp/abmato-ekran/anasayfa.png'});await x.b.close()})()

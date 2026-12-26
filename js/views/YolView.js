@@ -38,7 +38,7 @@ export class YolView extends BaseView {
       <div class="prog-secim yol-secim">${OO_YASLAR.map((y) => btn(y, yasAd(y))).join('')}${[1, 2, 3, 4].map((g) => btn(String(g), g + '. sınıf')).join('')}</div>
       <ul class="yol-anahtar">${Object.entries(HAL).map(([k, [, ad]]) => `<li><i class="yol-im ${k}" aria-hidden="true">${HAL[k][0]}</i>${ad}</li>`).join('')}</ul>
       ${grup.map((g) => `${g.ad ? `<h3 class="yol-tema">${g.ad}</h3>` : ''}<div class="yol-harita">${g.L.map((k) => this.#tas(c, k)).join('')}</div>`).join('')}
-      <p class="prog-not" style="margin-top:1.2rem">Harita yalnız oyunlarda olanı gösterir; çocuğunuzun düzeyini ölçmez. Kayıt bu cihazda kalır.</p>
+      <p class="prog-not" style="margin-top:1.2rem">Harita yalnız oyunlarda olanı gösterir; çocuğunuzun düzeyini ölçmez. “Rahat geliyor” ve “biraz zorladı” işaretleri en az iki oyundan sonra çıkar. Kayıt bu cihazda kalır.</p>
       ${c.baslangic ? `<button class="btn btn-ghost btn-block" style="margin-top:.6rem" onclick="App._baslangic()">Başlangıç oyununu yeniden oyna</button>` : ''}`;
   }
   static #tas(c, { kod, yas }){
@@ -52,6 +52,8 @@ export class YolView extends BaseView {
 
   /* ── Öneriler ───────────────────────────────────────────── */
   static #oneri(app, x){
+    if(x.tur === 'karisik') return `<button class="satir yol-oneri" data-tur="karisik" onclick="App._karisik()"><span aria-hidden="true">🔀</span>
+      <span><small class="yol-tur">Oyun · 3–5 dk</small><strong>Karışık tekrar</strong><small>${x.konular.map((k) => OYUN[k.kod].ad).join(', ')}</small><small class="yol-neden">${x.neden}</small></span></button>`;
     const a = x.etkinlik && app._repo.byId(x.etkinlik);
     return `<button class="satir yol-oneri" data-tur="${x.tur}" onclick="${a ? `App._openActivity('${a.id}')` : `App._okulOyunu(${arg(x.kod, x.yas)})`}"><span aria-hidden="true">${a ? a.emoji : OYUN[x.kod].ikon}</span>
       <span><small class="yol-tur">${a ? `Etkinlik · ${a.dur} dk` : 'Oyun · 3–5 dk'}</small><strong>${app._esc(a ? a.title : OYUN[x.kod].ad)}</strong><small>${app._esc(veliDili(x.kod, x.yas))}</small><small class="yol-neden">${x.neden}</small></span></button>`;
@@ -73,7 +75,7 @@ export class YolView extends BaseView {
     const kom = (k, ad) => k ? `<button class="oy-yol" onclick="App._yolKonu(${arg(k.kod, k.yas)})"><small>${ad} · ${k.yas ? yasAd(k.yas) : k.kod[4] + '. sınıf'}</small><strong><span aria-hidden="true">${OYUN[k.kod].ikon}</span> ${OYUN[k.kod].ad}</strong></button>` : '';
     app._openModal(`<div class="yol-konu"><p class="oy-son-ikon" aria-hidden="true">${OYUN[kod].ikon}</p><h2>${OYUN[kod].ad}</h2>
       <p class="yol-ne">${app._esc(veliDili(kod, yas))}</p>
-      <p class="yol-hal"><i class="yol-im ${h}" aria-hidden="true">${HAL[h][0]}</i><span><b>${HAL[h][1]}.</b> ${d ? `${d.n} kez oynadınız${g > 0 ? `, en son ${g} gün önce` : ', en son bugün'}.${son ? ` Son oyunda ${son[1]} sorudan ${son[0]} tanesi ilk denemede oldu.` : ''}` : ''}</span></p>
+      <p class="yol-hal"><i class="yol-im ${h}" aria-hidden="true">${HAL[h][0]}</i><span><b>${HAL[h][1]}.</b> ${d ? `${d.n} kez oynadınız${g > 0 ? `, en son ${g} gün önce` : ', en son bugün'}.${son ? ` Son oyunda ${son[1]} sorudan ${son[0]} tanesi ilk denemede oldu.` : ''}${d.n === 1 ? ' Tek oyun pek bir şey söylemez; başka bir gün yeniden bakın.' : ''}` : ''}</span></p>
       ${etk.length ? `<h3 class="prog-baslik">Evde, ekransız</h3>${etk.map(({ a }) => `<button class="prog-etk" onclick="App._openActivity('${a.id}')"><span aria-hidden="true">${a.emoji}</span><span>${app._esc(a.title)}</span><span>${done.has(a.id) ? '✓' : a.dur + ' dk'}</span></button>`).join('')}` : ''}
       ${once || sonra ? `<h3 class="prog-baslik">Aynı konunun devamı</h3><div class="oy-yollar"><div>${kom(once, 'Biraz daha kolayı')}${kom(sonra, 'Bir adım ilerisi')}</div></div>` : ''}</div>`,
     `<div class="modal-footer-row"><button class="btn btn-ghost" onclick="App._closeModal()">Kapat</button><button class="btn btn-primary" onclick="App._closeModal();App._okulOyunu(${arg(kod, yas)})">Oyunu oyna</button></div>`);
@@ -85,6 +87,14 @@ export class YolView extends BaseView {
     if(!c) return;
     c.baslangic = { tarih:new Date().toISOString().slice(0, 10), alan };
     app._storage.set('parent', app._parent);
+  }
+  static karisikSonu(app, el, o){
+    const K = [...new Map(o.L.map((t) => [anahtar(t.kod, t.yas), t])).values()];
+    el.innerHTML = `<div class="oy oy-son"><p class="oy-son-ikon" aria-hidden="true">🔀</p><h2 id="oy-soru" tabindex="-1">Tekrar bitti</h2>
+      <p class="oy-son-metin">Karışık sorularda önce hangi yolu kullanacağını seçmek gerekir; biraz daha zor gelmesi olağan.</p>
+      <div class="etk-liste" style="text-align:left">${K.map(({ kod, yas }) => { const L = o.sonuc.filter((x) => x.kod === kod && x.yas === yas), n = L.filter((x) => x.ilk).length; return `<button class="satir" onclick="App._okulOyunu(${arg(kod, yas)})"><span aria-hidden="true">${OYUN[kod].ikon}</span><span><strong>${OYUN[kod].ad}</strong><small>${n === L.length ? 'İlk denemede oldu' : n ? 'Biri ilk denemede, öbürü yeniden bakınca' : 'Bu konuya bir tur daha bakabilirsiniz'}</small></span></button>`; }).join('')}</div>
+      <button class="btn btn-primary btn-block" onclick="App._yolAc()">Öğrenme haritasını aç</button></div>`;
+    el.querySelector('#oy-soru')?.focus({ preventScroll:true });
   }
   static baslangicSonu(app, el, o){
     el.innerHTML = `<div class="oy oy-son"><p class="oy-son-ikon" aria-hidden="true">🧭</p><h2 id="oy-soru" tabindex="-1">İlk konularınız hazır</h2>

@@ -25,12 +25,12 @@ export class A11ySettingsView extends BaseView {
           </div>
         </label>
 
-        <label class="a11y-toggle" style="${!p.contrast?'opacity:.5;pointer-events:none':''}">
+        <label class="a11y-toggle">
           <input type="checkbox" ${p.dark?'checked':''} onchange="App._a11ySet('dark', this.checked)">
           <span class="a11y-icon">🌙</span>
           <div class="a11y-info">
             <strong>Koyu ekran</strong>
-            <span>Belirgin renkler açıkken kullanılır; loş ortama uygundur</span>
+            <span>Loş ortama uygundur; belirgin renkleri de açar</span>
           </div>
         </label>
 
@@ -43,7 +43,7 @@ export class A11ySettingsView extends BaseView {
           </div>
         </label>
 
-        <label class="a11y-toggle" style="${!p.large?'opacity:.5;pointer-events:none':''}">
+        <label class="a11y-toggle">
           <input type="checkbox" ${p.xlarge?'checked':''} onchange="App._a11ySet('xlarge', this.checked)">
           <span class="a11y-icon">🔡</span>
           <div class="a11y-info">
@@ -89,11 +89,19 @@ export class A11ySettingsView extends BaseView {
         </label>
 
         ${p.ttsEnabled && ttsOk ? `
+          <label class="a11y-toggle">
+            <input type="checkbox" ${p.otoOku?'checked':''} onchange="App._a11ySet('otoOku', this.checked)">
+            <span class="a11y-icon" aria-hidden="true">🗣️</span>
+            <div class="a11y-info">
+              <strong>Oyunu kendiliğinden oku</strong>
+              <span>Okul oyunlarında soru, kart ve yanıt sesli okunur; henüz okumayan çocuk için</span>
+            </div>
+          </label>
           <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:.7rem .9rem">
             <p style="font-size:var(--t-sm);font-weight:700;margin-bottom:.5rem">Okuma hızı: <span id="tts-rate-val" style="color:var(--teal-d)">${p.ttsRate}x</span></p>
-            <input type="range" min="0.5" max="1.5" step="0.05" value="${p.ttsRate}"
+            <input type="range" aria-label="Okuma hızı" min="0.5" max="1.5" step="0.05" value="${p.ttsRate}"
               oninput="App._a11ySet('ttsRate', parseFloat(this.value));document.getElementById('tts-rate-val').textContent=this.value+'x'"
-              style="width:100%">
+              style="width:100%;height:44px">
             <button class="btn btn-soft btn-sm" style="margin-top:.5rem" onclick="App._a11y.speak('Bu bir test cümlesidir. Okuma hızı böyle duyulur.')">🔊 Dene</button>
           </div>
         ` : ''}

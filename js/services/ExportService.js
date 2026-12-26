@@ -115,7 +115,7 @@ class ExportService {
 
 <h2>🧭 Okul konularının oyunları</h2>
 ${s.konular.length ? `<table><tr><th>Öğrenme çıktısı</th><th>Kaç kez</th><th>Son durum</th></tr>${s.konular.map(k => `<tr><td>${this._esc(k.ad)} <span class="meta">${k.kod}</span></td><td>${k.n}</td><td>${k.hal}</td></tr>`).join('')}</table>
-<p class="meta">Durum, son oyunlarda ilk denemede doğru yanıtlanan soruların oranına bakar; bir değerlendirme sonucu değildir.</p>` : '<p><em>Henüz oyun kaydı yok.</em></p>'}
+<p class="meta">Durum, birkaç oyunda ilk denemede doğru yanıtlanan soruların oranına bakar; bir değerlendirme sonucu değildir.</p>` : '<p><em>Henüz oyun kaydı yok.</em></p>'}
 
 <h2>🎯 Takılınan alanlar</h2>
 <p>${s.subtype.dominant.length ? s.subtype.dominant.map(d=>`<span class="badge">${d}</span>`).join('') : '<em>Öne çıkan bir alan yok ya da kayıt az.</em>'}</p>

@@ -85,7 +85,7 @@ export class AboutView extends BaseView {
             <strong>Platform:</strong> Her Çocuk Matematik Öğrenebilir erken matematik öğrenme platformu
           </p>
           <p style="font-size:var(--t-xs);color:var(--muted);line-height:1.55">
-            Yazdıklarınız ve yanıtlarınız yalnız cihazınızda saklanır; bize ulaşmaz.
+            Yazdıklarınız ve oyun kayıtlarınız bu cihazda kalır, bize gelmez. Sitede kaç sayfa açıldığı çerezsiz ölçülür. <a href="https://abmato.com/gizlilik" target="_blank" rel="noopener" style="color:inherit">Gizlilik</a>
           </p>
         </div>
       </div>

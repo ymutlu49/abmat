@@ -53,7 +53,7 @@ const STAGES = [
     icon: '📐',
     adimlar: [
       'Çizgiyi yeniden çizin: 0 ve 100 uçlara, 50 orta.',
-      '10’ar aralıklarla işaretleyin (10, 20, 30...).',
+      'Onar aralıklarla işaretleyin (10, 20, 30...).',
       '"23 nerede?" gibi sorular sorun. Çocuk 20 ile 30 arası bir noktaya gitsin.',
       'Çocuk 23’ü bulduktan sonra "neden orada?" deyin — referans noktalarını söyletin.',
     ],

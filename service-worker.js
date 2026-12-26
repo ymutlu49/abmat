@@ -52,6 +52,7 @@ const CORE_ASSETS = [
   './js/data/oyunlar-3-4.js',
   './js/data/oyunlar-oo.js',
   './js/data/oyunlar.js',
+  './js/data/oyun-ipucu.js',
   './js/services/StorageService.js',
   './js/services/ActivityRepository.js',
   './js/services/RecommendationEngine.js',

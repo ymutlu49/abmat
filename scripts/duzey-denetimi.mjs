@@ -1,6 +1,6 @@
 /* Etkinliklerin kolay/zor hâli, akşam soruları ve oyun yollarının denetimi — build sırasında çalışır. */
 import { ACTIVITIES } from '../js/data/activities.js';
-import { ETK_DUZEY } from '../js/data/etkinlik-duzey.js';
+import { ETK_DUZEY, ETK_DIKKAT } from '../js/data/etkinlik-duzey.js';
 import { AKSAM_SORULARI } from '../js/data/aksam-sorulari.js';
 import { YOL_KODLARI, oyunKomsu } from '../js/data/oyun-yollari.js';
 import { OYUN } from '../js/data/oyunlar.js';
@@ -14,6 +14,7 @@ import { bagHatasi } from './program-denetimi.mjs';
 export function duzeyDenetimi(){
   const hata = [], ids = new Set(ACTIVITIES.map((a) => a.id));
   for(const id of ids){ const d = ETK_DUZEY[id]; if(d?.length !== 2 || d.some((x) => !x || x.length > 130 || !/[.?!”…]$/.test(x))) hata.push(`${id}: kolay/zor hâli eksik ya da biçimsiz`); }
+  for(const id in ETK_DIKKAT) if(!ids.has(id)) hata.push(`${id}: güvenlik notu var, etkinlik yok`);
   for(const id in ETK_DUZEY) if(!ids.has(id)) hata.push(`${id}: kolay/zor var, etkinlik yok`);
   for(const k of YOL_KODLARI) if(!OYUN[k]) hata.push(`oyun yolu: ${k} oyunu yok`);
   for(const k in OYUN) if(!YOL_KODLARI.includes(k) && k !== 'MAT.4.4.1') hata.push(`${k}: oyun yolunda yeri yok`);

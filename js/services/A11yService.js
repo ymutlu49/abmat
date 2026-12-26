@@ -20,6 +20,7 @@ const DEFAULTS = Object.freeze({
   reduceMotion: false,  // azaltılmış hareket
   noPressure: false,    // zaman baskısız mod
   ttsEnabled: true,     // TTS düğmesi görünür
+  otoOku: false,        // sorular ve yanıtlar kendiliğinden okunur
   ttsRate: 0.95,        // konuşma hızı
   ttsPitch: 1.0,        // ses tonu
   ttsLang: 'tr-TR',
@@ -41,6 +42,11 @@ class A11yService {
 
   set(key, value){
     const next = { ...this.prefs, [key]: value };
+    // Koyu ekran belirgin renklerle, çok büyük yazı büyük yazıyla birlikte çalışır.
+    if(key === 'dark' && value) next.contrast = true;
+    if(key === 'contrast' && !value) next.dark = false;
+    if(key === 'xlarge' && value) next.large = true;
+    if(key === 'large' && !value) next.xlarge = false;
     this._s.set(KEY, next);
     this.apply();
     return next;
@@ -77,17 +83,24 @@ class A11yService {
     if(!this.isTtsSupported()) return null;
     const voices = window.speechSynthesis.getVoices() || [];
     if(!voices.length) return null;
-    const trVoices = voices.filter(v => /tr/i.test(v.lang));
+    const trVoices = voices.filter(v => /^tr\b|^tr[-_]/i.test(v.lang));
     if(trVoices.length){
       const local = trVoices.find(v => v.localService);
       return local || trVoices[0];
     }
-    return voices[0];
+    return null; // Türkçe metin başka dilin sesiyle okutulmaz
   }
+
+  /** Sesler yüklendi ama aralarında Türkçe yok. */
+  turkceSesYok(){ return this.isTtsSupported() && (window.speechSynthesis.getVoices() || []).length > 0 && !this._pickVoice(); }
 
   speak(text, opts = {}){
     if(!this.isTtsSupported() || !text) return false;
     this.stop();
+    if(!opts.lang && this.turkceSesYok()){
+      if(!this._sesUyari){ this._sesUyari = true; window.App?._toast?.('Bu cihazda Türkçe ses yok. Telefonun metin okuma ayarından ekleyebilirsiniz.', 'err'); }
+      return false;
+    }
     const u = new SpeechSynthesisUtterance(String(text).trim());
     const p = this.prefs;
     u.lang = opts.lang || p.ttsLang;
