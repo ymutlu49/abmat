@@ -126,7 +126,7 @@ async function main() {
   // 2a) Varlık sürümleme (cache-busting): site.css / site.js → içerik hash'li ad
   // Böylece her içerik değişiminde URL değişir; dosya eskimez (saklama süresi: web/_headers).
   const assetMap = {};
-  for (const rel of ['assets/css/site.css', 'assets/js/site.js']) {
+  for (const rel of ['assets/css/site.css', 'assets/js/site.js', 'assets/js/okuma.js']) {
     const full = join(DIST, rel);
     if (!existsSync(full)) continue;
     const hash = createHash('sha256').update(await readFile(full)).digest('hex').slice(0, 10);

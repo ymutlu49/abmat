@@ -532,3 +532,33 @@ main p a:not(.btn):not(.pill):not(.card) { text-decoration: underline; text-unde
 .bunu-sor p{font-size:1.2rem;font-weight:800;line-height:1.4;margin:.1rem 0 0}
 .rhb[data-yas][hidden]{display:none}
 .rhb summary small{display:block;font-weight:600;opacity:.8;margin-top:.1rem}
+
+/* ── Öğretmen okuma formu ── */
+.ok-yol { padding-left: 1.3rem; } .ok-yol li { margin: .35rem 0; }
+.ok-liste { display: grid; gap: .55rem; }
+.ok-satir { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 56px; padding: .7rem 1.1rem; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--ink); text-decoration: none; }
+.ok-satir:hover { border-color: var(--green); }
+.ok-satir small { display: block; color: var(--ink-2); }
+.ok-satir em { font-style: normal; font-weight: 700; color: var(--green-d); white-space: nowrap; }
+.ok-madde { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); padding: 1rem 1.1rem; margin: 1rem 0 0; min-width: 0; scroll-margin-top: 84px; }
+.ok-madde.tamam { border-color: var(--green); }
+.ok-madde legend { float: left; width: 100%; padding: 0; margin-bottom: .5rem; font-weight: 800; font-size: 1.08rem; line-height: 1.4; }
+.ok-madde legend + * { clear: both; }
+.ok-madde legend > span:first-child { display: inline-grid; place-items: center; min-width: 1.7rem; height: 1.7rem; margin-right: .3rem; border-radius: 50%; background: var(--green-50); color: var(--green-d); font-size: .85rem; }
+.ok-dl > div { display: grid; grid-template-columns: 6.2rem 1fr; gap: .8rem; padding: .3rem 0; }
+.ok-dl dt { font-weight: 700; color: var(--ink-2); font-size: .92rem; } .ok-dl dd { margin: 0; } .ok-dl ol { padding-left: 1.2rem; margin: 0; }
+.ok-sec { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: .9rem; }
+.ok-sec label, .ok-tur label { display: flex; align-items: center; gap: .55rem; min-height: 48px; padding: .4rem .9rem; border: 1.5px solid var(--line-2); border-radius: 12px; font-weight: 700; cursor: pointer; }
+.ok-tur { display: flex; flex-wrap: wrap; gap: .5rem; } .ok-tur label { min-height: 44px; font-weight: 600; }
+.ok-sec label:has(:checked), .ok-tur label:has(:checked) { border-color: var(--green-d); background: var(--green-50); }
+.ok-form input { width: 1.2rem; height: 1.2rem; accent-color: var(--green-d); flex: none; }
+.ok-form label:has(:focus-visible) { outline: 3px solid var(--green); outline-offset: 2px; }
+.ok-sorun { margin-top: .8rem; } .ok-sorun > p { font-weight: 700; margin-bottom: .4rem; }
+.ok-not { display: block; font-weight: 700; margin-top: .8rem; }
+.ok-form textarea { display: block; width: 100%; margin-top: .35rem; padding: .7rem .8rem; border: 1.5px solid var(--line-2); border-radius: 12px; font: inherit; font-weight: 400; background: var(--surface); color: var(--ink); }
+.ok-genel { margin-top: 1.6rem; } .ok-son { margin-top: 1.8rem; scroll-margin-top: 84px; } .ok-bildir { min-height: 1.6rem; margin-top: .5rem; font-weight: 700; color: var(--green-d); }
+.ok-serit { position: sticky; bottom: .7rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; padding: .5rem .6rem .5rem 1.1rem; border: 1px solid var(--line-2); border-radius: 999px; background: var(--surface); box-shadow: 0 6px 22px rgba(0,0,0,.14); font-weight: 700; }
+@media (max-width: 480px) { .ok-dl > div { grid-template-columns: 1fr; gap: .1rem; } }
+@media print { .ok-serit, .ok-son { display: none; } .ok-madde { break-inside: avoid; } }
+.ok-form textarea { scroll-margin-bottom: 96px; }
+@media (max-width: 760px) { .ok-form:has(textarea:focus) .ok-serit { position: static; } } /* klavye açıkken yazı alanını örtmesin */

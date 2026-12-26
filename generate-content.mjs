@@ -33,6 +33,7 @@ import { BAK, GIRIS, OYNA, NOT, YARDIMLA, birinciUst, birinciAlt } from './js/da
 import { ACTIVITIES } from './js/data/activities.js';
 import { OYUN } from './js/data/oyunlar.js';
 import { mesajlar, HATIRLATMA, ATOLYE, SIRA } from './ogretmen-icerik.mjs';
+import { okumaPaketleri, okumaHub, okumaSayfa } from './okuma-formu.mjs';
 import { SINIF_TUR } from './js/data/problem.js';
 import { SB_MODULLER, SB_BOLUM_META } from './js/skill-bridge/data.js';
 import { MATH_TALK_CONTEXTS, MATH_TALK_EXTENDED, ROUTINE_TRIGGERS } from './js/data/math-talk-extended.js';
@@ -75,7 +76,7 @@ const escH = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/<
 const escA = (s) => escH(s).replace(/"/g, '&quot;');
 
 /* HTML sayfa kabuğu — build-site.mjs ortak parçaları enjekte eder */
-function page({ title, desc, canonical, body, jsonld, crumb }) {
+function page({ title, desc, canonical, body, jsonld, crumb, bas = '' }) {
   return islemBag(`<!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -85,7 +86,7 @@ function page({ title, desc, canonical, body, jsonld, crumb }) {
 <meta property="og:title" content="${escA(title)}">
 <meta property="og:description" content="${escA(desc)}">
 <meta property="og:url" content="${canonical}">
-${jsonld ? `<script type="application/ld+json">${jsonld}</script>\n` : ''}<!--#head-->
+${bas}${jsonld ? `<script type="application/ld+json">${jsonld}</script>\n` : ''}<!--#head-->
 </head>
 <body>
 <a class="skip-link" href="#main">İçeriğe geç</a>
@@ -620,6 +621,9 @@ function ogretmenHub() {
     <h2 class="mt-4">6. Konuyu hangi sırayla?</h2>
     <p class="mt-2">Eşit işareti, okul öncesinde ölçme ve hikâye problemi türleri: adım adım sıra, örnek soru ve etkinlikler. Kaynakları künyeleriyle yazılı.</p>
     <p class="mt-3"><a class="btn btn-ghost" href="/ogretmenler/konu-sirasi">Sayfasını aç</a></p>
+    <h2 class="mt-4">7. Birlikte düzeltelim</h2>
+    <p class="mt-2">ABMATO’nun metinlerini sınıfı bilen bir göz okusun. Bir bölüm seçin, 20 dakikada okuyup işaretleyin.</p>
+    <p class="mt-3"><a class="btn btn-ghost" href="/ogretmenler/okuma">Okuma formunu aç</a></p>
     <div class="note note--green mt-4"><span class="ni" aria-hidden="true">🔎</span><div><strong>Neden iki mesaj?</strong> 758 okul öncesi çocukla yapılan bir araştırmada, yalnız malzeme verilen ailelerin çocuklarında fark görülmedi. Malzemeye hatırlatma eklenince altı ay sonunda çocukların matematik puanı daha yüksekti; sonuç istatistiksel olarak sınırdaydı (<a href="https://bfi.uchicago.edu/working-paper/boosting-parent-child-math-engagement-and-preschool-childrens-math-skills-evidence-from-an-rct-with-low-income-families/" rel="noopener">MPACT çalışması</a>). ABMATO’nun mesajları henüz bir araştırmayla sınanmadı.</div></div>
     <div class="note note--amber mt-3"><span class="ni" aria-hidden="true">✋</span><div><strong>Göndermeden önce</strong> MEB’in ve okulunuzun veli iletişimi kurallarına bakın; mesajı resmî kanaldan paylaşın. Bunlar ödev değildir: yapan yapmayan listesi tutmayın, çocuk adı ya da fotoğrafı istemeyin.</div></div>
     <p class="muted mt-3" style="font-size:.92rem">Mesajı siz gönderirsiniz; ABMATO kimsenin telefon numarasını istemez ve görmez.</p>
@@ -661,6 +665,12 @@ function siraSayfa() {
     <p class="muted mt-4" style="font-size:.9rem">Sıralar öneridir; öğretim programının yerini tutmaz. Etkinliklerin programla bağını ABMATO ekibi kurmuştur; MEB onayı değildir.</p></div></section>`,
   });
 }
+/* Öğretmen okuma formu — bkz. okuma-formu.mjs */
+const OKUMA_JS = '<script defer src="/assets/js/okuma.js"></script>\n';
+const OKUMA_PAKET = okumaPaketleri();
+const okumaUst = (yer, h1, lead) => ogretmenUst(yer === 'Birlikte düzeltelim' ? yer : `<a href="/ogretmenler/okuma">Birlikte düzeltelim</a> › ${yer}`, h1, lead);
+const okumaHubSayfa = () => page({ title: 'Öğretmen Okuması: Birlikte Düzeltelim | ABMATO', desc: 'Öğretmenler için okuma formu: bir bölüm seçin, 20 dakikada okuyup işaretleyin, sonucu gönderin. Kayıt gerekmez.', canonical: SITE + '/ogretmenler/okuma', bas: OKUMA_JS, body: okumaHub(OKUMA_PAKET, okumaUst) });
+const okumaPaketSayfa = (p) => page({ title: `Okuma formu: ${p.sAd}, ${p.ad} | ABMATO`, desc: `Öğretmen okuma formu: ${p.sAd}, ${p.ad}.`, canonical: `${SITE}/ogretmenler/okuma/${p.slug}`, bas: '<meta name="robots" content="noindex">\n' + OKUMA_JS, body: okumaSayfa(p, okumaUst) });
 function atolyeSayfa() {
   const liste = (L) => `<ul class="prose mt-2">${L.map((x) => `<li>${escH(x)}</li>`).join('')}</ul>`;
   return page({
@@ -1243,6 +1253,10 @@ export async function generateContent(DIST) {
   routes.push('/ogretmenler/aile-atolyesi');
   await write('ogretmenler/konu-sirasi.html', siraSayfa());
   routes.push('/ogretmenler/konu-sirasi');
+  await mkdir(join(DIST, 'ogretmenler/okuma'), { recursive: true });
+  await write('ogretmenler/okuma.html', okumaHubSayfa());
+  routes.push('/ogretmenler/okuma');
+  for (const p of OKUMA_PAKET) await write(`ogretmenler/okuma/${p.slug}.html`, okumaPaketSayfa(p)); // site haritasına girmez
 
   await mkdir(join(DIST, 'etkinlikler'), { recursive: true });
   for (let i = 0; i < ACTIVITIES.length; i++) {

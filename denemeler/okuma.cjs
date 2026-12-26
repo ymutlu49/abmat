@@ -1,0 +1,30 @@
+// Öğretmen okuma formu: her içerik tam bir pakette, paketler 20 dakikayı aşmaz; işaretleme, saklama, metin, silme, dar ekran, koyu olmayan site.
+const { chromium } = require('playwright'); const path = require('path'); const H = process.argv[2] || 'http://localhost:8123', EK = '/tmp/abmato-ekran/okuma-';
+(async () => { let gec = 0; const kal = [], hata = [], t = (ad, v) => v ? gec++ : kal.push(ad);
+  const K = path.join(__dirname, '..'), imp = (x) => import('file://' + path.join(K, x));
+  const { okumaPaketleri } = await imp('okuma-formu.mjs'), { ACTIVITIES } = await imp('js/data/activities.js'), D = await imp('js/data/derin.js'), R = await imp('js/data/rehber.js'), A = await imp('js/data/aksam-sorulari.js');
+  const P = okumaPaketleri(), kod = P.flatMap((p) => p.M.map((m) => m.kod));
+  t('kodlar tek', new Set(kod).size === kod.length); t('20 dakika', P.every((p) => p.dk <= 20 && p.M.length > 2)); t('adresler tek', new Set(P.map((p) => p.slug)).size === P.length);
+  t('etkinliklerin hepsi', ACTIVITIES.every((a) => kod.includes('etkinlik ' + a.id))); t('derinlerin hepsi', D.derinHepsi().every((k) => kod.includes('derin ' + k))); t('yanlışların hepsi', R.YANLIS.every((y) => kod.includes('yanlis ' + y.id)));
+  t('okul konularının hepsi', Object.entries(R.OKUL).every(([s, L]) => L.every((x) => kod.includes(`okul ${s} ${x.ad}`)))); t('akşam sorularının hepsi', kod.filter((k) => k.startsWith('aksam')).length === A.AKSAM_SORULARI.length * 3);
+  t('boş alan yok', P.every((p) => p.M.every((m) => m.bas && !/undefined|null|\[object/.test(m.bas + m.govde))));
+  const b = await chromium.launch(), c = await b.newContext({ viewport:{ width:360, height:780 } }), p = await c.newPage(); p.on('pageerror', (e) => hata.push(e.message)); p.on('dialog', (d) => d.accept());
+  await p.goto(H + '/ogretmenler.html'); await p.getByRole('link', { name:'Okuma formunu aç' }).click(); await p.waitForURL(/okuma/); t('liste', await p.locator('.ok-satir').count() === P.length); await p.screenshot({ path:EK + '1.png' });
+  const Q = P.find((x) => x.tur === 'yanlis' && x.s === '3'); const git = () => p.goto(`${H}/ogretmenler/okuma/${Q.slug}.html`); await git();
+  const M = p.locator('.ok-madde'), metin = () => p.locator('.ok-metin').inputValue(); t('madde sayısı', await M.count() === Q.M.length); t('noindex', await p.locator('meta[content="noindex"]').count() === 1);
+  await M.nth(0).getByText('Uygun', { exact:true }).click(); t('sorun kutusu kapalı', await M.nth(0).locator('.ok-sorun').isHidden());
+  await M.nth(1).getByText('Sorun var').click(); await M.nth(1).getByText('Bu sınıfa uymuyor').click(); await M.nth(1).getByLabel('Nasıl olmalı?').fill('Sayılar <b>küçük</b> olsun.'); await p.screenshot({ path:EK + '2.png' });
+  t('sayaç', /^2 \/ /.test(await p.locator('[data-ok-sayi]').innerText())); let m = await metin(); t('metin', /Okunan 2 \/ \d+ · Uygun 1 · Sorunlu 1/.test(m) && m.includes(`[${Q.M[1].kod}#${Q.M[1].oz}]`) && /Sorun: Bu sınıfa uymuyor\n {2}Öneri: Sayılar <b>küçük<\/b> olsun\./.test(m) && m.includes(Q.slug));
+  await p.getByRole('button', { name:'Sıradaki' }).click(); t('sıradaki', await p.evaluate(() => document.activeElement.name) === 'm2');
+  await git(); t('yenileyince duruyor', await metin() === m && await M.nth(1).locator('.ok-sorun').isVisible());
+  await p.goto(H + '/ogretmenler/okuma.html'); t('listede durum', (await p.locator(`[data-okuma-durum="${Q.slug}"]`).innerText()) === `2 / ${Q.M.length}`);
+  await p.evaluate(([s, k]) => { const a = 'abmato_okuma_' + s, d = JSON.parse(localStorage[a]); d.m[k.replace(/#.*/, '#eski1')] = d.m[k]; delete d.m[k]; localStorage[a] = JSON.stringify(d); }, [Q.slug, `${Q.M[1].kod}#${Q.M[1].oz}`]);
+  await git(); t('metni değişen madde yeniden okunur', /Okunan 1 /.test(await metin()));
+  for(let i = 0; i < Q.M.length; i++) await M.nth(i).getByText('Uygun', { exact:true }).click();
+  await p.getByRole('button', { name:'Gönder', exact:true }).click(); await p.waitForTimeout(700); t('bitince gönder', await p.locator('#ok-son-b').evaluate((x) => { const r = x.getBoundingClientRect(); return r.top >= 0 && r.top < 500; })); await p.screenshot({ path:EK + '3.png' });
+  await p.getByRole('button', { name:'İşaretleri sil' }).click(); t('silindi', /Okunan 0 /.test(await metin()) && await p.evaluate((s) => localStorage['abmato_okuma_' + s], Q.slug) === undefined);
+  await p.locator('.ok-sec input').first().focus(); await p.keyboard.press('Space'); t('klavye', /Okunan 1 /.test(await metin()));
+  for(const x of P.filter((x, i) => i % 5 === 0 || x.tur === 'okul')) { await p.goto(`${H}/ogretmenler/okuma/${x.slug}.html`); const r = await p.evaluate(() => ({ tas:document.documentElement.scrollWidth > innerWidth, kucuk:[...document.querySelectorAll('.ok-form label:not(.ok-not), .ok-form button')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 40).length })); t('360 ' + x.slug, !r.tas && !r.kucuk); }
+  await p.goto(`${H}/ogretmenler/okuma/okul-oncesi-etkinlik-1.html`); await p.screenshot({ path:EK + '4.png' }); await p.goto(`${H}/ogretmenler/okuma/4-sinif-derin-1.html`); await p.evaluate(() => document.querySelector('.ok-madde').scrollIntoView()); await p.screenshot({ path:EK + '5.png' });
+  await p.setViewportSize({ width:1100, height:900 }); await p.goto(`${H}/ogretmenler/okuma/3-sinif-okul.html`); await p.screenshot({ path:EK + '6.png' });
+  console.log(`geçti ${gec} kaldı`, kal, 'hata', hata); await b.close(); process.exit(kal.length || hata.length ? 1 : 0); })();

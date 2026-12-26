@@ -71,3 +71,11 @@ Dayanak: `reports/gece-arastirmasi/2-konu-ogretimi.md`.
 - **Künyeler:** Akademi’deki 10 kaynağın DOI’si Crossref’ten, bulguları PubMed ya da OpenAlex özetinden karşılaştırıldı (Vasquez’in özeti OpenAlex’te yok; ifade eski metinden korundu). Her kaynağın yanında sınırı yazıyor.
 - **Aile öyküleri** başarı anlatmıyor, sekiz kısa konuşma gösteriyor: soru, bekleme, yanıt. Yine kurgusal. **Kürtçe iki cümleyi ana dili Kürtçe olan biri okumalı.**
 - Uygulama ile site artık aynı dosyayı kullanıyor (`js/data/akademi.js`); iki kopya birbirinden ayrılmıştı.
+
+### 8. tur (02.45–03.10) — Öğretmen okuma formu
+- **`/ogretmenler/okuma`:** bütün etkinlikler, derine inme soruları, akşam soruları, sık yanlışlar ve “Okulda nasıl?” konuları 42 bölüme ayrıldı. Her bölüm en çok 20 dakika; toplam yaklaşık 9 saat. Süre bir kestirimdir, öğretmenle ölçülmedi.
+- Öğretmen her maddeye “Uygun” ya da “Sorun var” der, isterse yazar. Sonunda hazır bir metin oluşur; öğretmen onu kendisi gönderir. Kayıt, ad ve sunucu yok; işaretler yalnız o cihazda.
+- Her maddenin yanında metnin kısa özeti (`#a1b2c`) durur: metin değişirse eski işaret sayılmaz, eski not yeni metne yazılmaz.
+- Form uygulamadaki veriden üretilir; elle güncellenmez. Bölüm sayfaları arama motoruna kapalı.
+- Yeni deneme `okuma`: hiçbir içerik formun dışında kalmıyor.
+- **Bu form araştırma verisi toplamaz.** Öğretmen görüşü yayında kullanılacaksa ayrıca izin gerekir.
