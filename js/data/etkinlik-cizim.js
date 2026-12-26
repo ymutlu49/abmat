@@ -31,7 +31,7 @@ export const ETK_CIZIM = {
   g02:() => [V.yan(V.onluk(6), '<b class="og-buyuk">6</b>'), 'Bir çift: bir kartta noktalar, öbüründe rakam.'],
   g03:() => [V.yan(V.ikiKume(3, 2), V.onluk(5), V.cetele(5)), 'Hepsi 5. Dizilişi değişir, sayısı değişmez.'],
   g04:() => [V.yan(V.ikiKume(6, 4), V.onluk(10)), '6 ve 4 birlikte 10 eder.'],
-  g06:() => [V.sd(0, 20, [[0], [10], [20]]), 'Başta yalnız iki uç yazılıdır. Ortayı bulmak 13’ü kestirmeyi kolaylaştırır.'],
+  g06:() => [V.sd(0, 20, [[0], [10], [20]]), 'Başta yalnız iki uç yazılıdır. Ortayı bulmak 13’ü tahmin etmeyi kolaylaştırır.'],
   g08:() => [V.yan('<b class="og-buyuk">25</b>', V.blok(25)), '25’in iki kartı: rakam ve 2 onluk 5 birlik.'],
   g09:() => [V.saat(3, 30), 'Üç buçuk: kısa kol 3 ile 4 arasında, uzun kol 6’da.'],
   f01:() => [V.yan(V.ikiKume(3, 2), V.emoji('🖐️', 1)), 'Beş parmağı saymadan görmek: 3 ve 2.'],

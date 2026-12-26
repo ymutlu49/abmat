@@ -38,6 +38,8 @@ const HOST = process.argv[2] || 'http://localhost:8123';
     t(ad('yol taşma'), !(await tas()).length);
     await p.click('.oy-yol.on, .oy-yol'); await p.waitForTimeout(150); t(ad('yola geçti'), await p.evaluate(() => App._oyun?.i === 0));
     const src = await p.evaluate(() => { App._okulOyunu('MAT.1.1.4'); const s = App._oyun; const x = s.L[0]; return x.tip; });
+    await p.evaluate(() => { App._getChild().ageGroup = 'grade_3'; App._aksamAc('q-pizza'); }); await p.waitForTimeout(250);
+    t(ad('4. sınıf sorusu 3. sınıfa açıkça yazılıyor'), /^4\. sınıf\s+Deneme için bir adım ilerisi/.test(await p.innerText('.aksam-soru.benim h2')));
     await p.goto(HOST + '/app/#aksam=q-ay'); await p.reload(); await p.waitForTimeout(700); t(ad('adresten'), (await p.innerText('#aksam-ad')) === 'Ay Her Gece Değişir');
     await S.close();
   }

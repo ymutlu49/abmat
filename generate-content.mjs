@@ -24,7 +24,7 @@ import { KAGIT_OYUN } from './js/data/kagit-oyun.js';
 import { MALZEME_SET, SAYFA } from './malzeme-cizim.mjs';
 import { ETK_DUZEY, ETK_DIKKAT } from './js/data/etkinlik-duzey.js';
 import { BOLUM, REHBER_SINIF, rehberHtml } from './js/data/rehber.js';
-import { AKSAM_SORULARI, AKSAM_DUZEY } from './js/data/aksam-sorulari.js';
+import { AKSAM_SORULARI, aksamDuzeyAd } from './js/data/aksam-sorulari.js';
 import { YAZ, YAZ_SINIF, YAZ_DAYANAK, yazYas } from './js/data/yaz.js';
 import { TATIL } from './js/data/tatil.js';
 import * as DRN from './js/data/derin.js';
@@ -712,7 +712,7 @@ function malzemeSayfa() {
     <article class="card" id="${k}"><a href="/malzemeler/${k}.pdf" tabindex="-1" aria-hidden="true"><img src="/malzemeler/${k}.svg" alt="" loading="lazy" width="543" height="720"></a>
       <h2>${m.ad}</h2><p class="muted">${m.yas.map(yasAd).join(' · ')}</p><p class="mt-2">${escH(m.ne)}</p>
       <p class="mt-2"><strong>Yazıcı yoksa:</strong> ${escH(m.elle)}</p>
-      ${Object.values(KAGIT_OYUN).filter((x) => x.mlz === k).map((x) => `<details class="mt-2"><summary>İki kişilik oyun: ${escH(x.ad)}</summary><ol class="prose">${x.adim.map((a) => `<li>${escH(a)}</li>`).join('')}</ol>${x.dikkat ? `<p class="muted">${escH(x.dikkat)}</p>` : ''}</details>`).join('')}
+      ${Object.values(KAGIT_OYUN).filter((x) => x.mlz === k).map((x) => `<details class="mt-2"><summary>İki kişilik oyun: ${escH(x.ad)}</summary><ol class="prose">${x.adim.map((a) => `<li>${escH(a)}</li>`).join('')}</ol>${x.adim.some((a) => / zar at/.test(a)) ? '<p class="muted">Zar yoksa altı kâğıda 1’den 6’ya kadar yazıp çekin.</p>' : ''}${x.dikkat ? `<p class="muted">${escH(x.dikkat)}</p>` : ''}</details>`).join('')}
       ${m.etk.length ? `<details class="mt-2"><summary>${m.etk.length} etkinlikte kullanılıyor</summary><ul class="prose">${m.etk.map((id) => `<li><a href="/etkinlikler/${id}">${escH(ACT[id].title)}</a></li>`).join('')}</ul></details>` : '<p class="mt-2"><a href="/app/#sayi-yolu">Telefonda oynayın →</a></p>'}
       <p class="mt-3"><a class="btn btn-ghost" href="/malzemeler/${k}.pdf"><span aria-hidden="true">⬇</span> PDF (${SAYFA[k]().length} sayfa)</a></p></article>`).join('')}</div>
     <p class="muted mt-4">Yazdırırken “Gerçek boyut” ya da “%100” seçin; kareler 1 santimetre olur. Küçük parçaları üç yaşından küçük çocuklardan uzak tutun. Kesme işinde yanında olun.</p>
@@ -726,7 +726,7 @@ function aksamSorulari() {
   const kart = (q) => `<article class="card" id="${q.id}" style="scroll-margin-top:90px">
       <h2 style="font-size:1.35rem"><span aria-hidden="true">${q.ikon}</span> ${escH(q.ad)}</h2>
       <p class="mt-2" style="font-size:1.08rem;line-height:1.65">${escH(q.oyku)}</p>
-      ${q.s.map(([s, y, n, prog], i) => `<div class="mt-3" style="border-top:1px solid var(--line);padding-top:.8rem"><h3 style="font-size:.95rem;color:var(--green-d)">${AKSAM_DUZEY[i][0]}</h3>
+      ${q.s.map(([s, y, n, prog], i) => `<div class="mt-3" style="border-top:1px solid var(--line);padding-top:.8rem"><h3 style="font-size:.95rem;color:var(--green-d)">${aksamDuzeyAd(q, i)}</h3>
         <p style="font-weight:700">${escH(s)}</p>
         <details><summary ${ozet}>Yanıtı göster ▾</summary><p><strong>${escH(y)}</strong></p><p>${escH(n)}</p><p style="font-size:.92rem;font-weight:700;margin-top:.6rem">Okuldaki karşılığı</p>${bagListe(prog)}</details></div>`).join('')}
     </article>`;

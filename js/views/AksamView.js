@@ -6,7 +6,7 @@
 ══════════════════════════════════════════════════════════ */
 import { BaseView } from './BaseView.js';
 import { ProgramView } from './ProgramView.js';
-import { AKSAM_SORULARI as Q, AKSAM_DUZEY } from '../data/aksam-sorulari.js';
+import { AKSAM_SORULARI as Q, aksamDuzeyAd } from '../data/aksam-sorulari.js';
 
 const DUZEY = { preschool:0, grade_1:1, grade_2:1, grade_3:2, grade_4:2 };
 
@@ -23,7 +23,7 @@ export class AksamView extends BaseView {
     app._aksam = i < 0 ? this.bugun() : i;
   }
   static metin(q){
-    return [`${q.ikon} *${q.ad}*`, '', q.oyku, '', ...q.s.map((s, i) => `• ${AKSAM_DUZEY[i][0]}: ${s[0]}`), '', 'Yanıtlar: https://abmato.com/aksam-sorulari#' + q.id].join('\n');
+    return [`${q.ikon} *${q.ad}*`, '', q.oyku, '', ...q.s.map((s, i) => `• ${aksamDuzeyAd(q, i)}: ${s[0]}`), '', 'Yanıtlar: https://abmato.com/aksam-sorulari#' + q.id].join('\n');
   }
   static render(app){
     const el = document.getElementById('aksam-body');
@@ -35,7 +35,7 @@ export class AksamView extends BaseView {
     const soru = (i) => {
       const [s, yanit, nasil, prog] = q.s[i];
       return `<section class="aksam-soru${i === benim ? ' benim' : ''}">
-        <h2>${AKSAM_DUZEY[i][0]}${i === benim && c ? ` <small>${app._esc(c.name)} için</small>` : ''}</h2>
+        <h2>${aksamDuzeyAd(q, i)}${i === benim && c ? ` <small>${app._esc(c.name)} için${c.ageGroup === 'grade_3' && aksamDuzeyAd(q, i) === '4. sınıf' ? ' bir adım ilerisi' : ''}</small>` : ''}</h2>
         <div class="aksam-s"><p>${app._esc(s)}</p>${ses(s)}</div>
         <details class="aksam-yanit" ontoggle="this.open && App._bugunIsle('aksam')"><summary>Yanıtı göster</summary><p><strong>${app._esc(yanit)}</strong></p><p>${app._esc(nasil)}</p></details>
         ${ProgramView.bag(app, prog, { hepsi:true })}</section>`;

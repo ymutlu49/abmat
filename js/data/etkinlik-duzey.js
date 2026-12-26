@@ -331,7 +331,7 @@ export const ETK_DIKKAT = {
   y03:'Yalnız duran arabalara, kaldırımdan bakın.',
   y04:'Arabayı süren kişi saate ya da telefona bakmasın.',
   y05:'Karşıya geçerken oyunu durdurun ve elini tutun.',
-  y12:'Kasanın önünde elini tutun; arabaya ayağa kalkmasın.',
+  y12:'Kasanın önünde elini tutun. Market arabasında ayağa kalkmasın.',
   y13:'Ağır ve cam ürünleri siz koyun.',
   y16:'Cam şişeleri siz tutun. Temizlik ürünlerinden uzak durun.',
   y17:'Cam kavanozları siz tutun.',
@@ -348,6 +348,6 @@ export const ETK_DIKKAT = {
   y35:'Çekirdek küçük çocuklar için boğulma tehlikesidir. 4 yaşından küçüklere çekirdekli zeytin vermeyin, çekirdekleri hemen kaldırın.',
   y36:'Küçük çocuğa elmayı ince dilimleyin; yerken otursun. Bıçağı siz kullanın.',
   e09:'İpi boynuna dolamasın. İş bitince kaldırın.',
-  e10:'Kutuların kapağı sıkı kapansın. Pirinci ağza ya da buruna götürmesin; ağır kutuyu siz taşıyın.',
-  e11:'Leğende ya da balkonda yapın; ıslak yer kayar. Yanından ayrılmayın, sonunda suyu boşaltın.',
+  e10:'Küçük kutular seçin; tek elle rahatça kaldırsın. Kapakları sıkı kapansın. Pirinci ağza ya da buruna götürmesin.',
+  e11:'Kapları leğenin içinde doldurun. Islanan yeri hemen kurulayın. Yanından ayrılmayın, sonunda suyu boşaltın.',
 };

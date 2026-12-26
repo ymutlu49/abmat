@@ -8,7 +8,7 @@ export const TUR = {
   yol:['🔀', 'Başka yol', 'Aynı işi ikinci bir yolla yapar.'],
   kac:['🔎', 'Hepsini bul', 'Bütün yanıtları arar, bittiğini gösterir.'],
   hep:['🤔', 'Hep öyle mi?', 'Bir kuralı başka örneklerle dener.'],
-  ya:['🔄', 'Ya değişirse?', 'Bir şeyi değiştirir, ne olacağını kestirir.'],
+  ya:['🔄', 'Ya değişirse?', 'Bir şeyi değiştirir, ne olacağını tahmin eder.'],
   hata:['🚩', 'Yanlışı bul', 'Bir yanlışı görür, nedenini anlatır.'],
   kur:['✏️', 'Sen kur', 'Kendi sorusunu, örüntüsünü ya da hikâyesini kurar.'],
 };
@@ -17,7 +17,7 @@ export const DERIN = {
   /* ── 1. sınıf ── */
   'MAT.1.3.1':[
     ['yol', 'Odanın kapısından yatağına bir yol tarif et. Şimdi başka bir yol bul.', 'Adımlarını say: “3 adım ileri, sağa dön.”', 'Hedefe varan her yol doğrudur. “Hangisinde daha az döndün?” diye sorun.'],
-    ['ya', '3 adım git, sonra sağa dön. Başladığın yere gel. Bu kez önce sağa dön, sonra 3 adım git. Aynı yere mi vardın?', 'İki yolun sonuna birer oyuncak koy.', 'Hayır. Adımlar aynı ama sıra değişti; varılan yer de değişir.']],
+    ['ya', '3 adım git, sonra sağa dön. Başladığın yere gel, yine aynı yöne bak. Bu kez önce sağa dön, sonra 3 adım git. Aynı yere mi vardın?', 'İki yolun sonuna birer oyuncak koy.', 'Hayır. Adımlar aynı ama sıra değişti; varılan yer de değişir.']],
   'MAT.1.3.2':[
     ['hep', 'İki kalemin boyu eş. Bu kalemler her yönden eş midir?', 'Kalınlıklarına ve uçlarına da bak.', 'Hayır, kalınlıkları farklı olabilir. Neye baktığını söylemesi yeter.'],
     ['hata', 'Deniz “Bu iki kapak eş, ikisi de yuvarlak” dedi. Deniz haklı mı?', 'Evden iki kapak bul, üst üste koy.', 'Yuvarlak olmak yetmez. Üst üste tam gelirse büyüklükleri de eştir.']],
@@ -31,7 +31,7 @@ export const DERIN = {
     ['ya', 'Sırada baştan üçüncüsün. Sondan da üçüncüysen sırada kaç kişi var?', 'Oyuncakları diz, kendini işaretle.', '5 kişi: önünde 2, arkasında 2, bir de kendisi.'],
     ['kur', '3 oyuncağı sıraya diz ve gizle. Bana iki ipucu ver, sırayı bulayım.', '“Ayı birinci” gibi ipuçları kullan.', 'İpucu birden çok sıraya uyuyorsa söyleyin. Yeni bir ipucu bulsun.']],
   'MAT.1.1.4':[
-    ['yol', 'Sende 8, bende 4 ceviz var. Cevizlerimizi eşitlemenin kaç yolunu bulursun?', 'Ekle, ayır ya da bana ver.', 'Siz 4 ceviz daha alırsınız, o 4 cevizi ayırır ya da size 2 ceviz verir.'],
+    ['yol', 'Sende 8, bende 4 ceviz var. Cevizlerimizi eşitlemenin kaç yolunu bulursun?', 'Ekle, ayır ya da bana ver.', 'Siz 4 ceviz daha alırsınız, o 4 cevizi ayırır ya da size 2 ceviz verir. Bunları karıştıran yollar da olur.'],
     ['hep', 'Çok yer kaplayan grup hep daha mı çoktur? 6 fasulye ile 4 cevizi dene.', 'Bir fasulyeyi bir cevizle eşleştir.', 'Hayır. Cevizler çok yer kaplar ama fasulyeler sayıca çoktur.']],
   'MAT.1.1.5':[
     ['hep', '5’ten başla, beşer say. Söylediğin sayılar hangi rakamlarla bitiyor? Hep öyle mi?', 'Sayıları alt alta yaz, sonlarına bak.', 'Hep 5 ve 0 ile biter. Onar saymayla karşılaştırsın.'],
@@ -40,7 +40,7 @@ export const DERIN = {
     ['kur', 'Aklından bir kural tut. İlk üç sayıyı yaz, ben devam edeyim.', 'Sayılar hep aynı kadar artsın ya da azalsın.', 'Bir kez bilerek yanlış sürdürün. Fark edip nedenini söylesin.'],
     ['yol', 'Bir örüntü 2, 4 diye başlıyor. Onu iki ayrı biçimde sürdürebilir misin?', 'Biri artsın, öbürü tekrar etsin.', 'Örneğin 2, 4, 6, 8 ya da 2, 4, 2, 4. Kuralını söylüyorsa doğrudur.']],
   'MAT.1.1.7':[
-    ['yol', 'Avucuna makarna al. Saymadan kaç tane olduğunu nasıl kestirirsin?', '5 tanesi ne kadar yer tutuyor, bak.', '5’i ya da 10’u gözüne kestirmesi iyi bir yoldur. Sonra birlikte sayın.'],
+    ['yol', 'Avucuna makarna al. Saymadan kaç tane olduğunu nasıl tahmin edersin?', '5 tanesi ne kadar yer tutuyor, bak.', '5’i ya da 10’u gözüyle ayırması iyi bir yoldur. Sonra birlikte sayın.'],
     ['hata', 'Ece 18 fasulyeye bakıp “5 tane” dedi. Ona nasıl yardım edersin?', '5 fasulyeyi ayır, kalana bak.', '“5’i ayırınca daha çok fasulye kalıyor” gibi bir açıklama bekleyin.']],
   'MAT.1.1.8':[
     ['ya', 'Masayı karışınla ölç. Aynı masayı ben ölçsem sayı artar mı, azalır mı?', 'Karışlarımızı üst üste koy.', 'Azalır. Karış büyüdükçe masaya daha az karış sığar.'],
@@ -105,7 +105,7 @@ export const DERIN = {
     ['hata', '5, 10, 15, 25, 30 örüntüsünde bir sayı atlanmış. Hangisi? Nasıl anladın?', 'Aradaki farkları tek tek bul.', '20 atlanmış. Sayılar beşer artıyor ama 15’ten 25’e 10 var.'],
     ['kur', 'Üçgen 3, kare 4 olsun. Üçgen ve kareyle bir örüntü çiz, sonra sayıyla yaz.', 'Kaç kenarı varsa o sayıyı yaz.', 'Örneğin üçgen, kare, üçgen, kare: 3, 4, 3, 4. Kuralını sözle söylesin.']],
   'MAT.2.1.6':[
-    ['yol', 'Kavanozdaki nohutları tek tek saymadan nasıl kestirirsin?', 'Önce 10 nohudun ne kadar olduğuna bak.', 'En çok 50 nohut koyun. 10’luk kümeyi ölçü alması iyi bir yoldur.'],
+    ['yol', 'Kavanozdaki nohutları tek tek saymadan nasıl tahmin edersin?', 'Önce 10 nohudun ne kadar olduğuna bak.', 'En çok 50 nohut koyun. 10’luk kümeyi ölçü alması iyi bir yoldur.'],
     ['hep', 'Kavanozda 42 nohut vardı. Ece 40, Can 20 dedi. Tutmayan her tahmin kötü müdür?', 'Hangisi 42’ye daha yakın?', 'Hayır. Ece 2, Can 22 eksik söyledi. Tahminin yakın olması yeter.']],
   'MAT.2.2.1':[
     ['kur', 'Yanıtı 24 olan bir problem kur. Sonra yanıtı yine 24 olan bir çıkarma problemi kur.', 'Evdeki bir şeyi anlat.', 'Problemi siz çözün. Yanıt 24 çıkmıyorsa birlikte düzeltin.'],
@@ -138,13 +138,13 @@ export const DERIN = {
     ['ya', 'Kumaşçılar kumaşı kendi karışlarıyla ölçüp satsa ne olurdu?', 'Benim karışımla seninkini karşılaştır.', 'Karışı küçük olandan aynı paraya az kumaş alınırdı. Metre her yerde aynıdır.'],
     ['hata', 'Aynı masa bana göre 6, sana göre 9 karış. Birimiz yanlış mı ölçtü?', 'Bir de cetvelle ya da metreyle ölç.', 'Yanlış olmayabilir, karışlar farklı. Metreyle ölçünce aynı sonuç çıkar.']],
   'MAT.2.1.11':[
-    ['yol', 'Metre yokken kapının boyunu nasıl kestirirsin?', 'Kendi boyunu kapıyla karşılaştır.', 'Kapı yaklaşık 2 metredir. Kendi boyunu ya da bir adımını ölçü alabilir.'],
+    ['yol', 'Metre yokken kapının boyunu nasıl tahmin edersin?', 'Kendi boyunu kapıyla karşılaştır.', 'Kapı yaklaşık 2 metredir. Kendi boyunu ya da bir adımını ölçü alabilir.'],
     ['hep', 'Büyük nesne hep daha mı ağırdır? Yastıkla dolu su şişesini dene.', 'Birini bir eline, öbürünü öbür eline al.', 'Hayır. Yastık büyüktür ama dolu bir büyük şişe ondan ağır olabilir.']],
   'MAT.2.3.6':[
     ['ya', 'Okula giderken hangi yolu seçersin? Yağmur yağsa seçimin değişir mi?', 'Kısa, güvenli ve kuru yolu düşün.', 'Tek doğru yok. Neye göre seçtiğini söylemesi yeter.'],
     ['kac', 'Kareli kâğıtta 2 sağa, 2 yukarı gideceksin. Yalnız bu yönlerle kaç yol var?', 'Her yolu ayrı renkle çiz.', '6 yol var. “Hepsini bulduğunu nasıl anladın?” diye sorun.']],
   'MAT.2.3.7':[
-    ['kac', 'Hangi büyük harfler katlanınca üst üste gelir? A ile başla.', 'Harfi kâğıda yaz, kes ve katla.', 'Örneğin A, H, I, M, O, T, U, V ve Y. Yazı biçimine göre değişebilir.'],
+    ['kac', 'Hangi büyük harfler katlanınca üst üste gelir? A ile başla.', 'Harfi kâğıda yaz, kes ve katla.', 'A, H, M, O, T sağdan sola; B, C, D, E yukarıdan aşağı katlanınca. Yazı biçimine göre değişebilir.'],
     ['hep', 'Dikdörtgeni köşeden köşeye katla. Parçalar üst üste gelir mi? Karede de öyle mi?', 'Önce tahmin et, sonra katla.', 'Dikdörtgende gelmez, karede gelir. İki parçanın eş olması tek başına yetmez.']],
   'MAT.2.4.1':[
     ['hep', 'A sınıfında 8, B sınıfında 6 kişi futbolu seçti. A sınıfı futbolu kesin daha mı çok seviyor?', 'Sınıflarda kaçar kişi var, düşün.', 'A sınıfında 2 kişi fazla. Ama sınıflar eş kalabalık değilse kesin denemez.'],
@@ -167,13 +167,13 @@ export const DERIN = {
     ['hata', 'Mert “0 çift değildir, çünkü hiç yok demektir” dedi. Ona ne dersin?', '10’dan başla, ikişer geri say.', '0 çift sayıdır: 10, 8, 6, 4, 2, 0. İki kişiye paylaştırınca artan da kalmaz.']],
   'MAT.3.1.6':[
     ['hep', 'İki tek sayıyı topla. Sonuç hep çift mi? Neden?', 'Düğmeleri ikişerli diz, açıkta kalana bak.', 'Evet. Her tek sayıdan bir düğme açıkta kalır. O ikisi de birbirine eş olur.'],
-    ['ya', '7 + 5 çifttir. Bir tek sayı daha eklersen ne olur? Bir tane daha eklersen?', 'Önce 3 ekle, sonra 1.', 'Sonuç bir tek, bir çift olur: 7 + 5 + 3 = 15, 15 + 1 = 16.']],
+    ['ya', '7 + 5 çifttir. Buna 3 eklersen tek mi olur, çift mi? 1 daha eklersen?', 'Eşi olmayan bir tane kaldı mı?', 'Sonuç bir tek, bir çift olur: 7 + 5 + 3 = 15, 15 + 1 = 16.']],
   'MAT.3.1.7':[
     ['kur', '2 ile başla, kendi kuralınla altı adımlı bir sayı örüntüsü kur.', 'Her adımda aynı sayıyı ekle.', 'Örneğin 2, 6, 10, 14, 18, 22. Kuralı siz bulun, doğru mu diye o baksın.'],
     ['kac', 'Örüntü 3, 6 diye başlıyor. Üçüncü sayı ne olabilir? Birden çok yanıt bul.', 'Eklemeyi de iki katını almayı da dene.', '9 olabilir: hep 3 ekler. 12 de olabilir: hep iki katını alır. Kuralını söylemesi gerekir.']],
   'MAT.3.1.8':[
-    ['yol', 'Bir kavanoz fasulyeyi saymadan kestir. Sonra başka bir yolla yeniden kestir.', '10 tanesini ayır. Kaç küme daha var gibi?', 'En çok 100 fasulye koyun. Kümelere ya da sıralara ayırması iyi bir yoldur.'],
-    ['ya', 'Kavanoza 60 nohut sığdı. Aynı kavanoza ceviz koysak sayı nasıl değişir?', 'Hangisi daha çok yer kaplar?', 'Ceviz büyüktür, daha az sığar. Önce kestirsin, sonra deneyin.']],
+    ['yol', 'Bir kavanoz fasulyeyi saymadan tahmin et. Sonra başka bir yolla yeniden tahmin et.', '10 tanesini ayır. Kaç küme daha var gibi?', 'En çok 100 fasulye koyun. Kümelere ya da sıralara ayırması iyi bir yoldur.'],
+    ['ya', 'Kavanoza 60 nohut sığdı. Aynı kavanoza ceviz koysak sayı nasıl değişir?', 'Hangisi daha çok yer kaplar?', 'Ceviz büyüktür, daha az sığar. Önce tahmin etsin, sonra deneyin.']],
   'MAT.3.1.9':[
     ['hep', 'İki yarım hep bir bütün eder mi? Büyük ve küçük pideyle düşün.', 'İki pideyi çiz, yarılarını yan yana koy.', 'Aynı pidenin iki yarısı bir bütün eder. Biri büyük, biri küçük pideden gelirse etmez.'],
     ['kac', 'Kare bir kâğıdı dört eş parçaya kaç ayrı biçimde ayırırsın?', 'Önce yarıya katla, sonra bir daha katla.', 'Örneğin dört şerit, dört küçük kare ya da dört üçgen. Her parça bütünün 1/4 kadarıdır.']],
@@ -202,7 +202,7 @@ export const DERIN = {
     ['yol', '298 + 345 işlemini zihninden iki ayrı yolla yap.', '298’i 300 yapmayı dene.', '300 + 343 = 643 olur. Ya da 300 + 345 = 645, sonra 645 − 2 = 643.'],
     ['hata', 'Ece 612 − 298 işlemini 414 buldu. Hesaplamadan yanlış olduğunu nasıl anlarsın?', '298 hangi yüzlüğe çok yakın?', '612 − 300 = 312 eder. Sonuç buna çok yakın olmalı: 314.']],
   'MAT.3.2.2':[
-    ['kac', '4, 5, 6 ve 7 ile iki basamaklı iki sayı kur. Toplam en çok kaç olur?', 'Büyük rakamları onlar basamağına koy.', 'En çok 139: 74 + 65 = 139 ya da 75 + 64 = 139.'],
+    ['kac', '4, 5, 6 ve 7’yi birer kez kullan, iki basamaklı iki sayı kur. Toplam en çok kaç olur?', 'Büyük rakamları onlar basamağına koy.', 'En çok 139: 74 + 65 = 139 ya da 75 + 64 = 139.'],
     ['hata', 'Mert 500 − 236 işlemini 336 buldu. Yanlış nerede?', 'Bulduğu sayıya 236 ekle.', '336 + 236 = 572, 500 etmez. Her basamakta büyükten küçüğü çıkarmış. Doğrusu 264.']],
   'MAT.3.2.3':[
     ['yol', '4 × 19 işlemini zihninden iki ayrı yolla yap.', '19, 20’ye ne kadar yakın?', '4 × 20 = 80, 80 − 4 = 76. Ya da 40 + 36 = 76.'],
@@ -232,11 +232,11 @@ export const DERIN = {
     ['yol', 'Cetvelle bir kare çiz. Cetvelin olmasa nasıl çizerdin?', 'Kareli kâğıdı ya da bir kutunun yüzünü düşün.', 'Kareleri sayabilir ya da kutunun yüzünü çizebilir. “Kenarlar eşit mi?” diye sorun.'],
     ['hata', 'Ece dikdörtgen çizdi ama köşeleri dik olmadı. Hangi araç işe yarar?', 'Defterinin köşesini şeklin köşesine tut.', 'Gönye ya da kareli kâğıt. Bir kâğıdın köşesi de iş görür.']],
   'MAT.3.3.4':[
-    ['yol', 'Masanın çevresini ölçmeden kestir. Sonra başka bir yolla yeniden kestir.', 'Karışını ya da bir ipi ölçü al.', 'Yan yana iki kenarı kestirip iki katını alabilir. Sonra metreyle ölçüp karşılaştırın.'],
+    ['yol', 'Masanın çevresini ölçmeden tahmin et. Sonra başka bir yolla yeniden tahmin et.', 'Bir karışını gözünde canlandır. Kenara kaç tane sığar?', 'Yan yana iki kenarı tahmin edip iki katını alabilir. Sonra metreyle ölçüp karşılaştırın.'],
     ['hep', 'Odanı karışla ve adımla ölç. Hangisinde sayı daha büyük? Hep öyle mi olur?', 'Aynı kenarı iki yolla ölç.', 'Karışla ölçünce. Ölçü küçüldükçe sayı büyür, bu her uzunlukta böyledir.']],
   'MAT.3.3.5':[
     ['hata', 'Can “Uzun bardak her zaman daha çok su alır” dedi. Nasıl denersin?', 'Bir bardağın suyunu öbürüne boşalt.', 'Boyu yetmez, genişliği de önemlidir. Suyu birinden öbürüne dökmek iyi bir denemedir.'],
-    ['ya', '1 litrelik şişe 5 bardağı dolduruyor. Daha küçük bardak seçersen ne değişir?', 'Aynı suyu çay bardaklarına dök.', 'Bardak sayısı artar, su aynı kalır. Önce kestirsin, sonra soğuk suyla deneyin.']],
+    ['ya', '1 litrelik şişe 5 bardağı dolduruyor. Daha küçük bardak seçersen ne değişir?', 'Aynı suyu çay bardaklarına dök.', 'Bardak sayısı artar, su aynı kalır. Önce tahmin etsin, sonra soğuk suyla deneyin.']],
   'MAT.3.3.6':[
     ['kac', 'Karenin, dikdörtgenin ve dairenin kaç simetri doğrusu var? Katlayarak bul.', 'Kâğıttan kes, üst üste gelen katları say.', 'Karede 4, dikdörtgende 2 tane. Dairenin ortasından geçen her kat olur, saymakla bitmez.'],
     ['ya', 'Kareyi bir yana uzatıp dikdörtgen yaptın. Hangi simetri doğruları kayboldu?', 'İki kâğıdı da köşeden köşeye katla.', 'Köşeden köşeye olan 2 doğru kayboldu. Enine ve boyuna olan 2 doğru kaldı.']],
@@ -260,7 +260,7 @@ export const DERIN = {
     ['kac', 'En yakın binliği 4000 olan en küçük ve en büyük sayı kaç?', 'Sayı doğrusunda 3000 ile 5000 arasına bak.', 'En küçüğü 3500, en büyüğü 4499. 3500 tam ortadadır, okulda yukarı yuvarlanır.'],
     ['hep', '2449’u önce onluğa, sonra yüzlüğe, sonra binliğe yuvarla. Doğrudan binliğe yuvarlasan da öyle mi çıkar?', 'İki yolu alt alta yaz.', 'Hayır. Adım adım 2450, 2500, 3000 çıkar. Doğrudan 2000 çıkar, doğrusu budur.']],
   'MAT.4.1.4':[
-    ['yol', '2300’den 5000’e yalnız yüzer ve biner sayarak git. En az kaç adım gerekir?', 'Geri saymak da serbest.', '2 biner, 7 yüzer 9 adım eder. 3 biner ileri, 3 yüzer geri giderse 6 adım yeter.'],
+    ['yol', '2300’den 5000’e yüzer ve biner say. İleri de geri de gidebilirsin. En az kaç adım gerekir?', 'Önce 5000’i geçmeyi dene.', '2 biner, 7 yüzer 9 adım eder. 3 biner ileri, 3 yüzer geri giderse 6 adım yeter.'],
     ['hep', 'Yüzer sayarken hangi basamaklar hiç değişmez? 1000’i geçince de öyle mi?', '750’den başla, sayıları alt alta yaz.', 'Onlar ve birler hiç değişmez. 950’den sonra 1050 gelir; yüzler 0, binler 1 olur.']],
   'MAT.4.1.5':[
     ['yol', 'Yan yana bitişik kareler yap. 1 kare 4, 2 kare 7 çubuk ister. 10 kare kaç çubuk?', 'Her yeni kare kaç çubuk ister?', '31 çubuk. İlk kareye 4, sonraki 9 karenin her birine 3 çubuk gerekir.'],
@@ -282,7 +282,7 @@ export const DERIN = {
     ['hata', 'Bir kutudaki kalemlerin 2/5 kadarı 8 kalem. Can “Kutuda 16 kalem var” dedi. Doğru mu?', '5 eş parça çiz, 8’i iki parçaya paylaştır.', 'Doğru değil. Bir parça 4 kalem, beş parça 20 kalem eder.']],
   'MAT.4.1.11':[
     ['hata', 'Duru 2/7 + 3/7 = 5/14 yazdı. Yanlış nerede?', '7 eş parçalı bir şerit çiz, boya.', 'Parçaların büyüklüğü değişmez, payda 7 kalır: 2/7 + 3/7 = 5/7.'],
-    ['kac', 'Paydası 8 olan iki kesrin toplamı 7/8. Hangi kesirler olabilir?', 'Toplamı 7 olan paylar bul.', '3 ikili: 1/8 ile 6/8, 2/8 ile 5/8, 3/8 ile 4/8.']],
+    ['kac', 'Paydası 8 olan iki kesrin toplamı 7/8. Hangi kesirler olabilir?', 'Toplamı 7 olan paylar bul.', '3 ikili: 1/8 ile 6/8, 2/8 ile 5/8, 3/8 ile 4/8. 0/8 ile 7/8 diyen de haklıdır.']],
   'MAT.4.1.12':[
     ['kur', '7/10 − 4/10 işlemine uyan bir hikâye kur.', 'Yol, su ya da pide düşün.', 'Örneğin şişenin 7/10 kadarı doluydu, 4/10 kadarı içildi. Kalan 3/10 olur.'],
     ['yol', 'Ali kitabın 3/8 kadarını dün, 2/8 kadarını bugün okudu. Kalanı iki yolla bul.', '8 eş parçalı bir şerit çiz.', '3/8 + 2/8 = 5/8, 8/8 − 5/8 = 3/8. Ya da bütünden sırayla çıkarır.']],
@@ -291,24 +291,24 @@ export const DERIN = {
     ['yol', '3 metre 45 santimetreyi başka nasıl söylersin? İki yol bul.', 'Hepsini tek birimle söylemeyi dene.', '345 santimetre ya da 3450 milimetre. Uzunluk aynı, yalnız birim değişti.']],
   'MAT.4.2.1':[
     ['yol', '1000 − 398 işlemini zihninden iki ayrı yolla yap.', '398, 400’e ne kadar yakın?', '1000 − 400 = 600, 600 + 2 = 602. Ya da 398’den 1000’e ileri sayar.'],
-    ['hata', 'Ece 500 − 199 için 500’den 200 çıkardı, sonra 1 daha çıkardı. Yanlış nerede?', '200 çıkarınca fazla mı çıkardı, eksik mi?', '1 fazla çıkardı. Geri vermesi gerekir: 300 + 1 = 301.']],
+    ['hata', 'Ece 500 − 199 için 500’den 200 çıkardı, sonra 1 daha çıkardı. Yanlış nerede?', '200 çıkarınca fazla mı çıkardı, eksik mi?', '200 çıkarınca zaten 1 fazla çıkardı. 1 eklemeliydi: 300 + 1 = 301.']],
   'MAT.4.2.2':[
     ['ya', '4000 − 1256 işleminde iki sayıyı da 1 azalt. Fark değişir mi?', '3999 − 1255 işlemini yap.', 'Fark aynı kalır: 3999 − 1255 = 2744. Bu yolda onluk bozmak da gerekmez.'],
     ['hata', 'Can 3065 + 478 işlemini alt alta yazdı, 7845 buldu. Yanlış nerede?', '8’i hangi basamağın altına yazmış?', 'Basamakları kaydırmış, 478’i 4780 gibi toplamış. Doğrusu: 3065 + 478 = 3543.']],
   'MAT.4.2.3':[
     ['hata', 'Ece 49 × 21 işlemini 149 buldu. Hesaplamadan yanlış olduğunu nasıl anlarsın?', '50 × 20 kaç eder?', '50 × 20 = 1000 eder. Sonuç buna yakın olmalı: 49 × 21 = 1029.'],
-    ['yol', '312 ÷ 6 işleminin sonucunu iki ayrı yolla kestir.', '312’ye yakın, 6’ya kolay bölünen bir sayı bul.', '300 ÷ 6 = 50 ve 360 ÷ 6 = 60. Sonuç ikisinin arasında, 50’ye yakındır.']],
+    ['yol', '312 ÷ 6 işleminin sonucunu iki ayrı yolla tahmin et.', '312’ye yakın, 6’ya kolay bölünen bir sayı bul.', '300 ÷ 6 = 50 ve 360 ÷ 6 = 60. Sonuç ikisinin arasında, 50’ye yakındır.']],
   'MAT.4.2.4':[
     ['yol', '36 × 25 işlemini kısa yoldan yap. Başka bir kısa yol daha bul.', 'Dört tane 25 kaç eder?', '9 × 100 = 900. Ya da 36 × 100 = 3600, sonra 3600 ÷ 4 = 900.'],
     ['hep', '5 ile çarpmak yerine 10 ile çarpıp yarısını alsan hep olur mu?', '48 ve 7 ile dene.', 'Evet, 5, 10’un yarısıdır. 48 × 10 = 480, yarısı 240: 48 × 5 = 240.']],
   'MAT.4.2.5':[
-    ['ya', '25 × 16 = 400. Öyleyse 25 × 17 kaç eder? Baştan çarpma.', 'Bir tane daha 25 ekle.', '400 + 25 = 425. Çarpan 1 artınca sonuç bir tane 25 artar.'],
+    ['ya', '25 × 16 = 400. Öyleyse 25 × 17 kaç eder? Baştan çarpma.', '17 tane 25, 16 tane 25’ten ne kadar fazla?', '400 + 25 = 425. Çarpan 1 artınca sonuç bir tane 25 artar.'],
     ['hata', 'Mert 617 ÷ 6 işleminde bölümü 12, kalanı 5 buldu. Yanlış nerede?', '12 × 6 kaç eder, 617’ye yakın mı?', '12 × 6 = 72, 617’den çok uzak. Onlar basamağına 0 yazmamış: bölüm 102, kalan 5.']],
   'MAT.4.2.6':[
     ['kur', 'Bir yönerge yaz. Hangi sayıyı tutarsam tutayım sonuç 10 çıksın.', 'Tutulan sayıyı bir yerde çıkarmayı düşün.', 'Örneğin: sayı tut, 10 ekle, tuttuğun sayıyı çıkar. Siz birkaç sayıyla deneyin.'],
     ['ya', '“3 ile çarp, 6 ekle, 3’e böl.” 5 ile dene. 6 yerine 9 eklersen?', 'Her adımın sonucunu yaz.', 'İlkinde 15, 21, 7 olur. 9 eklenirse 15, 24, 8 olur. Eklenen 3, sonunda 1 kalır.']],
   'MAT.4.2.7':[
-    ['yol', '3 defter 45’er lira, 2 kalem 20’şer lira. 200 lira yeter mi? İki yolla düşün.', 'Önce yuvarlayarak kestir.', '135 + 40 = 175, yeter. Yuvarlayınca 150 + 40 = 190, yine 200’den az.'],
+    ['yol', '3 defter 45’er lira, 2 kalem 20’şer lira. 200 lira yeter mi? İki yolla düşün.', 'Önce yuvarlayarak tahmin et.', '135 + 40 = 175, yeter. Yuvarlayınca 150 + 40 = 190, yine 200’den az.'],
     ['hata', '“Gemide 26 koyun, 10 keçi var. Kaptan kaç yaşında?” Ece 36 dedi. Ne dersin?', 'Verilen sayılar soruyla ilgili mi?', 'Bu bilgiyle yaş bulunmaz. Sayıları hemen toplamadan önce soruya bakmak gerekir.']],
   'MAT.4.2.8':[
     ['kur', 'Yanıtı 120 olan, iki işlemli bir problem kur.', 'Önce sonucu 120 olan iki işlem yaz.', 'Örneğin 50 × 3 = 150, 150 − 30 = 120. Siz çözün. Eksik bilgi varsa birlikte tamamlayın.'],
@@ -317,7 +317,7 @@ export const DERIN = {
     ['hata', 'Can 25 × 4 = 100 ÷ 2 = 50 yazdı. Yanlış nerede?', 'Her eşittirin iki yanını ayrı ayrı hesapla.', 'İlk yan 100, son yan 50 oldu. Ayrı yazmalı: 25 × 4 = 100, 100 ÷ 2 = 50.'],
     ['yol', '“48 + 37 = kutu + 40” yazılı. Toplamı bulmadan kutuyu nasıl bulursun?', '37’den 40’a kaç arttı?', '48 + 37 = 45 + 40. Bir sayı 3 artınca öbürü 3 azalır, toplam aynı kalır.']],
   'MAT.4.3.1':[
-    ['kac', '6 kareyi birleştirip küp açınımı çiz. Kaç ayrı açınım bulursun?', 'Kâğıttan kes, katlayıp dene.', '11 ayrı açınım var. Üç dört tanesini bulması yeter, dönmüş hâlleri aynı sayılır.'],
+    ['kac', '6 kareyi birleştirip küp açınımı çiz. Kaç ayrı açınım bulursun?', 'Kâğıttan kes, katlayıp dene.', '11 ayrı açınım var. Üç dört tanesini bulması yeter. Dönmüş ve ters çevrilmiş hâlleri aynı sayılır.'],
     ['hata', 'Can 6 kareyi tek sıra dizdi, “Bu küp olur” dedi. Katlayınca ne olur?', 'Kâğıttan kes ve katla.', 'Küp olmaz. Kareler üst üste biner, iki yan açık kalır.']],
   'MAT.4.3.2':[
     ['hep', 'Her kare bir dikdörtgen midir? Her dikdörtgen kare midir?', 'Köşelerine ve karşılıklı kenarlarına bak.', 'Her kare dikdörtgendir: köşeleri dik, karşılıklı kenarları eşit. Her dikdörtgen kare değildir.'],
@@ -326,8 +326,8 @@ export const DERIN = {
     ['kac', 'Çevresi 20 santimetre olan dikdörtgenler çiz. Kenarları tam santimetre olsun. Kaç tane var?', 'Yan yana iki kenarın toplamı kaç olmalı?', '5 dikdörtgen: 1 ile 9, 2 ile 8, 3 ile 7, 4 ile 6, 5 ile 5. Sonuncusu karedir.'],
     ['hata', 'Ece kenarı ölçerken cetveli 1’den başlattı, 8’i okudu. Kenar 8 santimetre mi?', '1 ile 8 arasındaki aralıkları say.', 'Hayır, 7 santimetre. Cetvelde 0’dan başlanır; çizgiler değil aralıklar sayılır.']],
   'MAT.4.3.4':[
-    ['ya', 'Masayı önce büyük, sonra küçük kâğıtlarla kapla. Hangisinden daha çok gerekir?', 'Önce kestir, sonra bir sıra diz.', 'Küçük kâğıttan. Kâğıt küçüldükçe sayı artar, masanın alanı değişmez.'],
-    ['hep', 'Çevresi eşit olan iki şeklin alanı da eşit midir?', 'Kareli kâğıda 3’e 3 ve 1’e 5 çiz.', 'Hayır. İkisinin çevresi de 12 birimdir. Biri 9, öbürü 5 kare kaplar.']],
+    ['ya', 'Masayı önce büyük, sonra küçük kâğıtlarla kapla. Hangisinden daha çok gerekir?', 'Önce tahmin et, sonra bir sıra diz.', 'Küçük kâğıttan. Kâğıt küçüldükçe sayı artar, masanın alanı değişmez.'],
+    ['hep', 'Çevresi eşit olan iki şeklin alanı da hep eşit midir?', 'Kareli kâğıda 3’e 3 ve 1’e 5 çiz.', 'Hayır. İkisinin çevresi de 12 birimdir. Biri 9, öbürü 5 kare kaplar.']],
   'MAT.4.3.5':[
     ['ya', 'Kapıyı biraz aç, sonra daha çok aç. Açı nasıl değişti? Kapının boyu değişti mi?', 'Kapının ilk yeri ile son yerine bak.', 'Kapı döndükçe açı büyür, boyu aynı kalır. Açı, ne kadar döndüğünü anlatır.'],
     ['kur', 'Çeyrek ve yarım dönüşlerle bir dans kur. Sonunda ilk yönüne bak.', 'Dönüşlerini say.', 'Örneğin 4 kez çeyrek sağa ya da 2 kez yarım dönüş. Dansı siz yapın, o denetlesin.']],
@@ -350,7 +350,7 @@ export const DERIN = {
     ['kur', 'Yarın için üç cümle kur: biri imkânsız, biri olabilir, biri kesin olsun.', 'Havayı, okulu ve yemeği düşün.', 'Örneğin “Yarın 25 saat sürer” imkânsızdır. “Kesin dediğin gerçekten kesin mi?” diye sorun.'],
     ['ya', 'Torbada 5 kırmızı düğme var. Kırmızı çekmek kesin. Bir mavi eklersen ne değişir?', 'Torbaya düğmeleri koy, dene.', 'Kırmızı çekmek artık kesin değil, olabilir. Mavi çekmek imkânsızdı, o da olabilir oldu.']],
   'MAT.4.4.2':[
-    ['hata', 'İki grafikte de 6 nokta var. Can “Sayılar eşit” dedi. Neye bakmayı unuttu?', 'Her nokta kaç kişiyi gösteriyor?', 'Birinde nokta 1, öbüründe 2 kişi olabilir. O zaman biri 6, öbürü 12 kişidir.'],
+    ['hata', 'İki grafikte de 6 nokta var. Can “Sayılar eşit” dedi. Neye bakmayı unuttu?', 'Grafiklerin yanındaki açıklamayı oku.', 'Birinde nokta 1, öbüründe 2 kişi olabilir. O zaman biri 6, öbürü 12 kişidir.'],
     ['kur', 'Hafta içi ile hafta sonunu karşılaştıran bir soru bul. Veriyi nasıl toplarsın?', 'İki grup için ayrı çetele tut.', 'Örneğin kaç sayfa okuduğu. Hafta içi 5, hafta sonu 2 gündür. Bunu hesaba katması gerekir.']],
 };
 

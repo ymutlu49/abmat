@@ -894,7 +894,7 @@ class MatEvdeApp {
       <div class="kg-ust"><h3>Nasıl oynanır?</h3>${this._a11y?.dinleButton?.('🔊 Dinle') || ''}</div>
       <ol class="kg-adim">${x.adim.map((a) => `<li data-oku="">${a}</li>`).join('')}</ol>
       ${x.dikkat ? `<p class="prog-not" data-oku="">${x.dikkat}</p>` : ''}
-      <h3>Ne gerekir?</h3><p>${m.ad}${x.adim.some((a) => / zar at/.test(a)) ? ' ve bir zar' : ''}. Yazıcınız varsa <a href="${MALZEME_YOL}${x.mlz}.pdf" target="_blank" rel="noopener">hazırını yazdırın (PDF)</a>.</p><p><strong>Yazıcı yoksa:</strong> ${m.elle}</p></div>`,
+      <h3>Ne gerekir?</h3><p>${m.ad}${x.adim.some((a) => / zar at/.test(a)) ? ' ve bir zar (yoksa altı kâğıda 1’den 6’ya kadar yazıp çekin)' : ''}. Yazıcınız varsa <a href="${MALZEME_YOL}${x.mlz}.pdf" target="_blank" rel="noopener">hazırını yazdırın (PDF)</a>.</p><p><strong>Yazıcı yoksa:</strong> ${m.elle}</p></div>`,
     `<div class="modal-footer-row"><button class="btn btn-ghost" onclick="${kod ? 'App._closeModal()' : 'App._kagitListe()'}">${kod ? 'Telefonda sürdürelim' : 'Başka oyun'}</button><button class="btn btn-primary" onclick="App._kagitBitti('${id}','${kod}','${yas}')">✓ Oynadık</button></div>`);
   }
   _kagitBitti(id, kod, yas){

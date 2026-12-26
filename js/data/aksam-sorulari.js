@@ -5,6 +5,9 @@
    Öykü + soru biçiminin esini: Bedtime Math (Berkowitz vd., 2015). Metinler ABMATO’ya özgüdür. */
 export const AKSAM_DUZEY = [['Okul öncesi', '3–6 yaş'], ['1–2. sınıf', '6–8 yaş'], ['3–4. sınıf', '8–10 yaş']];
 
+/** Düzey adı: üçüncü sorunun konusu yalnız 4. sınıfta geçiyorsa bunu açıkça yazar. */
+export const aksamDuzeyAd = (q, i) => (i === 2 && q.s[2][3].split(' ').every((k) => k.startsWith('4.')) ? '4. sınıf' : AKSAM_DUZEY[i][0]);
+
 export const AKSAM_SORULARI = [
   { id:'q-kedi', ikon:'🐈', ad:'Merdivendeki Kediler', oyku:'Apartmanın merdiveninde kediler oturuyor. En üst basamakta tekir, onun altında sarman, en altta da pamuk gibi beyaz bir kedi var.', s:[
     ['Merdivende kaç kedi var?', '3 kedi', 'Her kedi için bir parmak açın, sonra parmakları sayın.', 'MAB.1@48-60:ç', '1+1+1'],
@@ -17,7 +20,7 @@ export const AKSAM_SORULARI = [
   { id:'q-ay', ikon:'🌙', ad:'Ay Her Gece Değişir', oyku:'Bu gece pencereden bakın: Ay belki incecik, belki kocaman. Bir dolunaydan ötekine aşağı yukarı 30 gece geçer.', s:[
     ['Ay’ın tam yuvarlak hâli hangi şekle benziyor?', 'Daire', 'Tabak ve saat de daireye benzer. Köşesi var mı, sorun.', 'MAB.9@48-60:a', ''],
     ['Dolunaydan bu yana 10 gece geçti. Öteki dolunaya aşağı yukarı kaç gece kaldı?', '20 gece', '30’dan 10 çıkarın: 3 onluktan 1’i gitti.', '2.2.1:be 2.2.2:b', '30-10'],
-    ['5 dolunay beklemek aşağı yukarı kaç gece eder?', '150 gece', 'Birinci dolunay 30 gece sonra gelirse 5 × 30.', '3.2.3:c 3.1.13:b', '5*30']] },
+    ['Bu gece dolunay. Bundan sonraki 5. dolunaya aşağı yukarı kaç gece var?', '150 gece', 'İki dolunay arası yaklaşık 30 gecedir. 5 × 30 = 150.', '3.2.3:c 3.1.13:b', '5*30']] },
   { id:'q-corap', ikon:'🧦', ad:'Kayıp Çorap', oyku:'Çamaşır makinesi durdu. Çoraplar ipe asılırken bir gariplik var: Birinin eşi yok!', s:[
     ['Mavi bir çorap, kırmızı bir çorap, bir mavi çorap daha. Hangisinin eşi yok?', 'Kırmızının', 'İki maviyi yan yana koyun; açıkta kalana bakın.', 'MAB.2@48-60:bç', ''],
     ['İpte 9 çorap var. Kaç çift olur, kaç çorap eşsiz kalır?', '4 çift, 1 eşsiz', 'İkişer sayın: 2, 4, 6, 8; bir tane arttı.', '2.1.4:b 2.2.4:b', '(9-9%2)/2'],
@@ -45,7 +48,7 @@ export const AKSAM_SORULARI = [
   { id:'q-kahvalti', ikon:'🍳', ad:'Pazar Kahvaltısı', oyku:'Pazar sabahı mutfaktan mis gibi koku geliyor. Tavada yumurtalar cızırdıyor.', s:[
     ['Sofrada 4 kişi var ama 3 bardak konmuş. Kaç bardak eksik?', '1 bardak', 'Her kişiye bir bardak eşleyin.', 'MAB.5@48-60:a', '4-3'],
     ['Kutuda 10 yumurta vardı, 4’ünü kırdık. Kaç yumurta kaldı?', '6 yumurta', '4’e kaç eklersek 10 olur?', '1.2.1:a 1.2.4:b', '10-4'],
-    ['Kişi başı 2 yumurta yiyoruz, 4 kişiyiz. 30’luk bir koli kaç kahvaltı yeter, kaç yumurta artar?', '3 kahvaltı; 6 yumurta artar', 'Bir kahvaltı 2 × 4 = 8 yumurta. 3 kahvaltı 24; geriye 6 kalır.', '3.2.6:bce 4.2.7:be', 'Math.floor(30/8)']] },
+    ['Kişi başı 2 yumurta yiyoruz, 4 kişiyiz. 30’luk bir koli kaç kahvaltıya yeter, kaç yumurta artar?', '3 kahvaltı; 6 yumurta artar', 'Bir kahvaltı 2 × 4 = 8 yumurta. 3 kahvaltı 24; geriye 6 kalır.', '3.2.6:bce 4.2.7:be', 'Math.floor(30/8)']] },
   { id:'q-yildiz', ikon:'⭐', ad:'Yıldız Sayma Gecesi', oyku:'Köyde gökyüzü öyle karanlık ki yıldızlar tek tek seçiliyor. Dede ile torun sırtüstü uzanmış, yıldız sayıyor.', s:[
     ['Dede 2 yıldız gösterdi, torun 1 yıldız. Kim daha çok gösterdi?', 'Dede', '2 ile 1’i parmakla gösterip karşılaştırın.', 'MAB.4@48-60:d', ''],
     ['Torun 10 yıldız saydı, dede 6. Torun kaç yıldız fazla saydı?', '4 yıldız', '6’dan 10’a kadar sayın: 7, 8, 9, 10.', '1.2.1:a 1.1.4:c', '10-6'],
@@ -53,7 +56,7 @@ export const AKSAM_SORULARI = [
   { id:'q-otobus', ikon:'🚌', ad:'Kırmızı Otobüs', oyku:'Kırmızı otobüs duraklarda dura dura gidiyor. Kimi iniyor, kimi biniyor.', s:[
     ['Otobüste 3 kişi vardı, 1 kişi bindi. Şimdi kaç kişi var?', '4 kişi', 'Üç oyuncak dizin, birini daha ekleyin.', 'MAB.5@60-72:b', '3+1'],
     ['Otobüste 12 kişi vardı; 5 kişi indi, 3 kişi bindi. Şimdi kaç kişi var?', '10 kişi', '12 − 5 = 7, 7 + 3 = 10.', '2.2.1:be', '12-5+3'],
-    ['Otobüs ilk duraktan 08.15’te kalktı, 12 durağın her birine üçer dakikada vardı. Son durağa saat kaçta varır?', '08.51', '12 × 3 = 36 dakika. 15 + 36 = 51.', '3.1.12 3.2.6:be', '15+12*3']] },
+    ['Otobüs ilk duraktan 08.15’te kalktı, sonraki 12 durağın her birine üçer dakikada vardı. Son durağa saat kaçta varır?', '08.51', '12 × 3 = 36 dakika. 15 + 36 = 51.', '3.1.12 3.2.6:be', '15+12*3']] },
   { id:'q-kurabiye', ikon:'🍪', ad:'Kurabiye Kavanozu', oyku:'Anneannenin kavanozunda kurabiyeler var. Kapağı her açışta “tık” diye ses çıkıyor.', s:[
     ['4 kurabiyeyi iki kişiye eşit paylaştır. Herkese kaç tane düşer?', '2 kurabiye', 'Sırayla birer birer dağıtsın.', 'MAB.5@60-72:c', '4/2'],
     ['12 kurabiyeyi 3 kişiye eşit paylaştır. Herkese kaç tane düşer?', '4 kurabiye', 'Her turda 3 kurabiye gider: 3, 6, 9, 12. Dört tur.', '2.2.4:b 2.2.5:c', '12/3'],
@@ -80,7 +83,7 @@ export const AKSAM_SORULARI = [
     ['İki telde toplam 30 kuş var. Üst telde alt teldekinden 6 fazla. Üst telde kaç kuş var?', '18 kuş', 'Fazla olan 6’yı ayırın: 24 kuş eşit bölünür, 12 ve 12. Üsttekine 6’yı geri verin.', '3.2.6:cdf 4.2.7:cdf', '(30-6)/2+6']] },
   { id:'q-boy', ikon:'📏', ad:'Kapıdaki Çizgiler', oyku:'Kapının kenarında kalemle çizilmiş çizgiler var. Her doğum gününde bir çizgi daha ekleniyor.', s:[
     ['Kapı mı daha uzun, sen mi?', 'Kapı daha uzun', 'Yan yana durup baksın. Ondan kısa bir şey de bulsun.', 'MAB.4@48-60:d', ''],
-    ['Geçen yıl boyun 110 santimetreydi, bu yıl 116. Kaç santimetre uzadın?', '6 santimetre', '110’dan 116’ya kadar sayın.', '2.1.11:a 2.2.1:be', '116-110'],
+    ['Bebek kardeşin geçen yıl 80 santimetreydi, bu yıl 86. Kaç santimetre uzadı?', '6 santimetre', '80’den 86’ya kadar sayın.', '2.1.11:a 2.2.1:be', '86-80'],
     ['Bir çocuk 1 metre 32 santimetre, kardeşi 98 santimetre. Aralarında kaç santimetre fark var?', '34 santimetre', '1 metre 32 santimetre, 132 santimetredir. 98’den 100’e 2, 100’den 132’ye 32.', '3.1.15:b 4.1.13:b', '132-98']] },
   { id:'q-elma', ikon:'🍎', ad:'Elma Ağacı', oyku:'Bahçedeki ağaç bu yıl çok elma verdi. Alçak dallar boşaldı, yüksek dallar hâlâ dolu.', s:[
     ['Sepette 5 elma var. Bir tane daha koyarsam kaç olur?', '6 elma', 'Baştan saymadan, 5’ten sonra geleni söylemesini bekleyin.', 'MAB.1@60-72:d MAB.5@60-72:b', '5+1'],
@@ -101,7 +104,7 @@ export const AKSAM_SORULARI = [
   { id:'q-fil', ikon:'🐘', ad:'Fil Tartıya Çıkarsa', oyku:'Bir fil banyo tartısına çıksa ne olurdu? Tartı herhâlde “İmdat!” diye bağırırdı.', s:[
     ['Bir fil cebimize sığar mı?', 'Sığmaz', 'Cebe sığan üç şey bulsun.', 'MAB.4@60-72:e', ''],
     ['Yavru filin 4 ayağı var. 2 yavru filin kaç ayağı olur?', '8 ayak', '4 ve 4 daha.', '2.2.4:b 1.2.1:a', '2*4'],
-    ['Büyük bir fil 5 ton gelsin. Bu kaç kilogram eder? 25 kilogramlık kaç çocuğa denktir?', '5000 kilogram; 200 çocuk', '1 ton 1000 kilogramdır. 100 kilogram 4 çocuk eder; 5000’de 50 tane 100 var.', '3.1.15:b 4.1.13:b', '5000/25']] },
+    ['Büyük bir fil 5 ton gelsin. Bu kaç kilogram eder? 25 kilogramlık kaç çocuğa denktir?', '5000 kilogram; 200 çocuk', '1 ton 1000 kilogramdır. 100 kilogram 4 çocuk eder; 5000’de 50 tane 100 var.', '4.1.13:b', '5000/25']] },
   { id:'q-kumbara', ikon:'🐷', ad:'Şıngırdayan Kumbara', oyku:'Kumbarayı sallayınca şıngır şıngır ses geliyor. İçinde ne kadar var acaba?', s:[
     ['Bir avucumda 1 para, öbüründe 3 para var. Hangi avucumda daha çok?', 'Öbür avucumda: 3 para', 'İki avucu açıp göstererek sorun.', 'MAB.4@48-60:d', ''],
     ['Kumbarada 4 tane 5 lira var. Toplam kaç lira?', '20 lira', 'Beşer sayın: 5, 10, 15, 20.', '2.1.4:b 2.2.4:b', '4*5'],
@@ -139,12 +142,12 @@ export const AKSAM_SORULARI = [
     ['Bir petek gözünün 6 kenarı var. İki ayrı göz çizersek kaç kenar çizeriz?', '12 kenar', '6 + 6.', '1.2.2:b 2.2.4:b', '2*6'],
     ['2 altıgeni çöplerle yan yana, bir kenarları ortak olacak biçimde yaparsak kaç çöp gerekir?', '11 çöp', 'Ayrı ayrı 12 çöp ederdi; ortak kenar bir kez konur.', '3.3.2:ab 4.2.7:cf', '2*6-1']] },
   { id:'q-tohum', ikon:'🌱', ad:'Uyuyan Tohumlar', oyku:'Toprağın altında tohumlar uyuyor. Su gelince biri uyanıp ötekini dürtüyor: “Kalk, bahar geldi!”', s:[
-    ['Önce hangisi olur: tohum mu, çiçek mi?', 'Tohum', 'Sonra ne olur? Sırayla üç şey anlatsın.', 'MAB.4@48-60:d', ''],
+    ['Toprağa bir tohum ektik. Önce ne çıkar: filiz mi, çiçek mi?', 'Filiz', 'Sonra ne olur? Sırayla üç şey anlatsın.', 'MAB.4@48-60:d', ''],
     ['3 sıraya dörder tohum ektik. Kaç tohum ektik?', '12 tohum', '4 + 4 + 4.', '2.2.4:b 2.2.5:c', '3*4'],
     ['60 tohumun 3/4’ü çimlendi. Kaç tohum çimlendi?', '45 tohum', '60’ın 1/4’ü 15. Üç tanesi 45.', '4.1.10:ab', '60*3/4']] },
   { id:'q-ayakkabi', ikon:'👟', ad:'Kapı Önü', oyku:'Misafir geldi, kapının önü ayakkabı doldu. Küçükler, büyükler, bir de kocaman çizmeler var.', s:[
     ['İki misafir geldi. Kapıda kaç ayakkabı olur?', '4 ayakkabı', 'Sizin ve onun ayakkabılarını koyup sayın.', 'MAB.1@48-60:ç', '2*2'],
-    ['Kapıda 14 ayakkabı var. İçeride kaç kişi var?', '7 kişi', 'İkişer eşleyin; 14’ün yarısı.', '2.2.4:b 2.2.5:c', '14/2'],
+    ['Kapıda 14 ayakkabı var. Herkes bir çift bıraktı. İçeride kaç kişi var?', '7 kişi', 'İkişer eşleyin; 14’ün yarısı.', '2.2.4:b 2.2.5:c', '14/2'],
     ['Kapıda 26 ayakkabı var; 4’ü ev sahiplerinin yedek ayakkabısı. İçeride kaç kişi ayakkabısını çıkarmış?', '11 kişi', '26 − 4 = 22, 22’nin yarısı 11.', '3.2.6:be', '(26-4)/2']] },
   { id:'q-ruzgar', ikon:'🪁', ad:'Uçurtma Şenliği', oyku:'Tepede uçurtmalar var. Kimi üçgen, kimi yıldız, kiminin de kuyruğu kendinden uzun.', s:[
     ['Üçgen uçurtmanın kaç köşesi var?', '3 köşe', 'Havada parmağıyla üçgen çizsin.', 'MAB.10@48-60:a', '3'],
@@ -155,7 +158,7 @@ export const AKSAM_SORULARI = [
     ['Şifre, 5’ten büyük, 9’dan küçük ve ikişer sayarken söylediğimiz iki sayı. Hangileri?', '6 ve 8', '6, 7, 8 arasından 2, 4, 6, 8 derken geçenleri seçin.', '2.1.3 2.1.4:b', '6'],
     ['Şifre üç basamaklı: yüzler basamağı 4, onlar basamağı onun yarısı, birler basamağı ikisinin toplamı. Şifre kaç?', '426', 'Yüzler 4, onlar 2, birler 4 + 2 = 6.', '3.1.2:ab', '400+20+6']] },
   { id:'q-corba', ikon:'🍲', ad:'Çorba Kaynıyor', oyku:'Tencerede çorba fokurduyor. Biri havuç ekliyor, biri tuz atıyor, biri de “Oldu mu?” diye soruyor.', s:[
-    ['Çorbaya önce su mu koyarız, yoksa önce tabağa mı alırız?', 'Önce su koyarız', 'Tarifin üç adımını sırayla anlatsın.', 'MAB.8@48-60:a', ''],
+    ['Önce ne olur: tencereye su mu koyarız, çorbayı tabağa mı alırız?', 'Önce su koyarız', 'Tarifin üç adımını sırayla anlatsın.', 'MAB.8@48-60:a', ''],
     ['Bir tabak 2 kepçe alıyor. 5 tabak için kaç kepçe gerekir?', '10 kepçe', 'İkişer sayın.', '2.2.4:b 2.3.5:a', '5*2'],
     ['Tarif 4 kişilik ve 6 bardak su istiyor. 6 kişi için kaç bardak su gerekir?', '9 bardak', '2 kişi için 3 bardak; 6 kişi için üç katı.', '4.2.7:cde', '6*6/4']] },
   { id:'q-salyangoz', ikon:'🐌', ad:'Salyangozun Yolu', oyku:'Salyangoz kuyudan çıkmaya karar verdi. Acelesi yok; evi de sırtında zaten.', s:[
@@ -190,7 +193,7 @@ export const AKSAM_SORULARI = [
   { id:'q-limonata', ikon:'🍋', ad:'Limonata Sürahisi', oyku:'Sıcak bir gün. Limonata sürahisi terledi, bardaklar sıraya girdi.', s:[
     ['Birbirinin aynı iki bardakta limonata var. Hangisinde daha çok olduğunu nasıl anlarız?', 'Limonatası daha yüksekte olanda daha çok', 'İki eş bardağa su koyup yan yana bakın.', 'MAB.4@48-60:ad', ''],
     ['Büyük sürahi 10 bardak alıyor. İki küçük sürahi birlikte onun kadar alıyor; biri 6 bardak. Öbürü kaç bardak alır?', '4 bardak', '6 + 4 = 10.', '1.2.3:b', '10-6'],
-    ['2 sürahi, 10 bardak ediyor. 1 sürahi ve 3 bardak kaç bardak eder?', '8 bardak', '1 sürahi 5 bardak; 5 + 3 = 8.', '3.2.8:b 4.2.9:bc', '10/2+3']] },
+    ['Birbirinin aynı 2 sürahi 10 bardak ediyor. 1 sürahi ve 3 bardak kaç bardak eder?', '8 bardak', '1 sürahi 5 bardak; 5 + 3 = 8.', '3.2.8:b 4.2.9:bc', '10/2+3']] },
   { id:'q-ceviz', ikon:'🌰', ad:'Kavga Yok, İkisi de Aynı', oyku:'Nine iki torbaya ceviz koydu. “Kavga yok, ikisi de aynı!” dedi. Yine de herkes saydı.', s:[
     ['5 cevizi iki tabağa koyalım. Kaçı bu tabağa, kaçı öbürüne gitsin?', 'Çok yolu var: 4 ve 1, 3 ve 2 gibi', 'Her seferinde hepsini yeniden sayın; toplam hep 5.', 'MAB.2@60-72:ac', ''],
     ['Birinci torbada 9 ceviz var. İkinci torbada 4 büyük ceviz, kalanı küçük ceviz. Torbalarda eşit sayıda ceviz varsa kaç küçük ceviz var?', '5 küçük ceviz', '4 + 5 = 9.', '1.2.3:b 1.2.4:b', '9-4'],

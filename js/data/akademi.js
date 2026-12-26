@@ -11,7 +11,7 @@ export const AKADEMI_BOLUM = ['Buradan başlayın', 'Evde matematik', 'Okulla bi
 
 export const AKADEMI = [
   { id:'lm1', bolum:0, emoji:'💡', title:'Evde matematik nasıl olur?', sub:'Ders yapmadan',
-    text:'Evde matematik ders demek değildir. Zaten yaptığınız bir işin içine sorulan tek sorudur.',
+    text:'Evde matematik ders demek değildir. Zaten yaptığınız bir iş sırasında sorduğunuz tek sorudur.',
     madde:[['Sofrada', '“Herkese birer kaşık yeter mi?”'], ['Yolda', '“Eve kaç durak kaldı?”'], ['Alışverişte', '“Hangisi daha ağır? Nasıl anlarız?”']],
     dene:'Bu akşam tek bir soru sorun ve yanıtı bekleyin. Bu kadarı yeter.',
     ac:['Şu an ne yapıyorsunuz?', 'an', '/gunun-ani'],
@@ -27,7 +27,7 @@ export const AKADEMI = [
     madde:[['Şunu diyebilirsiniz', '“Ben de zorlanırdım. Gel, birlikte bakalım.”'], ['Şunu demeyin', '“Bizde matematik yok.”'], ['Gerilirseniz', 'Ara verin. Kaldığınız yeri işaretleyin, sonra dönün.']],
     dene:'Bir sonraki ödevde kalemi çocuğunuz tutsun. Siz yalnız sorun.',
     ac:['Nefes molası', 'breathing', ''],
-    kaynak:[['Maloney ve ark., 2015', '10.1177/0956797615592630', 'Matematik kaygısı yüksek ebeveyn ödeve sık yardım edince çocuk o yıl daha az ilerledi.'], ['Poisall ve ark., 2026', '10.1111/desc.70261', '3018 çocukla yapılan yeni çalışma bu sonucu doğrulamadı.']] },
+    kaynak:[['Maloney ve ark., 2015', '10.1177/0956797615592630', 'Kaygısı yüksek ebeveynin sık ödev yardımı, çocuğun o yıl daha az ilerlemesiyle birlikte görüldü. Bu, birinin öbürüne yol açtığını göstermez.'], ['Poisall ve ark., 2026', '10.1111/desc.70261', '3018 çocukla yapılan yeni çalışma bu sonucu doğrulamadı.']] },
   { id:'lm-nefes', bolum:0, emoji:'🧘', title:'Nefes molası', sub:'Gerilince bir dakika durun', isSpecial:'breathing' },
 
   { id:'lm10', bolum:1, emoji:'💬', title:'Sayı Sohbeti', sub:'Mutfak, yol, market için hazır sorular', isSpecial:'mathtalk' },
@@ -59,7 +59,7 @@ export const AKADEMI = [
     madde:[['Sorun', '“Bu ay hangi konudayız? Evde neyi konuşalım?”'], ['Anlatın', '“Toplarken parmağını kullanıyor ve doğru buluyor.” Gördüğünüzü söyleyin, yorum katmayın.'], ['İsteyin', '“İki hafta sonra yeniden konuşabilir miyiz?”']],
     dene:'Bu hafta gördüğünüz bir şeyi not edin. Tek cümle yeter.',
     ac:['Öğretmen notu', 'teacher', ''],
-    kaynak:[['Sheldon ve Epstein, 2005', '10.3200/joer.98.4.196-207', 'Aileyi evde matematiğe katan okullarda yeterli düzeye ulaşan öğrenci oranı daha yüksekti. Bu bir ilişkidir.']] },
+    kaynak:[['Sheldon ve Epstein, 2005', '10.3200/joer.98.4.196-207', 'Aileyi evde matematiğe katan okullarda yeterli düzeye ulaşan öğrenci oranı daha yüksekti. Bu, birinin öbürüne yol açtığını göstermez.']] },
 
   { id:'lm5', bolum:3, emoji:'🔍', title:'Diskalkuli rehberi', sub:'Nedir, nasıl görünür, evde ne yapılır?', isSpecial:'dyscalculia' },
   { id:'lm-belirti', bolum:3, emoji:'📋', title:'Gözlem listesi', sub:'Son aylarda gördüklerinizi işaretleyin', isSpecial:'screener' },
