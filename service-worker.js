@@ -37,7 +37,7 @@ const CORE_ASSETS = [
   './js/App.js',
   './js/core/constants.js',
   './js/core/tymm.js',
-  './js/core/yasa-gore.js',
+  './js/core/yasa-gore.js', './js/core/islem.js',
   './js/core/etkinlik-suz.js',
   './js/data/activities.js',
   './js/data/tymm-ilkokul-outcomes.js',

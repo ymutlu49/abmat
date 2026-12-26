@@ -50,4 +50,13 @@ export const ETK_KAYNAK = {
   q02:'NRICH Patterns (nrich.maths.org/10491)',
   q04:'Freudenthal, 1991',
   q14:'Kodable Unplugged Coding (kodable.com/learn/unplugged-coding-activities)',
+  e01:'Sherman ve Bisanz, 2009; Davenport ve ark., 2023',
+  e02:'McNeil ve ark., 2011',
+  e03:'McNeil ve ark., 2012',
+  e04:'McNeil ve ark., 2011',
+  e06:'Yaman, Toluk ve Olkun, 2003; Durkin ve Rittle-Johnson, 2012',
+  e08:'Szilágyi ve ark., 2013; Sarama ve ark., 2021',
+  e09:'Szilágyi ve ark., 2013; Sarama ve ark., 2021',
+  e10:'Wang, Meltzoff ve Williamson, 2015',
+  e13:'Tillman ve Barner, 2015',
 };

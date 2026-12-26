@@ -251,6 +251,19 @@ export const ETK_DUZEY = {
   y34:['Biri çok ağır, biri çok hafif iki şey seçin.', 'Yaklaşık aynı ağırlıkta iki paket bulsun; etikette gramlarına bakın.'],
   y35:['5 zeytinle başlayın.', '“Kaç zeytin koyduğumu söylemiyorum: 6 çekirdek, 7 zeytin var.” Baştakini bulsun: 13.'],
   y36:['4 dilimi ikinize dağıtsın.', 'Dağıtmadan önce söylesin: “Herkese kaç tane düşer?”'],
+  e01:['Yalnız üçer eşyayla yapın: 3 = 3.', 'Tabakları kaldırıp yazıyla sorun: 7 + 2 = 5 + ▢.'],
+  e02:['5’e kadar sayılarla başlayın: 4 = 3 + 1.', 'İki yana da işlem yazsın: 5 + 3 = 9 − 1.'],
+  e03:['Yalnız 5 evini kurun: 4 + 1, 3 + 2.', 'Çıkarma da katın: 12 − 2, 15 − 5.'],
+  e04:['Yalnız kâselerle, 10’a kadar yapın.', 'Çıkarma deneyin: 42 − 9 = 43 − ▢. “Bu kez neden öbürü de arttı?”'],
+  e05:['6 makarnayla başlayın: 2 × 3 = 3 × 2.', 'Bir sayıyı kapatın: 4 × 6 = 8 × ▢.'],
+  e06:['Tek adıma bakın: 4 + 3 = 7 + 1. “İki yan aynı mı?”', 'Üç adımlı bir zincir onarsın: 50 − 20 = 30 × 2 = 60 ÷ 3 = 20.'],
+  e07:['Yalnız 10 ve 20 liralık iki ürünle başlayın.', 'Her listede üç ayrı ürün olsun.'],
+  e08:['Birinin boyu öbürünün iki katı olsun.', 'Boyları birbirine çok yakın iki şey seçin.'],
+  e09:['Önce ikisi de çocuğun kolundan kısa olsun.', 'İpi evin üç yerine götürüp hepsini sıralasın.'],
+  e10:['Bir dolu, bir boş kutuyla başlayın.', 'Birine çok, birine az, birine hiç koymayın; hafiften ağıra dizsin.'],
+  e11:['Biri çok büyük, biri çok küçük iki kap seçin.', 'Üç kabı az alandan çok alana dizsin.'],
+  e12:['Yalnız iki havluyu karşılaştırın.', 'Önce tahmin etsin: “Sence kaç peçete gerekir?”'],
+  e13:['Biri çok kısa, biri uzun iki iş seçin: el çırpmak ve şarkı.', 'Üç işi kısa sürenden uzun sürene sıralasın.'],
 };
 
 /* Güvenlik notu gereken etkinlikler: ısı, kesici, küçük parça, sokak, alerji. */
@@ -334,4 +347,7 @@ export const ETK_DIKKAT = {
   y34:'Cam ve ağır ürünleri çocuğa vermeyin.',
   y35:'Çekirdek küçük çocuklar için boğulma tehlikesidir. 4 yaşından küçüklere çekirdekli zeytin vermeyin, çekirdekleri hemen kaldırın.',
   y36:'Küçük çocuğa elmayı ince dilimleyin; yerken otursun. Bıçağı siz kullanın.',
+  e09:'İpi boynuna dolamasın. İş bitince kaldırın.',
+  e10:'Kutuların kapağı sıkı kapansın. Pirinci ağza ya da buruna götürmesin; ağır kutuyu siz taşıyın.',
+  e11:'Leğende ya da balkonda yapın; ıslak yer kayar. Yanından ayrılmayın, sonunda suyu boşaltın.',
 };

@@ -4,6 +4,7 @@
      oyunSonu()  → bütün soruları ilk denemede bilen çocuğa oyun bitince gösterilen kutu
      dugme()     → harita ve program ekranındaki bağlantı
    “Konuştuk” işareti çocuğun kaydında durur: c.derin = { 'MAT.1.2.2:0':1 }; kaydı olmayan ailede yalnız açık ekranda. İçerik: js/data/derin.js */
+import { islemBag } from '../core/islem.js';
 import { BaseView } from './BaseView.js';
 import { DERIN, DERIN_SINIF, TUR, GIRIS, NEDEN, derinVar, derinHepsi, derinSoru, derinSes, derinKutu, derinNasil, derinKanit } from '../data/derin.js';
 import { OYUN } from '../data/oyunlar.js';
@@ -53,7 +54,7 @@ export class DerinView extends BaseView {
     if(!app._derin?.k) this.ac(app);
     const g = this.#sinif(app), k = app._derin.k, iz = this.#isaret(app), s = derinSoru(k);
     const oyun = (kod) => `<button class="btn btn-soft btn-sm" onclick="App._okulOyunu('${kod}')">🎮 ${OYUN[kod].ad}</button>`;
-    el.innerHTML = `<div class="rhb-ic"><p class="rhb-giris">${GIRIS} ${NEDEN}</p>
+    el.innerHTML = islemBag(`<div class="rhb-ic"><p class="rhb-giris">${GIRIS} ${NEDEN}</p>
       <div class="rhb-sinif" role="group" aria-label="Sınıf seçin">${DERIN_SINIF.map(([x, ad]) => `<button class="btn btn-sm ${x === g ? 'btn-primary' : 'btn-soft'}" data-g="${x}" aria-pressed="${x === g}" onclick="App._derinSinif('${x}')">${ad}</button>`).join('')}</div>
       <div id="derin-kart">${derinKutu(k, { ses:this.#ses(app, k), konu:OYUN[s.kod].ad, alt:this.#dugmeler(app, k, `<button class="btn btn-primary btn-sm" onclick="App._derinBaska()">Başka soru →</button>`) })}</div>
       ${derinNasil('h3')}
@@ -61,7 +62,7 @@ export class DerinView extends BaseView {
       ${unitsByGrade(+g).map((u) => `<h4 class="yol-tema">${u.ad}</h4>${u.outcomes.map(({ code }) => `<details class="rhb" data-derin-konu="${code}"${code === app._derinKonu ? ' open' : ''}><summary><span>${OYUN[code].ikon} ${app._esc(veliDili(code))}</span><b data-iz="${code}">${this.#iz(iz, code)}</b></summary><div>
         ${DERIN[code].map((_, i) => derinKutu(`${code}:${i}`, { ses:this.#ses(app, `${code}:${i}`), alt:this.#dugmeler(app, `${code}:${i}`) })).join('')}<div class="rhb-dug">${oyun(code)}</div></div></details>`).join('')}`).join('')}
       ${derinKanit()}
-      <div class="oy-iki"><a class="btn btn-soft" href="/derine-inme/${g}-sinif.pdf" target="_blank" rel="noopener">🖨️ Yazdır</a><a class="btn btn-soft" href="/derine-inme/${g}-sinif" target="_blank" rel="noopener">🌐 Sitede oku</a></div></div>`;
+      <div class="oy-iki"><a class="btn btn-soft" href="/derine-inme/${g}-sinif.pdf" target="_blank" rel="noopener">🖨️ Yazdır</a><a class="btn btn-soft" href="/derine-inme/${g}-sinif" target="_blank" rel="noopener">🌐 Sitede oku</a></div></div>`);
   }
 
   /** Bütün sorular ilk denemede bilindiyse: bir üst konudan önce aynı konuda bir soru */

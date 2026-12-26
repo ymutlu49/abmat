@@ -1,5 +1,6 @@
 /* ABMATO — RehberView (Takıldığınızda)
    Ödevde takılma, okulun yolu, sık yanlışlar, çarpım tablosu, “sevmiyorum”. İçerik: js/data/rehber.js */
+import { islemBag } from '../core/islem.js';
 import { BaseView } from './BaseView.js';
 import { BOLUM, REHBER_SINIF, YANLIS, rehberHtml } from '../data/rehber.js';
 import { YANLIS_TUR } from '../data/yanlis-tur.js';
@@ -19,15 +20,15 @@ export class RehberView extends BaseView {
     const el = document.getElementById('rehber-body'); if(!el) return;
     const b = BOLUM.find((x) => x.id === app._rehber);
     document.getElementById('rehber-baslik').textContent = b ? b.ad : 'Takıldığınızda';
-    if(!b){ el.innerHTML = `<p class="rhb-giris">Evde en çok zorlayan altı an. Size uyanı açın.</p>${this.liste()}`; return; }
+    if(!b){ el.innerHTML = islemBag(`<p class="rhb-giris">Evde en çok zorlayan altı an. Size uyanı açın.</p>${this.liste()}`); return; }
     const s = app._rehberSinif || SINIF[app._getChild()?.ageGroup] || '1';
     const masa = (y) => `<button class="btn btn-soft btn-sm" onclick="App._masaKisa('${y}')">🧮 Masada göster</button>`;
     const oyun = (k, yas, id) => id ? `<button class="btn btn-soft btn-sm" onclick="App._yanlisAc('${id}')">🎮 Beş soruyla çalış</button>` : OYUN[k] ? `<button class="btn btn-soft btn-sm" onclick="App._okulOyunu('${k}'${yas ? `,'${yas}'` : ''})">🎮 ${OYUN[k].ad}</button>` : '';
-    el.innerHTML = `<div class="rhb-ic">${b.sinifli ? `<div class="rhb-sinif" role="group" aria-label="Sınıf seçin">${REHBER_SINIF.map(([k, ad]) => `<button class="btn btn-sm ${k === s ? 'btn-primary' : 'btn-soft'}" aria-pressed="${k === s}" onclick="App._rehberSinifSec('${k}')">${ad}</button>`).join('')}</div>` : ''}
+    el.innerHTML = islemBag(`<div class="rhb-ic">${b.sinifli ? `<div class="rhb-sinif" role="group" aria-label="Sınıf seçin">${REHBER_SINIF.map(([k, ad]) => `<button class="btn btn-sm ${k === s ? 'btn-primary' : 'btn-soft'}" aria-pressed="${k === s}" onclick="App._rehberSinifSec('${k}')">${ad}</button>`).join('')}</div>` : ''}
       ${rehberHtml(b.id, s, oyun, masa, '<button class="btn btn-soft btn-sm" onclick="App.show(\'problem\')">📖 Hikâye Problemleri</button>')}
       ${b.id === 'okul' && s === 'oo' ? BirinciView.satir('Yılın sırası ve sekiz küçük oyun') : ''}
       ${b.id === 'odev' ? '<button class="btn btn-soft btn-block" onclick="App._rehberKopya(this)">Notu kopyala</button>' : ''}
-      <button class="baglanti" onclick="App._rehberAc()">← Öteki konular</button></div>`;
+      <button class="baglanti" onclick="App._rehberAc()">← Öteki konular</button></div>`);
   }
 
   /* ── “Bu yanlış ne?”: o yanlışa özel beş soru. Oyun ekranında oynanır, öğrenme haritasına yazılmaz. ── */
@@ -39,13 +40,13 @@ export class RehberView extends BaseView {
   static kaydet(){}
   static son(app, el, o){
     const x = YANLIS.find((y) => y.id === o.yanlisId), cocuk = app._kidsMode?.isOn(), zor = o.sonuc.filter((s) => !s.ok).length;
-    el.innerHTML = `<div class="oy oy-son"><p class="oy-son-ikon" aria-hidden="true">🔎</p>
+    el.innerHTML = islemBag(`<div class="oy oy-son"><p class="oy-son-ikon" aria-hidden="true">🔎</p>
       <h2 id="oy-soru" tabindex="-1">Beş soru bitti</h2>
       <p class="oy-son-metin">${zor > 1 ? 'Zor geldiyse bugün burada bırakın. Aşağıdakini eşyalarla yapmak daha çok işe yarar.' : 'Bir yanlışın nereden geldiğini bulmak iyi bir iştir.'}</p>
       ${cocuk ? '' : `<div class="kutu"><h3>Şimdi birlikte</h3><p>${x.yap}</p><p><b>Sorun:</b> “${x.sor}”</p></div>`}
       <div class="oy-iki" style="margin-top:1rem"><button class="btn btn-soft" onclick="App._oyunGeri()">Geri dön</button><button class="btn btn-primary" onclick="App._yanlisAc('${x.id}')">Beş soru daha</button></div>
       <h3 class="prog-baslik">Aynı konunun okul oyunu</h3>
-      <div class="etk-liste" style="text-align:left"><button class="satir" onclick="App._okulOyunu('${x.kod}'${x.yas ? `,'${x.yas}'` : ''})"><span aria-hidden="true">${OYUN[x.kod].ikon}</span><span><strong>${OYUN[x.kod].ad}</strong><small>Karışık sorular</small></span></button></div></div>`;
+      <div class="etk-liste" style="text-align:left"><button class="satir" onclick="App._okulOyunu('${x.kod}'${x.yas ? `,'${x.yas}'` : ''})"><span aria-hidden="true">${OYUN[x.kod].ikon}</span><span><strong>${OYUN[x.kod].ad}</strong><small>Karışık sorular</small></span></button></div></div>`);
     el.querySelector('#oy-soru')?.focus({ preventScroll:true });
   }
 }

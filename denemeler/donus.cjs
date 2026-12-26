@@ -23,7 +23,7 @@ const uyg = (p, v) => p.waitForFunction((v) => window.App?._activeView === v, v)
       await p.locator('.ac-card-wrap a:visible').first().click(); await p.waitForSelector('[data-liste]');
       if(!U){ await p.click('[data-liste]'); await p.waitForSelector('#ac-count'); t('bağlantıyla dönüş', await p.innerText('#ac-count') === n); await p.goBack(); await p.waitForSelector('[data-liste]'); }
       await p.goBack(); await p.waitForSelector('#ac-count'); t('geri tuşuyla dönüş', await p.innerText('#ac-count') === n && await p.getAttribute('[data-hizli="mlz0"]', 'aria-pressed') === 'true');
-      await p.goto(HOST + '/etkinlikler' + U + '?yas=yok&konu=%3Cb%3E&yol=yok&n=x'); t('bozuk adres', /249/.test(await p.innerText('#ac-count')));
+      await p.goto(HOST + '/etkinlikler' + U + '?yas=yok&konu=%3Cb%3E&yol=yok&n=x'); t('bozuk adres', /262/.test(await p.innerText('#ac-count')));
     })(),
     (async () => { // rehber → masa → geri
       const p = await yeni(b, 360, 740); await p.goto(HOST + '/takildiginizda' + U);

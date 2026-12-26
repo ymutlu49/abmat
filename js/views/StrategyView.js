@@ -10,6 +10,7 @@
    "şimdi dene" interaktif mini görev.
 ══════════════════════════════════════════════════════════ */
 
+import { islemBag } from '../core/islem.js';
 import { BaseView } from './BaseView.js';
 import { ProgramView } from './ProgramView.js';
 import { ICERIK_PROG } from '../data/icerik-curriculum.js';
@@ -188,7 +189,7 @@ export class StrategyView extends BaseView {
   static render(app){
     const el = document.getElementById('strategies-body');
     if(!el) return;
-    el.innerHTML = `
+    el.innerHTML = islemBag(`
       <p class="giris">Birkaç toplamı iyi bilen çocuk, diğerlerini onlardan bulabilir. Bir yol seçin ve bir hafta boyunca onunla oynayın.</p>
 
       <div style="display:flex;flex-direction:column;gap:.6rem">
@@ -208,7 +209,7 @@ export class StrategyView extends BaseView {
           </div>
         `).join('')}
       </div>
-    `;
+    `);
   }
 
   /** Tek bir stratejiyi modal/inline detay olarak aç */
@@ -217,7 +218,7 @@ export class StrategyView extends BaseView {
     const el = document.getElementById('strategies-body');
     if(!s || !el) return;
     const ttsBtn = app._a11y ? app._a11y.ttsButton(s.title + '. ' + s.why) : '';
-    el.innerHTML = `
+    el.innerHTML = islemBag(`
       <button class="btn btn-ghost btn-sm" onclick="App._strategyClose()" style="margin-bottom:.6rem">← Geri</button>
       <div class="card">
         <div class="card-body">
@@ -257,6 +258,6 @@ export class StrategyView extends BaseView {
           <button class="btn btn-primary btn-block" style="margin-top:.85rem" onclick="App._strategyComplete('${s.id}')">Bu yolu denedik ✓</button>
         </div>
       </div>
-    `;
+    `);
   }
 }

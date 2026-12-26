@@ -12,15 +12,15 @@ export const OBEK = {
   cogal:{ ad:'Çoğalıyor', ikon:'➕', ornek:'8 vardı, şimdi 13 oldu. Kaç geldi?', soz:'Her zaman sonuç sorulmaz. Bazen gelen, bazen başta olan aranır. Hikâyeyi geri sarmak işe yarar.', siz:'Tabağa birkaç zeytin koyun. Gözünü kapatsın, ekleyin. “Kaç tane geldi?”', etk:['w02', 'w04', 'v03', 'w05', 'w08'], tur:['ek-son', 'ek-gel', 'ek-bas'] },
   azal:{ ad:'Azalıyor', ikon:'➖', ornek:'Bir kısmı gitti, 6 kaldı. Başta kaç vardı?', soz:'“Gitti” sözü her zaman çıkarma demek değildir. Baştaki sayı aranıyorsa gidenle kalan toplanır.', siz:'“Çantamdan 3 mandal aldım, 5 tane kaldı. Başta kaç vardı?” gibi bir soru sorun.', etk:['w01', 'w04', 'u32', 'v03', 'w05', 'w08'], tur:['az-son', 'az-git', 'az-bas'] },
   parca:{ ad:'Parça ve bütün', ikon:'🧩', ornek:'12 çiçeğin 5 tanesi kırmızı. Kalanı kaç?', soz:'Hikâyede kimse gelip gitmez. “Bütün hangisi, parçalar hangisi?” diye sorun.', siz:'Çorap çekmecesinde hepsini ve beyazları sayın. Ötekiler kaç?', etk:['w01', 'w02', 'w05', 'v16'], tur:['but', 'par'] },
-  kiyas:{ ad:'Kim daha çok?', ikon:'⚖️', ornek:'Ali 9, Ece 6 ceviz topladı. Fark kaç?', soz:'“Fazla” sözünü görünce hemen toplamasın. İki sırayı yan yana dizip artana baksın.', siz:'İki kişinin adımını, boyunu ya da kitap sayfasını yan yana koyun.', etk:['w03', 'v01', 'w05', 'w08'], tur:['fark', 'cok', 'az', 'ters'] },
+  kiyas:{ ad:'Kim daha çok?', ikon:'⚖️', ornek:'Ali 9, Ece 6 ceviz topladı. Fark kaç?', soz:'“Fazla” sözünü görünce hemen toplamasın. İki sırayı yan yana dizip artana baksın.', siz:'İki kişinin adımını, boyunu ya da kitap sayfasını yan yana koyun.', etk:['w03', 'v01', 'w05', 'w08'], tur:['fark', 'esit', 'cok', 'az', 'ters'] },
   grup:{ ad:'Eş gruplar', ikon:'🍽️', ornek:'4 tabakta beşer kurabiye var. Hepsi kaç?', soz:'Paylaştırmada bir kişiye düşen, gruplamada kaç grup olduğu aranır. İkisi de bölmedir.', siz:'Sofraya eşit tabaklar kurun: zeytin, kurabiye, erik.', etk:['w07', 'p02', 'u09', 'v18', 'v19'], tur:['grup', 'pay', 'olc', 'kalan'] },
   kat:{ ad:'Kaç katı?', ikon:'🗼', ornek:'Ece 6 ceviz topladı, Ali 3 katını. Ali kaç?', soz:'“3 fazlası” ile “3 katı” karışır. İkisini de blokla kurup yan yana koyun.', siz:'Bir kaşık un ile üç katını yan yana dökün.', etk:['w06', 'w05', 'v16'], tur:['kat', 'katbir', 'katkac'] },
   adim:{ ad:'Birkaç adımlı', ikon:'👣', ornek:'Aldıklarımın tutarı kaç, para üstü ne kadar?', soz:'“Önce neyi bulmamız gerek?” diye sorun. Cevabı söylemeyin, ilk adımı o bulsun.', siz:'Alışveriş fişini verin: “100 lira verdik, ne kadar geri almalıydık?”', etk:['w08', 'u08', 'q07', 'u07'], tur:['artgit', 'ikisi', 'uctopla', 'carpcik', 'toplabol', 'paraustu', 'uc'] },
 };
 /** Sınıfta çalışılan türler */
 export const SINIF_TUR = {
-  1:['ek-son', 'az-son', 'but', 'ek-gel', 'az-git', 'par', 'fark'],
-  2:['ek-son', 'ek-gel', 'ek-bas', 'az-son', 'az-git', 'az-bas', 'but', 'par', 'fark', 'cok', 'az', 'grup', 'pay', 'olc', 'artgit', 'ikisi'],
+  1:['ek-son', 'az-son', 'but', 'ek-gel', 'az-git', 'par', 'fark', 'esit'],
+  2:['ek-son', 'ek-gel', 'ek-bas', 'az-son', 'az-git', 'az-bas', 'but', 'par', 'fark', 'esit', 'cok', 'az', 'grup', 'pay', 'olc', 'artgit', 'ikisi'],
   3:['ek-gel', 'ek-bas', 'az-git', 'az-bas', 'but', 'par', 'fark', 'cok', 'az', 'ters', 'grup', 'pay', 'olc', 'kalan', 'kat', 'artgit', 'ikisi', 'uctopla', 'carpcik', 'toplabol', 'paraustu'],
   4:['ek-gel', 'ek-bas', 'az-git', 'az-bas', 'par', 'fark', 'cok', 'az', 'ters', 'grup', 'pay', 'olc', 'kalan', 'kat', 'katbir', 'katkac', 'artgit', 'ikisi', 'uctopla', 'carpcik', 'toplabol', 'paraustu', 'uc'],
 };
@@ -127,14 +127,17 @@ const yerli = (t) => (g, sayi) => {
   if(bil === 'gel' || bil === 'git') return kur({ ...O, m:`${bas} ${fb} ${son} ${fs}`, ver:[`Başta ${X} ${n}`, `Şimdi ${Z} ${n}`], ist:fi, s:b, d:'eksik', isl:art ? `${Z} − ${X}` : `${X} − ${Z}`, yan:[`${X} + ${Z}`, `${Z} + ${Z}`], serit:parca(T, a, b, 'q'), oz:art ? 'Bir miktar vardı, çoğaldı. Ne kadar geldiğini arıyoruz.' : 'Bir miktar vardı, azaldı. Ne kadar gittiğini arıyoruz.', yanlis:x + z, duzelt:art ? 'Şimdiki sayı hepsi demek; başta olanı ondan çıkarmalı' : 'Baştaki sayı hepsi demek; kalanı ondan çıkarmalı' });
   return kur({ ...O, m:`${basB} ${f(B)} ${son} Başta kaç ${n} vardı?`, ver:[`${B} ${n} ${art ? 'geldi' : 'gitti'}`, `Şimdi ${Z} ${n}`], ist:`Başta kaç ${n} olduğu`, s:x, d:art ? 'eksik' : 'geri', isl:art ? `${Z} − ${B}` : `${Z} + ${B}`, yan:[art ? `${Z} + ${B}` : cik(z, b), `${B} + ${B}`], serit:parca(T, a, b, art ? 'p' : 'b'), oz:art ? 'Üstüne gelince bu kadar olmuş. Baştaki miktarı arıyoruz.' : 'Bir kısmı gidince bu kadar kalmış. Baştaki miktarı arıyoruz.', yanlis:art ? z + b : Math.abs(z - b), duzelt:art ? 'Geleni geri almalı; şimdiki sayıdan çıkarmalı' : 'Gideni geri koymalı; kalanla toplamalı' });
 };
+/** “Kaç tane daha …rsa eşit olur?” sorusunun fiili */
+const SA = { 'topladı':'toplarsa', yedi:'yerse', okudu:'okursa', biriktirdi:'biriktirirse' };
 /** Karşılaştırma: kişiler ya da ölçülen iki şey */
 const kiyas = (t) => (g, sayi) => {
-  const nesneli = !sayi && g > 1 && Math.random() < .4, w = bir((nesneli ? OLCU : IS)[g]), gr = nesneli && w[1] === 'gram', [x, y, f] = (sayi || cokAz(g, gr)), X = bs(x), Y = bs(y), F = bs(f);
+  const nesneli = t !== 'esit' && !sayi && g > 1 && Math.random() < .4, w = bir((nesneli ? OLCU : IS)[g]), gr = nesneli && w[1] === 'gram', [x, y, f] = (sayi || cokAz(g, gr)), X = bs(x), Y = bs(y), F = bs(f);
   const ters = t === 'ters' && Math.random() < .5; // ters-eksik: “… eksik” der ama aranan büyüktür
   const p = nesneli ? (() => { const [e, b, u, k, P, Q] = w; return { e, b, P:P[0], Q:Q[0], Pd:P[1], Qd:Q[1], c:(A_, s) => `${A_} ${s} ${b}.`, fz:(A_, Bd, s) => `${A_}, ${Bd} ${s} ${b} ${u}.`, ek:(A_, Bd, s) => `${A_}, ${Bd} ${s} ${b} ${k}.`, sf:`${P[0]}, ${Q[1]} kaç ${b} ${u}?`, se:`${Q[0]}, ${P[1]} kaç ${b} ${k}?`, kac:(A_) => `${A_} kaç ${b}?`, ist:(A_) => `${buyult(A_)} kaç ${b}` }; })()
     : (() => { const [e, n, v, , , di] = w, [a, b] = al(Object.keys(EK), 2); return { e, b:n, P:a, Q:b, Pd:den(a), Qd:den(b), c:(A_, s) => `${A_} ${s} ${n} ${v}.`, fz:(A_, Bd, s) => `${A_}, ${Bd} ${s} ${n} fazla ${v}.`, ek:(A_, Bd, s) => `${A_}, ${Bd} ${s} ${n} eksik ${v}.`, sf:`${a}, ${den(b)} kaç ${n} fazla ${v}?`, se:`${b}, ${den(a)} kaç ${n} eksik ${v}?`, kac:(A_) => `${A_} kaç ${n} ${v}?`, ist:(A_) => `${nin(A_)} kaç ${n} ${di}` }; })();
   const O = { tur:t, e:p.e, birim:p.b }, sr = (s) => ({ tur:'kiyas', X:[p.P, x], Y:[p.Q, y], f, x:s });
   if(t === 'fark'){ const e = g > 1 && Math.random() < .4, kar_ = Math.random() < .5; return kur({ ...O, m:`${kar_ ? `${p.c(p.P, X)} ${p.c(p.Q, Y)}` : `${p.c(p.Q, Y)} ${p.c(p.P, X)}`} ${e ? p.se : p.sf}`, ver:[`${p.P}: ${X} ${p.b}`, `${p.Q}: ${Y} ${p.b}`], ist:'Aradaki fark', s:f, d:'fark', isl:`${X} − ${Y}`, yan:[`${X} + ${Y}`, `${Y} + ${Y}`], serit:sr('f'), oz:'İki miktar var. Birinin öbüründen ne kadar çok olduğunu arıyoruz.', yanlis:x + y, duzelt:'Hepsi sorulmuyor; aradaki farkı bulmalı' }); }
+  if(t === 'esit') return kur({ ...O, m:`${p.c(p.P, X)} ${p.c(p.Q, Y)} ${p.Q} kaç ${p.b} daha ${SA[w[2]]} ikisi eşit olur?`, ver:[`${p.P}: ${X} ${p.b}`, `${p.Q}: ${Y} ${p.b}`], ist:'Eşit olmak için eksik kalan', s:f, d:'fark', isl:`${X} − ${Y}`, yan:[`${X} + ${Y}`, `${Y} + ${Y}`], serit:sr('f'), oz:'Birinde çok, birinde az var. Az olanın ne kadar artması gerektiğini arıyoruz.', yanlis:x + y, duzelt:'“Daha” sözü toplama demek değil; aradaki eksiği bulmalı' });
   const buyukAra = { ara:p.P, s:x, d:'coku', isl:`${Y} + ${F}`, yan:[cik(y, f), `${F} + ${F}`], serit:sr('x'), yanlis:Math.abs(y - f) }, kucukAra = { ara:p.Q, s:y, d:'azi', isl:`${X} − ${F}`, yan:[`${X} + ${F}`, `${F} + ${F}`], serit:sr('y'), yanlis:x + f };
   const [z, m, bilinen, dz, oz] = t === 'cok' ? [buyukAra, `${p.c(p.Q, Y)} ${p.fz(p.P, p.Qd, F)}`, `${p.Q}: ${Y} ${p.b}`, 'Aranan daha çok olmalı; farkı eklemeli', 'Az olanı ve farkı biliyoruz. Çok olanı arıyoruz.']
     : t === 'az' ? [kucukAra, `${p.c(p.P, X)} ${p.ek(p.Q, p.Pd, F)}`, `${p.P}: ${X} ${p.b}`, 'Aranan daha az olmalı; farkı çıkarmalı', 'Çok olanı ve farkı biliyoruz. Az olanı arıyoruz.']
@@ -144,7 +147,7 @@ const kiyas = (t) => (g, sayi) => {
 };
 const URET = {
   'ek-son':yerli('ek-son'), 'ek-gel':yerli('ek-gel'), 'ek-bas':yerli('ek-bas'), 'az-son':yerli('az-son'), 'az-git':yerli('az-git'), 'az-bas':yerli('az-bas'),
-  fark:kiyas('fark'), cok:kiyas('cok'), az:kiyas('az'), ters:kiyas('ters'),
+  fark:kiyas('fark'), esit:kiyas('esit'), cok:kiyas('cok'), az:kiyas('az'), ters:kiyas('ters'),
   but(g, sayi){ const [e, y, n, nn, p, q] = bir(PARCA[g]), [a, b] = sayi || iki(g), P = bs(a), Q = bs(b);
     return kur({ tur:'but', e, birim:n, m:`${y} ${P} ${p}, ${Q} ${q} ${nn} var. Toplam kaç ${n} var?`, ver:[`${P} ${p}`, `${Q} ${q}`], ist:`Toplam kaç ${n} olduğu`, s:a + b, d:'hepsi', isl:`${P} + ${Q}`, yan:[cik(a, b), `${Q} + ${Q}`], serit:parca(a + b, a, b, 'b'), oz:'İki parça var. Hepsini arıyoruz.', yanlis:Math.abs(a - b), duzelt:'Fark sorulmuyor; iki parçayı toplamalı' }); },
   par(g, sayi){ const [a, b] = sayi || iki(g, true), t = a + b, P = bs(a), T_ = bs(t);

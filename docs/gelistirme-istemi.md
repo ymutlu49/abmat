@@ -61,7 +61,7 @@ Sayılarla zorlanan çocuk için yardım vardır, ama **tanı konmaz**. Uzmana y
 
 | Parça | Ne | Nerede |
 |---|---|---|
-| Etkinlik (249) | Adımlar, süre, malzeme, kolay/zor hâli, güvenlik notu, çizim | `js/data/activities.js`, `etkinlik-duzey.js`, `etkinlik-cizim.js` |
+| Etkinlik (262) | Adımlar, süre, malzeme, kolay/zor hâli, güvenlik notu, çizim | `js/data/activities.js`, `etkinlik-duzey.js`, `etkinlik-cizim.js` |
 | Etkinlik süzgeçleri | Süre, malzeme düzeyi, kardeşlerle, şapkasız arama (uygulama ve site aynı kuralı kullanır) | `js/core/etkinlik-suz.js` |
 | Etkinlik kaynakları | Esin ve başvuru kaynakları; ipucuna yazılmaz | `js/data/etkinlik-kaynak.js` |
 | Matematik Masası (8 araç), Sayı Yolu (4 yol) | Araçların soruları, program bağı, adres yazımı | `js/data/masa.js`, `js/views/MasaView.js`, `SayiYoluView.js` |

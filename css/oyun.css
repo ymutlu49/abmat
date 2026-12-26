@@ -178,6 +178,7 @@ body.a11y-xlarge .oy-kutular button{min-height:84px}
 .oy-bil small{flex:0 0 auto;font-weight:700;color:var(--teal-d);max-width:7rem;text-align:right}
 .prog-etk.oyun{background:var(--teal-a);border:1px solid var(--teal)}
 .prog-etk.oyun span:last-child{color:var(--teal-d);font-weight:800}
+.isl{white-space:nowrap}
 .og-dizim{display:block;margin-top:.5rem;font-size:clamp(1.2rem,5.6vw,1.6rem);font-weight:800;letter-spacing:.04em;line-height:1.5}
 .og-hikaye{display:block;margin-bottom:.6rem;padding:.7rem .85rem;background:var(--raised);border-radius:var(--r-md);font-weight:600}
 .oy-serit{margin:0 0 .9rem;padding:.7rem .6rem .5rem;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);text-align:center}

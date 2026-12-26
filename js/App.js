@@ -5,6 +5,7 @@
 ═══════════════════════════════════════════════════════════ */
 
 // ── Çekirdek sabitler ─────────────────────────────────────
+import { islemBag } from './core/islem.js';
 import { ETK_KAYNAK } from './data/etkinlik-kaynak.js';
 import { suzer, ararBulur, malzemeDuzeyi } from './core/etkinlik-suz.js';
 import { AgeGroup, AnxietyLevel, ParentingStyle, Category } from './core/constants.js';
@@ -3280,7 +3281,7 @@ ${this._canEdit()?`
             onmouseout="this.style.background='rgba(0,0,0,.06)'">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
           </button>
-          <div class="modal-body">${html}</div>
+          <div class="modal-body">${islemBag(html)}</div>
           ${footer?`<div class="modal-footer">${footer}</div>`:''}
         </div>
       </div>`;

@@ -2,7 +2,7 @@
    Sıra hep aynıdır: anlamı gör → aynı işi yap → yanlışı bul → kontrol et → bir daha yap.
    Anahtarlar js/data/rehber.js → YANLIS[].id ile eşleşir. Sonuçlar öğrenme haritasına yazılmaz.
    Sayılar sınıfın programındaki sınırlar içindedir. Denetim: scripts/oyun-denetimi.mjs */
-import { r, bir, al, kar, S, N, Sr, Dk, kesir, oku, V } from './oyun-cekirdek.js';
+import { r, bir, al, kar, S, N, Sr, Dk, kesir, oku, bs, V } from './oyun-cekirdek.js';
 
 const ip = (bak, t) => Object.assign(t, { bak });
 /** Birbirinden farklı n sayı */
@@ -41,6 +41,16 @@ export const YANLIS_TUR = {
     const sor = (u, a, bu, ba, ac) => ip('Üsttekileri alttakilerle birer birer eşle.', S('Hangi sırada daha çok var?', u === a ? 'İkisi eşit' : u > a ? 'Üst sırada' : 'Alt sırada', ['Üst sırada', 'Alt sırada', 'İkisi eşit'].filter((x) => x !== (u === a ? 'İkisi eşit' : u > a ? 'Üst sırada' : 'Alt sırada')), ac, iki(dizi('🔵', u, bu), dizi('🔴', a, ba))));
     const n = r(4, 5), esit = 'Sıra uzun durabilir; sayısı aynı.', cok = 'Uzun olan sıra, çok olan sıra değildir.';
     return [sor(n, n, .2, .2, 'Birer birer eşlenince artan yok.'), sor(n, n, 1.1, .1, esit), sor(n - 1, n + 1, 1.3, .1, cok), sor(n + 1, n - 1, .1, 1.3, cok), sor(n - 1, n - 1, .1, 1.3, esit)];
+  },
+
+  hiza(){
+    const boy = () => { const a = r(6, 8); return [a, a - r(2, 3)]; }, [a, b] = boy(), n = r(5, 6), k = r(2, 3), [c, d] = boy(), ust = Math.random() < .5, s2 = c - d + 1;
+    const U = ['Üstteki', 'Alttaki', 'İkisi aynı'], sor = (i, g, bak, acik, soru = 'Hangi çubuk uzun?') => ip(bak, S(soru, U[i], U.filter((x) => x !== U[i]), acik, g));
+    return [sor(ust ? 0 : 1, ust ? V.cubuklar([0, a], [0, b]) : V.cubuklar([0, b], [0, a]), 'Bir uçları aynı çizgide. Öbür uçlarına bak.', 'Başları aynı çizgide; daha ileri giden uzun.'),
+      sor(2, V.cubuklar([0, n], [k, n]), 'Alttakini parmağınla geri ittiğini düşün.', 'İtince yeri değişir, boyu değişmez.', 'İki eş çubuktan alttakini kenara ittik. Şimdi hangisi uzun?'),
+      ip('Hangisinde iki çubuk aynı yerden başlıyor?', S('Boylarına bakacağız. Hangisi doğru konmuş?', V.cubuklar([0, 7], [0, 5]), [V.cubuklar([0, 7], [3, 5]), V.cubuklar([3, 5], [0, 7])], 'Aynı çizgiden başlayınca karşılaştırma kolay olur.')),
+      sor(ust ? 1 : 0, ust ? V.cubuklar([s2, d], [0, c]) : V.cubuklar([0, c], [s2, d]), 'Kısa olan ileride mi duruyor? Başlarına da bak.', 'Ucu ileride duran, uzun olan değildir.'),
+      sor(ust ? 0 : 1, ust ? V.cubuklar([0, c], [s2, d]) : V.cubuklar([s2, d], [0, c]), 'İkisinin de başını aynı yere getirdiğini düşün.', 'Başlarını denk getirince belli olur.')];
   },
 
   /* ── 1. sınıf ── */
@@ -104,6 +114,15 @@ export const YANLIS_TUR = {
       ip('Bir grupta kaç var? O kadar kadar say.', N(`▢ × ${y} = ${c * y}<br>Boş kutuya ne gelir?`, c, `${c} tane ${y}, ${c * y} eder.`))];
   },
 
+  cetvel(){
+    const x = r(4, 9), yeni = () => { const a = r(1, 3); return [a, a + r(4, 6)]; }, [[a, b], [c, d], [e, f]] = farkli(3, yeni, (y) => y.join());
+    return [ip('Kalem 0’dan başlıyor. Nerede bitiyor?', N('Kalem kaç santimetre?', x, 'Kalem 0’dan başladığı için son sayı boyunu gösterir.', V.cetvel(0, x), 'cm')),
+      ip('Bir çizgiden öbürüne bir atlayış, 1 santimetredir.', N('Bu kalem kaç santimetre? Nereden başladığına bak.', b - a, `${a} ile ${b} arasında ${b - a} aralık var.`, V.cetvel(a, b), 'cm')),
+      ip('Kalem hangi sayıdan başlıyor?', S(`Can bu kaleme “${d} santimetre” dedi. Nerede şaşırmış?`, 'Başladığı yere bakmamış', ['Aralıkları saymış', 'Kalemin sonunu görmemiş'], `Kalem ${c} sayısından başlıyor: ${d} − ${c} = ${d - c}.`, V.cetvel(c, d))),
+      ip('Santimetre, iki çizginin arasıdır.', S('Uzunluğu bulmak için cetvelde ne sayılır?', 'Aralıklar', ['Çizgiler', 'Üstünde yazan sayılar'], 'Çizgi sayarsan bir fazla çıkar.')),
+      ip('Sıfır yok ama aralıklar duruyor.', N('Cetvelin başı kırılmış. Kalem kaç santimetre?', f - e, `${e} ile ${f} arasında ${f - e} aralık var. Sıfır olmadan da ölçülür.`, V.cetvel(e, f, { bas:e }), 'cm'))];
+  },
+
   /* ── 3. sınıf ── */
   bosonluk(){
     const a = r(1, 4), b = r(2, 9), c = r(2, 9), d = r(1, 9), e = r(2, 9), f = r(1, 9);
@@ -139,7 +158,48 @@ export const YANLIS_TUR = {
       ip('0’dan başlayıp parça parça ilerle.', Dk(`${kesir(b, q)} nereye gelir?`, 1, b, q, `0’dan ${b} parça.`, 1))];
   },
 
+  saatoku(){
+    const [a, b, c, d] = farkli(4, () => r(2, 10)), m = bir([35, 40]);
+    return [ip('Kısa kola bak. Hangi sayıyı geçti, hangisine varmadı?', S('Akrep hangi iki sayının arasında?', `${a} ile ${a + 1}`, [`${a - 1} ile ${a}`, `${a + 1} ile ${a + 2}`], `${a} geride kaldı, ${a + 1} sayısına henüz varmadı.`, V.saat(a, 45))),
+      ip('Akrebin geçtiği sayı saati söyler.', S('Saat kaç?', `${b}.45`, [`${b + 1}.45`, `${b}.09`], `Akrep ${b + 1} sayısına yakın ama varmadı.`, V.saat(b, 45))),
+      ip('Akrep o sayıya vardı mı?', S(`Duru bu saate “${c + 1}.50” dedi. Nerede şaşırmış?`, 'Akrebin henüz varmadığı sayıyı söylemiş', ['Akrep ile yelkovanı karıştırmış', 'Dakikayı yanlış okumuş'], `Doğrusu ${c}.50. On dakika sonra ${c + 1}.00 olacak.`, V.saat(c, 50))),
+      ip('Saat dolmak üzereyken akrep nereye yaklaşır?', S(`Saat ${d}.55. Akrep nerede durur?`, `${d + 1} sayısına çok yakın`, [`Tam ${d} sayısının üstünde`, `${d} sayısını az geçmiş`], `Beş dakika sonra saat ${d + 1}.00 olacak.`)),
+      ip('Önce akrebin geçtiği sayıyı bul, sonra dakikayı oku.', S('Saat kaç?', `${d}.${m}`, [`${d + 1}.${m}`, `${d}.0${m / 5}`], `Yelkovan ${m / 5} üstünde: ${m} dakika.`, V.saat(d, m)))];
+  },
+  zincir(){
+    const a = r(21, 45), b = r(12, 30), c = r(4, 9), t = a + b, x = r(3, 6), y = r(4, 8), z = r(4, 10), p = x * y;
+    return [ip('İki yanı ayrı ayrı hesapla.', S(`${a} + ${b} = ${t} − ${c}<br>Bu eşitlik doğru mu?`, `Değil; solda ${t}, sağda ${t - c}`, [`Doğru; önce toplayıp sonra ${c} çıkardık`, `Doğru; iki yanda da ${t} var`], 'Eşittir “sonra” demek değildir; iki yan aynı olmalı.')),
+      ip('Her satırda iki yanı karşılaştır.', S(`${a} ile ${b} sayısını topladık, sonra ${c} çıkardık. Hangi yazım doğru?`, `${a} + ${b} = ${t}<br>${t} − ${c} = ${t - c}`, [`${a} + ${b} = ${t} − ${c} = ${t - c}`, `${a} + ${b} = ${t - c}`], 'Her adım yeni satıra yazılır.')),
+      ip('Yazının başına ve sonuna bak.', S(`${x} × ${y} = ${p} + ${z} = ${p + z}<br>Baştaki ile sondaki aynı mı?`, `Değil; başta ${p}, sonda ${p + z}`, [`Aynı; ikisi de ${p + z}`, `Aynı; ikisi de ${p}`], `İki satır gerekir: ${x} × ${y} = ${p}. ${p} + ${z} = ${p + z}.`)),
+      ip('Solun değerini bul. Sağda ne eksik?', N(`Eşitliği onar:<br>${a} + ${b} = ${t - c} + ▢`, c, `İki yan da ${t} oldu.`)),
+      ip('Önce dolu olan yanı hesapla.', N(`${x} × ${y} = ▢ + ${z}<br>Boş kutuya ne gelir?`, p - z, `Solda ${p}. Sağda ${p - z} + ${z} = ${p}.`))].map((q, i) => (i === 4 && p - z < 1 ? ip('Önce dolu olan yanı hesapla.', N(`${x} × ${y} = ▢ − ${z}<br>Boş kutuya ne gelir?`, p + z, `Solda ${p}. Sağda ${p + z} − ${z} = ${p}.`)) : q));
+  },
+
   /* ── 4. sınıf ── */
+  basdeger(){
+    const [y, b, on, yz, , ] = al([2, 3, 4, 5, 6, 7, 8, 9], 5), [kb, bb] = [Math.min(b, on), Math.max(b, on)], n = y * 100000 + kb * 10000 + bb * 1000 + yz * 100 + 14, B = bs(n), k = r(2, 9) * 10 + r(1, 9);
+    return [ip('Sağdan başla: birler, onlar, yüzler, binler…', S(`${B} sayısında ${kb} rakamı hangi basamakta?`, 'On binler', ['Binler', 'Yüz binler'], `Sağdan beşinci basamak on binlerdir.`)),
+      ip('O basamakta bir tane kaç eder?', S(`${B} sayısında ${kb} rakamının basamak değeri kaç?`, bs(kb * 10000), [kb, bs(kb * 1000)], `${kb} tane on bin: ${bs(kb * 10000)}.`)),
+      ip('Rakama değil, durduğu yere bak.', S(`${B} sayısında ${kb} ile ${bb} yan yana. Hangisinin basamak değeri büyük?`, kb, [bb, 'İkisi eşit'], `${bs(kb * 10000)}, ${bs(bb * 1000)} sayısından büyük. Basamak, rakamdan önemlidir.`)),
+      ip('Rakamın kendisi mi, durduğu yer mi?', S(`Umut, ${B} sayısındaki ${yz} için “değeri ${yz}” dedi. Neyi söylemiş?`, 'Sayı değerini', ['Basamak değerini', 'Sayının okunuşunu'], `Basamak değeri ${yz * 100}. Sayı değeri rakamın kendisidir.`)),
+      ip('1000 lira kaç tane 100 lira eder?', N(`${bs(k * 100)} lirayı yalnız 100 liralarla vereceksin. Kaç tane gerekir?`, k, `${k} tane yüzlük, ${bs(k * 100)} eder.`))];
+  },
+  cevrealan(){
+    const w = r(3, 5), h = r(2, w - 1), [k, a, b] = bir([[6, [6, 1], [3, 2]], [8, [8, 1], [4, 2]], [12, [6, 2], [4, 3]]]), c = (x) => 2 * (x[0] + x[1]), hepsi = (x, y) => Array.from({ length:x * y }, (_, i) => i), sek = (x, y, o = 14) => V.izg(x, y, hepsi(x, y), { b:o });
+    return [ip('İçindeki kareleri sıra sıra say.', N('Bu şekil kaç birim kare kaplıyor?', w * h, `Alan budur: ${h} sıra, her sırada ${w} kare.`, sek(w, h, 20), 'birim kare')),
+      ip('Şeklin dışından yürüdüğünü düşün.', N('Aynı şeklin etrafı kaç birim?', 2 * (w + h), `Çevre budur: ${w} + ${h} + ${w} + ${h} = ${2 * (w + h)}.`, sek(w, h, 20), 'birim')),
+      ip('İkisinin de etrafını ayrı ayrı dolaş.', S(`İki şekil de ${k} kareden oluşuyor. Çevreleri nasıl?`, `Farklı: ${c(a)} ve ${c(b)} birim`, [`Aynı; ikisi de ${k} kare`, `Aynı; ikisi de ${c(a)} birim`], 'Alan aynı kalsa da çevre değişebilir.', iki(sek(...a), sek(...b)))),
+      ip('Yere halı mı seriyorsun, kenarına şerit mi çekiyorsun?', S('Odanın yerine halı sereceksin. Neyi bilmen gerekir?', 'Alanını', ['Çevresini', 'Köşe sayısını'], 'Halı yeri kaplar; bu alandır. Kenara çekilen şerit çevredir.')),
+      ip('İki şeklin hem karelerini hem etrafını bul.', S('Üstteki şeklin çevresi 20, alttakinin 16 birim. Hangisi daha çok yer kaplıyor?', 'Alttaki', ['Üstteki', 'İkisi aynı'], 'Üstteki 9, alttaki 16 kare. Çevresi uzun olan, çok yer kaplamayabilir.', iki(sek(9, 1), sek(4, 4))))];
+  },
+  acikol(){
+    const d = r(35, 65), g = r(105, 135), a = r(30, 60);
+    return [ip('Kolların boyuna değil, aradaki açıklığa bak.', S('Bu iki açı için ne dersin?', 'İkisi aynı büyüklükte', ['Kolları uzun olan büyük', 'Kolları kısa olan büyük'], 'Üst üste koysan açıklıkları tam örtüşür.', V.yan(V.aci(d, { kol:22 }), V.aci(d, { kol:45 })))),
+      ip('Hangisinin kolları birbirinden daha çok ayrılmış?', S('En büyük açı hangisi?', V.aci(g, { kol:22 }), [V.aci(d - 5, { kol:45 }), V.aci(d + 12, { kol:40 })], 'Kolları kısa ama açıklığı en büyük.')),
+      ip('Kâğıdın köşesini çevirdiğini düşün.', S('Dik açıyı çevirdik. Şimdi nasıl bir açı?', 'Hâlâ dik açı', ['Dar açı', 'Geniş açı'], 'Çevirmek açıklığı değiştirmez.', V.aci(90, { don:bir([25, 35, 50]) }))),
+      ip('Kapının boyu mu, ne kadar açıldığı mı?', S('Bir açının kollarını iki katı kadar uzattık. Açı nasıl değişir?', 'Aynı kalır', ['İki katına çıkar', 'Yarısına iner'], 'Açı, kolların arasındaki açıklıktır.')),
+      ip('Dik açıyla karşılaştır: ondan küçük mü, büyük mü?', S('Kolları çok uzun bir açı bu. Hangi tür?', 'Dar açı', ['Dik açı', 'Geniş açı'], 'Dik açıdan küçük. Kolların uzunluğu türünü değiştirmez.', V.aci(a, { kol:46 })))];
+  },
   bolumsifir(){
     const [[n, d, q], [m, e, s]] = farkli(2, sifirli, (x) => x[0]), y = 10 + q % 100;
     return [ip('En soldaki rakama bak. Yüzlükler bölünüyor mu?', S(`${n} ÷ ${d} işleminde bölüm kaç basamaklı olur?`, 'Üç basamaklı', ['İki basamaklı', 'Bir basamaklı'], `${Math.floor(n / 100)} yüzlük ${d} gruba yeter; bölüm yüzlükten başlar.`)),

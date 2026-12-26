@@ -12,6 +12,7 @@
      /icerik                 → içerik merkezi (hub)
    ═══════════════════════════════════════════════════════════════ */
 
+import { islemBag } from './js/core/islem.js';
 import { ETK_KAYNAK } from './js/data/etkinlik-kaynak.js';
 import { malzemeDuzeyi, aramaMetni } from './js/core/etkinlik-suz.js';
 import { writeFile, mkdir } from 'node:fs/promises';
@@ -30,7 +31,8 @@ import { sorulacak } from './js/data/etk-sor.js';
 import { BAK, GIRIS, OYNA, NOT, YARDIMLA, birinciUst, birinciAlt } from './js/data/birinci.js';
 import { ACTIVITIES } from './js/data/activities.js';
 import { OYUN } from './js/data/oyunlar.js';
-import { mesajlar, HATIRLATMA, ATOLYE } from './ogretmen-icerik.mjs';
+import { mesajlar, HATIRLATMA, ATOLYE, SIRA } from './ogretmen-icerik.mjs';
+import { SINIF_TUR } from './js/data/problem.js';
 import { SB_MODULLER, SB_BOLUM_META } from './js/skill-bridge/data.js';
 import { MATH_TALK_CONTEXTS, MATH_TALK_EXTENDED, ROUTINE_TRIGGERS } from './js/data/math-talk-extended.js';
 import { HOME_TRAJ } from './js/data/home-trajectory.js';
@@ -73,7 +75,7 @@ const escA = (s) => escH(s).replace(/"/g, '&quot;');
 
 /* HTML sayfa kabuğu — build-site.mjs ortak parçaları enjekte eder */
 function page({ title, desc, canonical, body, jsonld, crumb }) {
-  return `<!DOCTYPE html>
+  return islemBag(`<!DOCTYPE html>
 <html lang="tr">
 <head>
 <title>${escA(title)}</title>
@@ -92,7 +94,7 @@ ${body}
 </main>
 <!--#footer-->
 </body>
-</html>`;
+</html>`);
 }
 
 const ageChips = (ageGroups) => ageGroups.map((g) => `<span class="pill">${AGE[g] || g}</span>`).join(' ');
@@ -612,6 +614,9 @@ function ogretmenHub() {
     <h2 class="mt-4">5. Çabuk bitiren öğrenci için soru kartları</h2>
     <p class="mt-2">1–4. sınıfın her öğrenme çıktısı için ikişer soru. Üst sınıfın konusuna geçmez; programdaki “zenginleştirme” ilkesine göre yazıldı. Kesip kutuya koyabilir ya da eve gönderebilirsiniz.</p>
     <p class="flex wrap gap mt-3">${DRN.DERIN_SINIF.map(([g, ad]) => `<a class="btn btn-ghost" href="/derine-inme/${g}-sinif.pdf"><span aria-hidden="true">⬇</span> ${ad} kartları (PDF)</a>`).join('')}<a class="btn btn-ghost" href="/derine-inme">Sayfasını aç</a></p>
+    <h2 class="mt-4">6. Konuyu hangi sırayla?</h2>
+    <p class="mt-2">Eşit işareti, okul öncesinde ölçme ve hikâye problemi türleri: adım adım sıra, örnek soru ve etkinlikler. Kaynakları künyeleriyle yazılı.</p>
+    <p class="mt-3"><a class="btn btn-ghost" href="/ogretmenler/konu-sirasi">Sayfasını aç</a></p>
     <div class="note note--green mt-4"><span class="ni" aria-hidden="true">🔎</span><div><strong>Neden iki mesaj?</strong> 758 okul öncesi çocukla yapılan bir araştırmada, yalnız malzeme verilen ailelerin çocuklarında fark görülmedi. Malzemeye hatırlatma eklenince altı ay sonunda çocukların matematik puanı daha yüksekti; sonuç istatistiksel olarak sınırdaydı (<a href="https://bfi.uchicago.edu/working-paper/boosting-parent-child-math-engagement-and-preschool-childrens-math-skills-evidence-from-an-rct-with-low-income-families/" rel="noopener">MPACT çalışması</a>). ABMATO’nun mesajları henüz bir araştırmayla sınanmadı.</div></div>
     <div class="note note--amber mt-3"><span class="ni" aria-hidden="true">✋</span><div><strong>Göndermeden önce</strong> MEB’in ve okulunuzun veli iletişimi kurallarına bakın; mesajı resmî kanaldan paylaşın. Bunlar ödev değildir: yapan yapmayan listesi tutmayın, çocuk adı ya da fotoğrafı istemeyin.</div></div>
     <p class="muted mt-3" style="font-size:.92rem">Mesajı siz gönderirsiniz; ABMATO kimsenin telefon numarasını istemez ve görmez.</p>
@@ -633,6 +638,24 @@ function ogretmenSayfa(p) {
     body: `${ogretmenUst(p.ad, `${p.ad}: haftanın mesajı`, 'İşlediğiniz konuyu açın, mesajı kopyalayıp gönderin. Bir konu iki hafta sürüyorsa ikinci hafta yalnız hatırlatma gönderin.', nav)}
   <section class="section" style="padding-block:1.2rem 2.4rem"><div class="container container--narrow">${govde}
     <p class="muted mt-4" style="font-size:.9rem">Konuların etkinliklerle bağını ABMATO ekibi kurmuştur; MEB onayı değildir.</p></div></section>`,
+  });
+}
+function siraSayfa() {
+  const OKUMA = { tam: 'İlgili bölümünü okuduk.', 'öz': 'Yalnız özetini okuduk.', 'künye': 'Yalnız künyesini doğruladık.' };
+  const kaynakBag = (d) => !d ? '' : d.startsWith('ERIC') ? ` <a href="https://eric.ed.gov/?id=${d.slice(5)}" rel="noopener">${d}</a>` : ` <a href="https://doi.org/${escH(d)}" rel="noopener">doi.org/${escH(d)}</a>`;
+  const sinifYaz = (T) => { const g = [1, 2, 3, 4].filter((x) => T.some((t) => SINIF_TUR[x].includes(t))); return g.length > 1 ? `${g[0]}.–${g.at(-1)}. sınıf` : `${g[0]}. sınıf`; };
+  const bolum = (id, S) => `<section id="${id}" class="mt-4"><h2>${S.ad} <span class="muted" style="font-size:.95rem;font-weight:600">· ${S.sinif}</span></h2><p class="mt-2">${escH(S.giris)}</p>
+    ${S.adim ? `<ol class="sira mt-3">${S.adim.map(([ad, ne, L]) => `<li><h3>${escH(ad)}</h3><p>${escH(ne)}</p><div class="flex wrap gap mt-2">${L.map(etkLink).join('')}</div></li>`).join('')}</ol>`
+    : S.aile.map(([ad, ne, L]) => `<h3 class="mt-3">${escH(ad)}</h3><p>${escH(ne)}</p><dl class="sira-tur mt-2">${L.map(([t, T, o]) => `<div><dt>${escH(t)} <span class="muted">· ${sinifYaz(T)}</span></dt><dd>${escH(o)}</dd></div>`).join('')}</dl>`).join('') + `<p class="flex wrap gap mt-3">${[1, 2, 3, 4].map((g) => `<a class="btn btn-ghost" href="/app/#problem=${g}">${g}. sınıf hikâyeleri</a>`).join('')}</p>`}
+    <h3 class="mt-3">Dikkat edin</h3><ul class="prose mt-2">${S.dikkat.map((x) => `<li>${escH(x)}</li>`).join('')}</ul>
+    <details class="acc mt-3"><summary><span>Kaynaklar</span></summary><div class="acc-body"><ul class="prose">${S.kaynak.map(([k, d, o, n]) => `<li>${escH(k)}${kaynakBag(d)}<br><span class="muted">${escH(n)} ${OKUMA[o]}</span></li>`).join('')}</ul>${S.sinir ? `<p class="mt-2">${escH(S.sinir)}</p>` : ''}</div></details></section>`;
+  return page({
+    title: 'Konuyu Hangi Sırayla? Eşitlik, Ölçme, Problem Türleri | ABMATO',
+    desc: 'Öğretmenler için üç konuda sıra ve örnek: eşit işareti, okul öncesinde ölçme ve hikâye problemi türleri. Etkinlikler ve doğrulanmış künyelerle.',
+    canonical: SITE + '/ogretmenler/konu-sirasi',
+    body: `${ogretmenUst('Konu sırası', 'Konuyu hangi sırayla?', 'Üç konuda küçük adımlar, örnek sorular ve o adıma uyan ev etkinlikleri.', `<nav class="flex wrap gap mt-3" aria-label="Konular">${Object.entries(SIRA).map(([id, S]) => `<a class="btn btn-ghost" href="#${id}">${S.ad}</a>`).join('')}</nav>`)}
+  <section class="section" style="padding-block:1.2rem 2.4rem"><div class="container container--narrow">${Object.entries(SIRA).map(([id, S]) => bolum(id, S)).join('')}
+    <p class="muted mt-4" style="font-size:.9rem">Sıralar öneridir; öğretim programının yerini tutmaz. Etkinliklerin programla bağını ABMATO ekibi kurmuştur; MEB onayı değildir.</p></div></section>`,
   });
 }
 function atolyeSayfa() {
@@ -715,9 +738,9 @@ function aksamSorulari() {
 /* ── TAKILDIĞINIZDA ─────────────────────────────────────────── */
 function rehberSayfa() {
   const masa = (y) => `<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="/app/#masa=${y}">🧮 Masada göster</a>`;
-  const sinifCip = (id) => `<div class="fchips rs-cip" role="group" aria-label="Sınıf seçin" hidden>${REHBER_SINIF.filter(([k]) => id !== 'okul' || k !== 'oo').map(([k, ad]) => `<button type="button" class="fchip" data-rs-sec="${k}" aria-pressed="false">${ad}</button>`).join('')}</div>`;
+  const sinifCip = (id) => `<div class="fchips rs-cip" role="group" aria-label="Sınıf seçin" hidden>${REHBER_SINIF.map(([k, ad]) => `<button type="button" class="fchip" data-rs-sec="${k}" aria-pressed="false">${ad}</button>`).join('')}</div>`;
   const bolum = (b) => `<section id="${b.id}" class="rhb-ic mt-4" style="scroll-margin-top:90px"><h2>${b.ikon} ${b.ad}</h2>${b.sinifli
-    ? REHBER_SINIF.filter(([k]) => b.id !== 'okul' || k !== 'oo').map(([k, ad], i) => `${i ? '' : /<p class="rhb-giris">.*?<\/p>/s.exec(rehberHtml(b.id, k))[0] + sinifCip(b.id)}<div data-rs="${k}"><h3 class="mt-3" id="${b.id}-${k}">${ad}</h3>${rehberHtml(b.id, k, oyunLink, masa).replace(/<p class="rhb-giris">.*?<\/p>/s, '')}</div>`).join('')
+    ? REHBER_SINIF.map(([k, ad], i) => `${i ? '' : /<p class="rhb-giris">.*?<\/p>/s.exec(rehberHtml(b.id, '1'))[0] + sinifCip(b.id)}<div data-rs="${k}"><h3 class="mt-3" id="${b.id}-${k}">${ad}</h3>${rehberHtml(b.id, k, oyunLink, masa).replace(/<p class="rhb-giris">.*?<\/p>/s, (m) => b.id === 'okul' && k === 'oo' ? m : '')}</div>`).join('')
     : rehberHtml(b.id, '1', oyunLink, masa, `<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="/app/#problem">📖 Hikâye Problemleri</a>`)}</section>`;
   return page({
     title: 'Matematikte Takıldığınızda: Ödev, Problem, Çarpım Tablosu | ABMATO',
@@ -1289,6 +1312,8 @@ export async function generateContent(DIST) {
   for (const p of PROG_SAYFA) { await write(`ogretmenler/${p.slug}.html`, ogretmenSayfa(p)); routes.push(`/ogretmenler/${p.slug}`); }
   await write('ogretmenler/aile-atolyesi.html', atolyeSayfa());
   routes.push('/ogretmenler/aile-atolyesi');
+  await write('ogretmenler/konu-sirasi.html', siraSayfa());
+  routes.push('/ogretmenler/konu-sirasi');
 
   await mkdir(join(DIST, 'etkinlikler'), { recursive: true });
   for (let i = 0; i < ACTIVITIES.length; i++) {

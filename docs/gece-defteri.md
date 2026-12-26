@@ -36,3 +36,15 @@ Dayanak: `reports/gece-arastirmasi/1-aile-katilimi.md` (1–4 ve 7. öneriler).
 - **“Bunu sorun”:** 249 etkinliğin her birinin başında tek soru. Yapı denetimi sorusu olmayan, 20 kelimeyi aşan ya da içine yönerge karışan satırı yakalar.
 - **Oyunun ortasında bir durak:** “Büyüğün sana sorsun: Nasıl buldun?” — “Konuştuk” / “Tek başıma oynuyorum”. Çocuk cevabı kendi bulduysa çıkar; üç kez “tek başıma” diyene iki hafta sorulmaz.
 - Yeni deneme `an` (214 denetim); `guven` içine durak denetimi. **Ailelerle denenmedi;** rapordaki vazgeçme ölçütü: beş aileden çoğunda soru sorulmuyor ve düğmeye hemen basılıyorsa durak kaldırılır.
+
+### 5. tur (01.25–02.00) — Eşitlik, okul öncesinde ölçme, kaynaklar, yeni yanlışlar
+Dayanak: `reports/gece-arastirmasi/2-konu-ogretimi.md`.
+- **Eşit işareti (e01–e07):** işlemsiz başlıyor (iki tabak, 6 = 6), sonra yazım çeşitleniyor, aynı edenler eşleniyor, 38 + 6 = 37 + ▢ toplamadan bulunuyor, zincirleme eşittir onarılıyor. “Doğru mu Yanlış mı?” da artık 8 = 8 ile başlıyor. Yazdırılabilir eşitlik kartları (2 sayfa).
+- **Okul öncesinde ölçme (e08–e13):** her etkinlikte tek özellik: boy, ip aracılığıyla boy, ağırlık, kabın aldığı su, örtünün kapladığı yer, süre. Cetvel, santimetre ve dakika yok. Toplam 262 etkinlik.
+- **Öğretmenler için “Konuyu hangi sırayla?”** sayfası: üç konu, adımlar, problem türleri, künyeler. 17 DOI Crossref’te karşılaştırıldı; her kaynağın yanında ne kadarını okuduğumuz yazıyor.
+- **Hikâye problemlerine “eşitleme” türü** eklendi (1. ve 2. sınıf): “Ece kaç ceviz daha toplarsa ikisi eşit olur?”
+- **“Bu yanlış ne?” 18’den 25’e çıktı:** kaydırılan çubuk, cetvelde başlangıç, akrebin yaklaştığı saat, zincirleme eşittir, basamak değeri, çevre–alan, açının kolu. Hepsinin beş sorusu var.
+- **Rehberde okul öncesi bölümü:** sayma, ölçme, örüntü, şekil.
+- **İşlemler satır ortasında bölünmüyor** (`js/core/islem.js`): “5 + 3 = 6 + 2” tek parça duruyor ya da yalnız “=” önünden kırılıyor. Uygulama ve site aynı işlevi kullanıyor.
+- `yanlis` denemesi koyu görünümü yanlış anahtarla açıyordu; gerçekte açık görünümü deniyormuş. Düzeltildi.
+- Sınırlar: ölçme sırası yalnız uzunluk için sınanmış; öbürleri çıkarım. **Öğretmen okumadı, çocukla denenmedi.**

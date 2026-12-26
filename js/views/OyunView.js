@@ -6,6 +6,7 @@
    Süre ve puan yoktur. Yanlışta bir daha denenir; ikinci yanlışta doğrusu gösterilir.
    İçerik: js/data/oyunlar*.js · Çizim sınıfları: css/oyun.css
 ══════════════════════════════════════════════════════════ */
+import { islemBag } from '../core/islem.js';
 import { BaseView } from './BaseView.js';
 import { OYUN, oyunKur } from '../data/oyunlar.js';
 import { bs, kar } from '../data/oyun-cekirdek.js';
@@ -85,10 +86,10 @@ export class OyunView extends BaseView {
     const sel = app._oyunSinif || this.varsayilan(app), oo = OO_YASLAR.includes(sel);
     const btn = (k, ad) => `<button class="prog-sec" aria-pressed="${sel === k}" onclick="App._oyunSinifSec('${k}')">${ad}</button>`;
     const grup = oo ? [{ ad:yasAd(sel), L:getOutcomesByAge(sel) }] : unitsByGrade(+sel).map((u) => ({ ad:u.ad, L:u.outcomes }));
-    el.innerHTML = `<p class="prog-giris">Okulda işlenen her konunun kısa bir oyunu var. Yan yana oynayın; süre ve puan yok.</p>
+    el.innerHTML = islemBag(`<p class="prog-giris">Okulda işlenen her konunun kısa bir oyunu var. Yan yana oynayın; süre ve puan yok.</p>
       <p class="prog-grup">Okul öncesi</p><div class="prog-secim">${OO_YASLAR.map((y) => btn(y, yasAd(y))).join('')}</div>
       <p class="prog-grup">İlkokul</p><div class="prog-secim">${[1, 2, 3, 4].map((g) => btn(String(g), g + '. sınıf')).join('')}</div>
-      ${grup.map((g) => `<h2 class="prog-baslik">${g.ad}</h2><div class="etk-liste">${g.L.map((o) => this.kart(app, o.code, oo ? sel : undefined)).join('')}</div>`).join('')}`;
+      ${grup.map((g) => `<h2 class="prog-baslik">${g.ad}</h2><div class="etk-liste">${g.L.map((o) => this.kart(app, o.code, oo ? sel : undefined)).join('')}</div>`).join('')}`);
   }
 
   /* ── Oyun akışı ─────────────────────────────────────────── */
@@ -155,7 +156,7 @@ export class OyunView extends BaseView {
     const metin = `${sese(t.soru)}${this.#secenekSesi(t, o)}`;
     const ses = app._a11y?.ttsButton?.(metin, { label:'🔊' }) || '';
     const geri = `<div class="oy-geri${o.mesaj ? ' ' + o.mesajTur : ''}">${o.mesaj ? `<div>${o.mesaj}</div>${app._a11y?.ttsButton?.(sese(o.mesaj), { label:'🔊' }) || ''}` : ''}</div>`, ustte = t.pt && !o.bitti, tek = app._storage.get('tek') || {}, dur = o.bitti && o.dur === o.i && !app._kidsMode?.isOn() && !(tek.n >= 3 && Date.now() - tek.an < 12096e5); // problemde ipucu tuşların üstünde
-    el.innerHTML = `<div class="oy" data-tip="${t.tip}">
+    el.innerHTML = islemBag(`<div class="oy" data-tip="${t.tip}">
       <div class="oy-ilerleme" role="img" aria-label="${kac} sorudan ${o.i + 1}. soru">${Array.from({ length:kac }, (_, i) => `<i class="${i < o.i ? 'gecti' : i === o.i ? 'simdi' : ''}"></i>`).join('')}</div>
       ${o.surdu ? `<p class="oy-yarim">Kaldığınız yerden sürüyor. <button class="baglanti" onclick="App._okulOyunu('${o.kod}'${o.yas ? `,'${o.yas}'` : ''},true)">Baştan başla</button></p>` : ''}
       <div class="oy-soru"><p id="oy-soru" tabindex="-1">${t.soru}</p>${ses}</div>
@@ -165,7 +166,7 @@ export class OyunView extends BaseView {
       ${dur ? `<section class="oy-dur" aria-labelledby="oy-dur-ad"><p id="oy-dur-ad">Büyüğün sana sorsun</p><div><strong>${o.durSoru}</strong>${app._a11y?.ttsButton?.(o.durSoru, { label:'🔊' }) || ''}</div><small>Büyükler: Cevabı bekleyin, düzeltmeyin.</small>
         <button class="btn btn-primary btn-block oy-devam" onclick="App._oy('konustuk')">Konuştuk</button><button class="btn btn-soft btn-block" onclick="App._oy('tek')">Tek başıma oynuyorum</button></section>`
       : o.bitti ? `<button class="btn btn-primary btn-block oy-devam" onclick="App._oy('ileri')">${o.i + 1 === kac ? 'Bitir' : 'Sıradaki'}</button>` : o.basla ? `<button class="baglanti oy-gec" onclick="App._oy('gec')">Bunu geçelim</button>` : ''}
-      ${o.basla || o.atolye ? '' : this.#bilesen(app, o, t)}</div>`;
+      ${o.basla || o.atolye ? '' : this.#bilesen(app, o, t)}</div>`);
     if(odak) el.querySelector(odak)?.focus({ preventScroll:odak !== '#oy-soru' });
     if(o.mesaj !== o.duyuldu){ o.duyuldu = o.mesaj; app._duyur?.(o.mesaj ? sese(o.mesaj) : ''); if(o.mesaj && app._a11y?.prefs.otoOku) app._a11y.speak(sese(o.mesaj)); }
     if(o.okundu !== o.i){ o.okundu = o.i; if(app._a11y?.prefs.otoOku) app._a11y.speak(metin); }
@@ -402,7 +403,7 @@ export class OyunView extends BaseView {
     const soru = o.sonuc.filter((x) => !x.atla), ilk = soru.filter((x) => x.ilk).length, birlikte = soru.filter((x) => !x.ok).length;
     const etk = cocuk ? [] : activitiesForOutcome(o.kod, o.yas).map((x) => ({ a:app._repo.byId(x.id), ana:x.ana, uyan:etkinlikHarfleri(x.id, o.kod, o.yas).some((h) => zor.has(h)) }))
       .filter((x) => x.a).sort((x, y) => (y.uyan - x.uyan) || (y.ana - x.ana) || (done.has(x.a.id) - done.has(y.a.id))).slice(0, 3);
-    el.innerHTML = `<div class="oy oy-son">
+    el.innerHTML = islemBag(`<div class="oy oy-son">
       <p class="oy-son-ikon" aria-hidden="true">${OYUN[o.kod].ikon}</p>
       <h2 id="oy-soru" tabindex="-1">Oyun bitti</h2>
       <p class="oy-son-metin">Bir daha oynarsan sayılar ve sorular değişir.</p>
@@ -414,7 +415,7 @@ export class OyunView extends BaseView {
         ${B.length ? `<details class="oy-bil-ac"><summary>Programdaki maddeler ▾</summary><ul class="oy-bil">${B.map((b) => `<li><span>${b.harf}) ${app._esc(b.metin)}</span><small>${durum(b.harf)}</small></li>`).join('')}</ul></details>` : ''}
         <p class="prog-not">Tek bir oyun çocuğun ne bildiğini göstermez. Maddeler Maarif Modeli programından (${o.kod}), eşleme ABMATO’dandır.</p></div>
       ${etk.length ? `<h3 class="prog-baslik">Ekransız devam edin</h3>${etk.map(({ a }) => `<button class="prog-etk" onclick="App._openActivity('${a.id}')"><span aria-hidden="true">${a.emoji}</span><span>${app._esc(a.title)}</span><span>${done.has(a.id) ? '✓' : a.dur + ' dk'}</span></button>`).join('')}` : ''}`}
-    </div>`;
+    </div>`);
     el.querySelector('#oy-soru')?.focus({ preventScroll:true });
   }
 }

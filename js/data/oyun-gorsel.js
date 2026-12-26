@@ -144,6 +144,17 @@ export const V = {
     const b = Math.min(22, 230 / n);
     return svg(n * b + 6, 44, kare(3, 4, n * b, 11, 'og-a', 3) + kare(3, 24, b, 8, 'og-b', 2) + `<text class="og-y" x="${b + 9}" y="29" font-size="9" dominant-baseline="central">bu kadarı 1 ${birim}</text>`, 'ölçülecek çubuk ve bir birim', ';min-width:200px');
   },
+  /** cetvel ve üstünde a’dan b’ye uzanan kalem; bas > 0 ise cetvelin başı kırıktır */
+  cetvel(a, b, { bas = 0, son = 10 } = {}){
+    const u = 22, x = (v) => 14 + (v - bas) * u, W = (son - bas) * u + 28;
+    let s = kare(x(a), 3, (b - a) * u, 11, 'og-a', 3) + `<path class="og-bos og-k1" d="M${W - 3} 20H${bas ? '9l-5 7 5 7-5 7 5 7' : '3V48'}H${W - 3}Z"/>`;
+    for(let v = bas; v <= son; v++) s += cizgi(x(v), 20, x(v), 28, 'og-cizgi') + yazi(x(v), 38, v, 11);
+    return svg(W, 52, s, `cetvel ${bas} ile ${son} arasını gösteriyor; kalem ${a} ile ${b} arasında`, ';min-width:230px');
+  },
+  /** üst üste duran çubuklar: [baş, boy] */
+  cubuklar(...L){
+    return svg(200, L.length * 24 + 4, L.map(([b, n], i) => kare(4 + b * 18, 5 + i * 24, n * 18, 13, i ? 'og-b' : 'og-a', 4)).join(''), 'üstte ve altta birer çubuk');
+  },
   /** sıvı kabı: n birimlik kap, altta 1 birim gösterilir */
   kap(n, birim){
     const H = 90, u = H / n;
