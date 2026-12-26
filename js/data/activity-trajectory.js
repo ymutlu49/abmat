@@ -1,5 +1,5 @@
 // ABMATO — etkinlik → öğrenme yörüngesi eşlemesi (otomatik ilk-geçiş; uzman gözden geçirebilir).
-// {id: {primary:<yörünge anahtarı>, traj:[{traj,levels:[min,max]}]}}. 213 etkinlik · 20 yörünge omurgası (LT_MASTER_TR 17 Eyl 2026: composing 10 düzey).
+// {id: {primary:<yörünge anahtarı>, traj:[{traj,levels:[min,max]}]}}. 249 etkinlik · 20 yörünge omurgası (LT_MASTER_TR 17 Eyl 2026: composing 10 düzey).
 export const ACT_TRAJ = {
  "a01": {
   "primary": "count",
@@ -2124,5 +2124,41 @@ export const ACT_TRAJ = {
  "w05": {"primary":"add","traj":[{"traj":"add","levels":[7,10]}]},
  "w06": {"primary":"multdiv","traj":[{"traj":"multdiv","levels":[7,9]}]},
  "w07": {"primary":"multdiv","traj":[{"traj":"multdiv","levels":[7,9]}]},
- "w08": {"primary":"add","traj":[{"traj":"add","levels":[7,10]}]}
+ "w08": {"primary":"add","traj":[{"traj":"add","levels":[7,10]}]},
+ "y01": {"primary":"comp","traj":[{"traj":"comp","levels":[8,14]},{"traj":"count","levels":[5,6]}]},
+ "y02": {"primary":"add","traj":[{"traj":"add","levels":[5,10]},{"traj":"compose","levels":[6,7]}]},
+ "y03": {"primary":"comp","traj":[{"traj":"comp","levels":[18,21]},{"traj":"count","levels":[16,17]}]},
+ "y04": {"primary":"comp","traj":[{"traj":"comp","levels":[14,18]}]},
+ "y05": {"primary":"sporient","traj":[{"traj":"sporient","levels":[4,6]}]},
+ "y06": {"primary":"comp","traj":[{"traj":"comp","levels":[4,13]},{"traj":"count","levels":[5,10]}]},
+ "y07": {"primary":"compose","traj":[{"traj":"compose","levels":[4,6]},{"traj":"sub","levels":[5,6]}]},
+ "y08": {"primary":"comp","traj":[{"traj":"comp","levels":[19,21]}]},
+ "y09": {"primary":"pattern","traj":[{"traj":"pattern","levels":[8,10]},{"traj":"compose","levels":[6,8]}]},
+ "y10": {"primary":"count","traj":[{"traj":"count","levels":[14,15]},{"traj":"multdiv","levels":[6,6]}]},
+ "y11": {"primary":"multdiv","traj":[{"traj":"multdiv","levels":[6,8]},{"traj":"comp","levels":[20,23]}]},
+ "y12": {"primary":"comp","traj":[{"traj":"comp","levels":[8,14]}]},
+ "y13": {"primary":"count","traj":[{"traj":"count","levels":[5,7]},{"traj":"add","levels":[2,4]}]},
+ "y14": {"primary":"comp","traj":[{"traj":"comp","levels":[16,19]}]},
+ "y15": {"primary":"compose","traj":[{"traj":"compose","levels":[7,9]},{"traj":"add","levels":[5,10]}]},
+ "y16": {"primary":"mvol","traj":[{"traj":"mvol","levels":[3,5]}]},
+ "y17": {"primary":"multdiv","traj":[{"traj":"multdiv","levels":[6,8]}]},
+ "y18": {"primary":"mvol","traj":[{"traj":"mvol","levels":[2,3]}]},
+ "y19": {"primary":"mvol","traj":[{"traj":"mvol","levels":[3,5]}]},
+ "y20": {"primary":"multdiv","traj":[{"traj":"multdiv","levels":[6,8]}]},
+ "y21": {"primary":"frac","traj":[{"traj":"frac","levels":[4,7]}]},
+ "y22": {"primary":"count","traj":[{"traj":"count","levels":[2,10]}]},
+ "y23": {"primary":"comp","traj":[{"traj":"comp","levels":[4,4]},{"traj":"classif","levels":[2,4]}]},
+ "y24": {"primary":"spviz","traj":[{"traj":"spviz","levels":[4,6]}]},
+ "y25": {"primary":"comp","traj":[{"traj":"comp","levels":[14,18]},{"traj":"multdiv","levels":[6,7]}]},
+ "y26": {"primary":"count","traj":[{"traj":"count","levels":[5,7]},{"traj":"comp","levels":[11,15]}]},
+ "y27": {"primary":"count","traj":[{"traj":"count","levels":[9,14]}]},
+ "y28": {"primary":"add","traj":[{"traj":"add","levels":[9,12]}]},
+ "y29": {"primary":"multdiv","traj":[{"traj":"multdiv","levels":[7,8]}]},
+ "y30": {"primary":"classif","traj":[{"traj":"classif","levels":[2,5]}]},
+ "y31": {"primary":"classif","traj":[{"traj":"classif","levels":[8,10]},{"traj":"pattern","levels":[6,8]}]},
+ "y32": {"primary":"frac","traj":[{"traj":"frac","levels":[4,7]}]},
+ "y33": {"primary":"mlen","traj":[{"traj":"mlen","levels":[6,8]}]},
+ "y34": {"primary":"comp","traj":[{"traj":"comp","levels":[5,6]},{"traj":"classif","levels":[3,5]}]},
+ "y35": {"primary":"compose","traj":[{"traj":"compose","levels":[6,7]},{"traj":"add","levels":[6,8]}]},
+ "y36": {"primary":"multdiv","traj":[{"traj":"multdiv","levels":[2,3]}]}
 };
