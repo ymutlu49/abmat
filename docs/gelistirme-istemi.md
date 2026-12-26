@@ -74,6 +74,7 @@ Sayılarla zorlanan çocuk için yardım vardır, ama **tanı konmaz**. Uzmana y
 | Akşam sorusu (48) | Öykü ve üç düzeyde soru | `js/data/aksam-sorulari.js` |
 | Takıldığınızda | Ödev, anlaşılmayan problem, okulun yolu, sık yanlışlar, çarpım tablosu, "sevmiyorum" | `js/data/rehber.js`, `js/views/RehberView.js`, `/takildiginizda` |
 | 1. sınıfa başlarken | Ne beklenmez, sekiz küçük oyun, programdan hesaplanan yıl sırası, ilk haftalar, öğretmene not. Oyunlar 1. sınıf programındaki “Temel Kabuller”den çıkarıldı. Aile “kolay / yardımla / henüz” der; puan yok, en çok iki oyun önerilir. Ana sayfada 60–72 aylıkta hep, öbür okul öncesinde nisan–eylül, 1. sınıfta ağustos–ekim arasında görünür. Tek yapraklık PDF | `js/data/birinci.js`, `js/views/BirinciView.js`, `scripts/birinci-denetimi.mjs`, `denemeler/birinci.cjs`, `/birinci-sinifa-baslarken` |
+| Derine inme (1. ve 2. sınıf, 88 soru) | Konuyu çabuk kavrayan çocuk için aynı konuda düşündüren sorular: her öğrenme çıktısına ayrı türden iki soru (başka yol, hepsini bul, hep öyle mi, ya değişirse, yanlışı bul, sen kur). Programdaki zenginleştirme ilkesine göre üst sınıfın konusuna geçmez; denetim sayı sınırını zorlar, sayılabilen 16 yanıtı yeniden hesaplar. Bir oyunun bütün soruları ilk denemede bilinince de çıkar (1–2. sınıf; çocuk ekranında çıkmaz). Aile “Konuştuk” der; puan yok, süre yok. Kesilebilir kart PDF’i | `js/data/derin.js`, `js/views/DerinView.js`, `scripts/derin-denetimi.mjs`, `denemeler/derin.cjs`, `/derine-inme` |
 | Stratejiler (11) | Zihinden işlem yolları | `js/views/StrategyView.js` |
 | Malzemeler (17) | Yazdır, kes, oyna | `js/data/malzeme.js`, `malzeme-cizim.mjs` |
 | Öğretmenler | Haftalık ileti, 40 dakikalık atölye | `ogretmen-icerik.mjs` |
@@ -117,6 +118,7 @@ Güç: ●●● birden çok deneme ya da meta-analiz · ●● tek iyi deneme y
 | Yarıyıl planı yeni konu eklemesin, ilk dönemin konularına dönsün | Aralıklı alıştırma bulgusu [3] | ●● | Dolaylı kanıt: iki haftalık bir ev planı denenmedi, ilkokul örneklemi az |
 | Parmakla saymayı bırakmaya zorlama | Parmakla saymayan 5–6 yaş çocuklarına altı kısa ders: doğru yanıt %37 → %77, ders almayanlarda %40 → %48 [18]. Parmağı kullanıp bırakanlar 6,5 yaşında daha başarılıydı [19] | ●● | Toplamı 10’u geçmeyen işlemler; dört çocuktan biri parmağa geçmedi, onda artış yok. İzleme çalışması ilişki bulgusudur |
 | Ters yazılan rakamı sorun diye gösterme | 367 çocuk, 5–6 yaş: en çok sola bakan rakamlar (1, 2, 3, 7, 9) ters yazıldı [20] | ● | Yalnız özet okundu; ne zaman geçtiğini söylemez |
+| Çabuk kavrayana üst sınıf konusu değil, aynı konuda düşündüren soru ver | Programın zenginleştirme ilkesi (2026). Açıklama isteyen sorular matematikte küçük–orta katkı sağladı [21]; 2–4. sınıftan 69 çocukta kontrolden iyi, aynı süre alıştırmadan az farklı [22] | ●● | Kavram iyi anlatıldığında ek yarar görülmedi [23]. Sınıf ortamı ve kalıcılık için kanıt az, ev için kanıt bulunamadı. Üçünün de yalnız özeti okundu; bu yüzden başarı sözü verilmez |
 | “Yaz unutmasını önler” deme | Yaz kaybı bulgularının bir bölümü yinelenmedi [17] | ● | Yalnız özet okundu |
 
 **Asıl sorun içerik azlığı değildir.** Benzer bir matematik uygulamasında 3. sınıfa gelindiğinde ailelerin %97'si haftada birden az kullanıyordu [14]. Yeni özellik eklemeden önce sor: bu, ailenin ikinci hafta dönmesine yardım eder mi?
@@ -141,6 +143,7 @@ Güç: ●●● birden çok deneme ya da meta-analiz · ●● tek iyi deneme y
 **A. Uzman okuması (yayım için değil, güven için en önemli iş)**
 - [ ] `rehber.js`: işlem adımları güncel ders kitabıyla karşılaştırılsın; "siz böyle öğrenmiş olabilirsiniz" ve "demeyin" satırları sınıf öğretmenince okunsun. 2. sınıf kitabında ilk çarpanın grup sayısı mı olduğu denetlensin.
 - [ ] Yeni altı strateji, soruya özgü ipuçları, kolay/zor hâlleri, güvenlik notları, akşam soruları.
+- [ ] `derin.js`: 88 soru, ipucu ve “Ne duymalısınız?” satırları sınıf öğretmenince okunsun; çocuklara denensin.
 - [ ] Oyunların süreç bileşeni eşlemesi: iki kodlayıcı, uyum oranı.
 
 **B. Ailenin geri dönmesi**
@@ -159,7 +162,8 @@ Güç: ●●● birden çok deneme ya da meta-analiz · ●● tek iyi deneme y
 - [ ] Yarıyıl planının ana sayfa tarihleri her yıl MEB çalışma takvimiyle karşılaştırılsın (`yariyilMi`; 2027’de tatil 25 Ocak–5 Şubat).
 - [ ] Yaz ve yarıyıl planlarını sınıf öğretmeni okusun; ilk yazın sonunda kaç ailenin kaçıncı haftaya geldiği sorulsun.
 - [x] 1. sınıfa başlarken (sınıf ve okul öncesi öğretmeni okuması bekliyor).
-- [ ] Çabuk bitiren çocuk (derine inme).
+- [x] Çabuk bitiren çocuk (derine inme): 1. ve 2. sınıf (sınıf öğretmeni okuması bekliyor).
+- [ ] Derine inme soruları: 3. ve 4. sınıf.
 - [ ] 1. sınıf problem çözme ve okul öncesi ölçme etkinliği az. En az 15 malzemesiz, en çok 5 dakikalık etkinlik: yol, sıra, market.
 - [x] Süzgeçler: süre, malzemesiz, kardeşlerle. (“Okumadan” yapılmadı.)
 - [ ] Birbirine çok yakın etkinlikler ayrıştırılsın ya da birleştirilsin: g09/p04, o06/q05, o20/q03, m01/q07.
@@ -218,3 +222,6 @@ Okuma düzeyi: (T) tam metin ya da ilgili bölümleri, (Ö) özet, (N) ekibin ö
 18. Poletti ve ark. (2025). https://doi.org/10.1111/cdev.14146 (T, ilgili bölümler)
 19. Krenger ve Thevenot (2026). https://doi.org/10.1037/dev0002099 (Ö)
 20. Fischer (2013). https://doi.org/10.1016/j.jecp.2013.02.003 (Ö)
+21. Rittle-Johnson, Loehr ve Durkin (2017). https://doi.org/10.1007/s11858-017-0834-z (Ö)
+22. McEldoon, Durkin ve Rittle-Johnson (2013). https://doi.org/10.1111/j.2044-8279.2012.02083.x (Ö)
+23. Matthews ve Rittle-Johnson (2009). https://doi.org/10.1016/j.jecp.2008.08.004 (Ö)

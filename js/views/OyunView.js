@@ -15,6 +15,7 @@ import { YolService } from '../services/YolService.js';
 import { YolView } from './YolView.js';
 import { ProblemView } from './ProblemView.js';
 import { oyunKomsu } from '../data/oyun-yollari.js';
+import { DerinView } from './DerinView.js';
 import {
   OO_YASLAR, unitsByGrade, getOutcomesByAge, activitiesForOutcome, bilesenListesi, etkinlikHarfleri, veliDili,
 } from '../core/tymm.js';
@@ -353,9 +354,10 @@ export class OyunView extends BaseView {
     const zor = y.length && ilk < y.length / 2, kolay = y.length && ilk === y.length;
     const kart = (k, ad, on) => k ? `<button class="oy-yol${on ? ' on' : ''}" onclick="App._okulOyunu('${k.kod}'${k.yas ? `,'${k.yas}'` : ''})"><small>${ad} · ${k.yas ? yasAd(k.yas) : k.kod[4] + '. sınıf'}</small><strong><span aria-hidden="true">${OYUN[k.kod].ikon}</span> ${OYUN[k.kod].ad}</strong></button>` : '';
     const a = kart(once, 'Biraz daha kolayı', zor), b = kart(sonra, 'Bir adım ilerisi', kolay);
-    if(!a && !b) return '';
-    const soz = zor && a ? 'Bu oyun biraz zor geldi. Önce kolayını oynayabilirsiniz.' : kolay && b ? 'Hepsi ilk denemede oldu. Bir adım ilerisini deneyebilirsiniz.' : 'Aynı konunun öbür oyunları';
-    return `<div class="oy-yollar"><p>${soz}</p><div>${a}${b}</div></div>`;
+    const derin = kolay ? DerinView.oyunSonu(app, o.kod) : '';
+    if(!a && !b) return derin;
+    const soz = zor && a ? 'Bu oyun biraz zor geldi. Önce kolayını oynayabilirsiniz.' : kolay && b ? (derin ? 'İsterse bir adım ilerisini de deneyebilir.' : 'Hepsi ilk denemede oldu. Bir adım ilerisini deneyebilirsiniz.') : 'Aynı konunun öbür oyunları';
+    return `${derin}<div class="oy-yollar"><p>${soz}</p><div>${a}${b}</div></div>`;
   }
   static #son(app, el){
     const o = app._oyun, cocuk = app._kidsMode?.isOn(), arg = `'${o.kod}'${o.yas ? `,'${o.yas}'` : ''}`;

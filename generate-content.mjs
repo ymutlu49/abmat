@@ -24,6 +24,7 @@ import { BOLUM, REHBER_SINIF, rehberHtml } from './js/data/rehber.js';
 import { AKSAM_SORULARI, AKSAM_DUZEY } from './js/data/aksam-sorulari.js';
 import { YAZ, YAZ_SINIF, YAZ_DAYANAK, yazYas } from './js/data/yaz.js';
 import { TATIL } from './js/data/tatil.js';
+import * as DRN from './js/data/derin.js';
 import { BAK, GIRIS, OYNA, NOT, YARDIMLA, birinciUst, birinciAlt } from './js/data/birinci.js';
 import { ACTIVITIES } from './js/data/activities.js';
 import { OYUN } from './js/data/oyunlar.js';
@@ -270,7 +271,7 @@ function cikti(o, y) {
   const harf = new Map(acts.map((x) => [x.id, etkinlikHarfleri(x.id, o.code, y)]));
   return `<details class="acc" id="${o.code}${y ? '-' + y : ''}"><summary><span>${escH(veliDili(o.code, y))} <span class="muted" style="font-weight:600">· ${acts.length} etkinlik, 1 oyun</span></span></summary>
       <div class="acc-body">
-        <p>${oyunLink(o.code, y)}</p>
+        <p class="flex wrap gap">${oyunLink(o.code, y)}${y || !DRN.derinVar(o.code) ? '' : `<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="/derine-inme/${o.code[4]}-sinif#${o.code}">🐳 Derine inme soruları</a>`}</p>
         <p class="mt-3"><strong>${o.code}</strong> ${escH(o.title)}</p>
         ${B.length ? B.map((b) => `<p class="mt-3">${b.harf}) ${escH(b.metin)}</p><div class="flex wrap gap mt-2">${acts.filter((x) => (harf.get(x.id) || []).includes(b.harf)).map((x) => etkLink(x.id)).join('')}</div>`).join('')
     : `<div class="flex wrap gap mt-2">${acts.map((x) => etkLink(x.id)).join('')}</div>`}
@@ -589,6 +590,9 @@ function ogretmenHub() {
     <h2 class="mt-4">4. Okula geçiş yaprağı</h2>
     <p class="mt-2">1. sınıfa geçecek ya da yeni başlayan çocukların aileleri için tek yaprak: önünde sekiz küçük oyun, arkasında yılın sırası. Veli toplantısında dağıtabilirsiniz.</p>
     <p class="flex wrap gap mt-3"><a class="btn btn-primary" href="/birinci-sinifa-baslarken.pdf"><span aria-hidden="true">⬇</span> Yazdır (PDF)</a><a class="btn btn-ghost" href="/birinci-sinifa-baslarken">Sayfasını aç</a></p>
+    <h2 class="mt-4">5. Çabuk bitiren öğrenci için soru kartları</h2>
+    <p class="mt-2">1. ve 2. sınıfın her öğrenme çıktısı için ikişer soru. Üst sınıfın konusuna geçmez; programdaki “zenginleştirme” ilkesine göre yazıldı. Kesip kutuya koyabilir ya da eve gönderebilirsiniz.</p>
+    <p class="flex wrap gap mt-3">${DRN.DERIN_SINIF.map(([g, ad]) => `<a class="btn btn-ghost" href="/derine-inme/${g}-sinif.pdf"><span aria-hidden="true">⬇</span> ${ad} kartları (PDF)</a>`).join('')}<a class="btn btn-ghost" href="/derine-inme">Sayfasını aç</a></p>
     <div class="note note--green mt-4"><span class="ni" aria-hidden="true">🔎</span><div><strong>Neden iki mesaj?</strong> 758 okul öncesi çocukla yapılan bir araştırmada, yalnız malzeme verilen ailelerin çocuklarında fark görülmedi. Malzemeye hatırlatma eklenince altı ay sonunda çocukların matematik puanı daha yüksekti; sonuç istatistiksel olarak sınırdaydı (<a href="https://bfi.uchicago.edu/working-paper/boosting-parent-child-math-engagement-and-preschool-childrens-math-skills-evidence-from-an-rct-with-low-income-families/" rel="noopener">MPACT çalışması</a>). ABMATO’nun mesajları henüz bir araştırmayla sınanmadı.</div></div>
     <div class="note note--amber mt-3"><span class="ni" aria-hidden="true">✋</span><div><strong>Göndermeden önce</strong> MEB’in ve okulunuzun veli iletişimi kurallarına bakın; mesajı resmî kanaldan paylaşın. Bunlar ödev değildir: yapan yapmayan listesi tutmayın, çocuk adı ya da fotoğrafı istemeyin.</div></div>
     <p class="muted mt-3" style="font-size:.92rem">Mesajı siz gönderirsiniz; ABMATO kimsenin telefon numarasını istemez ve görmez.</p>
@@ -707,6 +711,47 @@ function rehberSayfa() {
   </div></section>
   <section class="section" style="padding-block:1.2rem 2.4rem"><div class="container container--narrow">${BOLUM.map(bolum).join('')}
     <p class="muted mt-4" style="font-size:.9rem">Sınırlar ve adımlar Maarif Modeli programına göre yazıldı; örnekler ve ev önerileri ABMATO ekibinindir, MEB onayı değildir. Çocuğunuzun öğretmeni başka bir yol kullanabilir.</p></div></section>`,
+  });
+}
+
+/* ── DERİNE İNME: tanıtım ve sınıf sayfaları ────────────────── */
+const derinDugme = (g) => `<a class="btn btn-primary" href="/app/#derine-inme=${g}">Uygulamada aç →</a><a class="btn btn-ghost" href="/derine-inme/${g}-sinif.pdf"><span aria-hidden="true">⬇</span> Kartları yazdır (PDF)</a>`;
+function derinSayfa() {
+  const ornek = { yol:'MAT.2.2.2:0', kac:'MAT.1.1.2:0', hep:'MAT.2.2.5:1', ya:'MAT.1.3.4:1', hata:'MAT.2.1.8:1', kur:'MAT.1.1.6:0' };
+  return page({
+    title: 'Çabuk Kavrayan Çocuğa Matematik Soruları: Derine İnme | ABMATO',
+    desc: `Çocuğunuz konuyu çabuk mu kavradı? Üst sınıfa geçmeden aynı konuda düşündüren ${DRN.derinHepsi().length} soru: 1. ve 2. sınıf, ipucu ve “ne duymalı” açıklamasıyla, yazdırılabilir.`,
+    canonical: SITE + '/derine-inme',
+    body: `
+  <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)"><div class="container container--narrow">
+    <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Derine inme</nav>
+    <div class="section-head" style="margin:1rem 0 0"><h1>Derine inme soruları</h1><p class="lead">${DRN.GIRIS} ${DRN.NEDEN}</p></div>
+    <div class="grid grid-2 mt-3">${DRN.DERIN_SINIF.map(([g, ad]) => `<a class="card card-hover yatay" href="/derine-inme/${g}-sinif"><div class="card__icon" aria-hidden="true">🐳</div><div><h3>${ad}</h3><p>${getOutcomesByGrade(+g).length} konu, ${DRN.derinHepsi(g).length} soru</p></div></a>`).join('')}</div>
+  </div></section>
+  <section class="section rhb-ic" style="padding-block:1.2rem 2.4rem"><div class="container container--narrow">
+    ${DRN.derinNasil('h2')}
+    <h2 id="turler">Altı tür soru</h2><p>Her türden birer örnek:</p>
+    ${Object.keys(DRN.TUR).map((t) => { const s = DRN.derinSoru(ornek[t]); if (s.tur !== t) throw new Error('Derine inme örneği yanlış türde: ' + t); return DRN.derinKutu(ornek[t], { konu: `${s.kod[4]}. sınıf` }); }).join('')}
+    ${DRN.derinKanit()}</div></section>`,
+  });
+}
+function derinSinifSayfa(g, ad) {
+  return page({
+    title: `${ad} Matematik: Düşündüren ${DRN.derinHepsi(g).length} Soru (Derine İnme) | ABMATO`,
+    desc: `${ad} konularını çabuk kavrayan çocuk için ${DRN.derinHepsi(g).length} düşündürücü soru. Üst sınıfa geçmeden derinleşir. Her soruda ipucu ve aileye açıklama var; kartları yazdırılabilir.`,
+    canonical: `${SITE}/derine-inme/${g}-sinif`,
+    body: `
+  <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)"><div class="container container--narrow">
+    <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/derine-inme">Derine inme</a> › ${ad}</nav>
+    <div class="section-head" style="margin:1rem 0 0"><h1>${ad}: derine inme soruları</h1><p class="lead">${DRN.GIRIS} Bir akşam, bir soru yeter.</p></div>
+    <div class="flex wrap gap mt-3">${derinDugme(g)}</div>
+    <nav class="flex wrap gap mt-3" aria-label="Sınıf">${DRN.DERIN_SINIF.map(([x, a]) => `<a class="btn ${x === g ? 'btn-primary' : 'btn-ghost'}" href="/derine-inme/${x}-sinif"${x === g ? ' aria-current="page"' : ''}>${a}</a>`).join('')}</nav>
+  </div></section>
+  <section class="section rhb-ic" style="padding-block:1.2rem 2.4rem"><div class="container container--narrow">
+    <p><a href="/derine-inme#nasil">Nasıl sorulur?</a> Sorun, bekleyin, “Nereden biliyorsun?” deyin.</p>
+    ${unitsByGrade(+g).map((u) => `<h2>${u.ad}</h2>${u.outcomes.map(({ code }) => `<details class="rhb" id="${code}"><summary><span>${OYUN[code].ikon} ${escH(veliDili(code))}</span></summary><div>${DRN.DERIN[code].map((_, i) => DRN.derinKutu(`${code}:${i}`)).join('')}
+      <div class="rhb-dug">${oyunLink(code)}<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="${ciktiHref(code)}">Programdaki yeri</a></div></div></details>`).join('')}`).join('')}
+    ${DRN.derinKanit()}</div></section>`,
   });
 }
 
@@ -834,6 +879,7 @@ function hub() {
         <a class="card card-hover yatay" href="/sayi-sohbeti"><div class="card__icon" aria-hidden="true">💬</div><div><h3>Sayı Sohbeti</h3><p>Mutfakta, yolda, markette sorabileceğiniz ${MATH_TALK_EXTENDED.length} soru.</p></div></a>
         <a class="card card-hover yatay" href="/takildiginizda"><div class="card__icon" aria-hidden="true">🛟</div><div><h3>Takıldığınızda</h3><p>Ödev, anlaşılmayan problem, sık yanlışlar, çarpım tablosu.</p></div></a>
         <a class="card card-hover yatay" href="/birinci-sinifa-baslarken"><div class="card__icon" aria-hidden="true">🎒</div><div><h3>1. sınıfa başlarken</h3><p>Ne beklemeli, okul nereden başlar? Sekiz küçük oyun.</p></div></a>
+        <a class="card card-hover yatay" href="/derine-inme"><div class="card__icon" aria-hidden="true">🐳</div><div><h3>Derine İnme</h3><p>Konuyu çabuk kavrayan çocuk için ${DRN.derinHepsi().length} düşündürücü soru.</p></div></a>
         <a class="card card-hover yatay" href="/aksam-sorulari"><div class="card__icon" aria-hidden="true">🌙</div><div><h3>Akşam Soruları</h3><p>Yatmadan önce kısa bir öykü ve üç yaş düzeyine birer soru.</p></div></a>
         <a class="card card-hover yatay" href="/yariyil-plani"><div class="card__icon" aria-hidden="true">❄️</div><div><h3>Yarıyıl Planı</h3><p>İki hafta, haftada üç gün, günde 10 dakika. Okuduğu sınıfa göre.</p></div></a>
         <a class="card card-hover yatay" href="/yaz-plani"><div class="card__icon" aria-hidden="true">☀️</div><div><h3>Yaz Planı</h3><p>Sekiz hafta, haftada üç gün, günde 10 dakika. Bitirdiği sınıfa göre.</p></div></a>
@@ -1137,6 +1183,10 @@ export async function generateContent(DIST) {
   routes.push('/sayi-sohbeti');
   await write('takildiginizda.html', rehberSayfa());
   routes.push('/takildiginizda');
+  await mkdir(join(DIST, 'derine-inme'), { recursive: true });
+  await write('derine-inme.html', derinSayfa());
+  routes.push('/derine-inme');
+  for (const [g, ad] of DRN.DERIN_SINIF) { await write(`derine-inme/${g}-sinif.html`, derinSinifSayfa(g, ad)); routes.push(`/derine-inme/${g}-sinif`); }
   await write('birinci-sinifa-baslarken.html', birinciSayfa());
   routes.push('/birinci-sinifa-baslarken');
   await write('aksam-sorulari.html', aksamSorulari());

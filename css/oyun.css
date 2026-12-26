@@ -334,12 +334,12 @@ a.arac{text-decoration:none;color:inherit}
 .rhb-giris{line-height:1.6;margin:0 0 .9rem;font-size:var(--t-md);color:var(--text2)}
 .rhb-sinif{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:.9rem}
 .rhb{border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);margin:.55rem 0}
-.rhb summary{min-height:52px;padding:.7rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:.8rem;cursor:pointer;font-weight:800;font-size:var(--t-md);list-style:none}
-.rhb summary::-webkit-details-marker{display:none}
-.rhb summary::after{content:"+";font-size:1.4rem;line-height:1;color:var(--teal-d);flex:none}
-.rhb[open] summary::after{content:"–"}
-.rhb summary span{flex:1}
-.rhb summary b{color:var(--teal-d);white-space:nowrap}
+.rhb>summary{min-height:52px;padding:.7rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:.8rem;cursor:pointer;font-weight:800;font-size:var(--t-md);list-style:none}
+.rhb>summary::-webkit-details-marker{display:none}
+.rhb>summary::after{content:"+";font-size:1.4rem;line-height:1;color:var(--teal-d);flex:none}
+.rhb[open]>summary::after{content:"–"}
+.rhb>summary span{flex:1}
+.rhb>summary b{color:var(--teal-d);white-space:nowrap}
 .rhb>div{padding:0 1rem .9rem}
 .rhb small{display:block;margin-top:.6rem;color:var(--text2);font-size:var(--t-xs)}
 .rhb-de b{color:var(--teal-d)}
@@ -365,6 +365,19 @@ a.arac{text-decoration:none;color:inherit}
 .rhb-ic *+h2{margin-top:2.2rem}
 .rhb-ic :is(h2,h3)[id]{scroll-margin-top:90px}
 .rhb-kanit a{color:inherit;text-decoration:underline}
+.rhb-drn{border:1px solid var(--border);border-left:5px solid var(--teal);border-radius:var(--r-md);background:var(--surface);padding:.8rem 1rem;margin:.8rem 0}
+.rhb-drn-ust{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.rhb-ic .rhb-drn-tur{margin:0;font-size:var(--t-sm);font-weight:800;color:var(--teal-d)}
+.rhb-drn-tur em{font-style:normal;font-weight:600;color:var(--text2)}
+.rhb-drn-tur em::before{content:"· "}
+.rhb-ic .rhb-drn-soru{margin:.35rem 0 .5rem;font-size:var(--t-lg);font-weight:700;line-height:1.45;outline:0}
+.rhb-drn summary{min-height:44px;display:flex;align-items:center;gap:.4rem;font-weight:700;cursor:pointer;list-style:none;color:var(--teal-d);font-size:var(--t-md)}
+.rhb-drn summary::-webkit-details-marker{display:none}
+.rhb-drn summary::after{content:"+";font-size:1.2rem;line-height:1}
+.rhb-drn details[open] summary::after{content:"–"}
+.rhb-ic .rhb-drn details p{margin:.1rem 0 .6rem}
+.oy-derin{text-align:left;margin:1.3rem 0}
+.rhb .rhb-drn{border-width:0 0 0 4px;border-radius:0;padding:.1rem 0 .1rem .9rem;margin:1rem 0}
 
 /* ── Bugün, Oyna ── */
 .bugun .baslik-satir{margin-top:.4rem}

@@ -19,6 +19,8 @@ import { ACTIVITIES } from './js/data/activities.js';
 import { YAZ_SINIF } from './js/data/yaz.js';
 import { TATIL } from './js/data/tatil.js';
 import * as BIR from './js/data/birinci.js';
+import * as DRN from './js/data/derin.js';
+import { unitsByGrade } from './js/core/tymm.js';
 import { OYUN } from './js/data/oyunlar.js';
 
 // Yazı tipi depodadır (Nunito, OFL): çıktı her makinede aynıdır. Kaynak: Google Fonts Nunito, 420 ve 800 kalınlık; ✓ ✗ ▢ → işaretleri eklendi.
@@ -434,6 +436,45 @@ async function birinciPdf(outPath) {
   await finalize(doc, outPath);
 }
 
+/* Derine inme: kesilebilir soru kartları. Kartı büyük okur; ipucu ve “ne duymalı” kartın altındadır. */
+async function derinPdf(g, ad, outPath) {
+  const doc = newDoc(`Derine inme: ${ad} soru kartları — ABMATO`), adres = `/derine-inme/${g}-sinif`, qr = await qrFor(SITE + adres);
+  const ML = 40, W = doc.page.width - 80, ALT = doc.page.height - 52, ust = 92, SIRA = 5, ara = 8, kw = (W - 12) / 2, kh = (ALT - ust - (SIRA - 1) * ara) / SIRA, w = kw - 24;
+  const K = unitsByGrade(+g).flatMap((u) => u.outcomes.flatMap((o) => DRN.DERIN[o.code].map((_, i) => DRN.derinSoru(`${o.code}:${i}`))));
+  const kart = (s) => [['bold', 8.5, GREEN2, `${DRN.TUR[s.tur][1]} · ${OYUN[s.kod].ad}`, 0], ['bold', 11.2, INK, s.soru, 2], ['reg', 9, INK2, s.ipucu, 5, 'İpucu:'], ['reg', 9, INK2, s.duy, 3, 'Ne duymalısınız?']];
+  const cep = [['bold', 8.5, GREEN2, 'Her konuda işe yarar', 0], ...DRN.CEP.map((m) => ['bold', 11.2, INK, `“${m}”`, 3])];
+  const dok = (P, x, y, o, ciz) => {
+    for (const [f, b, r, m, u, on] of P) {
+      const t = clean(m).replace(/(\d) ([+−×÷=]) (?=\d)/g, '$1\u00a0$2\u00a0'), sec = { width: w }; y += u; // işlem satır sonunda bölünmez
+      if (!ciz) { y += doc.font(on ? 'bold' : f).fontSize(b * o).heightOfString((on ? on + ' ' : '') + t, sec); continue; }
+      if (on) doc.font('bold').fontSize(b * o).fillColor(GREEN2).text(on + ' ', x, y, { ...sec, continued: true }).font(f).fillColor(r).text(t);
+      else doc.font(f).fontSize(b * o).fillColor(r).text(t, x, y, sec);
+      y = doc.y;
+    }
+    return y;
+  };
+  const olcek = [1.25, 1.2, 1.15, 1.1, 1.05, 1, 0.97].find((o) => K.every((s) => dok(kart(s), 0, 0, o) <= kh - 18));
+  if (!olcek) throw new Error(`Derine inme kartı taşıyor: ${K.filter((s) => dok(kart(s), 0, 0, 0.97) > kh - 18).map((s) => s.k).join(', ')}`);
+  const L = K.length % 2 || K.length % (SIRA * 2) ? [...K.map(kart), cep] : K.map(kart);
+  L.forEach((P, i) => {
+    const n = i % (SIRA * 2);
+    if (!n) {
+      if (i) doc.addPage();
+      doc.page.margins.bottom = 0;
+      logoMark(doc, ML, 34, 30);
+      doc.font('bold').fontSize(18).fillColor(INK).text(`Derine inme: ${ad}`, ML + 40, 32, { width: W - 100, lineBreak: false });
+      doc.font('reg').fontSize(10.5).fillColor(INK2).text('Kartı siz okuyun, bekleyin, sonra “Nereden biliyorsun?” deyin. Bir akşam, bir kart.', ML + 40, 55, { width: W - 100, lineBreak: false });
+      doc.image(qr, ML + W - 50, 28, { width: 50 });
+    }
+    const x = ML + (n % 2) * (kw + 12), y = ust + Math.floor(n / 2) * (kh + ara);
+    doc.roundedRect(x, y, kw, kh, 8).lineWidth(0.9).strokeColor(LINE).stroke();
+    dok(P, x + 12, y + 9, olcek, true);
+  });
+  drawFooters(doc, ML, W, 'abmato.com' + adres);
+  await finalize(doc, outPath);
+  return olcek;
+}
+
 export async function generatePdfs(DIST) {
   // Yalnızca bireysel (tek etkinlik) PDF'ler — toplu/kategori indirme bilinçli olarak yok.
   const dir = join(DIST, 'etkinlikler');
@@ -444,6 +485,8 @@ export async function generatePdfs(DIST) {
   await atolyePdf(join(DIST, 'ogretmenler', 'aile-atolyesi.pdf'));
   for (const x of YAZ_SINIF) for (const p in TATIL) { const d = join(DIST, TATIL[p].adres.slice(1)); await mkdir(d, { recursive: true }); await tatilPdf(p, x, join(d, x.slug + '.pdf')); }
   await birinciPdf(join(DIST, 'birinci-sinifa-baslarken.pdf'));
+  await mkdir(join(DIST, 'derine-inme'), { recursive: true });
+  for (const [g, ad] of DRN.DERIN_SINIF) await derinPdf(g, ad, join(DIST, 'derine-inme', `${g}-sinif.pdf`));
   const mdir = join(DIST, 'malzemeler');
   await mkdir(mdir, { recursive: true });
   for (const key of Object.keys(MALZEME)) {
