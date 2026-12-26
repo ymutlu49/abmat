@@ -1,7 +1,7 @@
 {
   "name": "ABMATO — Anne-Baba Matematik Okulu",
   "short_name": "ABMATO",
-  "description": "Okul öncesi ve ilkokul çocukları için kanıt temelli, kaygı dostu matematik etkinlikleri. TYMM 2024 uyumlu. Her Çocuk Matematik Öğrenebilir erken matematik öğrenme platformu.",
+  "description": "Okul öncesi ve ilkokul çocukları için kanıt temelli, kaygı dostu matematik etkinlikleri. Maarif Modeli programlarıyla ilişkilendirilmiştir. Her Çocuk Matematik Öğrenebilir erken matematik öğrenme platformu.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

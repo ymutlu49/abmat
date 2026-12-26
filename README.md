@@ -19,7 +19,7 @@ ABMATO/
 │   ├── App.js                  MatEvdeApp ana koordinatör sınıfı
 │   ├── core/
 │   │   ├── constants.js        AgeGroup, AnxietyLevel, ParentingStyle, Category
-│   │   └── tymm.js             TYMM (MEB 2024) müfredat çerçevesi
+│   │   └── tymm.js             Maarif Modeli (MEB 2026) erişim noktası
 │   ├── services/
 │   │   ├── StorageService.js           localStorage sarmalayıcısı
 │   │   ├── ActivityRepository.js       Etkinlik sorgu arayüzü
@@ -33,7 +33,7 @@ ABMATO/
 │   │   ├── AnxietyTracker.js           Kaygı geçmişi takibi
 │   │   └── AdaptiveEngine.js           Uyarlanabilir zorluk motoru
 │   ├── data/
-│   │   └── activities.js       32+ etkinliğin veri seti (TYMM etiketli)
+│   │   └── activities.js       119 etkinliğin veri seti (program bağı: activity-curriculum.js)
 │   └── skill-bridge/
 │       ├── data.js             Modül veri yapıları (SB_BOLUM, SB_MODULLER, ...)
 │       ├── SkillProgressStore.js
@@ -164,10 +164,13 @@ Orijinal tek dosya (`MatEvde_v2.html`) proje klasöründe referans olarak korunm
   materials: [...], steps: [...],
   tip: '...',
   anxFriendly: true, dysc: false, tags: [...],
-  sesAlt: '...',
-  tymm_oo: ['MAB1'], tymm_il: ['MAB1'], tymm_t: ['T1'], tymm_yas: ['60-72']
+  sesAlt: '...'
 }
 ```
+Ardından `js/data/activity-curriculum.js` (Maarif Modeli öğrenme çıktıları ve gerekçe) ile
+`js/data/activity-trajectory.js` (öğrenme yörüngesi) dosyalarına aynı kimlikle kayıt ekleyin.
+`ageGroups`, program kaydındaki yaş ve sınıflarla birebir aynı olmalıdır. Denetim:
+`node scripts/program-denetimi.mjs --dokum` (derleme de bu denetimi çalıştırır; hata varsa durur).
 
 ### Yeni Servis Ekleme
 1. `js/services/<Name>.js` oluşturun.

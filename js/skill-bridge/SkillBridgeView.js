@@ -1,5 +1,7 @@
 /* ABMATO — Beceri Köprüsü: SkillBridgeView */
 
+import { SB_PROG, programKodlari, veliDili } from '../core/tymm.js';
+
 class SkillBridgeView {
   #container;
   #progressSvc;
@@ -250,8 +252,7 @@ class SkillBridgeView {
         <p>${mod.sesAlt}</p>
       </div>` : ''}
 
-      <!-- TYMM -->
-      ${this.#renderTymm(mod.tymm)}
+      ${this.#renderProgram(mod.id)}
 
       <!-- Gözlem Notu -->
       <div class="sb-section sb-not">
@@ -275,26 +276,17 @@ class SkillBridgeView {
     `;
   }
 
-  #renderTymm(tymm) {
-    if (!tymm) return '';
-    const parts = [];
-    if (tymm.oo?.length) {
-      parts.push(`<span class="sb-tymm-chip sb-tymm-oo">OÖ: ${tymm.oo.join(', ')}</span>`);
-    }
-    if (tymm.il?.length) {
-      parts.push(`<span class="sb-tymm-chip sb-tymm-il">İL: ${tymm.il.join(', ')}</span>`);
-    }
-    if (tymm.tema?.length) {
-      parts.push(`<span class="sb-tymm-chip sb-tymm-tema">Tema: ${tymm.tema.join(', ')}</span>`);
-    }
-    if (!parts.length) return '';
+  #renderProgram(id) {
+    const { oo, il } = programKodlari(SB_PROG[id]);
+    const kodlar = [...oo, ...il];
+    if (!kodlar.length) return '';
     return `
-      <div class="sb-section sb-tymm">
-        <h4>🎓 TYMM Müfredat Uyumu</h4>
-        <div class="sb-tymm-chips">${parts.join('')}</div>
-        <p class="sb-muted" style="font-size:var(--t-xs);margin-top:.4rem">
-          Kaynak: MEB TEGM OÖEP 2024 · İlkokul Matematik Dersi Öğretim Programı 2024
-        </p>
+      <div class="sb-section">
+        <h4>🎓 Okuldaki karşılığı</h4>
+        <ul style="margin:.3rem 0 0 1.1rem;line-height:1.55">
+          ${kodlar.map((k) => `<li>${veliDili(k)} <span class="sb-muted">${k.startsWith('MAB') ? 'Okul öncesi' : k[4] + '. sınıf'} · ${k}</span></li>`).join('')}
+        </ul>
+        <p class="sb-muted" style="font-size:var(--t-xs);margin-top:.4rem">Maarif Modeli programları (MEB, 2026). Bağı ABMATO ekibi kurmuştur.</p>
       </div>
     `;
   }

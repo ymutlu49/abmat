@@ -1,5 +1,5 @@
 // ABMATO — etkinlik → öğrenme yörüngesi eşlemesi (otomatik ilk-geçiş; uzman gözden geçirebilir).
-// {id: {primary:<yörünge anahtarı>, traj:[{traj,levels:[min,max]}]}}. 109 etkinlik · 20 yörünge omurgası (LT_MASTER_TR 17 Eyl 2026: composing 10 düzey).
+// {id: {primary:<yörünge anahtarı>, traj:[{traj,levels:[min,max]}]}}. 119 etkinlik · 20 yörünge omurgası (LT_MASTER_TR 17 Eyl 2026: composing 10 düzey).
 export const ACT_TRAJ = {
  "a01": {
   "primary": "count",
@@ -1872,6 +1872,161 @@ export const ACT_TRAJ = {
     "levels": [
      5,
      6
+    ]
+   }
+  ]
+ },
+ "r01": {
+  "primary": "classif",
+  "traj": [
+   {
+    "traj": "classif",
+    "levels": [
+     2,
+     5
+    ]
+   }
+  ]
+ },
+ "r02": {
+  "primary": "add",
+  "traj": [
+   {
+    "traj": "add",
+    "levels": [
+     2,
+     4
+    ]
+   },
+   {
+    "traj": "compose",
+    "levels": [
+     2,
+     3
+    ]
+   },
+   {
+    "traj": "comp",
+    "levels": [
+     7,
+     8
+    ]
+   }
+  ]
+ },
+ "r03": {
+  "primary": "classif",
+  "traj": [
+   {
+    "traj": "classif",
+    "levels": [
+     4,
+     9
+    ]
+   }
+  ]
+ },
+ "r04": {
+  "primary": "pattern",
+  "traj": [
+   {
+    "traj": "pattern",
+    "levels": [
+     2,
+     4
+    ]
+   }
+  ]
+ },
+ "r05": {
+  "primary": "comp",
+  "traj": [
+   {
+    "traj": "comp",
+    "levels": [
+     4,
+     4
+    ]
+   }
+  ]
+ },
+ "r06": {
+  "primary": "count",
+  "traj": [
+   {
+    "traj": "count",
+    "levels": [
+     2,
+     10
+    ]
+   }
+  ]
+ },
+ "r07": {
+  "primary": "count",
+  "traj": [
+   {
+    "traj": "count",
+    "levels": [
+     3,
+     6
+    ]
+   },
+   {
+    "traj": "comp",
+    "levels": [
+     12,
+     16
+    ]
+   }
+  ]
+ },
+ "r08": {
+  "primary": "add",
+  "traj": [
+   {
+    "traj": "add",
+    "levels": [
+     8,
+     9
+    ]
+   },
+   {
+    "traj": "compose",
+    "levels": [
+     5,
+     7
+    ]
+   }
+  ]
+ },
+ "r09": {
+  "primary": "shape2d",
+  "traj": [
+   {
+    "traj": "shape2d",
+    "levels": [
+     8,
+     20
+    ]
+   }
+  ]
+ },
+ "r10": {
+  "primary": "count",
+  "traj": [
+   {
+    "traj": "count",
+    "levels": [
+     17,
+     19
+    ]
+   },
+   {
+    "traj": "comp",
+    "levels": [
+     21,
+     21
     ]
    }
   ]

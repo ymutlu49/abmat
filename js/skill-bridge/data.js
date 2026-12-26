@@ -1,6 +1,6 @@
 /* ABMATO — Beceri Köprüsü: Veri katmanı
    Modül tanımları ve ENUMlar (Saf veri, side-effect yok)
-   Kaynak: MEB TYMM 2024 öğrenme çıktılarıyla hizalanmış */
+   Program bağı: js/data/activity-curriculum.js → SB_PROG */
 
 const SB_BOLUM = Object.freeze({
   GIRIS:           'giris',
@@ -47,7 +47,6 @@ const SB_ARAC = Object.freeze({
 //   siniflar: SB_SINIF[],
 //   sure: dakika,
 //   hedef: string,
-//   tymm: { oo?: string[], il?: string[], tema?: string[] },
 //   araclar: { zorunlu, evYapimi? },
 //   adimlar: Step[],
 //   sorular: string[],      // özerklik destekleyici sorular
@@ -86,7 +85,6 @@ const SB_MODULLER = Object.freeze([
     siniflar: [SB_SINIF.OO, SB_SINIF.S1, SB_SINIF.S2, SB_SINIF.S3, SB_SINIF.S4],
     sure: 8,
     hedef: 'Modern matematik öğretiminin neden farklı göründüğünü, bunun çocuğunuza nasıl fayda sağladığını anlayın.',
-    tymm: { oo: ['MAB1','MAB2'], il: ['MAB1','MAB2'] },
     araclar: { zorunlu: [], evYapimi: null },
     adimlar: [
       { no: 1, eylem: 'Bu kısa metni okuyun: Geçmişte "2+2=4" ezberledik. Ama neden 4 olduğunu bilen kaç kişi var?' },
@@ -121,11 +119,6 @@ const SB_MODULLER = Object.freeze([
     siniflar: [SB_SINIF.OO, SB_SINIF.S1],
     sure: 10,
     hedef: 'Çocuğunuzun sayıları ezberden söylemekten, sayıların gerçek miktarı temsil ettiğini kavramaya geçmesini sağlayın.',
-    tymm: {
-      oo:   ['MAB6', 'MAB1'],
-      il:   ['MAB1'],
-      tema: ['T1'],
-    },
     araclar: {
       zorunlu: ['Küçük nesneler (fasulye, boncuk, düğme, taş)'],
       evYapimi: 'Her evde fasulye veya makarna var. Ekstra materyal gerekmez.',
@@ -182,11 +175,6 @@ const SB_MODULLER = Object.freeze([
     siniflar: [SB_SINIF.OO, SB_SINIF.S1, SB_SINIF.S2],
     sure: 12,
     hedef: 'Herhangi bir sayıdan ileri veya geri sayabilme; toplama ve çıkarmanın zihinsel altyapısı.',
-    tymm: {
-      oo:   ['MAB6', 'MAB1', 'MAB2'],
-      il:   ['MAB1', 'MAB2'],
-      tema: ['T1', 'T2'],
-    },
     araclar: {
       zorunlu: ['Küçük arabalar veya oyuncaklar (3-6 adet)', 'Küçük kağıt kartlar (1-14 yazılı)'],
       evYapimi: 'Kağıt parçalarına rakamları yazın — cetvel veya düzgünlük gerekmez.',
@@ -240,11 +228,6 @@ const SB_MODULLER = Object.freeze([
     siniflar: [SB_SINIF.OO, SB_SINIF.S1],
     sure: 10,
     hedef: 'Küçük miktarları (1-6) tek bakışta, saymadan tanıma; sayı örüntüsü farkındalığı.',
-    tymm: {
-      oo:   ['MAB6', 'MAB1'],
-      il:   ['MAB1'],
-      tema: ['T1'],
-    },
     araclar: {
       zorunlu: ['Noktalı kağıt tabaklar (3 adet) veya zar'],
       evYapimi: 'Tabak yoksa: kağıda 3-6 nokta basın (farklı düzenlerde). Etiket işaretçi veya kalemle 2 saniyede yapılır.',
@@ -301,11 +284,6 @@ const SB_MODULLER = Object.freeze([
     siniflar: [SB_SINIF.OO, SB_SINIF.S1],
     sure: 12,
     hedef: '5\'i oluşturan tüm sayı çiftlerini keşfetmek; 5\'i köprü olarak kullanma becerisini geliştirme.',
-    tymm: {
-      oo:   ['MAB6', 'MAB1', 'MAB2', 'MAB3'],
-      il:   ['MAB1', 'MAB2'],
-      tema: ['T1', 'T2'],
-    },
     araclar: {
       zorunlu: ['5 kutucuklu ızgara (çizilmiş veya banttan yapılmış)', '~10 sayaç (2 farklı renk)'],
       evYapimi: 'Kağıda 5 kare çizin. Sayaç yoksa: 5 kırmızı düğme + 5 beyaz düğme. Ya da her iki tarafı farklı renk olan bozuk paralar.',
@@ -357,11 +335,6 @@ const SB_MODULLER = Object.freeze([
     siniflar: [SB_SINIF.S1, SB_SINIF.S2],
     sure: 15,
     hedef: '10\'u oluşturan tüm çiftleri öğrenmek; 10\'u köprü/çıpa olarak kullanma.',
-    tymm: {
-      oo:   ['MAB1', 'MAB2'],
-      il:   ['MAB1', 'MAB2'],
-      tema: ['T1', 'T2'],
-    },
     araclar: {
       zorunlu: ['10 kutucuklu ızgara (2 satır × 5)', '~20 sayaç (2 farklı renk)'],
       evYapimi: 'Beşlik kartın altına 5 kutu daha ekleyin. Sayaç: lego, şeker, bozuk para.',
@@ -414,10 +387,6 @@ const SB_MODULLER = Object.freeze([
     siniflar: [SB_SINIF.S1, SB_SINIF.S2],
     sure: 15,
     hedef: '100\'e kadar sayı örüntülerini keşfetmek; onluk sistemi görsel olarak anlamak.',
-    tymm: {
-      il:   ['MAB1', 'MAB4'],
-      tema: ['T1', 'T2'],
-    },
     araclar: {
       zorunlu: ['Yüzlük tablo (basılı veya çizilmiş)', 'İşaret parçası (kapak veya düğme)'],
       evYapimi: 'A4 kağıda 10×10 kare çizin, içlerine 1-100 yazın. 10 dakika sürer, bir kez çizin.',
@@ -469,11 +438,6 @@ const SB_MODULLER = Object.freeze([
     siniflar: [SB_SINIF.OO, SB_SINIF.S1, SB_SINIF.S2],
     sure: 12,
     hedef: 'Sayıların birbirine göre konumunu ve aralarındaki ilişkiyi görsel olarak anlamak.',
-    tymm: {
-      oo:   ['MAB1', 'MAB3'],
-      il:   ['MAB1', 'MAB3'],
-      tema: ['T1', 'T3'],
-    },
     araclar: {
       zorunlu: ['İp veya şerit', 'Not kağıtları veya mandal'],
       evYapimi: 'Bir sicim gerin, rakam yazdığınız kağıtları ataçla asın. Ya da masaya bant uzatın.',
@@ -528,11 +492,6 @@ const SB_MODULLER = Object.freeze([
     siniflar: [SB_SINIF.OO, SB_SINIF.S1],
     sure: 15,
     hedef: '11-20 arası sayıların "bir onluk + birlikler" yapısını somut nesnelerle kavramak.',
-    tymm: {
-      oo:   ['MAB6', 'MAB1', 'MAB3'],
-      il:   ['MAB1'],
-      tema: ['T1'],
-    },
     araclar: {
       zorunlu: ['20 adet küçük nesne (fasulye)', '1 bardak veya kap (onluğu temsil eder)'],
       evYapimi: 'Bardak = onluk. İçine tam 10 fasulye. Dışarıda kalanlar = birlikler.',
@@ -585,10 +544,6 @@ const SB_MODULLER = Object.freeze([
     siniflar: [SB_SINIF.S2, SB_SINIF.S3],
     sure: 20,
     hedef: 'Onluk bloklarla (hazır gruplu modeller) 100\'e kadar ve üç basamaklı sayıları temsil etmek.',
-    tymm: {
-      il:   ['MAB1', 'MAB3'],
-      tema: ['T1'],
-    },
     araclar: {
       zorunlu: ['Dil çöpü (popsicle stick) veya kalem', 'Fasulye'],
       evYapimi: '10 fasulye → dil çöpüne yapıştırın = 1 onluk çubuk. 10 çubuk = 1 yüzlük. Çocukla birlikte yapın!',
@@ -643,11 +598,6 @@ const SB_MODULLER = Object.freeze([
     siniflar: [SB_SINIF.OO, SB_SINIF.S1],
     sure: 15,
     hedef: '10 içindeki tüm toplama ve çıkarma denklemlerini somut temsille öğrenmek.',
-    tymm: {
-      oo:   ['MAB2', 'MAB3'],
-      il:   ['MAB1', 'MAB2'],
-      tema: ['T1', 'T2'],
-    },
     araclar: {
       zorunlu: ['Boncuk rafı (veya ipe geçirilmiş boncuklar, 10 adet)', '2 farklı renk boncuk'],
       evYapimi: 'İp üzerine 5 kırmızı + 5 beyaz boncuk geçirin. Ya da iki renk fasulye bir çubuğa delin.',
@@ -699,10 +649,6 @@ const SB_MODULLER = Object.freeze([
     siniflar: [SB_SINIF.S1, SB_SINIF.S2],
     sure: 15,
     hedef: '10\'u aşan toplama işlemlerinde 5 ve 10\'u çıpa/köprü olarak kullanmak.',
-    tymm: {
-      il:   ['MAB1', 'MAB2'],
-      tema: ['T1', 'T2'],
-    },
     araclar: {
       zorunlu: ['İki adet 10-çerçeve', '20 sayaç (2 renk)'],
       evYapimi: 'İki yumurta kutusu (10 gözlü). Sayaç: misket, düğme, lego.',
@@ -754,10 +700,6 @@ const SB_MODULLER = Object.freeze([
     siniflar: [SB_SINIF.S1, SB_SINIF.S2],
     sure: 15,
     hedef: 'Çıkarmanın iki farklı anlamını (al-götür ve fark bulma) somut modellerle kavramak.',
-    tymm: {
-      il:   ['MAB1', 'MAB2'],
-      tema: ['T1', 'T2'],
-    },
     araclar: {
       zorunlu: ['10-çerçeve', '~15 sayaç (2 renk)'],
       evYapimi: 'Yumurta kutusu ve boncuklar.',
@@ -809,10 +751,6 @@ const SB_MODULLER = Object.freeze([
     siniflar: [SB_SINIF.S1, SB_SINIF.S2],
     sure: 12,
     hedef: 'Sayı doğrusunu kullanarak çıkarma problemlerini görsel-zihinsel olarak çözmek.',
-    tymm: {
-      il:   ['MAB1', 'MAB2', 'MAB3'],
-      tema: ['T1', 'T2', 'T3'],
-    },
     araclar: {
       zorunlu: ['Kağıt', 'Kalem'],
       evYapimi: 'Herhangi bir kağıt ve kalem yeterli.',
@@ -863,10 +801,6 @@ const SB_MODULLER = Object.freeze([
     siniflar: [SB_SINIF.S2, SB_SINIF.S3],
     sure: 15,
     hedef: 'Açık sayı doğrusunu kullanarak 2-3 basamaklı işlemleri zihinsel stratejilerle çözmek.',
-    tymm: {
-      il:   ['MAB1', 'MAB2'],
-      tema: ['T1', 'T2'],
-    },
     araclar: {
       zorunlu: ['Kağıt', 'Kalem'],
       evYapimi: null,
@@ -919,10 +853,6 @@ const SB_MODULLER = Object.freeze([
     siniflar: [SB_SINIF.S1, SB_SINIF.S2],
     sure: 12,
     hedef: '10\'u aşan zor olgularda (8+7, 9+6) 10\'u köprü olarak kullanarak çözüm üretmek.',
-    tymm: {
-      il:   ['MAB1', 'MAB2'],
-      tema: ['T1', 'T2'],
-    },
     araclar: {
       zorunlu: ['İki 10-çerçeve', '20 sayaç (2 renk)'],
       evYapimi: 'İki yumurta kutusu (10 gözlü). Sayaç: düğme, misket.',
@@ -977,10 +907,6 @@ const SB_MODULLER = Object.freeze([
     siniflar: [SB_SINIF.S1, SB_SINIF.S2],
     sure: 15,
     hedef: 'Temel toplama olgularını ezberleme yerine strateji hiyerarşisiyle öğrenmek.',
-    tymm: {
-      il:   ['MAB1', 'MAB2'],
-      tema: ['T1', 'T2'],
-    },
     araclar: {
       zorunlu: ['Kağıt, kalem (olgular tablosu)', 'Nesneler (isteğe bağlı)'],
       evYapimi: '10×10 olgular tablosunu kağıda çizin veya yazdırın.',
@@ -1032,10 +958,6 @@ const SB_MODULLER = Object.freeze([
     siniflar: [SB_SINIF.S2, SB_SINIF.S3],
     sure: 12,
     hedef: 'Tüm tek basamaklı toplama olgularını strateji ve tekrar yoluyla uzun süreli belleğe taşımak.',
-    tymm: {
-      il:   ['MAB1', 'MAB2'],
-      tema: ['T1', 'T2'],
-    },
     araclar: {
       zorunlu: ['Olgular tablosu (basılı)'],
       evYapimi: '10×10 tablo. Öğrenilenleri renkli boyayın — görsel ilerleme motivasyonu.',
@@ -1089,10 +1011,6 @@ const SB_MODULLER = Object.freeze([
     siniflar: [SB_SINIF.S1, SB_SINIF.S2],
     sure: 12,
     hedef: 'Sözel problemlerdeki bilineni ve bilinmeyeni organize etmek; parça-bütün ilişkisini kavramak.',
-    tymm: {
-      il:   ['MAB1', 'MAB2', 'MAB4'],
-      tema: ['T1', 'T2'],
-    },
     araclar: {
       zorunlu: ['Küçük nesneler (2 türlü — farklı renk düğme)', 'Kağıt'],
       evYapimi: 'Kağıda büyük bir daire çizin: ortada "bütün", yanlarda "parça" yazan 2 küçük daire.',
@@ -1144,10 +1062,6 @@ const SB_MODULLER = Object.freeze([
     siniflar: [SB_SINIF.S2, SB_SINIF.S3],
     sure: 15,
     hedef: 'Kendi sözel problemini kurmak; karşılaştırma problemlerini modellerle çözmek.',
-    tymm: {
-      il:   ['MAB1', 'MAB2', 'MAB3', 'MAB4'],
-      tema: ['T1', 'T2', 'T4'],
-    },
     araclar: {
       zorunlu: ['İki tür küçük nesne (farklı renk)'],
       evYapimi: null,

@@ -4,17 +4,8 @@
    Görünüm bazlı alt-kontrolcüler için bölünmeye hazır yapı.
 ═══════════════════════════════════════════════════════════ */
 
-// ── Çekirdek sabitler ve müfredat ─────────────────────────
+// ── Çekirdek sabitler ─────────────────────────────────────
 import { AgeGroup, AnxietyLevel, ParentingStyle, Category } from './core/constants.js';
-import {
-  TYMM,
-  TYMM_IL_OUTCOMES,
-  getOutcomesByGrade,
-  getOutcomesByTheme,
-  getOutcomeByCode,
-  getThemesByGrade,
-  resolveOutcomes,
-} from './core/tymm.js';
 
 // ── Servisler ─────────────────────────────────────────────
 import { StorageService }        from './services/StorageService.js';
@@ -54,6 +45,7 @@ import { A11ySettingsView } from './views/A11ySettingsView.js';
 import { KidsModeView } from './views/KidsModeView.js';
 import { AdminPanelView } from './views/AdminPanelView.js';
 import { AboutView } from './views/AboutView.js';
+import { ProgramView } from './views/ProgramView.js';
 
 // ── Aile rutin tetikleyicileri (Math Talk extended) ──────
 import { ROUTINE_TRIGGERS, pickRandomTalk } from './data/math-talk-extended.js';
@@ -178,7 +170,7 @@ class MatEvdeApp {
       { id:'lm-skill', emoji:'📚', title:'Beceri Köprüsü', sub:'Adım adım matematik desteği', dur:'Kendi hızınızda', level:2, text:'Sayma, basamak değeri, toplama-çıkarma, sözel problem — 20 modül, her biri için ev yapımı araçlar ve özerklik destekleyici sorular.', isSpecial:'skill' },
       { id:'lm13', emoji:'♻️', title:'Her Bütçeye Uygun Matematik', sub:'Fırsat eşitliği ve ev ortamı', dur:'7 dk', level:1, text:'Pahalı materyale gerek yok: kuru bakliyat, gazete, yumurta kartonları, kapak ve düğmeler sayma, sınıflama, örüntü ve ölçme için yeterli. Malzemeden önce sizin ilginiz gelir: kısa ve sakin bir soru-cevap iyi bir başlangıçtır.' },
       { id:'lm14', emoji:'🌟', title:'Aile Öyküleri', sub:'Kurgusal örnekler', dur:'5 dk', level:1, text:'Farklı koşullardaki ailelerin matematiği günlük hayata nasıl katabileceğini gösteren kısa, kurgusal öyküler. Gerçek kişileri anlatmaz.', isSpecial:'stories' },
-      { id:'lm-tymm', emoji:'🎓', title:'TYMM Müfredat Çerçevesi', sub:'Okul öncesi ve ilkokul matematik', dur:'8 dk', level:2, text:'Türkiye Yüzyılı Maarif Modeli matematik becerileri ve ABMATO etkinliklerinin bu çerçeveyle hizası.', isSpecial:'tymm' },
+      { id:'lm-tymm', emoji:'🎓', title:'Okulda Ne Öğreniliyor?', sub:'Maarif Modeli · okul öncesi ve ilkokul', dur:'8 dk', level:2, text:'Türkiye Yüzyılı Maarif Modeli okul öncesi ve ilkokul matematik programındaki öğrenme çıktıları, aile diliyle anlatımı ve her biri için evde yapılacak etkinlikler.', isSpecial:'tymm' },
 
       // ── "Gelişimsel Diskalkuli — Ebeveyn Rehber Kitabı" temelli modüller ──
       { id:'lm-belirti', emoji:'🔍', title:'Diskalkuli Belirti Kontrol Listesi', sub:'Tıklamalı tarama — 1 dakikada', dur:'2 dk', level:2, isSpecial:'screener', text:'8 maddelik tıklamalı kontrol listesi. Son 3-6 ayda çocuğunuzda gözlemlediklerinizi işaretleyin, anında değerlendirme + RAM süreç rehberi alın. Bu bir tanı değildir — uzman değerlendirmesi için yönlendiricidir.' },
@@ -409,7 +401,7 @@ class MatEvdeApp {
       // PWA install banner — sadece splash/dashboard'da görünmesi gerekir
       this._maybeShowInstallBanner?.();
       // Sayfa başlığını güncelle
-      const titles = {'dashboard': 'ABMATO — Ana Sayfa', 'activities': 'ABMATO — Etkinlikler', 'learn': 'ABMATO — Akademi', 'progress': 'ABMATO — Gelişim', 'planner': 'ABMATO — Planlayıcı', 'teacher': 'ABMATO — Öğretmen Köprüsü', 'skill': 'ABMATO — Beceri Köprüsü', 'books': 'ABMATO — Kitap & Sayı Sohbeti', 'mathtalk': 'ABMATO — Sayı Sohbeti', 'dyscalculia': 'ABMATO — Diskalkuli Bilgi', 'tymm': 'ABMATO — TYMM Müfredat', 'spatial': 'ABMATO — Uzamsal Düşünme', 'breathing': 'ABMATO — Nefes Egzersizi', 'profile': 'ABMATO — Profil', 'sms': 'ABMATO — Haftalık Görev', 'stories': 'ABMATO — Başarı Hikayeleri', 'notifications': 'ABMATO — Bildirimler', 'magnitude': 'ABMATO — Hangisi Büyük?', 'struct-sub': 'ABMATO — Yapılı Sayma', 'corsi': 'ABMATO — Hafıza Blokları', 'fact': 'ABMATO — Aralıklı Tekrar', 'strategies': 'ABMATO — Stratejiler', 'subtype': 'ABMATO — Alt-Tip Profili', 'embodied': 'ABMATO — Yer Sayı Doğrusu', 'mtext': 'ABMATO — Sayı Sohbeti+', 'errreport': 'ABMATO — Hata Deseni', 'a11y': 'ABMATO — Erişilebilirlik', 'kids': 'ABMATO — Çocuk Modu', 'admin': 'ABMATO — Yönetici Paneli', 'about': 'ABMATO — Hakkında'};
+      const titles = {'dashboard': 'ABMATO — Ana Sayfa', 'activities': 'ABMATO — Etkinlikler', 'learn': 'ABMATO — Akademi', 'progress': 'ABMATO — Gelişim', 'planner': 'ABMATO — Planlayıcı', 'teacher': 'ABMATO — Öğretmen Köprüsü', 'skill': 'ABMATO — Beceri Köprüsü', 'books': 'ABMATO — Kitap & Sayı Sohbeti', 'mathtalk': 'ABMATO — Sayı Sohbeti', 'dyscalculia': 'ABMATO — Diskalkuli Bilgi', 'tymm': 'ABMATO — Okulda Ne Öğreniliyor?', 'spatial': 'ABMATO — Uzamsal Düşünme', 'breathing': 'ABMATO — Nefes Egzersizi', 'profile': 'ABMATO — Profil', 'sms': 'ABMATO — Haftalık Görev', 'stories': 'ABMATO — Başarı Hikayeleri', 'notifications': 'ABMATO — Bildirimler', 'magnitude': 'ABMATO — Hangisi Büyük?', 'struct-sub': 'ABMATO — Yapılı Sayma', 'corsi': 'ABMATO — Hafıza Blokları', 'fact': 'ABMATO — Aralıklı Tekrar', 'strategies': 'ABMATO — Stratejiler', 'subtype': 'ABMATO — Alt-Tip Profili', 'embodied': 'ABMATO — Yer Sayı Doğrusu', 'mtext': 'ABMATO — Sayı Sohbeti+', 'errreport': 'ABMATO — Hata Deseni', 'a11y': 'ABMATO — Erişilebilirlik', 'kids': 'ABMATO — Çocuk Modu', 'admin': 'ABMATO — Yönetici Paneli', 'about': 'ABMATO — Hakkında'};
       if(titles[name]) document.title = titles[name];
     }
     const renders = {
@@ -423,7 +415,7 @@ class MatEvdeApp {
       dyscalculia:()=>this._renderDysc(),
       notifications:()=>this._renderNotifs(),
       books:()=>this._renderBooks(),
-      tymm:()=>this._renderTymm(),
+      tymm:()=>ProgramView.render(this),
       stories:()=>this._renderStories(),
       skill:()=>this._renderSkill(),
       mathtalk:()=>this._renderSayiSohbeti(),
@@ -888,8 +880,8 @@ class MatEvdeApp {
       <!-- Günün Problemi (R1 — Bedtime Math tarzı, 5 dk commitment) -->
       ${this._renderDailyProblemCard()}
 
-      <!-- Haftanın Kazanımları (TYMM sınıf-bazlı hedef) -->
-      ${this._renderWeeklyOutcomesCard()}
+      <!-- Bu hafta programda (Maarif Modeli) -->
+      ${ProgramView.weeklyCard(this)}
 
       <!-- En çok yaptıklarınız (yerel telemetry) -->
       ${this._renderPopularCard()}
@@ -1000,87 +992,28 @@ class MatEvdeApp {
   }
 
   /* ══════════════════════════════════════════════
-     HAFTANIN KAZANIMLARI (Dashboard sınıf-bazlı hedef)
-     Çocuğun sınıfına göre her hafta deterministik olarak
-     3 TYMM kazanımı seçer ve her biri için en uygun
-     etkinliği önerir.
+     MAARİF MODELİ — bkz. js/views/ProgramView.js
   ══════════════════════════════════════════════ */
-
-  _getWeeklyOutcomesForChild(){
+  _progAc(){ this._progSel = null; this.show('tymm'); }
+  _progSec(k){
+    this._progSel = k;
     const c = this._getChild();
-    if(!c) return null;
-    const gradeMap = { [AgeGroup.G1]:1, [AgeGroup.G2]:2, [AgeGroup.G3]:3, [AgeGroup.G4]:4 };
-    const grade = gradeMap[c.ageGroup];
-    if(!grade) return null; // Okul öncesi için bu akış yok
-
-    const gradeOutcomes = getOutcomesByGrade(grade);
-    if(!gradeOutcomes.length) return null;
-
-    // Hafta indeksi (ISO hafta yaklaşımı — Unix haftası)
-    const weekIdx = Math.floor(Date.now() / (7 * 86400000));
-    // 3 kazanım seçiyoruz — determinstik ama hafta değiştikçe değişiyor
-    const selected = [];
-    for(let i = 0; i < 3; i++){
-      const idx = (weekIdx * 3 + i) % gradeOutcomes.length;
-      selected.push(gradeOutcomes[idx]);
-    }
-
-    // Her kazanım için o kazanımı kapsayan en kısa süreli (kolay) etkinliği bul
-    const allActs = this._repo.byAgeGroup(c.ageGroup);
-    const results = selected.map(o => {
-      const candidates = allActs.filter(a => (a.tymm_outcomes||[]).includes(o.code));
-      if(!candidates.length) return { outcome: o, activity: null };
-      // En kısa süreli olan, zorluk kolay tercihi
-      candidates.sort((a,b) => {
-        const ap = (a.difficulty==='easy'?0:a.difficulty==='medium'?1:2);
-        const bp = (b.difficulty==='easy'?0:b.difficulty==='medium'?1:2);
-        if(ap !== bp) return ap - bp;
-        return (a.dur||0) - (b.dur||0);
-      });
-      return { outcome: o, activity: candidates[0] };
-    });
-    return { grade, results };
+    if(c?.ageGroup === AgeGroup.PRESCHOOL && k.includes('-')){ c.programYas = k; this._storage.set('parent', this._parent); }
+    ProgramView.render(this);
   }
-
-  _renderWeeklyOutcomesCard(){
-    const data = this._getWeeklyOutcomesForChild();
-    if(!data) return '';  // Okul öncesi için gösterme
-    const { grade, results } = data;
-    const doneSet = new Set(this._getChild()?.completedActivities || []);
-
-    return `
-      <div style="margin-bottom:1rem;background:linear-gradient(135deg,rgba(17,138,178,.08),rgba(17,138,178,.02));border:1px solid rgba(17,138,178,.2);border-radius:var(--r-lg);padding:.9rem 1rem">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem">
-          <div style="display:flex;align-items:center;gap:.4rem">
-            <span style="font-size:1rem">🎯</span>
-            <span style="font-size:var(--t-xs);font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--blue)">Bu Haftanın ${grade}. Sınıf Kazanımları</span>
-          </div>
-          <button onclick="App.show('tymm')" style="font-size:.75rem;font-weight:700;color:var(--blue);background:none;border:none;cursor:pointer;padding:.2rem .4rem">Tümü →</button>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:.5rem">
-          ${results.map(r => {
-            const o = r.outcome;
-            const a = r.activity;
-            const isDone = a && doneSet.has(a.id);
-            return `
-              <div style="background:var(--surface);border-radius:var(--r-md);padding:.55rem .7rem;border:1px solid rgba(17,138,178,.15)${isDone?';opacity:.72':''}">
-                <div style="display:flex;align-items:flex-start;gap:.4rem;margin-bottom:.3rem">
-                  <span style="background:var(--blue);color:#fff;font-size:.75rem;font-weight:800;padding:.12rem .35rem;border-radius:3px;flex-shrink:0;margin-top:.1rem">${o.code}</span>
-                  <p style="font-size:.75rem;font-weight:700;line-height:1.4;flex:1;color:var(--text2)">${o.title}</p>
-                </div>
-                ${a ? `
-                  <div onclick="App._openActivity('${a.id}')" style="display:flex;align-items:center;gap:.5rem;padding:.4rem .55rem;background:var(--raised);border-radius:var(--r-sm);cursor:pointer;margin-top:.3rem">
-                    <span style="font-size:1.1rem;line-height:1">${a.emoji}</span>
-                    <span style="flex:1;font-size:var(--t-xs);font-weight:700">${a.title}</span>
-                    ${isDone ? '<span style="color:var(--success);font-size:.8rem">✓</span>' : '<span style="color:var(--muted);font-size:.75rem">›</span>'}
-                  </div>
-                ` : `<p style="font-size:.75rem;color:var(--hint);font-style:italic">Uygun etkinlik yok</p>`}
-              </div>
-            `;
-          }).join('')}
-        </div>
-      </div>
-    `;
+  _progYas(y){
+    const c = this._getChild(); if(!c) return;
+    c.programYas = y;
+    this._storage.set('parent', this._parent);
+    this._renderDash();
+  }
+  _progUnite(id){
+    const c = this._getChild(); if(!c) return;
+    const sil = c.programUnite === id;
+    if(sil) delete c.programUnite; else c.programUnite = id;
+    this._storage.set('parent', this._parent);
+    ProgramView.render(this);
+    this._toast(sil ? 'Tema seçimi kaldırıldı' : 'Haftalık öneriler bu temaya göre gelecek ✓', 'ok');
   }
 
   /* ══════════════════════════════════════════════
@@ -1515,86 +1448,6 @@ class MatEvdeApp {
     return notes[id] || '';
   }
 
-  _buildTymmModal(a){
-    const hasOO = a.tymm_oo?.length > 0;
-    // tymm_outcomes resmi kazanım kodlarını içerir (MAT.S.T.N)
-    const realOutcomes = resolveOutcomes(a.tymm_outcomes || []);
-    const hasReal = realOutcomes.length > 0;
-    // Geriye dönük: eski tymm_il (MAB alan becerileri) varsa alan becerileri rozetini göster
-    const hasMAB = a.tymm_il?.length > 0;
-    if(!hasOO && !hasReal && !hasMAB) return '';
-
-    let html = `<div style="background:linear-gradient(135deg,rgba(17,138,178,.08),rgba(17,138,178,.02));border:1.5px solid rgba(17,138,178,.22);border-radius:var(--r-md);padding:.95rem 1rem;margin-bottom:1rem">
-      <p style="font-size:var(--t-xs);font-weight:800;color:var(--blue);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.65rem">🎓 TYMM Müfredat Uyumu</p>`;
-
-    // ── OKUL ÖNCESİ ────────────────────────────────────────
-    if(hasOO){
-      html += `<p style="font-size:var(--t-xs);font-weight:700;color:var(--muted);margin-bottom:.4rem">OKUL ÖNCESİ — Alan Becerileri (OÖEP 2024)</p>`;
-      html += `<div style="display:flex;flex-direction:column;gap:.4rem;margin-bottom:.6rem">`;
-      (a.tymm_oo||[]).forEach(k => {
-        const b = TYMM.OO[k]; if(!b) return;
-        html += `<div style="background:var(--surface);border:1px solid rgba(17,138,178,.18);border-radius:var(--r-sm);padding:.55rem .75rem">
-          <div style="display:flex;align-items:center;gap:.45rem;margin-bottom:.2rem">
-            <span style="background:var(--blue);color:#fff;font-size:var(--t-xs);font-weight:800;padding:.12rem .4rem;border-radius:3px">${b.kod}</span>
-            <strong style="font-size:var(--t-sm)">${b.ad}</strong>
-          </div>
-          <p style="font-size:var(--t-sm);color:var(--muted);line-height:1.5">${b.aciklama}</p>
-          <div style="display:flex;gap:.25rem;flex-wrap:wrap;margin-top:.3rem">${b.surec.map(s=>`<span style="font-size:var(--t-xs);background:rgba(17,138,178,.08);color:var(--blue);padding:.1rem .32rem;border-radius:3px">${s}</span>`).join('')}</div>
-        </div>`;
-      });
-      html += `</div>`;
-      if(a.tymm_yas?.length) html += `<p style="font-size:var(--t-xs);color:var(--muted);margin-bottom:.4rem"><strong>Yaş:</strong> ${a.tymm_yas.map(y=>y+' ay').join(' · ')}</p>`;
-    }
-
-    // ── İLKOKUL — GERÇEK KAZANIMLAR (MAT.S.T.N) ───────────
-    if(hasReal){
-      // Kazanımları sınıf bazında grupla
-      const byGrade = {};
-      realOutcomes.forEach(o => {
-        if(!byGrade[o.grade]) byGrade[o.grade] = [];
-        byGrade[o.grade].push(o);
-      });
-      html += `<p style="font-size:var(--t-xs);font-weight:700;color:var(--muted);margin-bottom:.4rem${hasOO?';margin-top:.6rem':''}">İLKOKUL — Öğrenme Çıktıları (TYMM İlkokul Mat. Prog. 2024)</p>`;
-      Object.keys(byGrade).sort().forEach(g => {
-        const outcomes = byGrade[g];
-        html += `<div style="margin-bottom:.6rem">
-          <p style="font-size:var(--t-xs);font-weight:800;color:var(--teal-d);margin-bottom:.35rem;letter-spacing:.04em">📘 ${g}. SINIF (${outcomes.length} kazanım)</p>
-          <div style="display:flex;flex-direction:column;gap:.45rem">`;
-        outcomes.forEach(o => {
-          html += `<div style="background:var(--surface);border:1px solid rgba(45,106,79,.2);border-radius:var(--r-sm);padding:.6rem .75rem">
-            <div style="display:flex;align-items:flex-start;gap:.45rem;margin-bottom:.25rem">
-              <span style="background:var(--teal-d);color:#fff;font-size:.75rem;font-weight:800;padding:.15rem .4rem;border-radius:3px;white-space:nowrap;margin-top:.1rem">${o.code}</span>
-              <p style="font-size:var(--t-sm);font-weight:700;line-height:1.45;flex:1">${o.title}</p>
-            </div>
-            ${o.bullets.length ? `
-              <div style="margin-top:.35rem;padding-left:.25rem;border-left:2px solid rgba(45,106,79,.15);padding-left:.6rem">
-                ${o.bullets.map(b => `<p style="font-size:var(--t-xs);color:var(--muted);line-height:1.55;margin:.1rem 0">${b}</p>`).join('')}
-              </div>
-            ` : ''}
-            <p style="font-size:.75rem;color:var(--hint);margin-top:.35rem;text-transform:uppercase;letter-spacing:.06em">
-              ${o.themeName} · ${o.dersSaati} saat
-            </p>
-          </div>`;
-        });
-        html += `</div></div>`;
-      });
-    }
-
-    // ── ALAN BECERİLERİ (MAB rozetleri) ────────────────────
-    if(hasMAB){
-      html += `<p style="font-size:var(--t-xs);font-weight:700;color:var(--muted);margin:.5rem 0 .35rem">ALAN BECERİLERİ</p>
-        <div style="display:flex;gap:.3rem;flex-wrap:wrap">`;
-      (a.tymm_il||[]).forEach(k => {
-        const b = TYMM.IL_MAB[k]; if(!b) return;
-        html += `<span title="${b.aciklama}" style="font-size:var(--t-xs);background:rgba(45,106,79,.1);color:var(--teal-d);border-radius:3px;padding:.18rem .45rem;font-weight:700">${b.kod}: ${b.ad}</span>`;
-      });
-      html += `</div>`;
-    }
-
-    html += `<p style="font-size:var(--t-xs);color:var(--muted);margin-top:.6rem;opacity:.7">Kaynak: MEB TEGM OÖEP 2024 · MEB TYMM İlkokul Matematik Dersi Öğretim Programı 2024</p></div>`;
-    return html;
-  }
-
   /* ══════════════════════════════════════════════
      ACTIVITIES VIEW
   ══════════════════════════════════════════════ */
@@ -1709,12 +1562,6 @@ class MatEvdeApp {
      UZAMSAL DÜŞÜNME MODÜLÜ
   ══════════════════════════════════════════════ */
 
-
-  /* ══════════════════════════════════════════════
-     TYMM MÜFREDAт UYUM MODÜLÜ
-  ══════════════════════════════════════════════ */
-
-
   /* ══════════════════════════════════════════════
      BECERİ KÖPRÜSÜ — Koordinatör
   ══════════════════════════════════════════════ */
@@ -1821,198 +1668,6 @@ class MatEvdeApp {
         '<p style="font-size:var(--t-sm);color:var(--muted);line-height:1.55">ABMATO ile yaşadığınız güzel bir anı gözlem notunuza ekleyin. Her etkinliğin altında not alanı var.</p>' +
       '</div>' +
     '</div>';
-  }
-
-  _selectTymmGrade(g){
-    this._tymmSelectedGrade = g;
-    this._renderTymm();
-  }
-
-  _renderTymm(){
-    const el = document.getElementById('tymm-body'); if(!el) return;
-    const child = this._getChild();
-    const isOO = child?.ageGroup === AgeGroup.PRESCHOOL;
-
-    // Seçili sınıf (varsayılan: çocuğun sınıfı veya 1. sınıf)
-    const gradeMap = { [AgeGroup.G1]:1, [AgeGroup.G2]:2, [AgeGroup.G3]:3, [AgeGroup.G4]:4 };
-    if(this._tymmSelectedGrade === undefined){
-      this._tymmSelectedGrade = gradeMap[child?.ageGroup] || 1;
-    }
-    const sel = this._tymmSelectedGrade;
-
-    const allActs = this._repo.all();
-    const done = new Set(child?.completedActivities||[]);
-
-    // Her OO alan becerisi için etkinlik sayısı
-    const countOO={}, doneOO={};
-    allActs.forEach(a => {
-      (a.tymm_oo||[]).forEach(k => { countOO[k]=(countOO[k]||0)+1; if(done.has(a.id)) doneOO[k]=(doneOO[k]||0)+1; });
-    });
-
-    // Her MAT.S.T için etkinlik ve kazanım sayıları
-    const themeActCount = {};   // 'MAT.1.1' -> activity count
-    const themeActDone  = {};   // 'MAT.1.1' -> done activity count
-    allActs.forEach(a => {
-      const themes = new Set();
-      (a.tymm_outcomes||[]).forEach(code => {
-        const o = getOutcomeByCode(code);
-        if(o) themes.add(o.themeCode);
-      });
-      themes.forEach(tc => {
-        themeActCount[tc] = (themeActCount[tc]||0) + 1;
-        if(done.has(a.id)) themeActDone[tc] = (themeActDone[tc]||0) + 1;
-      });
-    });
-
-    el.innerHTML = `
-      <!-- Başlık -->
-      <div style="background:linear-gradient(135deg,rgba(17,138,178,.1),rgba(17,138,178,.03));border-radius:var(--r-lg);padding:var(--s-lg);margin-bottom:1.5rem;border:1.5px solid rgba(17,138,178,.25)">
-        <h3 style="color:var(--blue);margin-bottom:.4rem">🎓 TYMM Müfredat Çerçevesi</h3>
-        <p style="font-size:var(--t-md);line-height:1.65;color:var(--muted)">Türkiye Yüzyılı Maarif Modeli 2024 beceri çerçevesiyle ABMATO etkinliklerinin hizası. Tüm veriler resmi MEB belgelerinden doğrulanmıştır.</p>
-        <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.65rem">
-          <span class="chip chip-blue">OÖEP 2024</span>
-          <span class="chip chip-green">İlkokul Mat. Prog. 2024</span>
-          <span class="chip chip-muted">tymm.meb.gov.tr</span>
-        </div>
-      </div>
-
-      <!-- OKUL ÖNCESİ MAB'LER -->
-      <div style="margin-bottom:1.5rem">
-        <div class="sec-header">
-          <span class="sec-title">Okul Öncesi Matematik Alan Becerileri (36-72 ay)</span>
-        </div>
-        <p style="font-size:var(--t-sm);color:var(--muted);margin-bottom:.8rem">Kaynak: OÖEP 2024 Bölüm 4.2 + tymm.meb.gov.tr aylık planlar</p>
-        <div style="display:flex;flex-direction:column;gap:.55rem">
-          ${Object.entries(TYMM.OO).map(([k,b])=>{
-            const tot=countOO[k]||0, don=doneOO[k]||0;
-            const pct=tot>0?Math.round(don/tot*100):0;
-            return `<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:.65rem .8rem">
-              <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.25rem">
-                <span style="background:var(--blue);color:#fff;font-size:.75rem;font-weight:800;padding:.15rem .4rem;border-radius:3px">${b.kod}</span>
-                <strong style="font-size:var(--t-sm)">${b.ad}</strong>
-                ${tot>0 ? `<span style="margin-left:auto;font-size:.75rem;color:var(--muted);font-weight:700">${don}/${tot}</span>` : ''}
-              </div>
-              <p style="font-size:var(--t-xs);color:var(--muted);line-height:1.5">${b.aciklama}</p>
-              ${tot>0 ? `<div class="progress" style="margin-top:.35rem"><div class="progress-fill" style="width:${pct}%"></div></div>` : ''}
-            </div>`;
-          }).join('')}
-        </div>
-      </div>
-
-      <!-- İLKOKUL — SINIF SEÇİCİ -->
-      <div style="margin-bottom:.8rem">
-        <div class="sec-header">
-          <span class="sec-title">İlkokul Matematik Programı (TYMM 2024)</span>
-        </div>
-        <p style="font-size:var(--t-sm);color:var(--muted);margin-bottom:.6rem">111 öğrenme çıktısı, 16 tema — resmi PDF'ten doğrulandı. Sınıf seçin:</p>
-        <div style="display:flex;gap:.35rem">
-          ${[1,2,3,4].map(g => `
-            <button onclick="App._selectTymmGrade(${g})" style="flex:1;padding:.55rem .2rem;background:${sel===g?'var(--teal)':'var(--surface)'};color:${sel===g?'#fff':'var(--text)'};border:1.5px solid ${sel===g?'var(--teal)':'var(--border)'};border-radius:var(--r-sm);font-weight:800;font-size:var(--t-sm);cursor:pointer">${g}. Sınıf</button>
-          `).join('')}
-        </div>
-      </div>
-
-      <!-- İLKOKUL — Seçili sınıfın temaları -->
-      <div style="margin-bottom:1.5rem">
-        <div style="display:flex;flex-direction:column;gap:.7rem">
-          ${getThemesByGrade(sel).map(t => {
-            const themeOutcomes = getOutcomesByTheme(t.kod);
-            const tot = themeActCount[t.kod] || 0;
-            const don = themeActDone[t.kod] || 0;
-            const pct = tot > 0 ? Math.round(don / tot * 100) : 0;
-            const totalHours = t.altTemalar.reduce((s,st) => s + st.saat, 0);
-            return `<div class="card"><div class="card-body">
-              <div style="display:flex;align-items:flex-start;gap:.7rem;margin-bottom:.4rem">
-                <span style="background:var(--teal-d);color:#fff;font-size:.75rem;font-weight:800;padding:.2rem .5rem;border-radius:4px;flex-shrink:0;white-space:nowrap;margin-top:.1rem">${t.kod}</span>
-                <div style="flex:1;min-width:0">
-                  <strong style="font-size:var(--t-lg);line-height:1.25;display:block">${t.ad}</strong>
-                  <p style="font-size:.75rem;color:var(--hint);margin-top:.15rem;text-transform:uppercase;letter-spacing:.05em">${totalHours} saat · ${themeOutcomes.length} kazanım</p>
-                </div>
-              </div>
-              ${t.altTemalar.length > 1 ? `
-                <div style="display:flex;gap:.3rem;flex-wrap:wrap;margin-bottom:.5rem">
-                  ${t.altTemalar.map(st => `<span style="font-size:.75rem;background:var(--raised);color:var(--muted);padding:.15rem .4rem;border-radius:3px;font-weight:700">${st.ad} (${st.saat}s)</span>`).join('')}
-                </div>
-              ` : ''}
-              <details style="margin-top:.4rem">
-                <summary style="cursor:pointer;font-size:var(--t-xs);font-weight:700;color:var(--teal-d);padding:.3rem 0">Öğrenme çıktılarını göster (${themeOutcomes.length})</summary>
-                <div style="display:flex;flex-direction:column;gap:.4rem;margin-top:.5rem;padding-left:.25rem;border-left:2px solid rgba(45,106,79,.15);padding-left:.55rem">
-                  ${themeOutcomes.map(o => `
-                    <div style="padding:.35rem 0">
-                      <div style="display:flex;gap:.4rem;align-items:flex-start;margin-bottom:.15rem">
-                        <span style="background:rgba(45,106,79,.12);color:var(--teal-d);font-size:.75rem;font-weight:800;padding:.12rem .35rem;border-radius:3px;white-space:nowrap">${o.code}</span>
-                        <p style="font-size:var(--t-xs);font-weight:600;line-height:1.5;flex:1">${o.title}</p>
-                      </div>
-                      ${o.bullets.length ? `
-                        <div style="padding-left:.3rem;margin-top:.15rem">
-                          ${o.bullets.map(b => `<p style="font-size:.75rem;color:var(--muted);line-height:1.5;margin:.05rem 0">${b}</p>`).join('')}
-                        </div>
-                      ` : ''}
-                    </div>
-                  `).join('')}
-                </div>
-              </details>
-              ${tot > 0 ? `<div style="margin-top:.55rem">
-                <div style="display:flex;justify-content:space-between;font-size:var(--t-xs);color:var(--muted);margin-bottom:.2rem">
-                  <span>Destekleyen etkinlikler</span>
-                  <span style="color:${pct>=70?'var(--success)':pct>=30?'var(--amber)':'var(--muted)'};font-weight:700">${don}/${tot}</span>
-                </div>
-                <div class="progress"><div class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,var(--teal-d),var(--teal-l))"></div></div>
-              </div>` : `<p style="font-size:var(--t-xs);color:var(--hint);margin-top:.45rem;font-style:italic">Henüz destekleyen etkinlik yok</p>`}
-            </div></div>`;
-          }).join('')}
-        </div>
-      </div>
-
-      <!-- İLKOKUL ALAN BECERİLERİ -->
-      <div style="margin-bottom:1.5rem">
-        <div class="sec-header">
-          <span class="sec-title">İlkokul Matematik Alan Becerileri</span>
-        </div>
-        <p style="font-size:var(--t-sm);color:var(--muted);margin-bottom:.8rem">Kaynak: tymm.meb.gov.tr/beceriler/matematik-alan-becerileri (doğrulanmış)</p>
-        <div style="display:flex;flex-direction:column;gap:.6rem">
-          ${Object.entries(TYMM.IL_MAB).map(([k,b])=>`
-            <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r-md);padding:var(--s-sm) var(--s-md)">
-              <div style="display:flex;align-items:center;gap:.55rem;margin-bottom:.3rem">
-                <span style="background:var(--teal-l);color:#fff;font-size:var(--t-xs);font-weight:800;padding:.18rem .42rem;border-radius:4px">${b.kod}</span>
-                <strong style="font-size:var(--t-md)">${b.ad}</strong>
-              </div>
-              <p style="font-size:var(--t-sm);color:var(--muted);line-height:1.5;margin-bottom:.3rem">${b.aciklama}</p>
-              <div style="display:flex;gap:.25rem;flex-wrap:wrap">
-                ${b.surec.map(s=>`<span style="font-size:var(--t-xs);background:rgba(45,106,79,.08);color:var(--teal-d);padding:.12rem .35rem;border-radius:3px">${s}</span>`).join('')}
-              </div>
-            </div>`).join('')}
-        </div>
-      </div>
-
-      <!-- PROGRAMLAR ARASI BİLEŞENLER -->
-      <div style="margin-bottom:1.5rem">
-        <div class="sec-header">
-          <span class="sec-title">Programlar Arası Bileşenler</span>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:.55rem">
-          ${Object.entries(TYMM.PAB).map(([k,b])=>`
-            <div style="display:flex;gap:.7rem;align-items:center;padding:.7rem;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r-md)">
-              <span style="background:var(--purple);color:#fff;font-size:var(--t-xs);font-weight:800;padding:.18rem .42rem;border-radius:4px;flex-shrink:0">${k}</span>
-              <div>
-                <strong style="font-size:var(--t-md)">${b.ad}</strong>
-                <p style="font-size:var(--t-sm);color:var(--muted);margin-top:.1rem">${b.aciklama}</p>
-              </div>
-            </div>`).join('')}
-        </div>
-      </div>
-
-      <!-- Kaynaklar -->
-      <div style="background:var(--raised);border-radius:var(--r-md);padding:var(--s-sm) var(--s-md);border:1.5px solid var(--border)">
-        <strong style="font-size:var(--t-sm)">📎 Resmi Kaynaklar</strong>
-        <div style="font-size:var(--t-sm);color:var(--muted);margin-top:.4rem;line-height:1.8">
-          <p>• MEB TEGM (2024). <em>TYMM Okul Öncesi Eğitim Programı</em> — tegm.meb.gov.tr</p>
-          <p>• MEB TYMM (2024). <em>İlkokul Matematik Dersi Öğretim Programı (1–4. Sınıf)</em> — tymm.meb.gov.tr</p>
-          <p>• Doğrulama: tymm.meb.gov.tr/okul-oncesi/unite/* (aylık planlar)</p>
-          <p>• Doğrulama: tymm.meb.gov.tr/beceriler/matematik-alan-becerileri</p>
-        </div>
-      </div>
-    `;
   }
 
   _renderSpatialModule(){
@@ -2353,14 +2008,6 @@ class MatEvdeApp {
 
   _actCard(activity, isDone){
     if(isDone===undefined){ const c=this._getChild(); isDone=(c?.completedActivities||[]).includes(activity.id); }
-    const child = this._getChild();
-    const isOO = child?.ageGroup === AgeGroup.PRESCHOOL;
-    // TYMM mini etiket — okul öncesi için MAB kodu, ilkokul için Tema kodu
-    const tymmCodes = isOO ? (activity.tymm_oo||[]) : (activity.tymm_t||[]);
-    const tymmChips = tymmCodes.slice(0,2).map(k => {
-      const b = isOO ? TYMM.OO[k] : TYMM.IL_TEMA[k];
-      return b ? `<span style="font-size:var(--t-xs);background:rgba(17,138,178,.1);color:var(--blue);border-radius:3px;padding:.1rem .35rem;font-weight:700">${b.kod}</span>` : '';
-    }).join('');
     return `<div class="card card-interactive${isDone?' card-green':''}" onclick="App._openActivity('${activity.id}')" style="${isDone?'opacity:.72':''}">
       <div class="card-body">
         <div style="display:flex;align-items:flex-start;gap:.875rem">
@@ -2378,7 +2025,7 @@ class MatEvdeApp {
               ${isDone?`<span class="chip chip-green">✓ Tamam</span>`:''}
               ${activity.anxFriendly&&!isDone?`<span class="chip chip-yellow">💛 Kaygısız</span>`:''}
               ${activity.dysc?`<span class="chip chip-blue">💙</span>`:''}
-              ${tymmChips}
+              ${ProgramView.chip(this, activity)}
             </div>
           </div>
         </div>
@@ -2456,7 +2103,7 @@ class MatEvdeApp {
         <strong style="font-size:var(--t-sm)">♻️ Alternatif Malzeme (Her Bütçeye Uygun)</strong>
         <p style="font-size:var(--t-sm);margin-top:.25rem;line-height:1.5;color:var(--muted)">${a.sesAlt}</p>
       </div>`:''}
-      ${this._buildTymmModal(a)}
+      ${ProgramView.activityBox(this, a)}
       <div style="margin-bottom:.4rem">
         <label style="font-size:var(--t-sm);font-weight:700;display:block;margin-bottom:.4rem">📝 Gözlem Notu <span style="font-weight:400;color:var(--muted)">(isteğe bağlı)</span></label>
         <textarea placeholder="Nasıl geçti? Ne fark ettin? Çocuğun ne söyledi?..." style="width:100%;padding:.65rem .85rem;border:1.5px solid var(--border);border-radius:var(--r-md);font-family:var(--ff-body);font-size:var(--t-md);resize:none;height:70px;background:var(--surface);color:var(--text);box-sizing:border-box" oninput="App._saveNote('${id}',this.value)">${App._getNote(id)}</textarea>
@@ -5710,7 +5357,6 @@ ${this._canEdit()?`
       anxFriendly: !!document.getElementById('ef-anx')?.checked,
       dysc: !!document.getElementById('ef-dysc')?.checked,
       tags: [],
-      tymm_oo: [], tymm_il: [], tymm_t: [], tymm_yas: [], tymm_outcomes: [],
       _custom: true,
     };
     this._repo._data.push(item);

@@ -64,3 +64,14 @@
     el.textContent = new Date().getFullYear();
   });
 })();
+
+/* Bağlantı bir açılır bölümü gösteriyorsa (#MAT.1.1.1) onu aç */
+(function () {
+  function ac() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    var el = id && document.getElementById(id);
+    if (el && el.tagName === 'DETAILS') { el.open = true; el.scrollIntoView({ block: 'center' }); }
+  }
+  window.addEventListener('hashchange', ac);
+  ac();
+})();

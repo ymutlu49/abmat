@@ -139,9 +139,10 @@ async function renderActivity(doc, a, ML, W) {
     heading(doc, 'HER BÜTÇEYE UYGUN', ML);
     box(doc, ML, doc.y, W, clean(a.sesAlt), LEAF, GREEN);
   }
-  if (a.tymm_outcomes && a.tymm_outcomes.length) {
-    heading(doc, 'TYMM KAZANIMLARI', ML);
-    doc.font('reg').fontSize(9.5).fillColor(MUT).text(a.tymm_outcomes.join('    ·    '), ML, doc.y, { width: W });
+  const kodlar = [...(a.tymm_oo || []), ...(a.tymm_outcomes || [])];
+  if (kodlar.length) {
+    heading(doc, 'OKULDAKİ KARŞILIĞI (MAARİF MODELİ, 2026)', ML);
+    doc.font('reg').fontSize(9.5).fillColor(MUT).text(kodlar.join('    ·    '), ML, doc.y, { width: W });
   }
 }
 

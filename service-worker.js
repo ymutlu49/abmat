@@ -7,7 +7,7 @@
  * Sürüm kontrolü: CACHE_NAME'yi yeni deploy'da güncelle.
  */
 
-const CACHE_VERSION = 'v13';
+const CACHE_VERSION = 'v14';
 const CACHE_NAME = `abmat-${CACHE_VERSION}`;
 const OFFLINE_URL = './offline.html';
 
@@ -36,6 +36,9 @@ const CORE_ASSETS = [
   './js/core/tymm.js',
   './js/data/activities.js',
   './js/data/tymm-ilkokul-outcomes.js',
+  './js/data/tymm-okuloncesi-outcomes.js',
+  './js/data/tymm-veli-dili.js',
+  './js/data/activity-curriculum.js',
   './js/data/math-talk-extended.js',
   './js/services/StorageService.js',
   './js/services/ActivityRepository.js',
@@ -70,6 +73,7 @@ const CORE_ASSETS = [
   './js/views/KidsModeView.js',
   './js/views/AdminPanelView.js',
   './js/views/AboutView.js',
+  './js/views/ProgramView.js',
   './js/skill-bridge/index.js',
   './js/skill-bridge/data.js',
   './js/skill-bridge/SkillProgressStore.js',

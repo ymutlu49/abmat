@@ -19,6 +19,7 @@ import { existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generateContent } from './generate-content.mjs';
+import { programDenetimi } from './scripts/program-denetimi.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const DIST = join(ROOT, 'dist');
@@ -65,6 +66,11 @@ async function walkHtml(dir, skip) {
 async function main() {
   const t0 = Date.now();
   process.stdout.write('\n🌳 ABMATO site derleniyor...\n\n');
+
+  // 0) Maarif Modeli ilişkilendirmesi bozuksa derlemeyi durdur
+  const { hata } = programDenetimi();
+  if (hata.length) throw new Error('Program denetimi:\n- ' + hata.join('\n- '));
+  log('program ilişkilendirmesi denetlendi');
 
   // 1) Temiz dist/
   if (existsSync(DIST)) await rm(DIST, { recursive: true, force: true });

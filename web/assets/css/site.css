@@ -402,6 +402,7 @@ strong { font-weight: 800; color: var(--ink); }
 .footer-col a:hover { color: #fff; }
 .footer-bottom { margin-top: 2.6rem; padding-top: 1.6rem; border-top: 1px solid rgba(255,255,255,.12); display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; justify-content: space-between; align-items: center; font-size: .85rem; color: #92ad95; }
 .footer-bottom a { color: #bdd4bf; }
+.site-footer strong { color: inherit; }
 
 /* ── Skip link & reveal ───────────────────────────────── */
 .skip-link {

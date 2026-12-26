@@ -4,7 +4,8 @@
    Tek kaynak: js/data/* — uygulama güncellenince web de güncellenir.
 
    Üretilenler (dist/ içine):
-     /etkinlikler            → 109 etkinlik kütüphanesi (filtreli)
+     /maarif-modeli          → program: yaş/sınıf → öğrenme çıktısı → etkinlik
+     /etkinlikler            → etkinlik kütüphanesi (filtreli)
      /etkinlikler/<id>       → her etkinliğe geniş detay sayfası
      /beceri-koprusu         → 20 CRA modülü
      /sayi-sohbeti           → sohbet kartları (6 bağlam)
@@ -18,6 +19,10 @@ import { SB_MODULLER, SB_BOLUM_META } from './js/skill-bridge/data.js';
 import { MATH_TALK_CONTEXTS, MATH_TALK_EXTENDED, ROUTINE_TRIGGERS } from './js/data/math-talk-extended.js';
 import { HOME_TRAJ } from './js/data/home-trajectory.js';
 import { ACT_TRAJ } from './js/data/activity-trajectory.js';
+import {
+  OO_YASLAR, OO_HARF, unitsByGrade, getOutcomesByAge, getOutcomesByGrade, getOutcomeByCode, activitiesForOutcome,
+  ooBilesen, veliDili, programLink, programKodlari, TRAJ_PROG, SB_PROG,
+} from './js/core/tymm.js';
 
 const SITE = 'https://abmato.com';
 
@@ -110,7 +115,7 @@ function activitiesIndex() {
       <div class="section-head" style="margin:1rem 0 0;max-width:820px">
         <span class="eyebrow">${ACTIVITIES.length} etkinlik · 12 kategori</span>
         <h1>Etkinlik kütüphanesi</h1>
-        <p class="lead">Her etkinlik; malzeme listesi, adım adım yönerge, “nasıl soracağım?” ipucu ve TYMM kazanım etiketleriyle. Çoğu evde bulunan malzemelerle, 5–20 dakikada. <strong>Her birini yazdırılabilir PDF olarak indirebilirsiniz.</strong></p>
+        <p class="lead">Her etkinlik; malzeme listesi, adım adım yönerge, “nasıl soracağım?” ipucu ve okuldaki karşılığıyla (Maarif Modeli öğrenme çıktıları). Çoğu evde bulunan malzemelerle, 5–20 dakikada. <strong>Her birini yazdırılabilir PDF olarak indirebilirsiniz.</strong></p>
       </div>
     </div>
   </section>
@@ -195,11 +200,123 @@ ${cards}
   </script>`;
 
   return page({
-    title: 'Etkinlik Kütüphanesi — 109 Evde Matematik Etkinliği | ABMATO',
-    desc: 'Okul öncesi ve ilkokul için 109 kanıt temelli, TYMM uyumlu evde matematik etkinliği. Kategori ve yaşa göre filtreleyin; malzeme, adımlar ve ipuçlarıyla.',
+    title: 'Etkinlik Kütüphanesi — Evde Matematik Etkinlikleri | ABMATO',
+    desc: 'Okul öncesi ve ilkokul için Maarif Modeli programlarıyla ilişkilendirilmiş evde matematik etkinlikleri. Kategori ve yaşa göre filtreleyin; malzeme, adımlar ve ipuçlarıyla.',
     canonical: SITE + '/etkinlikler',
     body,
   });
+}
+
+/* ── MAARİF MODELİ (2026) ────────────────────────────────────── */
+const ACT_BY_ID = new Map(ACTIVITIES.map((a) => [a.id, a]));
+const yasAd = (y) => y.replace('-', '–') + ' ay';
+const PROG_SAYFA = [
+  { slug: 'okul-oncesi', ad: 'Okul öncesi' },
+  ...[1, 2, 3, 4].map((g) => ({ slug: `${g}-sinif`, ad: `${g}. sınıf`, g })),
+];
+const ciktiHref = (code, y = '60-72') => code.startsWith('MAB')
+  ? `/maarif-modeli/okul-oncesi#${code}-${y}` : `/maarif-modeli/${code[4]}-sinif#${code}`;
+const PROG_NOT = `<p class="muted mt-3" style="font-size:.9rem">Resmî metinler: MEB, <a href="https://tegm.meb.gov.tr/meb_iys_dosyalar/2026_09/6aa835279ca66960762489_Okul_%C3%96ncesi_EP_TTKB.pdf" rel="noopener">Okul Öncesi Eğitim Programı (2026)</a> ve <a href="https://tymm.meb.gov.tr/assets/pdf/ilkokul-matematik-dersi_20260902_111356_122.pdf" rel="noopener">İlkokul Matematik Dersi Öğretim Programı (2026)</a>. Aile diliyle yazılan anlatımlar ve etkinliklerle kurulan bağ ABMATO ekibine aittir; MEB onayı değildir.</p>`;
+const etkLink = (id) => { const a = ACT_BY_ID.get(id); return `<a class="tag" href="/etkinlikler/${id}" style="text-decoration:none;font-size:.88rem;padding:.4rem .7rem">${a.emoji} ${escH(a.title)}</a>`; };
+
+function ilCikti(o) {
+  const acts = activitiesForOutcome(o.code);
+  return `<details class="acc" id="${o.code}"><summary><span>${escH(veliDili(o.code))} <span class="muted" style="font-weight:600">· ${acts.length} etkinlik</span></span></summary>
+      <div class="acc-body">
+        <div class="flex wrap gap">${acts.map((x) => etkLink(x.id)).join('')}</div>
+        <p class="mt-3"><strong>${o.code}</strong> ${escH(o.title)}</p>
+        ${o.bullets.length ? `<ul class="prose" style="list-style:none;padding-left:0">${o.bullets.map((b) => `<li>${escH(b)}</li>`).join('')}</ul>` : ''}
+      </div></details>`;
+}
+function ooCikti(o, y) {
+  const acts = activitiesForOutcome(o.code, y);
+  return `<details class="acc" id="${o.code}-${y}"><summary><span>${escH(veliDili(o.code, y))} <span class="muted" style="font-weight:600">· ${acts.length} etkinlik</span></span></summary>
+      <div class="acc-body">
+        <div class="flex wrap gap">${acts.map((x) => etkLink(x.id)).join('')}</div>
+        <p class="mt-3"><strong>${o.code}</strong> ${escH(o.title)}</p>
+        <ul class="prose" style="list-style:none;padding-left:0">${o.yas[y].map((b, i) => `<li>${OO_HARF[i]}) ${escH(b)}</li>`).join('')}</ul>
+      </div></details>`;
+}
+function maarifSayfa(p) {
+  const nav = PROG_SAYFA.map((x) => `<a class="btn ${x === p ? 'btn-primary' : 'btn-ghost'}" href="/maarif-modeli/${x.slug}"${x === p ? ' aria-current="page"' : ''}>${x.ad}</a>`).join('');
+  const bolumler = p.g
+    ? unitsByGrade(p.g).map((u) => `<div class="mt-4"><h2 style="font-size:1.35rem">${u.no}. ${u.ad} <span class="muted" style="font-size:.95rem;font-weight:600">· ${u.saat} ders saati</span></h2><div class="mt-2">${u.outcomes.map(ilCikti).join('')}</div></div>`).join('')
+    : OO_YASLAR.map((y) => `<div class="mt-4"><h2 style="font-size:1.35rem">${yasAd(y)}</h2><div class="mt-2">${getOutcomesByAge(y).map((o) => ooCikti(o, y)).join('')}</div></div>`).join('');
+  const n = p.g ? getOutcomesByGrade(p.g).length : 13;
+  const body = `
+  <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)">
+    <div class="container container--narrow">
+      <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/maarif-modeli">Maarif Modeli</a> › ${p.ad}</nav>
+      <div class="section-head" style="margin:1rem 0 0">
+        <h1>${p.ad} matematik programı ve evde destek</h1>
+        <p class="lead">${n} öğrenme çıktısı, aile diliyle. Birini açın; programdaki metni ve evde yapabileceğiniz etkinlikleri görün.</p>
+      </div>
+      <nav class="flex wrap gap mt-3" aria-label="Yaş ve sınıf">${nav}</nav>
+    </div>
+  </section>
+  <section class="section" style="padding-block:1.2rem 2.4rem"><div class="container container--narrow">
+    <p class="muted">${p.g ? 'Temalar programdaki işleniş sırasındadır; öğretmeniniz farklı bir sıra izleyebilir.' : 'Her çocuk kendi hızında ilerler. Bunlar bir sınav listesi değildir.'}</p>
+    ${bolumler}
+    ${PROG_NOT}
+  </div></section>`;
+  return page({
+    title: `${p.ad} Matematik Programı (Maarif Modeli) ve Ev Etkinlikleri | ABMATO`,
+    desc: `Maarif Modeli ${p.ad.toLocaleLowerCase('tr')} matematik programındaki ${n} öğrenme çıktısı, aile diliyle anlatımı ve her biri için evde yapılacak etkinlikler.`,
+    canonical: `${SITE}/maarif-modeli/${p.slug}`,
+    body,
+  });
+}
+function maarifHub() {
+  const kart = PROG_SAYFA.map((p) => {
+    const n = p.g ? getOutcomesByGrade(p.g).length : 13;
+    const e = ACTIVITIES.filter((a) => a.ageGroups.includes(p.g ? `grade_${p.g}` : 'preschool')).length;
+    return `<a class="card card-hover" href="/maarif-modeli/${p.slug}"><h2 style="font-size:1.3rem">${p.ad}</h2><p>${n} öğrenme çıktısı · ${e} etkinlik</p><p class="muted">${p.g ? unitsByGrade(p.g).length + ' bölüm, işleniş sırasıyla' : '36–48, 48–60 ve 60–72 ay ayrı ayrı'}</p><p class="mt-2"><strong>Aç →</strong></p></a>`;
+  }).join('\n');
+  const body = `
+  <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)">
+    <div class="container">
+      <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › Maarif Modeli</nav>
+      <div class="section-head" style="margin:1rem 0 0;max-width:820px">
+        <h1>Okulda ne öğreniliyor, evde ne yapabilirsiniz?</h1>
+        <p class="lead">Türkiye Yüzyılı Maarif Modeli’nin okul öncesi ve ilkokul matematik programları, aile diliyle. Her öğrenme çıktısının yanında evde yapılacak etkinlikler var.</p>
+      </div>
+    </div>
+  </section>
+  <section class="section"><div class="container">
+    <div class="grid grid-3">${kart}</div>
+    <div class="note note--green mt-4" style="max-width:820px"><span class="ni" aria-hidden="true">🧭</span><div><strong>Nasıl kullanılır?</strong> Sınıfı açın, okulda işlenen temayı bulun, bir etkinlik seçin. Ayrıntısını sınıf öğretmeninize sorabilirsiniz.</div></div>
+    <p class="mt-3" style="max-width:820px">Program, o yaşta ya da sınıfta beklenen öğrenmeyi anlatır. <a href="/evde-destek">Öğrenme yörüngeleri</a> ise çocuğun şu an hangi basamakta olduğunu anlamaya yarar. Çocuğunuz zorlanıyorsa sınıf düzeyinden değil, bulunduğu basamaktan başlayın.</p>
+    <div style="max-width:820px">${PROG_NOT}</div>
+  </div></section>`;
+  return page({
+    title: 'Maarif Modeli Matematik Programı ve Ev Etkinlikleri | ABMATO',
+    desc: 'Türkiye Yüzyılı Maarif Modeli okul öncesi ve ilkokul matematik öğrenme çıktıları, aile diliyle anlatımı ve evde yapılacak etkinlikler.',
+    canonical: SITE + '/maarif-modeli',
+    body,
+  });
+}
+/** Kod listesini aile diliyle, programdaki yerine bağlı satırlara çevirir */
+const kodListesi = (kodlar) => kodlar.map((k) => `<li>${escH(veliDili(k))} <a href="${ciktiHref(k)}" style="white-space:nowrap">${k.startsWith('MAB') ? 'Okul öncesi' : k[4] + '. sınıf'} · ${k}</a></li>`).join('');
+
+/** Etkinlik sayfasındaki program bölümü */
+function etkinlikProgram(a) {
+  const l = programLink(a.id);
+  if (!l) return '';
+  const satirlar = [];
+  for (const [y, L] of Object.entries(l.oo)) {
+    satirlar.push([yasAd(y), [...new Set(L.map((x) => x.code))].map((k) => `<li>${escH(veliDili(k, y))} <a href="${ciktiHref(k, y)}">${k}</a><br><span class="muted" style="font-size:.88rem">${L.filter((x) => x.code === k).map((x) => `${x.harf}) ${escH(ooBilesen(k, y, x.harf))}`).join(' ')}</span></li>`).join('')]);
+  }
+  for (const s of [1, 2, 3, 4]) {
+    const li = (k, ek) => `<li>${escH(veliDili(k))} <a href="${ciktiHref(k)}">${k}</a>${ek}</li>`;
+    const f = (L) => L.filter((k) => k.startsWith(`MAT.${s}.`));
+    const html = f(l.ana).map((k) => li(k, '')).join('') + f(l.destek).map((k) => li(k, ' <span class="muted">(destekler)</span>')).join('')
+      + l.kopru.filter((k) => k.sinif === s).map(({ code }) => { const h = getOutcomeByCode(code).grade; return li(code, ` <span class="muted">(${h}. sınıf konusu${h > s ? 'na hazırlık' : 'nun tekrarı'})</span>`); }).join('');
+    if (html) satirlar.push([`${s}. sınıf`, html]);
+  }
+  return `<div class="card mt-4"><h3>🎓 Okuldaki karşılığı</h3>
+        ${l.uyarla ? `<p class="mt-2"><strong>Yaşa göre:</strong> ${escH(l.uyarla)}</p>` : ''}
+        ${satirlar.map(([ad, html]) => `<details class="mt-2"${satirlar.length < 3 ? ' open' : ''}><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:800;color:var(--green-d)">${ad} ▾</summary><ul class="prose">${html}</ul></details>`).join('')}
+        <p class="muted mt-2" style="font-size:.85rem"><a href="/maarif-modeli">Maarif Modeli programları</a> (MEB, 2026). Bağı ABMATO ekibi kurmuştur; MEB onayı değildir.</p></div>`;
 }
 
 /* ── ETKİNLİK DETAY ──────────────────────────────────────────── */
@@ -216,7 +333,6 @@ function activityDetail(a, prev, next) {
 
   const steps = a.steps.map((s) => `<div class="step"><div class="step__n">•</div><div><p>${escH(s)}</p></div></div>`).join('\n');
   const materials = (a.materials || []).map((m) => `<li>${escH(m)}</li>`).join('');
-  const outcomes = (a.tymm_outcomes || []).map((o) => `<span class="tag">${escH(o)}</span>`).join(' ');
   const tags = (a.tags || []).map((t) => `<span class="tag">#${escH(t)}</span>`).join(' ');
   const at = ACT_TRAJ[a.id];
   const trajSection = at ? `<div class="note mt-3" style="border-color:#ddd6fe;background:#f5f3ff"><span class="ni" aria-hidden="true">🎯</span><div><strong>Öğrenme yörüngesi (gelişimsel):</strong> ${at.traj.map((t) => { const tt = TRAJ_BY_KEY[t.traj]; return tt ? `<a href="/evde-destek/${t.traj}" style="color:#5b21b6;font-weight:600;text-decoration:none">${escH(tt.name)} (${lvlLabel(t.levels)})</a>` : ''; }).filter(Boolean).join(' · ')} — çocuğun düzeyine göre <a href="/evde-destek/${at.primary}" style="color:#5b21b6">evde destek etkinlikleri →</a></div></div>` : '';
@@ -256,7 +372,7 @@ function activityDetail(a, prev, next) {
 
       <div class="note note--amber mt-4"><span class="ni" aria-hidden="true">💡</span><div><strong>Koçluk ipucu:</strong> ${escH(a.tip)}</div></div>
 
-      ${outcomes ? `<div class="mt-4"><div class="eyebrow">TYMM kazanımları</div><div class="flex wrap gap">${outcomes}</div></div>` : ''}
+      ${etkinlikProgram(a)}
       ${tags ? `<div class="mt-3 flex wrap gap">${tags}</div>` : ''}
 
       <div class="hero-cta mt-4">
@@ -281,6 +397,8 @@ function activityDetail(a, prev, next) {
     jsonld,
   });
 }
+
+const sbProgram = (id) => { const p = programKodlari(SB_PROG[id]), k = [...p.oo, ...p.il]; return k.length ? `<p class="mt-3"><strong>Okuldaki karşılığı:</strong></p><ul class="prose">${kodListesi(k)}</ul>` : ''; };
 
 /* ── BECERİ KÖPRÜSÜ ──────────────────────────────────────────── */
 function skillBridge() {
@@ -309,6 +427,7 @@ function skillBridge() {
           ${adimlar ? `<p class="mt-3"><strong>Adımlar:</strong></p><div class="steps mt-1">${adimlar}</div>` : ''}
           ${sorular ? `<p class="mt-3"><strong>Sorabileceğiniz sorular:</strong></p><ul class="prose">${sorular}</ul>` : ''}
           ${dikkat ? `<p class="mt-3"><strong>Dikkat:</strong></p><ul class="prose">${dikkat}</ul>` : ''}
+          ${sbProgram(m.id)}
         </div>
       </details>`;
     }).join('\n');
@@ -417,7 +536,8 @@ function hub() {
   <section class="section">
     <div class="container">
       <div class="grid grid-3">
-        <a class="card card-hover" href="/evde-destek"><div class="card__icon" aria-hidden="true">🏠</div><h3>Evde Destek</h3><p>20 yörünge, ${HOME_TRAJ.meta.levelCount} kazanım. Çocuğun düzeyine göre günlük hayat, oyun ve çalışma yaprağı etkinlikleri — adım adım, kazanıma bağlı.</p><p class="mt-2"><strong>Aç →</strong></p></a>
+        <a class="card card-hover" href="/maarif-modeli"><div class="card__icon" aria-hidden="true">🎓</div><h3>Maarif Modeli</h3><p>Okulda ne öğreniliyor? Yaş ve sınıfa göre öğrenme çıktıları, aile diliyle ve etkinlikleriyle.</p><p class="mt-2"><strong>Aç →</strong></p></a>
+        <a class="card card-hover" href="/evde-destek"><div class="card__icon" aria-hidden="true">🏠</div><h3>Evde Destek</h3><p>20 yörünge, ${HOME_TRAJ.meta.levelCount} düzey. Çocuğun düzeyine göre günlük hayat, oyun ve çalışma yaprağı etkinlikleri, adım adım.</p><p class="mt-2"><strong>Aç →</strong></p></a>
         <a class="card card-hover" href="/etkinlikler"><div class="card__icon" aria-hidden="true">📚</div><h3>Etkinlik Kütüphanesi</h3><p>${ACTIVITIES.length} etkinlik, 12 kategori. Kategori ve yaşa göre filtreleyin; malzeme + adımlar + ipucu.</p><p class="mt-2"><strong>Aç →</strong></p></a>
         <a class="card card-hover" href="/beceri-koprusu"><div class="card__icon" aria-hidden="true">🧱</div><h3>Beceri Köprüsü</h3><p>${SB_MODULLER.length} modül, somuttan soyuta (CRA). Beşlik/onluk kart, basamak değeri, sayı olguları.</p><p class="mt-2"><strong>Aç →</strong></p></a>
         <a class="card card-hover" href="/sayi-sohbeti"><div class="card__icon" aria-hidden="true">💬</div><h3>Sayı Sohbeti</h3><p>${MATH_TALK_EXTENDED.length}+ hazır soru, 6 bağlam. Günlük anları matematik sohbetine dönüştürün.</p><p class="mt-2"><strong>Aç →</strong></p></a>
@@ -432,7 +552,7 @@ function hub() {
 
   return page({
     title: 'İçerik Merkezi — Etkinlikler, Beceri Köprüsü, Sohbet | ABMATO',
-    desc: 'ABMATO içeriğini tarayıcıda takip edin: 109 etkinlik, 20 beceri modülü ve sohbet kartları. İndirmeden, geniş ve sade web sayfalarıyla.',
+    desc: 'ABMATO içeriğini tarayıcıda takip edin: etkinlikler, 20 beceri modülü ve sohbet kartları. İndirmeden, geniş ve sade web sayfalarıyla.',
     canonical: SITE + '/icerik',
     body,
   });
@@ -633,6 +753,12 @@ function evdeDestekTrajectory(key) {
         <div class="acc-body">${['gunluk', 'oyun', 'yaprak'].map((c) => htActBlock(c, l[c])).join('')}</div>
       </details>`).join('\n');
   const acts = activitiesForTraj(key);
+  const pk = programKodlari(TRAJ_PROG[key]);
+  const progSection = `<section class="section" style="padding-block:1rem"><div class="container container--narrow">
+      <h2>Okuldaki karşılığı</h2>
+      <p class="muted mt-2">Yörünge çocuğun gelişim basamağını, program o yaşta ya da sınıfta beklenen öğrenmeyi anlatır. Aşağıdakiler aynı konunun <a href="/maarif-modeli">Maarif Modeli</a> programlarındaki yeridir.</p>
+      <ul class="prose mt-2">${kodListesi([...pk.oo, ...pk.il])}</ul>
+    </div></section>`;
   const actSection = acts.length ? `<section class="section" style="padding-block:1rem"><div class="container container--narrow">
       <div class="sb-sec" style="border-left:5px solid #7c3aed"><span class="eyebrow" style="color:#7c3aed">🧰 ABMATO etkinlikleri</span><h2>Bu yörünge için hazır etkinlikler</h2></div>
       <p class="muted mt-2">Aşağıdaki ABMATO etkinlikleri bu yörüngeyi destekler — malzeme, adımlar ve indirilebilir PDF ile.</p>
@@ -643,15 +769,16 @@ function evdeDestekTrajectory(key) {
     <div class="container container--narrow">
       <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › <a href="/evde-destek">Evde Destek</a> › ${escH(t.name)}</nav>
       <div class="section-head" style="margin:1rem 0 0">
-        <span class="eyebrow">${st.emoji} ${escH(st.ad)} · ${t.code} · ${t.levels.length} kazanım</span>
+        <span class="eyebrow">${st.emoji} ${escH(st.ad)} · ${t.code} · ${t.levels.length} düzey</span>
         <h1>${escH(t.name)} — Evde Destek</h1>
-        <p class="lead">Bu öğrenme yörüngesinin her düzeyi için eve özel, adım adım etkinlikler: <strong>günlük hayatta</strong>, <strong>oyunla</strong> ve <strong>çalışma yaprağıyla</strong>. Her etkinlik o düzeyin kazanımına doğrudan bağlıdır.</p>
+        <p class="lead">Bu öğrenme yörüngesinin her düzeyi için eve özel, adım adım etkinlikler: <strong>günlük hayatta</strong>, <strong>oyunla</strong> ve <strong>çalışma yaprağıyla</strong>. Her etkinlik o düzeye bağlıdır.</p>
       </div>
       <div class="note note--green" style="max-width:820px"><span class="ni" aria-hidden="true">🧭</span><div><strong>Nasıl kullanılır:</strong> Çocuğunuzun bulunduğu düzeyi açın; ne yapacağınız (adımlar), ne söyleyeceğiniz ve başarıyı nasıl anlayacağınız orada. Kaygısız, kısa ve olumlu tutun.</div></div>
     </div>
   </section>
   <section class="section" style="padding-block:1.6rem"><div class="container container--narrow"><div class="mt-2">${accs}</div></div></section>
   ${actSection}
+  ${progSection}
   <section class="section section--raised"><div class="container cta-band"><div class="card">
     <h2>Çocuğun düzeyini bilmiyor musunuz?</h2>
     <p class="mt-2">ADIM / Numap değerlendirmesi çocuğun tam düzeyini belirler; bu etkinlikler oraya göre önerilir.</p>
@@ -659,7 +786,7 @@ function evdeDestekTrajectory(key) {
   </div></div></section>`;
   return page({
     title: `${t.name} — Evde Destek Etkinlikleri | ABMATO`,
-    desc: `${t.name} öğrenme yörüngesinin ${t.levels.length} düzeyi için eve özel, kazanıma bağlı matematik etkinlikleri: günlük hayat, oyun ve çalışma yaprağı. Adım adım veli yönergeleriyle.`,
+    desc: `${t.name} öğrenme yörüngesinin ${t.levels.length} düzeyi için eve özel matematik etkinlikleri: günlük hayat, oyun ve çalışma yaprağı. Adım adım veli yönergeleriyle.`,
     canonical: SITE + '/evde-destek/' + key,
     body,
   });
@@ -675,7 +802,7 @@ function evdeDestek() {
     const items = byStrand[sk];
     if (!items || !items.length) return '';
     const cards = items.map(([key, t]) => `<a class="card ht-card" href="/evde-destek/${key}" style="display:block;text-decoration:none">
-        <div class="flex wrap gap" style="margin-bottom:.3rem"><span class="pill">${t.code}</span><span class="pill pill--amber">${t.levels.length} kazanım</span></div>
+        <div class="flex wrap gap" style="margin-bottom:.3rem"><span class="pill">${t.code}</span><span class="pill pill--amber">${t.levels.length} düzey</span></div>
         <h3 style="margin:.2rem 0">${escH(t.name)}</h3>
         <p class="muted" style="margin:0">Günlük · Oyun · Yaprak — her düzey için adım adım ev etkinlikleri →</p>
       </a>`).join('\n');
@@ -689,16 +816,16 @@ function evdeDestek() {
     <div class="container">
       <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Evde Destek</nav>
       <div class="section-head" style="margin:1rem 0 0;max-width:860px">
-        <span class="eyebrow">20 öğrenme yörüngesi · ${HOME_TRAJ.meta.levelCount} kazanım · Clements & Sarama</span>
+        <span class="eyebrow">20 öğrenme yörüngesi · ${HOME_TRAJ.meta.levelCount} düzey · Clements & Sarama</span>
         <h1>Evde Destek — Yörüngeye Göre Etkinlikler</h1>
-        <p class="lead">Çocuğun gelişim yörüngesindeki her kazanım için eve özel etkinlikler: <strong>günlük hayatta</strong>, <strong>oyunla</strong>, <strong>çalışma yaprağıyla</strong>. Hepsi adım adım veli yönergesi, ne söyleneceği ve başarı işaretiyle. ADIM bireysel öğretim planının Adım 6'sı da bu içerikten beslenir.</p>
+        <p class="lead">Çocuğun gelişim yörüngesindeki her düzey için eve özel etkinlikler: <strong>günlük hayatta</strong>, <strong>oyunla</strong>, <strong>çalışma yaprağıyla</strong>. Hepsi adım adım veli yönergesi, ne söyleneceği ve başarı işaretiyle. ADIM bireysel öğretim planının Adım 6'sı da bu içerikten beslenir.</p>
       </div>
     </div>
   </section>
   ${sections}`;
   return page({
-    title: 'Evde Destek — 20 Yörünge, 223 Kazanım için Ev Etkinlikleri | ABMATO',
-    desc: 'Clements & Sarama öğrenme yörüngelerinin 223 kazanımı için eve özel matematik etkinlikleri: günlük hayat, oyun, çalışma yaprağı. Adım adım veli yönergeleriyle, kazanıma bağlı.',
+    title: 'Evde Destek — 20 Yörünge, 223 Düzey için Ev Etkinlikleri | ABMATO',
+    desc: 'Clements & Sarama öğrenme yörüngelerinin 223 düzeyi için eve özel matematik etkinlikleri: günlük hayat, oyun, çalışma yaprağı. Adım adım veli yönergeleriyle.',
     canonical: SITE + '/evde-destek',
     body,
   });
@@ -721,6 +848,14 @@ export async function generateContent(DIST) {
   routes.push('/akademi');
   await write('hikayeler.html', storiesPage());
   routes.push('/hikayeler');
+
+  await write('maarif-modeli.html', maarifHub());
+  routes.push('/maarif-modeli');
+  await mkdir(join(DIST, 'maarif-modeli'), { recursive: true });
+  for (const p of PROG_SAYFA) {
+    await write(`maarif-modeli/${p.slug}.html`, maarifSayfa(p));
+    routes.push(`/maarif-modeli/${p.slug}`);
+  }
 
   await mkdir(join(DIST, 'etkinlikler'), { recursive: true });
   for (let i = 0; i < ACTIVITIES.length; i++) {

@@ -28,11 +28,11 @@ class ExportService {
   /** Tamamlanmış etkinlikler CSV'si */
   activitiesCsv(parent, child){
     const done = child?.completedActivities || [];
-    const rows = [['ID', 'Etkinlik', 'Kategori', 'Süre (dk)', 'TYMM Kazanımları']];
+    const rows = [['ID', 'Etkinlik', 'Kategori', 'Süre (dk)', 'Öğrenme çıktıları (Maarif Modeli 2026)']];
     done.forEach(id => {
       const a = this._repo.byId?.(id) || (this._repo.all?.() || []).find(x => x.id === id);
       if(!a) return;
-      rows.push([a.id, a.title, a.category, a.dur, (a.tymm_outcomes || []).join('; ')]);
+      rows.push([a.id, a.title, a.category, a.dur, [...(a.tymm_oo || []), ...(a.tymm_outcomes || [])].join('; ')]);
     });
     return this._toCsv(rows);
   }

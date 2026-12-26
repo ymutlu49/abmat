@@ -78,7 +78,7 @@ export class AboutView extends BaseView {
           <h3 style="color:var(--teal-d);margin-bottom:.45rem">📱 Bu Uygulama Hakkında</h3>
           <p style="font-size:var(--t-md);line-height:1.65;margin-bottom:.5rem">
             <strong>ABMATO — Anne-Baba Matematik Okulu</strong>, okul öncesi ve ilkokul çocukları
-            için kanıt-temelli, kaygı dostu, TYMM (MEB 2024) müfredatı uyumlu matematik etkinlikleri sunar.
+            için kanıt-temelli, kaygı dostu, Maarif Modeli okul öncesi ve ilkokul matematik programlarıyla ilişkilendirilmiş etkinlikler sunar.
           </p>
           <p style="font-size:var(--t-sm);line-height:1.6;color:var(--text2);margin-bottom:.4rem">
             <strong>Geliştirenler:</strong> Prof. Dr. Yılmaz Mutlu ve Güldane Atmaca<br>
