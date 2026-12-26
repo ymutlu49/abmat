@@ -37,7 +37,7 @@ const saatYuzu = (cx, cy, r) => [d(cx, cy, r, { l:2, d:'#FFFFFF' }),
   ...say(12, (i) => { const a = (i - 2) * Math.PI / 6; return y(cx + r * 1.08 * Math.cos(a), cy + r * 1.08 * Math.sin(a), (i + 1) * 5 % 60 || '00', 10, { d:TUR }); }),
   d(cx, cy, 3, { d:KOYU })];
 
-const dogru = (yy, L, b = 11) => { const x0 = ML + 14, w = W - 28, n = L.length - 1; return [c(x0 - 10, yy, x0 + w + 10, yy, { l:1.6 }), ...L.flatMap((v, i) => { const x = x0 + i * w / n; return [c(x, yy - (v === '' ? 5 : 9), x, yy + (v === '' ? 5 : 9), { l:1.2 }), ...(v === '' ? [] : [y(x, yy + 21, v, b, { k:1 })])]; })]; };
+const dogru = (yy, L, b = 11) => { const x0 = ML + 24, w = W - 48, n = L.length - 1; return [c(x0 - 10, yy, x0 + w + 10, yy, { l:1.6 }), ...L.flatMap((v, i) => { const x = x0 + i * w / n; return [c(x, yy - (v === '' ? 5 : 9), x, yy + (v === '' ? 5 : 9), { l:1.2 }), ...(v === '' ? [] : [y(x, yy + 21, v, b, { k:1 })])]; })]; };
 const dogrular = (D) => D.flatMap(([ad, L], i) => { const yy = UST + 6 + i * 134; return [kart(ML, yy, W, 122), y(ML + 12, yy + 16, ad, 10, { sol:1 }), ...dogru(yy + 66, L, L.length > 12 ? 11 : 15)]; });
 const kesirler = (m, p) => say(m * p + 1, (i) => i % p ? `${i}/${p}` : i / p);
 
@@ -133,6 +133,6 @@ export function sayfaPdf(doc, { ic }){
     else if(o.t === 'd') boya((doc.circle(o.x, o.y, o.r), o));
     else if(o.t === 'p') boya((doc.path(o.yol), o));
     else if(o.t === 'c') doc.moveTo(o.x1, o.y1).lineTo(o.x2, o.y2).lineWidth(o.l).stroke(o.c);
-    else { doc.font(o.k ? 'bold' : 'reg').fontSize(o.b); const w = doc.widthOfString(o.s); doc.fillColor(o.d).text(o.s, o.sol ? o.x : o.x - w / 2, o.y - o.b * .46, { lineBreak:false }); }
+    else { doc.font(o.k ? 'bold' : 'reg').fontSize(o.b); const w = doc.widthOfString(o.s); doc.fillColor(o.d).text(o.s, o.sol ? o.x : o.x - w / 2, o.y - o.b * .6, { lineBreak:false }); }
   }
 }

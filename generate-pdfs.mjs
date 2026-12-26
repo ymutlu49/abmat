@@ -1,33 +1,24 @@
 /* ═══════════════════════════════════════════════════════════════
    ABMATO — Etkinlik PDF Üreticisi (generate-pdfs.mjs)
    • Her etkinlik için yapılandırılmış, yazdırılabilir A4 PDF
-   • Her kategori için "toplu" PDF (kategori/<key>.pdf)
    • Vektör logo (PNG gömülmez → dosya şişmez) + QR kod (sayfaya link)
-   pdfkit + Arial (Türkçe). Emoji yok (Arial color-emoji içermez).
+   pdfkit + Nunito (pdf-yazi/). Emoji basılmaz.
    ═══════════════════════════════════════════════════════════════ */
 
 import PDFDocument from 'pdfkit';
 import QRCode from 'qrcode';
-import { createWriteStream, existsSync } from 'node:fs';
+import { createWriteStream } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { ETK_DUZEY, ETK_DIKKAT } from './js/data/etkinlik-duzey.js';
 import { ATOLYE, masaEtkinlik } from './ogretmen-icerik.mjs';
 import { MALZEME } from './js/data/malzeme.js';
 import { MALZEME_SET, SAYFA, sayfaPdf, sayfaSvg } from './malzeme-cizim.mjs';
 import { ACTIVITIES } from './js/data/activities.js';
 
-// Font: Windows'ta Arial; Linux/CI (GitHub Actions, Cloudflare build) ve macOS'ta ilk bulunan
-// Türkçe kapsamlı sans-serif (Liberation Sans metrik olarak Arial'a eş, DejaVu Sans yedek).
-const FONT_CANDIDATES = [
-  ['C:/Windows/Fonts/arial.ttf', 'C:/Windows/Fonts/arialbd.ttf'],
-  ['/Library/Fonts/Arial.ttf', '/Library/Fonts/Arial Bold.ttf'],
-  ['/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf', '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'],
-  ['/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf', '/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf'],
-  ['/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'],
-];
-const fontPair = FONT_CANDIDATES.find(([r, b]) => existsSync(r) && existsSync(b));
-const [FONT_REG, FONT_BOLD] = fontPair || FONT_CANDIDATES[0];
+// Yazı tipi depodadır (Nunito, OFL): çıktı her makinede aynıdır. Kaynak: Google Fonts Nunito, 420 ve 800 kalınlık; ✓ ✗ ▢ → işaretleri eklendi.
+const YAZI = Object.fromEntries([['reg', 'regular'], ['bold', 'bold']].map(([k, d]) => [k, fileURLToPath(new URL(`./pdf-yazi/pdf-nunito-${d}.ttf`, import.meta.url))]));
 const SITE = 'https://abmato.com';
 
 const CAT = {
@@ -41,7 +32,7 @@ const DIFF = { easy: 'Kolay', medium: 'Orta', hard: 'Zor' };
 const GREEN = '#1B5E20', GREEN2 = '#2E7D32', LEAF = '#E8F5E9', INK = '#182219', INK2 = '#37433C',
   MUT = '#6B6259', AMBER_BG = '#FBF1DD', AMBER_INK = '#7a531a', LINE = '#cfe3d1';
 
-const clean = (s) => String(s == null ? '' : s).replace(/→/g, '->').replace(/[↗➜]/g, '->');
+const clean = (s) => String(s == null ? '' : s).replace(/[↗➜]/g, '→').replace(/\s*\p{Extended_Pictographic}\uFE0F?/gu, '');
 
 /* QR önbelleği (aynı etkinlik birden çok PDF'te geçebilir) */
 const qrCache = new Map();
@@ -55,7 +46,7 @@ async function qrFor(url) {
 /* Vektör logo: yeşil yuvarlatılmış kare + beyaz "A" */
 function logoMark(doc, x, y, s) {
   doc.roundedRect(x, y, s, s, s * 0.22).fill(GREEN);
-  doc.font('bold').fontSize(s * 0.64).fillColor('#fff').text('A', x, y + s * 0.18, { width: s, align: 'center', lineBreak: false });
+  doc.font('bold').fontSize(s * 0.64).fillColor('#fff').text('A', x, y + s * 0.115, { width: s, align: 'center', lineBreak: false });
 }
 
 function pill(doc, x, y, text, maxRight) {
@@ -179,10 +170,20 @@ function drawFooters(doc, ML, W, leftText) {
 }
 
 function newDoc(title) {
-  return new PDFDocument({
+  const doc = new PDFDocument({
     size: 'A4', margin: 50, bufferPages: true,
     info: { Title: clean(title), Author: 'ABMATO · HÇMÖ · Prof. Dr. Yılmaz Mutlu, Güldane Atmaca', Subject: 'Evde matematik etkinliği' },
   });
+  const im = {};
+  for (const [k, yol] of Object.entries(YAZI)) { doc.registerFont(k, yol); doc.font(k); im[k] = new Set(doc._font.font.characterSet); }
+  // Yazı tipinde olmayan işaret boş kutu basılır; derleme bunu yakalar
+  const yaz = doc.text;
+  doc.text = function (t, ...o) {
+    const yok = [...String(t ?? '')].filter((h) => h > ' ' && !im.reg.has(h.codePointAt(0)));
+    if (yok.length) throw new Error(`PDF yazı tipinde olmayan işaret: ${yok.join(' ')} (${title}: ${String(t).slice(0, 60)})`);
+    return yaz.call(this, t, ...o);
+  };
+  return doc;
 }
 
 function finalize(doc, outPath) {
@@ -197,7 +198,6 @@ function finalize(doc, outPath) {
 
 async function activityPdf(a, outPath) {
   const doc = newDoc(`${a.title} — ABMATO`);
-  doc.registerFont('reg', FONT_REG); doc.registerFont('bold', FONT_BOLD);
   const ML = doc.page.margins.left, W = doc.page.width - ML - doc.page.margins.right;
   await renderActivity(doc, a, ML, W);
   drawFooters(doc, ML, W, `abmato.com/etkinlikler/${a.id}`);
@@ -207,7 +207,6 @@ async function activityPdf(a, outPath) {
 /* Aile atölyesi: plan · davet ve ev kartları · masa kartları */
 async function atolyePdf(outPath) {
   const doc = newDoc('Aile matematik atölyesi — ABMATO');
-  doc.registerFont('reg', FONT_REG); doc.registerFont('bold', FONT_BOLD);
   const ML = doc.page.margins.left, W = doc.page.width - ML - doc.page.margins.right;
   const baslik = (t, alt) => {
     logoMark(doc, ML, 50, 30);
@@ -272,7 +271,6 @@ async function atolyePdf(outPath) {
 /* Yazdır, kes, oyna: her malzeme ayrı PDF; yaş grupları için toplu set */
 async function malzemePdf(L, ad, adres, outPath) {
   const doc = newDoc(`${ad} — ABMATO`);
-  doc.registerFont('reg', FONT_REG); doc.registerFont('bold', FONT_BOLD);
   const sol = 40, W = doc.page.width - 80;
   let ilk = true;
   for (const key of L) for (const s of SAYFA[key]()) {
@@ -288,10 +286,6 @@ async function malzemePdf(L, ad, adres, outPath) {
   await finalize(doc, outPath);
 }
 export async function generatePdfs(DIST) {
-  if (!existsSync(FONT_REG)) {
-    console.warn('  ⚠ PDF atlandı: Arial fontu bulunamadı (' + FONT_REG + ')');
-    return { individual: 0 };
-  }
   // Yalnızca bireysel (tek etkinlik) PDF'ler — toplu/kategori indirme bilinçli olarak yok.
   const dir = join(DIST, 'etkinlikler');
   await mkdir(dir, { recursive: true });
