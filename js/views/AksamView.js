@@ -15,6 +15,7 @@ export class AksamView extends BaseView {
   static bugun(d = new Date()){
     return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) % Q.length;
   }
+  static bugunId(){ return Q[this.bugun()].id; }
   static baslik(){ const q = Q[this.bugun()]; return `Bu akşamın öyküsü: ${q.ad}`; }
   static ozet(){ const q = Q[this.bugun()]; return { ikon:q.ikon, ad:q.ad, alt:q.oyku }; }
   static ac(app, id){

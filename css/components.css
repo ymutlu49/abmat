@@ -372,8 +372,6 @@
 
 /* ── Likert ──────────────────────────────────────────────── */
 .likert{display:flex;gap:.35rem;margin:.5rem 0}
-.likert-btn{flex:1;padding:.5rem .2rem;border-radius:var(--r-sm);border:1px solid var(--border2);background:var(--surface);font-size:1.1rem;cursor:pointer;transition:all var(--dur-fast);min-height:48px}
-.likert-btn.sel{border-color:var(--teal);background:var(--teal-a);transform:scale(1.06)}
 
 /* ── Beceri Köprüsü ──────────────────────────────────────── */
 .sb-root{width:100%;padding:.5rem .875rem calc(5rem + env(safe-area-inset-bottom));flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}

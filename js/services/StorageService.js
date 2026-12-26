@@ -1,7 +1,7 @@
 /* ABMATO — localStorage sarmalayıcı servisi */
 
 // Yedeğe girmeyen ve yedekten geri yüklenmeyen anahtarlar: hesap/şifre özetleri ve çocuk kilidi
-const PRIVATE_KEYS = /^(auth:|kids_pin$|kids_mode$)/;
+const PRIVATE_KEYS = /^(auth:|kids_pin$|kids_mode$|yarim$)/; // yarim: içinde hazır HTML var, dosyadan alınmaz
 
 class StorageService {
   constructor(ns='matevde_v2'){ this._ns=ns; this.hataOlunca=null }

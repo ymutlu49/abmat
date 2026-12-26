@@ -74,7 +74,7 @@ export function pickRandomTalk({ ctx = null, age = null } = {}){
 
 /* ─── Aile rutin tetikleyicileri (gün içi 3 anı) ──── */
 export const ROUTINE_TRIGGERS = Object.freeze([
-  { time: 'morning',   hour: 8,  ctx: 'kitchen', emoji: '☀️', label: 'Sabah Mutfak Anı', soru: 'Kahvaltıda kaç dilim ekmek var?' },
-  { time: 'afternoon', hour: 14, ctx: 'play',    emoji: '🌤️', label: 'Öğleden Sonra Oyun Anı', soru: 'Oynadığın oyunda kaç parça var?' },
-  { time: 'evening',   hour: 20, ctx: 'bedtime', emoji: '🌙', label: 'Akşam Yatma Anı', soru: 'Bugün kaç farklı renk gördün?' },
+  { time: 'morning',   hour: 8,  ctx: 'kitchen', emoji: '☀️', label: 'Kahvaltıda', soru: 'Kahvaltıda kaç dilim ekmek var?' },
+  { time: 'afternoon', hour: 14, ctx: 'play',    emoji: '🌤️', label: 'Oyun oynarken', soru: 'Oynadığın oyunda kaç parça var?' },
+  { time: 'evening',   hour: 20, ctx: 'bedtime', emoji: '🌙', label: 'Yatmadan önce', soru: 'Bugün kaç farklı renk gördün?' },
 ]);

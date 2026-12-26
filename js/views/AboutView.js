@@ -102,6 +102,7 @@ export class AboutView extends BaseView {
         © ${new Date().getFullYear()} ABMATO · HÇMÖ<br>
         "Herkes Matematik Öğrenebilir"
       </p>
+      ${!app._canEdit() && app._auth?.needsFirstAdmin?.() ? '<button class="baglanti" style="display:block;margin:.6rem auto 0;font-size:var(--t-sm)" onclick="App._openAdminSetup()">İçerik ekibi: düzenleyici hesabı kur</button>' : ''}
     `;
   }
 }

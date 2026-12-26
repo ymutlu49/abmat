@@ -3,7 +3,8 @@
 class NotificationService {
   constructor(storage){ this._s=storage }
 
-  getAll(){ return this._s.get('notifications', this._defaults()) }
+  /** İlk açılışta hazır bildirimler o günün tarihiyle saklanır; her bakışta yeniden üretilmez. */
+  getAll(){ let L = this._s.get('notifications'); if(!L){ L = this._defaults(); this._s.set('notifications', L); } return L }
 
   addNotif(notif){
     const all = this.getAll();
@@ -26,8 +27,8 @@ class NotificationService {
 
   _defaults(){
     return [
-      { id:'n1', emoji:'📚', title:'Akşam sorusu', text:'Yatmadan önce kısa bir öykü ve tek bir soru. Üç dakika sürer.', hedef:'aksam', date:new Date(Date.now()-3600000).toISOString(), read:false },
-      { id:'n2', emoji:'🎉', title:'Hoş geldiniz', text:'Ana sayfadaki etkinlikle başlayabilirsiniz. Beş on dakika yeter.', hedef:'dashboard', date:new Date(Date.now()-86400000).toISOString(), read:false },
+      { id:'n1', emoji:'📚', title:'Akşam sorusu', text:'Yatmadan önce kısa bir öykü ve tek bir soru. Üç dakika sürer.', hedef:'aksam', date:new Date().toISOString(), read:false },
+      { id:'n2', emoji:'🎉', title:'Hoş geldiniz', text:'Ana sayfadaki etkinlikle başlayabilirsiniz. Beş on dakika yeter.', hedef:'dashboard', date:new Date().toISOString(), read:false },
     ];
   }
 }

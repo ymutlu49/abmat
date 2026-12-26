@@ -58,6 +58,7 @@ import { AdminPanelView } from './views/AdminPanelView.js';
 import { AboutView } from './views/AboutView.js';
 import { ICERIK_PROG } from './data/icerik-curriculum.js';
 import { OyunView } from './views/OyunView.js';
+import { OYUN } from './data/oyunlar.js';
 import { YolService } from './services/YolService.js';
 import { YolView } from './views/YolView.js';
 import { YazView } from './views/YazView.js';
@@ -120,7 +121,7 @@ class MatEvdeApp {
     this._activeView = 'splash';
 
     // Onboarding state
-    this._ob = { step:0, name:'', email:'', childName:'', ageGroup:'', style:'autonomy', anxiety:{}, resources:[] };
+    this._ob = { name:'', childName:'', sinif:'' };
 
     // Filter state
     this._filter = SUZ_BOS();
@@ -542,7 +543,6 @@ class MatEvdeApp {
   }
 
   back(){
-    if(this._activeView === 'onboarding' && this._ob?.step > 0){ this._ob.step--; this._renderOb(); return; }
     this._navHistory = this._navHistory || [];
     if(this._navHistory.length > 0){
       const prev = this._navHistory.pop();
@@ -586,7 +586,7 @@ class MatEvdeApp {
   beginFree(){
     // Cihazda tamamlanmış profil varsa üzerine yazma; kaldığı yerden aç.
     if(this._storage.get('parent')?.onboardingComplete){ this.start(); return; }
-    this._ob = { step:0, name:'', email:'', childName:'', ageGroup:'', style:'autonomy', anxiety:{}, resources:[] };
+    this._ob = { name:'', childName:'', sinif:'' };
     this.show('onboarding');
     this._renderOb();
   }
@@ -653,274 +653,56 @@ class MatEvdeApp {
      ONBOARDING
   ══════════════════════════════════════════════ */
 
+  /* Kurulum tek ekrandır: yalnız yaş ya da sınıf sorulur, adlar isteğe bağlıdır. */
   _renderOb(){
-    // R6 — Onboarding'i 3 adıma indirgedik. Kaygı ölçeği (eski adım 1) kaldırıldı;
-    // dashboard üzerinden opsiyonel olarak sonra sunuluyor. Mevcut adım sayısı:
-    // 0: İsim  ·  1: Çocuk + yaş + SES  ·  2: Ebeveynlik stili
-    const total = 3;
-    document.getElementById('ob-steps').innerHTML =
-      Array.from({length:total},(_,i)=>`<div class="step-dot ${i<this._ob.step?'done':i===this._ob.step?'cur':''}"></div>`).join('');
-    const body = document.getElementById('ob-body');
-    const steps = [
-      ()=>this._obStep0(body),
-      ()=>this._obStep2(body),  // Çocuk bilgileri artık 2. adım (eski 3. adımdı)
-      ()=>this._obStep3(body),  // Ebeveynlik stili son adım
-    ];
-    steps[this._ob.step]?.();
-  }
-
-  _obStep0(el){
-    el.innerHTML=`<div style="padding:2.5rem 1.5rem 2rem;display:flex;flex-direction:column;gap:1.4rem;max-width:100%;margin:0 auto">
-      <div style="text-align:center;margin-bottom:.5rem">
-        <div style="width:72px;height:72px;border-radius:20px;background:var(--dolgu);display:flex;align-items:center;justify-content:center;margin:0 auto 1.1rem;box-shadow:0 8px 24px rgba(46,125,50,.3);font-size:2rem">🏡</div>
-        <h2 style="font-size:var(--t-2xl);font-weight:900;letter-spacing:-.02em">Hoş Geldiniz!</h2>
-        <p style="color:var(--muted);margin-top:.4rem;font-size:var(--t-md);line-height:1.6;max-width:280px;margin-inline:auto">Çocuğunuzun matematiğini evde keyifle destekleyin. Başlamak için adınızı öğrenelim.</p>
-      </div>
-      <div class="field">
-        <label for="ob-name">Adınız</label>
-        <input class="input" id="ob-name" placeholder="Örn: Zeynep" value="${this._esc(this._ob.name)}" style="font-size:var(--t-lg)">
-      </div>
-      <div style="background:var(--teal-a);border-radius:var(--r-md);padding:.7rem .9rem;display:flex;align-items:center;gap:.6rem">
-        <span style="font-size:1.1rem">🔒</span>
-        <p style="font-size:var(--t-xs);color:var(--teal-d);line-height:1.55">Yazdıklarınız ve oyun kayıtlarınız yalnız bu cihazda saklanır. <a href="https://abmato.com/gizlilik" target="_blank" rel="noopener" style="color:inherit">Gizlilik</a></p>
-      </div>
-      <button class="btn btn-primary btn-block" style="font-size:var(--t-lg);padding:.88rem" onclick="App._obNext()">Devam →</button>
+    const o = this._ob, el = document.getElementById('ob-body');
+    el.innerHTML = `<div class="kurulum">
+      <h1>Çocuğunuza uygun başlayalım</h1>
+      ${this._sinifSecici(o.sinif, 'Çocuğunuz kaç yaşında ya da kaçıncı sınıfta?')}
+      <p class="takvim-uyari" id="ob-uyari" role="alert"></p>
+      <div class="field"><label for="ob-cname">Çocuğunuzun adı ya da takma adı <small>(isteğe bağlı)</small></label><input class="input" id="ob-cname" autocomplete="off" maxlength="40" placeholder="Örn: Ali" value="${this._esc(o.childName)}"></div>
+      <div class="field"><label for="ob-name">Sizin adınız <small>(isteğe bağlı)</small></label><input class="input" id="ob-name" autocomplete="given-name" maxlength="40" placeholder="Örn: Zeynep" value="${this._esc(o.name)}"></div>
+      <button class="btn btn-primary btn-block" onclick="App._obFinish()">Başlayalım</button>
+      <p class="kurulum-not"><span aria-hidden="true">🔒</span> Yazdıklarınız ve oyun kayıtlarınız yalnız bu cihazda saklanır. <a href="https://abmato.com/gizlilik" target="_blank" rel="noopener">Gizlilik</a></p>
     </div>`;
+    el.scrollTop = 0;
   }
 
-  _obStep1(el){
-    el.innerHTML=`<div style="padding:1.8rem 1.5rem 2rem;max-width:100%;margin:0 auto">
-      <h2>Matematik ile Aranız</h2>
-      <p class="muted" style="margin:.35rem 0 1.3rem;font-size:var(--t-md)">Her ifadeyi şu anki durumunuza göre değerlendirin. Doğru ya da yanlış yanıt yoktur. Bu ölçek; size özel etkinlik önerileri ve destek stratejileri oluşturmak için kullanılır.</p>
-      <p style="font-size:var(--t-xs);color:var(--muted);background:var(--raised);border-radius:var(--r-sm);padding:.5rem .75rem;margin-bottom:1rem;line-height:1.6">📚 <em>Bu ölçek MARS-R (Plake & Parker, 1982), sMARS (Alexander & Martray, 1989) ve ebeveyn matematik kaygısı literatüründen (Maloney ve ark., 2015; Beilock ve ark., 2010) uyarlanmıştır.</em></p>
-      <div style="display:flex;flex-direction:column;gap:1.1rem">
-        ${this._anxQs.map((q,i)=>`
-          <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:1rem">
-            <p style="font-size:var(--t-md);font-weight:700;margin-bottom:.65rem">${i+1}. ${q.text}</p>
-            <div class="likert">${[1,2,3,4,5].map(v=>`<button class="likert-btn ${this._ob.anxiety[q.id]===v?'sel':''}" onclick="App._anxSel('${q.id}',${v})">${v}</button>`).join('')}</div>
-            <div style="display:flex;justify-content:space-between;font-size:var(--t-xs);color:var(--muted);margin-top:.3rem"><span>Hiç katılmıyorum</span><span>Tamamen katılıyorum</span></div>
-          </div>`).join('')}
-      </div>
-      <button class="btn btn-primary btn-block" style="margin-top:1.4rem" onclick="App._obNext()">Devam →</button>
-    </div>`;
+  /** Yaş ve sınıf düğmeleri: kurulumda, çocuk eklerken ve düzenlerken aynıdır. Değer: '36-48' … 'grade_4' */
+  _sinifSecici(secili = '', baslik = 'Kaç yaşında ya da kaçıncı sınıfta?'){
+    const d = ([k, ad]) => `<label><input type="radio" name="sinif" value="${k}"${k === secili ? ' checked' : ''}><span>${ad}</span></label>`;
+    return `<fieldset class="sinif-sec" onchange="document.querySelectorAll('.kurulum .takvim-uyari').forEach(e=>e.textContent='')"><legend>${baslik}</legend>
+      <div class="uc">${[['36-48','3 yaş'],['48-60','4 yaş'],['60-72','5 yaş']].map(d).join('')}</div>
+      <div>${[1,2,3,4].map(g=>[`grade_${g}`, `${g}. sınıf`]).map(d).join('')}</div></fieldset>`;
   }
-
-  _obStep2(el){
-    el.innerHTML=`<div style="padding:1.8rem 1.5rem 2rem;max-width:100%;margin:0 auto">
-      <div class="center" style="margin-bottom:1.4rem"><div style="font-size:3rem">👧🏻</div><h2 style="margin-top:.5rem">Çocuğunuzu Tanıyalım</h2></div>
-      <div class="field" style="margin-bottom:1.2rem"><label for="ob-cname">Çocuğunuzun adı ya da takma adı <span style="font-weight:400;color:var(--muted)">(isteğe bağlı)</span></label><input class="input" id="ob-cname" placeholder="Örn: Ali" value="${this._esc(this._ob.childName)}"></div>
-      <div class="field"><label>Sınıf / Yaş Grubu</label>
-        <div style="display:flex;flex-direction:column;gap:.55rem;margin-top:.25rem">
-          ${Object.entries(this._AGLabels).map(([k,v])=>`
-            <button type="button" aria-pressed="${this._ob.ageGroup===k}" style="font:inherit;color:inherit;text-align:left;width:100%;display:flex;align-items:center;gap:.8rem;padding:.82rem 1rem;border:2px solid ${this._ob.ageGroup===k?'var(--teal)':'var(--border)'};border-radius:var(--r-md);cursor:pointer;transition:var(--t);background:${this._ob.ageGroup===k?'var(--teal-a)':'var(--surface)'}" onclick="App._agSel('${k}')">
-              <span style="font-size:1.35rem">${k===AgeGroup.PRESCHOOL?'🎒':k===AgeGroup.G1?'1️⃣':k===AgeGroup.G2?'2️⃣':k===AgeGroup.G3?'3️⃣':'4️⃣'}</span>
-              <strong style="font-size:var(--t-lg)">${v}</strong>
-              ${this._ob.ageGroup===k?'<span style="margin-left:auto;color:var(--teal);font-weight:900">✓</span>':''}
-            </button>`).join('')}
-        </div>
-      </div>
-      <!-- SES: Evde mevcut kaynaklar -->
-      <div style="margin-top:1.2rem">
-        <label style="font-size:var(--t-md);font-weight:700;display:block;margin-bottom:.5rem">Evde genellikle neler bulunur?</label>
-        <p style="font-size:var(--t-sm);color:var(--muted);margin-bottom:.65rem">Bu bilgi, etkinlik önerilerini evinize uyarlamak için kullanılır.</p>
-        <div style="display:flex;flex-direction:column;gap:.45rem">
-          ${[
-            {k:'basic', label:'🥄 Temel mutfak malzemeleri (kaşık, kase, bakliyat...)'},
-            {k:'craft',  label:'✂️ Kağıt, kalem, makas, karton'},
-            {k:'toys',   label:'🧩 Tahta oyuncak, lego veya bloklar'},
-            {k:'digital',label:'📱 Tablet veya akıllı telefon'},
-          ].map(r=>`<label style="display:flex;align-items:center;gap:.65rem;padding:.6rem .85rem;border:1px solid var(--border);border-radius:var(--r-md);cursor:pointer;background:var(--surface)">
-            <input type="checkbox" id="res-${r.k}" style="width:16px;height:16px;accent-color:var(--teal)" ${(this._ob.resources||[]).includes(r.k)?'checked':''} onchange="App._resSel('${r.k}',this.checked)">
-            <span style="font-size:var(--t-md)">${r.label}</span>
-          </label>`).join('')}
-        </div>
-      </div>
-      <button class="btn btn-primary btn-block" style="margin-top:1.4rem" onclick="App._obNext()">Devam →</button>
-    </div>`;
-  }
-
-  _obStep3(el){
-    // Teorik çerçeve: Self-Determination Theory (Deci & Ryan, 2000)
-    // Özerklik destekleyici ebeveynlik: Grolnick & Ryan (1989)
-    // Matematik bağlamı: Soenens & Vansteenkiste (2010), Pomerantz ve ark. (2005)
-    const opts = [
-      {
-        k:'autonomy',
-        emoji:'🌱',
-        label:'Özerklik Destekleyici',
-        subtitle:'(Önerilen yaklaşım)',
-        desc:'Çocuğun kendi çözümünü bulmasına alan açarım. Soruyu sunarım, cevabı değil. Hata, öğrenmenin parçasıdır.',
-        research:'Araştırma: Özerklik desteği ile okul başarısı arasında küçük ama olumlu bir ilişki var (Vasquez ve ark., 2016).',
-        highlight: true,
-      },
-      {
-        k:'controlling',
-        emoji:'📋',
-        label:'Yönlendirici',
-        subtitle:'',
-        desc:'Adım adım rehberlik ederim. Yanlış yolda olunca müdahale ederim. Doğru sonuca ulaşmak önceliğimdir.',
-        research:'Not: Yüksek yönlendirici tarz, çocukta bağımlılık yaratabilir ve matematik kaygısını artırabilir.',
-        highlight: false,
-      },
-      {
-        k:'mixed',
-        emoji:'⚖️',
-        label:'Duruma Göre',
-        subtitle:'',
-        desc:'Bazen alan tanırım, bazen adım adım yönlendiririm. Çocuğun ihtiyacına göre değişirim.',
-        research:'',
-        highlight: false,
-      },
-    ];
-    el.innerHTML=`<div style="padding:1.8rem 1.5rem 2rem;max-width:100%;margin:0 auto">
-      <h2>Destek Tarzınız</h2>
-      <p class="muted" style="margin:.35rem 0 .6rem;font-size:var(--t-md)">Şu anki yaklaşımınızı seçin. ABMATO, özerklik destekleyici yaklaşımı temel alır ve tüm etkinlikler bu felsefeyle tasarlanmıştır.</p>
-      <p style="font-size:var(--t-xs);color:var(--muted);background:var(--raised);border-radius:var(--r-sm);padding:.5rem .75rem;margin-bottom:1.1rem;line-height:1.6">📚 <em>Kaynak: Deci & Ryan (2000) Öz-Belirleme Kuramı · Grolnick & Ryan (1989) · Soenens & Vansteenkiste (2010)</em></p>
-      <div style="display:flex;flex-direction:column;gap:.85rem">
-        ${opts.map(o=>`
-          <div style="padding:1.15rem;border:2.5px solid ${this._ob.style===o.k?'var(--teal)':o.highlight?'var(--teal-d)':'var(--border)'};border-radius:var(--r-lg);cursor:pointer;transition:var(--t);background:${this._ob.style===o.k?'var(--teal-a)':o.highlight?'rgba(45,106,79,.05)':'var(--surface)'}" onclick="App._styleSel('${o.k}')">
-            <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.25rem">
-              <span style="font-size:1.7rem">${o.emoji}</span>
-              <div style="flex:1">
-                <strong>${o.label}</strong>
-                ${o.subtitle?`<span style="font-size:var(--t-xs);color:var(--teal-d);font-weight:700;margin-left:.4rem">${o.subtitle}</span>`:''}
-              </div>
-              ${this._ob.style===o.k?'<span style="color:var(--teal);font-size:1.2rem">✓</span>':''}
-            </div>
-            <p style="font-size:var(--t-md);color:var(--muted);margin-bottom:.3rem">${o.desc}</p>
-            ${o.research?`<p style="font-size:var(--t-xs);color:${o.highlight?'var(--teal-d)':'var(--amber)'};font-style:italic;line-height:1.5">${o.research}</p>`:''}
-          </div>`).join('')}
-      </div>
-      <button class="btn btn-primary btn-block" style="margin-top:1.4rem" onclick="App._obFinish()">Başlayalım! 🚀</button>
-    </div>`;
-  }
-
-  _anxSel(qid, val){
-    this._ob.anxiety[qid]=val;
-    document.querySelectorAll(`[onclick*="_anxSel('${qid}'"]`).forEach(b=>{
-      b.classList.toggle('sel', parseInt(b.textContent)===val);
-    });
-  }
-  _agSel(k){ this._ob.ageGroup=k; this._obStep2(document.getElementById('ob-body')); }
-  _styleSel(k){ this._ob.style=k; this._obStep3(document.getElementById('ob-body')); }
-  _resSel(k, checked){
-    if(!this._ob.resources) this._ob.resources=[];
-    if(checked){ if(!this._ob.resources.includes(k)) this._ob.resources.push(k); }
-    else { this._ob.resources=this._ob.resources.filter(r=>r!==k); }
-  }
-
-  _obNext(){
-    // R6 — 3 adımlı onboarding: 0=İsim · 1=Çocuk · 2=Stil
-    const {step}=this._ob;
-    if(step===0){
-      const inp=document.getElementById('ob-name');
-      const n=inp?.value.trim();
-      if(!n){
-        this._toast('Lütfen adınızı girin','err');
-        if(inp){
-          inp.style.borderColor='var(--danger)';
-          inp.style.boxShadow='0 0 0 3px rgba(220,38,38,.12)';
-          inp.setAttribute('aria-invalid','true');
-          inp.focus();
-          inp.scrollIntoView({ behavior:'smooth', block:'center' });
-        }
-        return;
-      }
-      this._ob.name=n;
-    }
-    if(step===1){
-      if(!this._ob.ageGroup){
-        this._toast('Lütfen çocuğunuzun yaş grubunu seçin','err');
-        const body=document.getElementById('ob-body');
-        body?.scrollTo({ top:body.scrollHeight, behavior:'smooth' });
-        // Yaş kartlarını kısa süre vurgula
-        const cards=document.querySelectorAll('[onclick*="_agSel"]');
-        cards.forEach(c=>{
-          const orig=c.style.borderColor;
-          c.style.borderColor='var(--danger)';
-          c.style.transition='border-color .2s';
-          setTimeout(()=>{ c.style.borderColor=orig; }, 1500);
-        });
-        return;
-      }
-      const n=document.getElementById('ob-cname')?.value.trim();
-      this._ob.childName = n || 'Çocuğum';
-    }
-    this._ob.step++;
-    this._renderOb();
+  /** Seçilen yaş ya da sınıf, çocuk kaydındaki alanlarıyla; seçilmediyse null. */
+  _sinifOku(){
+    const v = document.querySelector('[name="sinif"]:checked')?.value;
+    return !v ? null : v.includes('-') ? { ageGroup:AgeGroup.PRESCHOOL, programYas:v } : { ageGroup:v };
   }
 
   _obFinish(){
-    if(!this._ob.style){ this._toast('Bir stil seçin','err'); return; }
-
-    // R6 — Kaygı ölçeği artık onboarding'de yok. Eğer kullanıcı dashboard'dan
-    // ölçeği daha sonra doldurursa yanıtlar this._ob.anxiety'e gelir.
-    // Bu adımda ölçek doldurulmamışsa değerlendirmeyi "yapılmadı" olarak işaretliyoruz.
-    const hasAnxAnswers = Object.keys(this._ob.anxiety || {}).length >= this._anxQs.length;
-    let anxietyProfile;
-    if(hasAnxAnswers){
-      const resp = this._anxQs.map(q=>({
-        value: this._ob.anxiety[q.id]||3, rev:q.rev
-      }));
-      const norm = resp.map(r=>r.rev ? 6-r.value : r.value);
-      const pct  = Math.round(norm.reduce((s,v)=>s+v,0) / (resp.length*5) * 100);
-      const level = pct<35 ? AnxietyLevel.LOW : pct<65 ? AnxietyLevel.MEDIUM : AnxietyLevel.HIGH;
-      anxietyProfile = { level, score:pct, assessedAt:new Date(), assessed:true };
-    } else {
-      anxietyProfile = { level: null, score: null, assessedAt: null, assessed: false };
+    const sinif = this._sinifOku();
+    if(!sinif){
+      document.getElementById('ob-uyari').textContent = 'Bir yaş ya da sınıf seçin.';
+      document.querySelector('[name="sinif"]')?.focus();
+      return;
     }
-
     const cid = crypto.randomUUID();
     this._parent = {
       id: crypto.randomUUID(),
-      name: this._ob.name,
+      name: document.getElementById('ob-name').value.trim(),
       onboardingComplete: true,
-      children:[{ id:cid, name:this._ob.childName, ageGroup:this._ob.ageGroup, completedActivities:[], badges:[] }],
-      anxietyProfile,
-      parentingStyle: this._ob.style,
-      resources: this._ob.resources||['basic','craft'],
+      children:[{ id:cid, name:document.getElementById('ob-cname').value.trim() || 'Çocuğum', ...sinif, completedActivities:[], badges:[] }],
+      anxietyProfile: { level:null, score:null, assessedAt:null, assessed:false },
+      parentingStyle: 'autonomy',
       weeklyCheckIns:[], badges:[], teacherMessages:[], weeklyPlans:[],
     };
     this._childId = cid;
     this._storage.set('parent', this._parent);
     this._kaliciYap();
-
+    document.getElementById('ob-body').innerHTML = ''; // sınıf düğmeleri düzenleme penceresindekilerle aynı adı taşır
     this.show('dashboard');
-    setTimeout(()=>this._toast(`Hoş geldin, ${this._parent.name}! 🎉`,'ok'), 400);
-
-    // Berkowitz ve ark. (2015): "time to first value" tutmayı doğrudan etkiler.
-    // Onboarding biter bitmez yaşa uygun bir başlangıç etkinliği öner.
-    setTimeout(()=>{
-      const p = this._parent; const c = this._getChild();
-      if(!p || !c) return;
-      const starter = this._recEngine.recommend(p, c, 1, null)[0];
-      if(!starter) return;
-      this._openModal(`
-        <div style="text-align:center;padding:.5rem 0 .5rem">
-          <div style="font-size:2.8rem;margin-bottom:.4rem">👋</div>
-          <h3 style="margin-bottom:.25rem">İlk etkinliğini dene!</h3>
-          <p class="muted" style="font-size:var(--t-md);margin-bottom:1.1rem;line-height:1.6">
-            Kısa bir etkinlikle başlayın. Birlikte geçirdiğiniz birkaç dakika yeter.
-          </p>
-          <div class="card card-sm" style="text-align:left;margin-bottom:1rem;cursor:default">
-            <div class="card-body">
-              <div style="display:flex;gap:.8rem;align-items:center">
-                <span style="font-size:2rem">${starter.emoji}</span>
-                <div>
-                  <strong style="font-size:var(--t-lg)">${starter.title}</strong>
-                  <p class="muted" style="font-size:var(--t-sm);margin-top:.1rem">${starter.desc}</p>
-                  <span class="chip chip-orange" style="font-size:var(--t-xs);margin-top:.35rem;display:inline-block">⏱ ${starter.dur} dk</span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div style="display:flex;gap:.65rem">
-            <button class="btn btn-soft btn-block" style="flex:.8" onclick="App._closeModal()">Sonra</button>
-            <button class="btn btn-primary btn-block" style="flex:1.2" onclick="App._closeModal();App._openActivity('${starter.id}')">Şimdi Başla →</button>
-          </div>
-        </div>
-      `);
-    }, 1800);
   }
 
   /* ══════════════════════════════════════════════
@@ -933,7 +715,7 @@ class MatEvdeApp {
     // v4: aile rutin tetikleyicilerini kontrol et (sabah/öğle/akşam)
     try { this._checkRoutineTriggers(); } catch(e) { /* sessiz */ }
     const hour=new Date().getHours();
-    const greet = hour<12?'Günaydın':hour<18?'İyi günler':'İyi akşamlar';
+    const greet = hour<5?'İyi geceler':hour<12?'Günaydın':hour<18?'İyi günler':'İyi akşamlar';
     const cocuk = `${this._esc(c.name)} · ${this._AGLabels[c.ageGroup]}`;
     const anx = this._anxInfo();
 
@@ -944,7 +726,7 @@ class MatEvdeApp {
 
     document.getElementById('dash-body').innerHTML=`
       <div style="margin:.1rem 0 1rem">
-        <h1 style="font-size:var(--t-2xl);font-weight:900">${greet}, ${this._esc(p.name)}</h1>
+        <h1 style="font-size:var(--t-2xl);font-weight:900">${greet}${p.name ? ', ' + this._esc(p.name) : ''}</h1>
         ${(p.children?.length||1) > 1
           ? `<button class="baglanti" onclick="App._openChildSwitcher()" aria-label="Aktif çocuğu değiştir">${cocuk} ▾</button>`
           : `<p style="font-size:var(--t-md);color:var(--muted);font-weight:600;margin-top:.15rem">${cocuk}</p>`}
@@ -996,11 +778,13 @@ class MatEvdeApp {
   // ─── Öğrenme çıktısı oyunları — bkz. js/views/OyunView.js ─
   _okulOyunlari(sinif){ this._oyun = null; if(sinif) this._oyunSinif = sinif; this.show('oyun'); }
   _oyunSinifSec(k){ this._oyunSinif = k; OyunView.render(this); }
-  _okulOyunu(kod, yas){
+  /** Aynı oyun yarım kaldıysa kaldığı yerden sürer; `bastan` verilirse yeni tur kurulur. */
+  _okulOyunu(kod, yas, bastan){
     this._a11y?.stop?.();
     if(document.getElementById('view-oyun')?.classList.contains('active') && !this._oyun) this._oyunListeden = true;
     else if(this._activeView !== 'oyun') this._oyunListeden = false;
-    if(!OyunView.ac(this, kod, yas)) return;
+    const y = !bastan && OyunView.yarim(this);
+    if(!(y && y.kod === kod && y.yas === yas && OyunView.surdur(this)) && !OyunView.ac(this, kod, yas)) return;
     this._closeModal?.();
     this.show('oyun');
     const b = document.getElementById('oyun-body');
@@ -1160,66 +944,37 @@ class MatEvdeApp {
   }
 
   _openAnxAssessment(){
-    // Modal içi yerel durum — ob state'ini kirletme
-    this._anxModalState = {};
-    const qs = this._anxQs;
-    const body = `
-      <div style="padding:.2rem 0 .2rem">
-        <h3 style="margin-bottom:.4rem">📊 Matematik ile Aranız</h3>
-        <p class="muted" style="font-size:var(--t-sm);margin-bottom:.85rem;line-height:1.55">Her ifadeyi şu anki durumunuza göre değerlendirin. Doğru ya da yanlış yanıt yoktur. Yanıtlarınız yalnız etkinlik önerilerini düzenlemek için kullanılır ve bu cihazda kalır.</p>
-        <p style="font-size:var(--t-xs);color:var(--muted);background:var(--raised);border-radius:var(--r-sm);padding:.5rem .75rem;margin-bottom:1rem;line-height:1.55">Bu sorular kendinizi tanımanız içindir; geçerliği sınanmış bir ölçek değildir ve tanı koymaz.</p>
-        <div style="display:flex;flex-direction:column;gap:.9rem" id="anx-modal-qs">
-          ${qs.map((q,i)=>`
-            <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:.85rem">
-              <p style="font-size:var(--t-md);font-weight:700;margin-bottom:.55rem">${i+1}. ${q.text}</p>
-              <div class="likert" id="anx-m-${q.id}">
-                ${[1,2,3,4,5].map(v=>`<button class="likert-btn" onclick="App._anxModalSel('${q.id}',${v})">${v}</button>`).join('')}
-              </div>
-              <div style="display:flex;justify-content:space-between;font-size:var(--t-xs);color:var(--muted);margin-top:.3rem"><span>Hiç katılmıyorum</span><span>Tamamen katılıyorum</span></div>
-            </div>`).join('')}
-        </div>
-      </div>
-    `;
-    const footer = `
-      <div class="modal-footer-row">
-        <button class="btn btn-ghost" onclick="App._closeModal()">Sonra</button>
-        <button class="btn btn-primary" onclick="App._submitAnxAssessment()">Değerlendir</button>
-      </div>
-    `;
-    this._openModal(body, footer);
-  }
-
-  _anxModalSel(qid, val){
-    if(!this._anxModalState) this._anxModalState = {};
-    this._anxModalState[qid] = val;
-    const group = document.getElementById(`anx-m-${qid}`);
-    if(group){
-      group.querySelectorAll('.likert-btn').forEach(b => {
-        b.classList.toggle('sel', parseInt(b.textContent,10) === val);
-      });
-    }
+    const K = ['Hiç katılmıyorum','Katılmıyorum','Kararsızım','Katılıyorum','Tamamen katılıyorum'];
+    this._openModal(`<div class="kaygi">
+      <h2>Matematikle aranız</h2>
+      <p>Doğru ya da yanlış yanıt yoktur. Yanıtlar bu cihazda kalır ve yalnız önerileri düzenler. Geçerliği sınanmış bir ölçek değildir, tanı koymaz.</p>
+      <p class="kaygi-uc"><span>1: hiç katılmıyorum</span><span>5: tamamen katılıyorum</span></p>
+      ${this._anxQs.map((q,i)=>`<fieldset><legend>${i+1}. ${q.text}</legend><div class="likert">${K.map((ad,v)=>`<label><input type="radio" name="anx-${q.id}" value="${v+1}" aria-label="${ad}"><span aria-hidden="true">${v+1}</span></label>`).join('')}</div></fieldset>`).join('')}
+      <p class="takvim-uyari" id="anx-uyari" role="alert"></p></div>`,
+    `<div class="modal-footer-row"><button class="btn btn-ghost" onclick="App._closeModal()">Sonra</button><button class="btn btn-primary" onclick="App._submitAnxAssessment()">Bitti</button></div>`);
   }
 
   _submitAnxAssessment(){
-    const state = this._anxModalState || {};
-    if(Object.keys(state).length < this._anxQs.length){
-      this._toast('Lütfen tüm soruları yanıtlayın','err');
+    const Y = this._anxQs.map(q=>({ q, v:+document.querySelector(`[name="anx-${q.id}"]:checked`)?.value }));
+    const bos = Y.find(y=>!y.v);
+    if(bos){
+      document.getElementById('anx-uyari').textContent = 'Yanıtlanmamış soru var; oraya götürdük.';
+      const e = document.querySelector(`[name="anx-${bos.q.id}"]`); e.focus({ preventScroll:true }); e.closest('fieldset').scrollIntoView({ block:'center' });
       return;
     }
-    const resp = this._anxQs.map(q=>({ value: state[q.id]||3, rev:q.rev }));
-    const norm = resp.map(r=>r.rev ? 6-r.value : r.value);
-    const pct  = Math.round(norm.reduce((s,v)=>s+v,0) / (resp.length*5) * 100);
+    const pct = Math.round(Y.reduce((s,y)=>s + (y.q.rev ? 6 - y.v : y.v), 0) / (Y.length*5) * 100);
     const level = pct<35 ? AnxietyLevel.LOW : pct<65 ? AnxietyLevel.MEDIUM : AnxietyLevel.HIGH;
-
-    this._parent = {
-      ...this._parent,
-      anxietyProfile: { level, score:pct, assessedAt:new Date(), assessed:true },
-    };
+    this._parent = { ...this._parent, anxietyProfile:{ level, score:pct, assessedAt:new Date(), assessed:true } };
     this._storage.set('parent', this._parent);
-    this._closeModal();
-
-    this._toast('Teşekkürler! Önerileriniz buna göre düzenlendi.', 'ok');
-    if(this._activeView==='dashboard') this._renderDash();
+    // Gerildiğini söyleyen ebeveyne aynı gün karşılık verilir: bugünün etkinliği kısa ve kolay olanla değişir
+    const gergin = level !== AnxietyLevel.LOW, a = gergin && BugunView.kolaylastir(this);
+    this._openModal(`<div class="kaygi"><h2 tabindex="-1">Teşekkürler</h2>
+      <p>${this._anxInfo().text}</p>
+      <p>${gergin ? 'Doğru yanıtı bilmeniz gerekmez. “Bunu birlikte bulalım” demeniz yeter. Zorlandığınız yerde bırakın; yarın sürdürürsünüz.' : 'Siz de yanıldığınızda bunu sesli söyleyin: “Bir daha bakayım.” Çocuğunuz yanılmanın olağan olduğunu görür.'}</p>
+      ${a ? `<button class="satir" onclick="App._closeModal();App._openActivity('${a.id}')"><span aria-hidden="true">${a.emoji}</span><span><small>Bugün için · ${a.dur} dk</small><strong>${this._esc(a.title)}</strong></span></button>` : ''}
+      ${gergin ? `<button class="satir" onclick="App._closeModal();App.show('breathing')"><span aria-hidden="true">🌿</span><span><small>Gerilince</small><strong>Nefes molası</strong></span></button>` : ''}</div>`,
+    `<div class="modal-footer-row"><button class="btn btn-primary" onclick="App._closeModal()">Tamam</button></div>`);
+    if(this._activeView==='dashboard') this._renderDash(); else if(this._activeView==='progress') this._renderProgress(); else if(this._activeView==='profile') this._renderProfile();
   }
 
   /* ══════════════════════════════════════════════
@@ -2386,6 +2141,7 @@ class MatEvdeApp {
     const c=this._getChild(); if(!c) return;
     const done=(c.completedActivities||[]).filter(id=>this._repo.byId(id));
     const allActs = this._repo.byAgeGroup(c.ageGroup);
+    const oyn = Object.entries(c.ciktiOyun || {}).filter(([k,d])=>OYUN[k.split('@')[0]] && d.son).sort((a,b)=>b[1].son.localeCompare(a[1].son));
     const anx = this._anxInfo();
     const say = {}; done.forEach(id=>{ const k=this._repo.byId(id).category; say[k]=(say[k]||0)+1; });
     const denenen = Object.keys(this._CatLabels).filter(k=>say[k]).sort((a,b)=>say[b]-say[a]);
@@ -2397,12 +2153,16 @@ class MatEvdeApp {
 
       <button class="satir" style="margin-top:1rem" onclick="App._yolAc()"><span aria-hidden="true">🧭</span><span><strong>Öğrenme haritası</strong><small>Okul konularından hangilerini oynadınız, sırada ne var?</small></span></button>
 
-      <div class="baslik-satir"><h2>${done.length ? `${this._esc(c.name)} ile ${done.length} etkinlik yaptınız` : 'İlk etkinliğiniz sizi bekliyor'}</h2></div>
+      <div class="baslik-satir"><h2>${done.length || oyn.length ? `${this._esc(c.name)} ile yaptıklarınız: ${this._yapilan(c)}` : 'İlk etkinliğiniz sizi bekliyor'}</h2></div>
       ${done.length ? `<div class="kutu" style="background:var(--surface);border:1px solid var(--border)">
           ${denenen.map(k=>`<div class="konu"><span>${this._CatEmoji[k]} ${this._CatLabels[k]}</span><b>${say[k]}</b><i style="width:${Math.round(say[k]/enCok*100)}%"></i></div>`).join('')}
         </div>`
-        : `<div class="kutu"><p>Bitirdiğiniz etkinlikler burada konularına göre birikir. Kısa bir etkinlikle başlayın.</p>
+        : `<div class="kutu"><p>${oyn.length ? 'Ekransız etkinlikler de burada konularına göre birikir.' : 'Bitirdiğiniz etkinlikler burada konularına göre birikir. Kısa bir etkinlikle başlayın.'}</p>
           <button class="btn btn-primary" style="margin-top:.8rem" onclick="App.show('activities')">Etkinlik seç</button></div>`}
+
+      ${oyn.length ? `<div class="baslik-satir"><h2>Oynadığınız oyunlar</h2><button class="baglanti" onclick="App._yolAc()">Harita →</button></div>
+        <div class="etk-liste">${oyn.slice(0,5).map(([k,d])=>{ const [kod,yas] = k.split('@'), g = YolService.gun(d.son), a = `'${kod}'${yas ? `,'${yas}'` : ''}`;
+          return `<button class="satir" onclick="App._yolKonu(${a})"><span aria-hidden="true">${OYUN[kod].ikon}</span><span><strong>${OYUN[kod].ad}</strong><small>${d.n > 1 ? d.n + ' kez · ' : ''}${g <= 0 ? 'bugün' : g === 1 ? 'dün' : g + ' gün önce'}</small></span></button>`; }).join('')}</div>` : ''}
 
       ${yeni.length ? `<div class="baslik-satir"><h2>${done.length ? 'Henüz denemediğiniz konular' : 'Konulara göz atın'}</h2></div>
         <div class="secenek sar">${yeni.map(k=>`<button class="sec-dugme" onclick="App._katAc('${k}')">${this._CatEmoji[k]} ${this._CatLabels[k]}</button>`).join('')}</div>` : ''}
@@ -3093,7 +2853,7 @@ class MatEvdeApp {
           <span><strong>${this._esc(n.title)}${n.read ? '' : ' <em class="yeni">Yeni</em>'}</strong><small>${this._esc(n.text.replace(' (Sayı Sohbeti+ kütüphanesinden)', ''))}</small><small>${this._relTime(n.date)}</small></span><span aria-hidden="true">›</span></button>`).join('')}</div>`
       : '<div class="kutu" style="text-align:center"><h3>Yeni bildirim yok</h3></div>';
   }
-  _bildirimAc(h){ if(h === 'aksam') this._aksamAc(); else this.show(h || 'mtext'); }
+  _bildirimAc(h){ const [ad, id] = h.split(':'); if(ad === 'aksam') this._aksamAc(id); else this.show(ad || 'mtext'); }
 
   _updateNotifDot(){
     const count = this._notifSvc.unreadCount();
@@ -3109,21 +2869,11 @@ class MatEvdeApp {
     const p=this._parent; if(!p) return;
     const c=this._getChild();
     const anx=this._anxInfo();
-    const styleInfo={
-      autonomy:{label:'Alan tanıyan',color:'var(--teal-d)',
-        desc:'Soruyu sunuyorsunuz, cevabı değil. Özerklik desteği ile okul başarısı arasında küçük ama olumlu bir ilişki var.'},
-      controlling:{label:'Yönlendiren',color:'var(--blue)',
-        desc:'Yapılandırılmış destek veriyorsunuz. Özerkliği artırmak için: bazen "nasıl yapardın?" diye sorup bekleyin.'},
-      mixed:{label:'Duruma göre',color:'var(--amber)',
-        desc:'Esnek yaklaşımınız var. Zor anlarda özerklik destekleyici ipuçlarını deneyin.'},
-      unknown:{label:'Belirsiz',color:'var(--muted)'},
-    };
-    const si=styleInfo[p.parentingStyle]||styleInfo.unknown;
-
     document.getElementById('prof-body').innerHTML=`
       <section class="prof-ust">
-        <span aria-hidden="true">${this._esc((p.name||'?').charAt(0).toLocaleUpperCase('tr-TR'))}</span>
-        <div><h1>${this._esc(p.name)}</h1><p>${(c?.completedActivities||[]).length} etkinlik tamamlandı${p.role==='admin'?' · Yönetici':p.role==='editor'?' · İçerik üretici':''}</p>${p.parentingStyle && styleInfo[p.parentingStyle] && p.parentingStyle!=='unknown'?`<p>${si.desc}</p>`:''}</div>
+        <span aria-hidden="true">${p.name ? this._esc(p.name.charAt(0).toLocaleUpperCase('tr-TR')) : '👋'}</span>
+        <div><h1>${this._esc(p.name || 'Profil')}</h1><p>${c ? this._esc(c.name) + ': ' + this._yapilan(c) : ''}${p.role==='admin'?' · Yönetici':p.role==='editor'?' · İçerik üretici':''}</p></div>
+        <button class="btn btn-soft btn-sm" onclick="App._adDuzenle()">${p.name ? 'Adımı düzenle' : 'Adımı ekle'}</button>
       </section>
 
       <div style="display:flex;flex-direction:column;gap:1.1rem">
@@ -3171,10 +2921,11 @@ class MatEvdeApp {
                       <span style="font-size:1.4rem">${isActive?'👤':'👶'}</span>
                       <div style="flex:1;min-width:0">
                         <strong style="display:block;font-size:var(--t-md);color:var(--text)">${this._esc(ch.name)}</strong>
-                        <span style="font-size:var(--t-xs);color:var(--muted)">${this._AGLabels[ch.ageGroup]||'—'} · ${(ch.completedActivities||[]).length} etkinlik</span>
+                        <span style="font-size:var(--t-xs);color:var(--muted)">${this._sinifAd(ch)} · ${this._yapilan(ch)}</span>
                       </div>
                       ${isActive?'<span style="color:var(--teal-d);font-weight:900;margin-right:.3rem">✓ Seçili</span>':''}
                     </button>
+                    <button class="btn btn-soft btn-sm" onclick="App._cocukDuzenle('${ch.id}')" aria-label="${this._esc(ch.name)}: adını ya da sınıfını düzenle">Düzenle</button>
                     ${(p.children||[]).length > 1
                       ? `<button onclick="App._removeChildPrompt('${ch.id}')" aria-label="${this._esc(ch.name)} sil"
                           style="background:rgba(220,38,38,.08);border:none;color:var(--danger);width:44px;height:44px;border-radius:10px;cursor:pointer;font-size:1rem;-webkit-tap-highlight-color:transparent">🗑</button>`
@@ -3291,7 +3042,6 @@ ${this._canEdit()?`
         </div>
 
         ${this._canEdit()?'<button class="btn btn-soft btn-block" onclick="App._logout()">Çıkış yap</button>':''}<button class="btn btn-ghost btn-block" style="color:var(--muted);border-color:var(--muted)" onclick="App._confirmReset()">Her şeyi sil, baştan başla</button>
-        ${!this._canEdit() && this._auth?.needsFirstAdmin?.() ? `<button onclick="App._openAdminSetup()" style="background:none;border:none;color:var(--muted);font-size:var(--t-xs);text-decoration:underline;cursor:pointer;padding:.7rem;font-family:inherit">İçerik ekibi: düzenleyici hesabı kur</button>` : ''}
       </div>
     `;
   }
@@ -3440,7 +3190,9 @@ ${this._canEdit()?`
     const noNavViews = new Set(['splash','login','onboarding']);
     const el = document.getElementById('bnav');
     if(!el) return;
-    el.hidden = noNavViews.has(active) || !!this._kidsMode?.isOn();
+    // Oyun sürerken menü çekilir: yer sorunun ve “Sıradaki” düğmesinindir; çıkış üstteki geri düğmesindedir
+    const oyunda = active === 'oyun' && this._oyun && this._oyun.i < this._oyun.L.length;
+    el.hidden = noNavViews.has(active) || !!oyunda || !!this._kidsMode?.isOn();
     el.innerHTML = html;
   }
 
@@ -3864,59 +3616,46 @@ ${this._canEdit()?`
     else if(this._activeView === 'profile') this._renderProfile();
     else if(this._activeView === 'activities') this._renderActs();
   }
-  _addChildPrompt(){
-    this._openModal(`
-      <div style="padding:.3rem .3rem 0">
-        <div style="text-align:center;margin-bottom:1rem">
-          <div style="font-size:2.4rem">👶</div>
-          <h3 style="margin:.4rem 0">Yeni çocuk ekle</h3>
-          <p style="font-size:var(--t-sm);color:var(--muted);line-height:1.5">Her çocuğun etkinlikleri ve önerileri ayrı tutulur.</p>
-        </div>
-        <div class="field">
-          <label>Çocuğun adı</label>
-          <input id="new-child-name" class="input" placeholder="Örn: Zeynep" autofocus>
-        </div>
-        <div class="field">
-          <label>Sınıf / Yaş grubu</label>
-          <div style="display:flex;flex-direction:column;gap:.4rem;margin-top:.3rem">
-            ${Object.entries(this._AGLabels).map(([k,v], i)=>`
-              <label style="display:flex;align-items:center;gap:.55rem;padding:.55rem .75rem;border:1px solid var(--border);border-radius:var(--r-md);cursor:pointer;background:var(--surface)">
-                <input type="radio" name="new-child-age" value="${k}" ${i===0?'checked':''} style="accent-color:var(--teal)">
-                <span style="font-size:.95rem">${v}</span>
-              </label>`).join('')}
-          </div>
-        </div>
-        <div style="display:flex;gap:.5rem;margin-top:1rem">
-          <button class="btn btn-ghost" style="flex:1" onclick="App._closeModal()">İptal</button>
-          <button class="btn btn-primary" style="flex:1.4" onclick="App._submitAddChild()">Ekle</button>
-        </div>
-      </div>
-    `);
+  _addChildPrompt(){ this._cocukFormu('Yeni çocuk ekle', 'Her çocuğun etkinlikleri ve önerileri ayrı tutulur.', '', '', 'Ekle', "App._cocukKaydet()"); }
+  _cocukDuzenle(id){
+    const c = this._parent?.children?.find(x => x.id === id); if(!c) return;
+    this._cocukFormu('Bilgileri düzenle', 'Yaptıklarınız ve oyun kayıtları silinmez.', c.name, YolService.sinif(c), 'Kaydet', `App._cocukKaydet('${id}')`);
   }
-  _submitAddChild(){
-    const nameInp = document.getElementById('new-child-name');
-    const ageRadio = document.querySelector('input[name="new-child-age"]:checked');
-    const name = (nameInp?.value || '').trim();
-    if(!name){
-      this._toast('Çocuğun adını gir','err');
-      if(nameInp){ nameInp.style.borderColor='var(--danger)'; nameInp.focus(); }
-      return;
-    }
-    const ageGroup = ageRadio?.value || 'grade_1';
-    this._addChild(name, ageGroup);
+  _cocukFormu(baslik, not, ad, sinif, dugme, is){
+    this._openModal(`<div class="kurulum">
+      <h2>${baslik}</h2><p>${not}</p>
+      <div class="field"><label for="cocuk-ad">Çocuğunuzun adı ya da takma adı</label><input id="cocuk-ad" class="input" autocomplete="off" maxlength="40" value="${this._esc(ad)}"></div>
+      ${this._sinifSecici(sinif.length === 1 ? 'grade_' + sinif : sinif)}
+      <p class="takvim-uyari" id="cocuk-uyari" role="alert"></p>
+      <button class="btn btn-primary btn-block" onclick="${is}">${dugme}</button></div>`);
   }
-  _addChild(name, ageGroup){
-    const p = this._parent;
-    if(!p) return;
-    if(!Array.isArray(p.children)) p.children = [];
-    const id = 'c_' + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
-    p.children.push({ id, name, ageGroup, completedActivities:[], badges:[] });
-    this._childId = id;
+  _cocukKaydet(id){
+    const p = this._parent, ad = document.getElementById('cocuk-ad').value.trim(), sinif = this._sinifOku();
+    if(!ad || !sinif){ document.getElementById('cocuk-uyari').textContent = ad ? 'Bir yaş ya da sınıf seçin.' : 'Bir ad ya da takma ad yazın.'; return; }
+    let c = p.children.find(x => x.id === id);
+    if(c){ if(c.ageGroup !== sinif.ageGroup){ delete c.programYas; delete c.programUnite; } Object.assign(c, { name:ad, ...sinif }); }
+    else { c = { id:crypto.randomUUID(), name:ad, ...sinif, completedActivities:[], badges:[] }; p.children.push(c); this._childId = c.id; }
+    this._yolSel = null;
     this._storage.set('parent', p);
     this._closeModal();
-    this._toast(`✓ ${name} eklendi`, 'ok');
-    if(this._activeView === 'dashboard') this._renderDash();
-    else if(this._activeView === 'profile') this._renderProfile();
+    this._toast(id ? 'Kaydedildi' : `${ad} eklendi`, 'ok');
+    if(this._activeView === 'dashboard') this._renderDash(); else if(this._activeView === 'profile') this._renderProfile();
+  }
+  _adDuzenle(){
+    this._openModal(`<div class="kurulum"><h2>Adınız</h2><p>Ana sayfada sizi bu adla karşılarız. Boş da bırakabilirsiniz.</p>
+      <div class="field"><label for="veli-ad">Sizin adınız</label><input id="veli-ad" class="input" autocomplete="given-name" maxlength="40" value="${this._esc(this._parent.name)}"></div>
+      <button class="btn btn-primary btn-block" onclick="App._adKaydet()">Kaydet</button></div>`);
+  }
+  _adKaydet(){
+    this._parent.name = document.getElementById('veli-ad').value.trim();
+    this._storage.set('parent', this._parent); this._closeModal(); this._renderProfile();
+  }
+  /** “4 yaş” ya da “2. sınıf” */
+  _sinifAd(c){ const s = YolService.sinif(c); return { '36-48':'3 yaş', '48-60':'4 yaş', '60-72':'5 yaş' }[s] || s + '. sınıf'; }
+  /** “3 etkinlik, 5 oyun”: çocuğun yaptıkları tek ifadeyle */
+  _yapilan(c){
+    const e = (c.completedActivities || []).length, o = YolService.oyunSay(c);
+    return [e && `${e} etkinlik`, o && `${o} oyun`].filter(Boolean).join(', ') || 'henüz bir kayıt yok';
   }
   _removeChildPrompt(id){
     const c = this._parent?.children?.find(x => x.id === id);
@@ -3968,7 +3707,7 @@ ${this._canEdit()?`
               <span style="font-size:1.6rem">${c.id===active?'👤':'👶'}</span>
               <div style="flex:1;min-width:0">
                 <strong style="display:block;font-size:.95rem;color:var(--text)">${this._esc(c.name)}</strong>
-                <span style="font-size:var(--t-xs);color:var(--muted)">${this._AGLabels[c.ageGroup]||'—'} · ${(c.completedActivities||[]).length} etkinlik</span>
+                <span style="font-size:var(--t-xs);color:var(--muted)">${this._sinifAd(c)} · ${this._yapilan(c)}</span>
               </div>
               ${c.id===active?'<span style="color:var(--teal);font-weight:900">✓</span>':'<span style="color:var(--muted)">›</span>'}
             </button>
@@ -4125,7 +3864,7 @@ ${this._canEdit()?`
       this.show('dashboard');
       setTimeout(() => this._toast('Hoş geldiniz, ' + this._parent.name + '! 👋', 'ok'), 400);
     } else {
-      this._ob = { step:0, name:u.name, email:u.email||'', childName:'', ageGroup:'', style:'autonomy', anxiety:{}, resources:[] };
+      this._ob = { name:u.name, childName:'', sinif:'' };
       this.show('onboarding');
       this._renderOb();
     }
@@ -4763,7 +4502,7 @@ ${this._canEdit()?`
         emoji: r.emoji,
         title: r.label,
         text: r.time === 'evening' ? AksamView.baslik() : r.soru,
-        hedef: r.time === 'evening' ? 'aksam' : 'mtext',
+        hedef: r.time === 'evening' ? 'aksam:' + AksamView.bugunId() : 'mtext', // ertesi gün açılınca da adı yazan öykü gelsin
       });
       this._updateNotifDot?.();
       // Tarayıcı izniyle gerçek push bildirimi (varsa)

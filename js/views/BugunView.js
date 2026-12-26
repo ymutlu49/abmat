@@ -39,9 +39,17 @@ export class BugunView extends BaseView {
     if(!d.yap.includes(tur)){ d.yap.push(tur); if(ne && tur === 'etkinlik') d.e = ne; else if(ne) d.o = ne; const K = app._storage.get('bugun') || {}; K[app._getChild().id] = d; app._storage.set('bugun', K); }
     app._streakSvc.recordActivity();
   }
+  /** Bugünün etkinliğini (henüz yapılmadıysa) kısa ve malzemesi az bir etkinlikle değiştirir. */
+  static kolaylastir(app){
+    const d = this.plan(app), c = app._getChild(); if(!d || d.yap.includes('etkinlik')) return null;
+    const done = new Set(c.completedActivities || []), L = app._repo.byAgeGroup(c.ageGroup).filter((a) => a.dur <= 5 && a.anxFriendly && !done.has(a.id));
+    const a = L.sort((x, y) => ProgramView.yakinlik(c, x) - ProgramView.yakinlik(c, y) || x.dur - y.dur)[0]; if(!a) return null;
+    d.e = a.id; app._storage.set('bugun', { ...app._storage.get('bugun'), [c.id]:d });
+    return a;
+  }
   static kart(app){
     const d = this.plan(app); if(!d) return '';
-    const a = app._repo.byId(d.e), o = d.o, ak = new Date().getHours() >= 17, oy = OYUN[o.kod];
+    const a = app._repo.byId(d.e), o = d.o, saat = new Date().getHours(), ak = saat >= 17 || saat < 4, oy = OYUN[o.kod];
     const arg = `'${o.kod}'${o.yas ? `,'${o.yas}'` : ''}`;
     const S = {
       etkinlik:a && { ust:`Etkinlik · ${a.dur} dk`, ikon:a.emoji, ad:a.title, alt:a.desc, is:`App._openActivity('${a.id}')`, dug:'Birlikte yapalım' },
@@ -52,10 +60,11 @@ export class BugunView extends BaseView {
       aksam:{ ust:'Akşam öyküsü · 3 dk', ...AksamView.ozet(), is:'App._aksamAc()', dug:'Soruyu aç' },
     };
     const sira = (ak ? ['aksam', 'etkinlik', 'oyun'] : ['etkinlik', 'oyun', 'aksam']).filter((k) => S[k]), kalan = sira.filter((k) => !d.yap.includes(k)), ilk = kalan[0];
-    const buyuk = ilk && S[ilk], n = d.yap.length;
+    const buyuk = ilk && S[ilk], n = d.yap.length, yarim = OyunView.yarim(app);
     return `<section class="bugun" aria-label="Bugün">
       <div class="baslik-satir"><h2>Bugün</h2><span>${n ? (kalan.length ? 'Bugün için yeter; isterseniz sürdürün.' : 'Hepsi tamam!') : 'Biri yeter.'}</span></div>
       ${buyuk ? `<div class="${ilk === 'aksam' ? 'aksam-kart' : 'gunun'}" data-bugun="${ilk}"><small>${buyuk.ust}</small><div><span aria-hidden="true">${buyuk.ikon}</span><div><h2>${app._esc(buyuk.ad)}</h2><p>${app._esc(buyuk.alt)}</p></div></div><button class="btn btn-block" onclick="${buyuk.is}">${buyuk.dug}</button></div>` : ''}
+      ${yarim ? `<button class="satir oy-surdur" onclick="App._okulOyunu('${yarim.kod}'${yarim.yas ? `,'${yarim.yas}'` : ''})"><span aria-hidden="true">${OYUN[yarim.kod].ikon}</span><span><small>Yarım kaldı · ${yarim.i + 1}. sorudasınız</small><strong>${OYUN[yarim.kod].ad}</strong></span></button>` : ''}
       <div class="etk-liste">${sira.filter((k) => k !== ilk).map((k) => `<button class="satir${d.yap.includes(k) ? ' tamam' : ''}" data-bugun="${k}" onclick="${S[k].is}"><span aria-hidden="true">${S[k].ikon}</span><span><small>${S[k].ust}</small><strong>${app._esc(S[k].ad)}</strong></span>${d.yap.includes(k) ? '<b class="oy-ok" aria-label="Yapıldı">✓</b>' : ''}</button>`).join('')}</div></section>`;
   }
 }

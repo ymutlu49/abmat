@@ -105,7 +105,6 @@ addEventListener('error',function(e){var l=e.target,n=l&&l.rel==='stylesheet'?+(
 <div id="view-onboarding" class="view">
   <div style="background:rgba(244,251,250,.96);border-bottom:0.5px solid var(--border);padding:.6rem .75rem calc(.6rem + env(safe-area-inset-top));padding-top:calc(.6rem + env(safe-area-inset-top));display:flex;align-items:center;gap:.75rem;position:sticky;top:0;z-index:100">
     <button class="nav-action-btn" aria-label="Geri" onclick="App.back()"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
-    <div class="steps" id="ob-steps" style="flex:1;padding:0"></div>
   </div>
   <div style="flex:1;overflow-y:auto" id="ob-body"></div>
 </div>
@@ -509,6 +508,11 @@ addEventListener('error',function(e){var l=e.target,n=l&&l.rel==='stylesheet'?+(
 </div>
 
 <script>
+/* Yavaş bağlantıda uygulama birkaç saniye sonra hazır olur. O arada dokunulan düğme “Açılıyor…” der, dokunuş unutulmaz (js/main.js yerine getirir). */
+window.App = {};
+['beginFree', 'toggleLargeText', '_promptImportData'].forEach(function(ad){
+  App[ad] = function(){ var d = window.event && event.currentTarget; if(App.bekleyen || !d) return; var eski = d.innerHTML; App.bekleyen = ad; d.setAttribute('aria-busy', 'true'); if(ad !== 'toggleLargeText') d.textContent = 'Açılıyor…'; App.birak = function(){ d.innerHTML = eski; d.removeAttribute('aria-busy'); }; };
+});
 /* Yayım anında dosyalardan biri henüz gelmemiş olabilir; tarayıcı o “bulunamadı” yanıtını saklarsa yenilemek de işe yaramaz.
    Bu yüzden eksik dosyalar önbellek atlanarak yeniden istenir, sonra sayfa yenilenir. Beş kez olmazsa aileye söylenir. */
 function _acilis(m, dugme){

@@ -92,6 +92,23 @@ export class OyunView extends BaseView {
     this.#kur(app._oyun);
     return true;
   }
+  /* Yarım kalan oyun: her soru geçişinde saklanır, iki gün içinde kaldığı yerden sürer. */
+  static yarim(app){
+    const y = app._storage.get('yarim');
+    return y && y.c === app._getChild()?.id && OYUN[y.kod] && y.i > 0 && y.i < y.L.length && Date.now() - y.an < 1728e5 ? y : null;
+  }
+  static surdur(app){
+    const y = this.yarim(app); if(!y) return false;
+    app._oyun = { kod:y.kod, yas:y.yas, L:y.L, i:y.i, sonuc:y.sonuc, surdu:true };
+    this.#kur(app._oyun);
+    return true;
+  }
+  static #sakla(app){
+    const o = app._oyun, c = app._getChild();
+    if(!c || o.basla || o.karisik || o.atolye) return;
+    if(o.i < o.L.length) app._storage.set('yarim', { c:c.id, kod:o.kod, yas:o.yas, L:o.L, i:o.i, sonuc:o.sonuc, an:Date.now() });
+    else app._storage.set('yarim', null);
+  }
   /** Başlangıç oyunu: dört alandan ikişer soru; ikinci soru birincinin sonucuna göre seçilir. */
   static acBaslangic(app){
     app._oyun = YolService.basla(app._getChild());
@@ -129,6 +146,7 @@ export class OyunView extends BaseView {
     const geri = `<div class="oy-geri${o.mesaj ? ' ' + o.mesajTur : ''}">${o.mesaj ? `<div>${o.mesaj}</div>${app._a11y?.ttsButton?.(sese(o.mesaj), { label:'🔊' }) || ''}` : ''}</div>`, ustte = t.pt && !o.bitti; // problemde ipucu tuşların üstünde
     el.innerHTML = `<div class="oy" data-tip="${t.tip}">
       <div class="oy-ilerleme" role="img" aria-label="${kac} sorudan ${o.i + 1}. soru">${Array.from({ length:kac }, (_, i) => `<i class="${i < o.i ? 'gecti' : i === o.i ? 'simdi' : ''}"></i>`).join('')}</div>
+      ${o.surdu ? `<p class="oy-yarim">Kaldığınız yerden sürüyor. <button class="baglanti" onclick="App._okulOyunu('${o.kod}'${o.yas ? `,'${o.yas}'` : ''},true)">Baştan başla</button></p>` : ''}
       <div class="oy-soru"><p id="oy-soru" tabindex="-1">${t.soru}</p>${ses}</div>
       ${t.gorsel ? `<div class="oy-gorsel">${t.gorsel}</div>` : ''}
       ${t.serit ? this.#serit(t, o) : ''}
@@ -139,7 +157,7 @@ export class OyunView extends BaseView {
     if(odak) el.querySelector(odak)?.focus({ preventScroll:odak !== '#oy-soru' });
     if(o.mesaj !== o.duyuldu){ o.duyuldu = o.mesaj; app._duyur?.(o.mesaj ? sese(o.mesaj) : ''); if(o.mesaj && app._a11y?.prefs.otoOku) app._a11y.speak(sese(o.mesaj)); }
     if(o.okundu !== o.i){ o.okundu = o.i; if(app._a11y?.prefs.otoOku) app._a11y.speak(metin); }
-    if(o.bitti) el.querySelector('.oy-devam')?.scrollIntoView({ block:'nearest' });
+    if(o.mesaj) el.querySelector('.oy-geri')?.scrollIntoView({ block:'nearest' });
   }
   /** Sesli okumaya eklenen seçenek ya da kart metinleri. */
   static #secenekSesi(t, o){
@@ -170,7 +188,7 @@ export class OyunView extends BaseView {
     const kontrol = (hazir, ad = 'Kontrol et') => o.bitti ? '' : `<button class="btn btn-primary btn-block oy-kontrol" ${hazir ? '' : 'disabled'} onclick="App._oy('kontrol')">${ad}</button>`;
     const resimli = t.secenek?.some((x) => /<svg|og-(emoji|tabak|yan|para)/.test(x));
     // Kısa seçenekler (sayı, tek resim) yan yana ve büyük durur.
-    const bicim = !t.secenek ? '' : resimli ? (/og-tabak/.test(t.secenek.join()) ? ' resim genis' : /og-serit/.test(t.secenek[0]) ? ' resim tek' : ' resim' + (t.secenek.length === 4 ? ' dort' : '')) : t.secenek.every((x) => { const y = x.replace(/<span class="og-kesir.*/, '1/2').replace(/<[^>]+>/g, '').trim(); return y.length <= (t.secenek.length > 3 ? 5 : 6) && (t.secenek.length < 3 || !/\p{L}{4}/u.test(y)); }) ? ' kisa' : '';
+    const bicim = !t.secenek ? '' : resimli ? (/og-tabak/.test(t.secenek.join()) ? ' resim genis' : /og-serit/.test(t.secenek[0]) ? ' resim tek' : ' resim' + (t.secenek.length === 4 ? ' dort' : '')) : t.secenek.every((x) => { const y = x.replace(/<span class="og-kesir.*/, '1/2').replace(/<[^>]+>/g, '').trim(); return y.length <= (t.secenek.length > 3 ? 5 : 6) && (t.secenek.length < 3 || !/\p{L}{4}/u.test(y)); }) ? ' kisa' + (t.secenek.length === 4 && t.secenek.some((x) => x.length > 4) ? ' iki' : '') : '';
     const im = (d) => `<span class="oy-im" aria-hidden="true">${d}</span>`;
     switch(t.tip){
       case 'sec': return `<div class="oy-sec${bicim}">${t.secenek.map((x, i) => {
@@ -242,7 +260,7 @@ export class OyunView extends BaseView {
     const o = app._oyun, t = o?.L[o.i];
     if(!o) return;
     if(is === 'ileri'){
-      app._a11y?.stop?.();
+      app._a11y?.stop?.(); o.surdu = false;
       if(o.basla){
         o.sonuclar = YolService.ilerle(o);
         o.i++;
@@ -251,6 +269,7 @@ export class OyunView extends BaseView {
         o.i++;
         if(o.i < o.L.length) this.#kur(o); else { this.#kaydet(app); app._bugunIsle?.('oyun', o.karisik || o.atolye ? null : { tur:'yeni', kod:o.kod, yas:o.yas }); }
       }
+      this.#sakla(app); app._updateBnavs?.('oyun');
       this.#ciz(app, '#oy-soru');
       document.getElementById('oyun-body')?.scrollTo?.(0, 0);
       return;

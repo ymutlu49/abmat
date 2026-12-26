@@ -26,8 +26,9 @@ export class YolView extends BaseView {
     const el = document.getElementById('yol-body'), c = app._getChild();
     if(!el || !c) return;
     const benim = YolService.sinif(c), sel = app._yolSel || benim, oo = OO_YASLAR.includes(sel);
-    const btn = (k, ad) => `<button class="prog-sec" aria-pressed="${sel === k}" onclick="App._yolSec('${k}')">${ad}</button>`;
-    const K = YolService.konular(sel), oynanan = K.filter((k) => YolService.durum(c, k.kod, k.yas)).length;
+    const say = (k) => YolService.konular(k).filter((x) => YolService.durum(c, x.kod, x.yas)).length;
+    const btn = (k, ad) => { const n = say(k); return `<button class="prog-sec" aria-pressed="${sel === k}" onclick="App._yolSec('${k}')">${ad}${n ? ` <small class="yol-say" aria-label="${n} konu oynandı">${n}</small>` : ''}</button>`; };
+    const K = YolService.konular(sel), oynanan = say(sel), baska = [...OO_YASLAR, '1', '2', '3', '4'].filter((k) => k !== sel && say(k));
     const grup = oo ? [{ ad:'', L:K }] : unitsByGrade(+sel).map((u) => ({ ad:u.ad, L:u.outcomes.map((o) => ({ kod:o.code })) }));
     const oneri = YolService.oneriler(app, 3);
     el.innerHTML = `
@@ -35,7 +36,7 @@ export class YolView extends BaseView {
       ${c.baslangic || YolService.oynadi(c) ? '' : this.#davet()}
       ${oneri.length ? `<h2 class="prog-baslik">Sıradaki adımlar</h2><div class="etk-liste">${oneri.map((x) => this.#oneri(app, x)).join('')}</div>` : ''}
       <h2 class="prog-baslik">${oo ? yasAd(sel) : sel + '. sınıf'} konuları</h2>
-      <p class="prog-not" id="yol-ozet">${K.length} konunun ${oynanan} tanesini oynadınız.</p>
+      <p class="prog-not" id="yol-ozet">${K.length} konunun ${oynanan} tanesini oynadınız.${baska.length ? ` Oynadığınız öbür konular: ${baska.map((k) => k.includes('-') ? yasAd(k) : k + '. sınıf').join(', ')}.` : ''}</p>
       <div class="prog-secim yol-secim">${OO_YASLAR.map((y) => btn(y, yasAd(y))).join('')}${[1, 2, 3, 4].map((g) => btn(String(g), g + '. sınıf')).join('')}</div>
       <ul class="yol-anahtar">${Object.entries(HAL).map(([k, [, ad]]) => `<li><i class="yol-im ${k}" aria-hidden="true">${HAL[k][0]}</i>${ad}</li>`).join('')}</ul>
       ${grup.map((g) => `${g.ad ? `<h3 class="yol-tema">${g.ad}</h3>` : ''}<div class="yol-harita">${g.L.map((k) => this.#tas(c, k)).join('')}</div>`).join('')}
@@ -97,10 +98,12 @@ export class YolView extends BaseView {
     el.querySelector('#oy-soru')?.focus({ preventScroll:true });
   }
   static baslangicSonu(app, el, o){
+    // Önceki yılın konusuna “60–72 ay” yazmak “çocuğum anaokulu düzeyinde” diye okunur; yalnız kolay başlangıç denir
+    const c = app._getChild(), sev = YolService.seviye(c), kolay = (kod, yas) => (yas ? OO_YASLAR.indexOf(yas) : +kod[4] + 2) < sev, alt = Object.values(o.sonuclar).some((x) => kolay(x.kod, x.yas));
     el.innerHTML = `<div class="oy oy-son"><p class="oy-son-ikon" aria-hidden="true">🧭</p><h2 id="oy-soru" tabindex="-1">İlk konularınız hazır</h2>
       <p class="oy-son-metin">Her alandan bir oyun seçtik. İstediğinizden başlayın; günde bir tanesi yeter.</p>
-      <div class="etk-liste" style="text-align:left">${Object.entries(o.sonuclar).map(([k, { kod, yas }]) => `<button class="satir" onclick="App._okulOyunu(${arg(kod, yas)})"><span aria-hidden="true">${OYUN[kod].ikon}</span><span><small class="yol-tur">${ALAN[k].ad} · ${yas ? yasAd(yas) : kod[4] + '. sınıf'}</small><strong>${OYUN[kod].ad}</strong><small>${app._esc(veliDili(kod, yas))}</small></span></button>`).join('')}</div>
-      <p class="prog-not" style="text-align:left">Bu bir test değil: sekiz soru çocuğun ne bildiğini göstermez, yalnız nereden başlayacağınızı kolaylaştırır. Konu sınıfından küçükse dert etmeyin; kolay başlamak iyidir.</p>
+      <p class="prog-not" style="text-align:left">Bu bir test değildi. Sekiz soru çocuğun ne bildiğini göstermez.${alt ? ' Seçilen konular önceki yıllardan olabilir; kolay başlamak iyidir.' : ''}</p>
+      <div class="etk-liste" style="text-align:left">${Object.entries(o.sonuclar).map(([k, { kod, yas }]) => `<button class="satir" onclick="App._okulOyunu(${arg(kod, yas)})"><span aria-hidden="true">${OYUN[kod].ikon}</span><span><small class="yol-tur">${ALAN[k].ad}${kolay(kod, yas) ? ' · kolay başlangıç' : ''}</small><strong>${OYUN[kod].ad}</strong><small>${app._esc(veliDili(kod, yas))}</small></span></button>`).join('')}</div>
       <button class="btn btn-primary btn-block" onclick="App._yolAc()">Öğrenme haritasını aç</button></div>`;
     el.querySelector('#oy-soru')?.focus({ preventScroll:true });
   }

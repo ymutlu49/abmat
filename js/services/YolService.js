@@ -108,9 +108,13 @@ export class YolService {
     K[k] = d;
   }
   /** Konunun tekrar zamanı geldi mi? Gelmediyse 0, geldiyse kaç kat geciktiği. */
-  static gecikme(d){ const g = this.gun(d.son), a = ARALIK[d.t || 0]; return g >= a ? g / a : 0; }
+  static gecikme(d){ const g = this.gun(d.son), a = this.takildi(d) ? 1 : ARALIK[d.t || 0]; return g >= a ? g / a : 0; }
+  /** Son oyunda soruların yarısından azı ilk denemede mi oldu? Tek oyun “zor” demeye yetmez ama ertesi gün yeniden sorulur. */
+  static takildi(d){ const s = d.s?.at(-1); return !!s && s[1] >= 3 && s[0] / s[1] < .5; }
   static gun(tarih, bugun = new Date().toISOString().slice(0, 10)){ return Math.round((Date.parse(bugun) - Date.parse(tarih)) / 864e5); }
   static konular(sel){ return sel.includes('-') ? getOutcomesByAge(sel).map((o) => ({ kod:o.code, yas:sel })) : getOutcomesByGrade(+sel).map((o) => ({ kod:o.code })); }
+  /** Bitirilen oyun sayısı (konu başına kaç kez oynandıysa toplamı) */
+  static oyunSay(c){ return Object.values(c?.ciktiOyun || {}).reduce((t, d) => t + (d.n || 0), 0); }
   static oynadi(c){ return Object.keys(c?.ciktiOyun || {}).length > 0; }
 
   /* ── Sıradaki adımlar ───────────────────────────────────── */
@@ -131,7 +135,7 @@ export class YolService {
       tur.tekrar.push({ tur:'karisik', neden:'Birkaç günden beri oynamadığınız konulardan karışık sorular.', konular:gec.slice(0, KARISIK_KONU).map(({ kod, yas }) => ({ kod, yas })) });
       gec.slice(0, KARISIK_KONU).forEach((x) => var_.add(anahtar(x.kod, x.yas)));
     }
-    for(const { kod, yas, d, hal } of gec) ekle('tekrar', kod, yas, `${this.gun(d.son)} gün önce oynadınız. ${hal === 'rahat' ? 'Kısa bir tekrar unutmayı azaltır.' : 'Bir tur daha iyi gelir.'}`);
+    for(const { kod, yas, d, hal } of gec) ekle('tekrar', kod, yas, `${this.gun(d.son) === 1 ? 'Dün' : this.gun(d.son) + ' gün önce'} oynadınız. ${this.takildi(d) ? 'Biraz zorlamıştı; bir tur daha iyi gelir.' : hal === 'rahat' ? 'Kısa bir tekrar unutmayı azaltır.' : 'Bir tur daha iyi gelir.'}`);
     for(const { kod, yas, hal } of tum) if(hal === 'rahat'){
       const s = oyunKomsu(kod, yas).sonra;
       // En çok bir sınıf ilerisi önerilir

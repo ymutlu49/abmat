@@ -1,0 +1,67 @@
+/* Kurulum, profil düzenleme, yarım kalan oyun ve oyun ekranında hiçbir şeyin menü altında kalmaması.
+   Kullanım: node denemeler/kurulum.cjs [adres] */
+const { chromium } = require('playwright');
+const HOST = process.argv[2] || 'http://localhost:8123', E = '/tmp/abmato-ekran/kurulum-';
+let ok = 0; const kaldi = [], hata = [], t = (ad, k) => { k ? ok++ : kaldi.push(ad); };
+(async () => {
+  const b = await chromium.launch();
+  const ac = async (w, h, ek = {}) => { const c = await b.newContext({ viewport:{ width:w, height:h }, locale:'tr-TR', serviceWorkers:'block', ...ek }), p = await c.newPage(); p.setDefaultTimeout(6000); p.on('pageerror', (e) => hata.push(e.message)); return p; };
+  const sec = (p, v) => p.check(`[name=sinif][value="${v}"]`, { force:true });
+  const tasma = (p) => p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+  for(const [w, h, kr] of [[360, 740, 0], [320, 568, 1]]){
+    const p = await ac(w, h), ad = (x) => `${w} ${x}`;
+    await p.goto(HOST + '/app/'); t(ad('siyah çerçeve yok'), await p.evaluate(() => { const r = document.getElementById('app').getBoundingClientRect(); return r.left === 0 && r.top === 0 && r.width === innerWidth; }));
+    if(kr) await p.evaluate(() => { App._a11y.toggle('contrast'); App._a11y.toggle('dark'); });
+    await p.click('text=Hemen Başla'); await p.waitForSelector('#ob-cname');
+    // Önce ad yazılır, sonra sınıf seçilir: ad silinmez
+    await p.fill('#ob-cname', 'Deniz'); await p.click('button:has-text("Başlayalım")'); t(ad('sınıf istenir'), /yaş ya da sınıf seçin/.test(await p.innerText('#ob-uyari')));
+    await sec(p, 'grade_2'); t(ad('ad durur'), await p.inputValue('#ob-cname') === 'Deniz'); await p.waitForTimeout(350), await p.screenshot({ path:`${E}${w}.png` }); t(ad('kurulum taşmaz'), !await tasma(p));
+    await p.click('button:has-text("Başlayalım")'); await p.waitForSelector('.bugun'); t(ad('adsız ebeveyn'), !/,\s*$/.test((await p.innerText('#dash-body h1')).trim()) && !/undefined/.test(await p.innerText('#dash-body')));
+    await p.waitForTimeout(2200); t(ad('üstüne pencere açılmaz'), !await p.locator('.modal').count());
+    // Profil: ad ve sınıf düzenlenir, kayıtlar kalır
+    await p.evaluate(() => { const c = App._getChild(); c.completedActivities = ['a01']; App.show('profile'); }); await p.click('#prof-body [aria-label*="sınıfını düzenle"]'); t(ad('sınıfı seçili'), await p.isChecked('[name=sinif][value=grade_2]')); await p.fill('#cocuk-ad', 'Deniz Ada'); await sec(p, 'grade_3'); await p.waitForTimeout(350), await p.screenshot({ path:`${E}duzenle-${w}.png` }); await p.click('.modal button:has-text("Kaydet")');
+    t(ad('düzenlendi'), await p.evaluate(() => { const c = JSON.parse(localStorage['matevde_v2:parent']).children[0]; return c.name === 'Deniz Ada' && c.ageGroup === 'grade_3' && c.completedActivities.length === 1; }));
+    await p.click('text=Adımı ekle'); await p.fill('#veli-ad', 'Umut'); await p.click('.modal button:has-text("Kaydet")'); t(ad('ebeveyn adı'), /Umut/.test(await p.innerText('.prof-ust h1')));
+    await p.click('text=Çocuk ekle'); await p.fill('#cocuk-ad', 'Ekin'); await sec(p, '36-48'); await p.click('.modal button:has-text("Ekle")'); t(ad('ikinci çocuk'), await p.evaluate(() => App._parent.children.length === 2 && App._getChild().programYas === '36-48' && App._getChild().ageGroup === 'preschool')); await p.waitForTimeout(350), await p.screenshot({ path:`${E}profil-${w}.png` }); t(ad('profil taşmaz'), !await tasma(p)); t(ad('düzenleyici bağlantısı ailede yok'), !/düzenleyici/.test(await p.innerText('#prof-body')));
+    await p.evaluate(() => App._setActiveChild(App._parent.children[0].id));
+
+    // Oyun: cevaptan sonra açıklama ve düğme görünür, üstlerini bir şey örtmez
+    await p.evaluate(() => App._okulOyunu('MAT.3.2.2'));
+    const gorunur = () => p.evaluate(() => ['.oy-geri', '.oy-devam'].every((s) => { const e = document.querySelector(s), r = e.getBoundingClientRect(), x = r.left + r.width / 2; if(r.top < 0 || r.bottom > innerHeight + 1) return false; const u = document.elementFromPoint(x, r.top + r.height / 2); return e === u || e.contains(u); }));
+    const cevapla = () => p.evaluate(() => { const o = App._oyun, x = o.L[o.i]; for(let n = 0; n < 6 && !o.bitti; n++){ if(x.tip === 'sec') App._oy('sec', x.dogru); else if(x.tip === 'sayi'){ String(x.cevap).split('').forEach((r) => App._oy('tus', r)); App._oy('kontrol'); } else if(x.tip === 'cok'){ x.dogru.forEach((i) => App._oy('cok', i)); App._oy('kontrol'); } else if(x.tip === 'sira'){ x.ogeler.forEach((_, i) => App._oy('sira', i)); App._oy('kontrol'); } else if(x.tip === 'esle') x.cift.forEach((_, i) => { App._oy('sol', i); App._oy('sag', i); }); else if(x.tip === 'ayir') x.oge.forEach((g) => App._oy('ayir', g[1])); else break; } return o.bitti; });
+    let n = 0, gor = 0; const toplam = await p.evaluate(() => App._oyun.L.length);
+    t(ad('oyunda menü çekilir'), await p.evaluate(() => document.getElementById('bnav').hidden));
+    for(let i = 0; i < 3; i++){ if(await cevapla()){ n++; if(await gorunur()) gor++; else await p.waitForTimeout(350), await p.screenshot({ path:`${E}ortulu-${w}-${i}.png` }); } await p.click('.oy-devam'); }
+    t(ad(`düğme ve açıklama görünür ${gor}/${n}`), n === 3 && gor === 3); await p.waitForTimeout(350), await p.screenshot({ path:`${E}oyun-${w}.png` });
+    // Yarıda çıkan aynı sorudan sürer
+    const soru = await p.innerText('#oy-soru'); await p.click('#view-oyun [aria-label="Geri"], #view-oyun .nav-action-btn'); await p.evaluate(() => App.show('dashboard')); t(ad('menü geri gelir'), await p.isVisible('#bnav')); t(ad('Bugün’de yarım oyun'), /Yarım kaldı · 4\. sorudasınız/i.test(await p.innerText('.oy-surdur'))); await p.waitForTimeout(350), await p.screenshot({ path:`${E}bugun-${w}.png` });
+    await p.reload(); await p.waitForSelector('.oy-surdur'); await p.evaluate(() => { App._childId = App._parent.children[0].id; App.show('dashboard'); }); await p.click('.oy-surdur'); t(ad('kaldığı sorudan'), await p.innerText('#oy-soru') === soru && await p.evaluate(() => App._oyun.i === 3 && App._oyun.sonuc.length === 3));
+    for(let i = 3; i < toplam; i++){ await cevapla(); await p.click('.oy-devam'); }
+    t(ad('oyun biter, menü gelir'), /Oyun bitti/.test(await p.innerText('#oyun-body')) && await p.isVisible('#bnav')); t(ad('kayıt tam'), await p.evaluate(() => { const d = App._getChild().ciktiOyun['MAT.3.2.2']; return d.n === 1 && !App._storage.get('yarim'); }));
+    await p.evaluate(() => App._okulOyunu('MAT.3.2.2')); t(ad('biten oyun baştan'), await p.evaluate(() => App._oyun.i === 0));
+    // Oyunlar da sayılır
+    await p.evaluate(() => { App._oyun = null; App.show('progress'); }); const g = await p.innerText('#prog-body'); t(ad('Gelişim oyunu sayar'), /1 etkinlik, 1 oyun/.test(g) && /Oynadığınız oyunlar/i.test(g)); await p.waitForTimeout(350), await p.screenshot({ path:`${E}gelisim-${w}.png` }); t(ad('gelişim taşmaz'), !await tasma(p));
+    await p.evaluate(() => { App._getChild().ageGroup = 'grade_1'; App._yolAc(); }); t(ad('harita öbür sınıfı söyler'), /öbür konular: 3\. sınıf/.test(await p.innerText('#yol-ozet')) && await p.locator('.yol-say').count() === 1); await p.waitForTimeout(350), await p.screenshot({ path:`${E}harita-${w}.png` });
+    // Kaygı soruları: ad klavyeye ve ekran okuyucuya açık, yanıt karşılık bulur
+    await p.evaluate(() => { App.show('dashboard'); App._openAnxAssessment(); }); await p.click('.modal button:has-text("Bitti")'); t(ad('boş soru söylenir'), /Yanıtlanmamış/.test(await p.innerText('#anx-uyari')));
+    t(ad('yanıtların adı var'), await p.getByRole('radio', { name:'Tamamen katılıyorum' }).count() === 8);
+    await p.evaluate(() => { for(const q of App._anxQs) document.querySelector(`[name="anx-${q.id}"][value="${q.rev ? 1 : 5}"]`).checked = true; App._submitAnxAssessment(); }); const y = await p.innerText('.modal'); t(ad('gergin ebeveyne karşılık'), /gerildiğinizi belirttiniz/.test(y) && /Bugün için/i.test(y) && /Nefes molası/.test(y)); await p.waitForTimeout(350), await p.screenshot({ path:`${E}kaygi-${w}.png` });
+    t(ad('bugünün etkinliği kısa'), await p.evaluate(() => { const d = App._storage.get('bugun')[App._childId]; return App._repo.byId(d.e).dur <= 5; }));
+    await p.context().close();
+  }
+  { // Çok büyük yazı: hiçbir sayı ortadan bölünmez
+    const p = await ac(360, 740); await p.goto(HOST + '/app/'); await p.evaluate(() => { App._a11y.toggle('large'); App._a11y.toggle('xlarge'); }); let bolunen = [];
+    for(const k of ['MAT.4.1.3', 'MAT.4.1.2', 'MAT.4.2.4', 'MAT.3.1.3', 'MAT.4.1.13', 'MAT.4.2.3']) bolunen = bolunen.concat(await p.evaluate((kod) => { const L = []; App._okulOyunu(kod); const o = App._oyun; for(o.i = 0; o.i < o.L.length; o.i++){ const x = o.L[o.i]; if(x.tip !== 'sec') continue; o.s = { elendi:[] }; o.bitti = false; App.show('oyun'); for(const e of document.querySelectorAll('.oy-sec button')){ const w = document.createTreeWalker(e, 4); let n; while(n = w.nextNode()) for(const m of n.data.matchAll(/\d+/g)){ const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); if(r.getClientRects().length > 1) L.push(kod + ' ' + m[0]); } if(e.scrollWidth > e.clientWidth + 1) L.push(kod + ' taşma ' + e.innerText); } } App._oyun = null; return L; }, k));
+    t('sayılar bölünmez ' + bolunen.slice(0, 4), !bolunen.length); await p.context().close();
+  }
+  { // Yavaş bağlantı: uygulama gelmeden dokunulan düğme unutulmaz
+    const p = await ac(390, 800); await p.route('**/js/main.js*', async (r) => { await new Promise((x) => setTimeout(x, 1500)); r.continue(); });
+    await p.goto(HOST + '/app/', { waitUntil:'commit' }); await p.click('text=Hemen Başla'); t('dokununca “Açılıyor…”', /Açılıyor/.test(await p.innerText('#view-splash'))); await p.waitForSelector('#ob-cname'); t('gelince kurulum açılır', await p.isVisible('#ob-cname')); t('düğme eski hâline döner', /Hemen Başla/.test(await p.evaluate(() => document.getElementById('view-splash').textContent))); await p.context().close();
+  }
+  { // Saat 00.30: “Günaydın” denmez, akşam öyküsü öndedir; dünkü bildirim adını söylediği öyküyü açar
+    const p = await ac(390, 800); await p.clock.install({ time:new Date('2027-01-12T00:30:00') }); await p.goto(HOST + '/app/'); await p.click('text=Hemen Başla'); await sec(p, 'grade_1'); await p.click('button:has-text("Başlayalım")'); await p.waitForSelector('.bugun');
+    t('gece selamı', /İyi geceler/.test(await p.innerText('#dash-body h1'))); t('gece akşam öyküsü önde', await p.getAttribute('.bugun [data-bugun]', 'data-bugun') === 'aksam');
+    const q = await p.evaluate(() => { App._bildirimAc('aksam:q-yol'); return document.querySelector('.aksam-oyku h1').textContent; }); t('bildirim doğru öyküyü açar', q === 'Kısa Yol'); await p.context().close();
+  }
+  await b.close(); console.log('geçti', ok, 'kaldı', kaldi, 'hata', hata.slice(0, 4)); process.exit(kaldi.length || hata.length ? 1 : 0);
+})().catch((e) => { console.log('ÇÖKTÜ HATA', e.message, 'kaldı', kaldi, hata.slice(0, 3)); process.exit(1); });

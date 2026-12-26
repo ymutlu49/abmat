@@ -7,7 +7,7 @@
 *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 html{height:100%;height:-webkit-fill-available;-webkit-text-size-adjust:100%}
 body{
-  font-family:var(--ff-body);background:#1A1A1A;color:var(--text);
+  margin:0;font-family:var(--ff-body);background:#1A1A1A;color:var(--text);
   height:100%;height:-webkit-fill-available;overflow:hidden;
   -webkit-font-smoothing:antialiased;
 }

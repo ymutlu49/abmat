@@ -23,14 +23,13 @@ const App = new MatEvdeApp();
 // HTML'deki inline onclick="App.xxx()" ifadelerinin çalışabilmesi için
 // global alana aç. Modül kapsamı dışarıdan erişime izin vermediğinden
 // bu adım gereklidir.
+const once = window.App; // index.html’deki bekletici
 window.App = App;
 
 /* AUTO-BOOT: cihazda tamamlanmış profil varsa ana sayfayı, yoksa karşılama ekranını aç. */
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', () => App.start(), { once: true });
-} else {
-  App.start();
-}
+function basla() { App.start(); if (once?.bekleyen) { once.birak(); App[once.bekleyen](); } }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', basla, { once: true });
+else basla();
 
 /* ══════════════════════════════════════════════════════════
    PWA — Service Worker kaydı
