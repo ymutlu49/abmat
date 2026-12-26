@@ -6,6 +6,18 @@
 (function () {
   'use strict';
 
+  /* Giriş kapısı kaldırıldı: ABMATO hesap istemez.
+   Eski girişten kalan oturum bilgisini cihazdan sil; NuMap'ten gelen tek
+   kullanımlık ?sso= biletini adresten temizle (kullanılmaz, paylaşılmasın). */
+  try {
+    localStorage.removeItem('numap_token');
+    localStorage.removeItem('numap_user');
+  } catch (e) { /* depolama kapalı */ }
+  try {
+    var u = new URL(location.href);
+    if (u.searchParams.has('sso')) { u.searchParams.delete('sso'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); }
+  } catch (e) { /* eski tarayıcı */ }
+
   /* Mobil menü */
   var nav = document.querySelector('.nav');
   var toggle = document.querySelector('.nav-toggle');
