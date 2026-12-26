@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/oyun.css">
 <link rel="stylesheet" href="css/utilities.css">
 <link rel="stylesheet" href="css/a11y.css">
 <link rel="manifest" href="manifest.json">
@@ -252,6 +253,15 @@
     <span class="navbar-title">Oyunlar</span>
   </div>
   <div class="page" id="games-body"></div>
+</div>
+
+<!-- ═══════════════════ ÖĞRENME ÇIKTISI OYUNLARI ═════ -->
+<div id="view-oyun" class="view">
+  <div class="navbar">
+    <button class="nav-action-btn" aria-label="Geri" onclick="App._oyunGeri()"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+    <span class="navbar-title" id="oyun-ad">Okul Oyunları</span>
+  </div>
+  <div class="page" id="oyun-body"></div>
 </div>
 
 <!-- ═══════════════════ MAGNITUDE COMPARISON OYUNU ═══ -->

@@ -1,0 +1,38 @@
+/* Her öğrenme çıktısının ve süreç bileşeninin oyunu var mı; üretilen turlar tutarlı mı? Hata varsa derleme durur. */
+import { TYMM_IL_OUTCOMES } from '../js/data/tymm-ilkokul-outcomes.js';
+import { TYMM_OO_OUTCOMES, OO_HARF } from '../js/data/tymm-okuloncesi-outcomes.js';
+import { OYUN, turlar } from '../js/data/oyunlar.js';
+
+const H = 'abcçdefgğh', N = Number(process.argv[2]) || 60, hata = new Map(), tip = {};
+const ekle = (k, m) => hata.set(`${k}: ${m}`, (hata.get(`${k}: ${m}`) || 0) + 1);
+const duz = (s) => String(s).replace(/<[^>]*>/g, '').trim();
+function tur(k, x){
+  if(!x?.tip || !x.soru) return ekle(k, 'boş tur');
+  const metin = JSON.stringify(x); if(/undefined|NaN|Infinity|\[object/.test(metin)) ekle(k, `bozuk metin: ${metin.match(/.{25}(undefined|NaN|Infinity|\[object).{10}/)?.[0]}`);
+  if(x.tip !== 'yap' && !x.acik) ekle(k, 'açıklama yok');
+  if(x.tip === 'sec' && (x.secenek.length < 2 || x.dogru < 0 || new Set(x.secenek).size !== x.secenek.length)) ekle(k, `seçenek sorunu (${x.secenek.length})`);
+  if(x.tip === 'cok' && (!x.dogru.length || x.dogru.length === x.secenek.length || x.dogru.includes(-1) || new Set(x.secenek).size !== x.secenek.length)) ekle(k, 'çoklu seçenek sorunu');
+  if(x.tip === 'sira' && (x.ogeler.length < 3 || new Set(x.ogeler).size !== x.ogeler.length)) ekle(k, 'sıra ögeleri sorunu');
+  if(x.tip === 'esle' && (x.cift.length < 3 || new Set(x.cift.map((c) => c[1])).size !== x.cift.length)) ekle(k, 'eşleme sorunu');
+  if(x.tip === 'ayir' && (x.oge.some(([, i]) => !(i in x.kutu)) || x.kutu.some((_, i) => !x.oge.some((o) => o[1] === i)))) ekle(k, 'kutu sorunu');
+  if(x.tip === 'sayi' && (!Number.isInteger(x.cevap) || x.cevap < 0)) ekle(k, `cevap ${x.cevap}`);
+  if(x.tip === 'tahmin' && !(x.cevap > 0 && x.cevap <= x.max)) ekle(k, `tahmin ${x.cevap}/${x.max}`);
+  if(x.tip === 'dog' && !(x.hedef > x.min && x.hedef < x.max)) ekle(k, 'doğru sınırı');
+  if(x.tip === 'boya'){ const n = x.w * x.h; if(x.say ? x.say > n : (!x.hedef?.length || [...x.hedef, ...x.on].some((i) => !Number.isInteger(i) || i < 0 || i >= n) || new Set(x.hedef).size !== x.hedef.length || x.hedef.some((i) => x.on.includes(i)))) ekle(k, 'boyama hedefi'); }
+  if(x.tip === 'yol' && x.engel.some((i) => i === x.bas[1] * x.w + x.bas[0] || i === x.hedef[1] * x.w + x.hedef[0])) ekle(k, 'engel başta ya da hedefte');
+  if(/\d[’'](?:de|da|den|dan|e|a|i|ı|in|ın)\b/.test(duz(x.soru)) && !/10’|12’|4’e|\d+’(?:şer|er|şar)/.test(x.soru)) ekle(k, `değişken sayıya ek: ${duz(x.soru).slice(0, 80)}`);
+  tip[x.tip] = (tip[x.tip] || 0) + 1;
+}
+function denetle(kod, yas, bek){
+  const t = turlar(kod, yas), ad = kod + (yas ? ` (${yas})` : '');
+  if(!t || !OYUN[kod].ad) return ekle(ad, 'oyunu yok');
+  const var_ = Object.keys(t); for(const h of bek) if(!t[h]) ekle(ad, `${h} bileşeni için tur yok`); for(const h of var_) if(!bek.includes(h)) ekle(ad, `${h} bileşeni programda yok`);
+  for(const h of var_) for(let i = 0; i < N; i++) try { tur(`${ad} ${h}`, t[h]()); } catch(e){ ekle(`${ad} ${h}`, e.message); }
+}
+let bil = 0;
+for(const o of TYMM_IL_OUTCOMES){ const n = o.bullets.length; bil += n || 1; denetle(o.code, null, n ? [...H].slice(0, n) : ['-']); }
+for(const o of TYMM_OO_OUTCOMES) for(const y in o.yas){ bil += o.yas[y].length; denetle(o.code, y, [...OO_HARF].slice(0, o.yas[y].length)); }
+for(const k in OYUN) if(![...TYMM_IL_OUTCOMES, ...TYMM_OO_OUTCOMES].some((o) => o.code === k)) ekle(k, 'programda yok');
+if(hata.size){ console.error('HATA:'); for(const [k, n] of hata) console.error(`- ${k} (${n})`); process.exit(1); }
+console.log(`✓ Oyun denetimi: ${Object.keys(OYUN).length} oyun, ${bil} bileşen, her biri ${N} kez üretildi, hata yok`);
+if(process.argv.includes('--dokum')) console.log(tip);

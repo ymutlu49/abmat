@@ -8,9 +8,10 @@
 ══════════════════════════════════════════════════════════ */
 import { BaseView } from './BaseView.js';
 import {
-  OO_YASLAR, OO_HARF, unitsByGrade, getOutcomesByAge, getOutcomesByGrade, getOutcomeByCode,
-  activitiesForOutcome, ooBilesen, programLink, veliDili,
+  OO_YASLAR, unitsByGrade, getOutcomesByAge, getOutcomesByGrade, getOutcomeByCode,
+  activitiesForOutcome, etkinlikHarfleri, bilesenListesi, ooBilesen, programLink, veliDili,
 } from '../core/tymm.js';
+import { OYUN } from '../data/oyunlar.js';
 
 const GRADE = { grade_1:1, grade_2:2, grade_3:3, grade_4:4 };
 const yasAd = (y) => y.replace('-', '–') + ' ay';
@@ -65,15 +66,21 @@ export class ProgramView extends BaseView {
   static #cikti(app, o, yas){
     const done = new Set(app._getChild()?.completedActivities || []);
     const acts = activitiesForOutcome(o.code, yas).map((x) => ({ ...x, a:app._repo.byId(x.id) })).filter((x) => x.a);
-    const bilesen = yas ? o.yas[yas].map((t, i) => `${OO_HARF[i]}) ${t}`) : o.bullets;
+    const B = bilesenListesi(o.code, yas), harf = new Map(acts.map(({ a }) => [a.id, etkinlikHarfleri(a.id, o.code, yas)]));
     return `<details class="prog-cikti">
-      <summary><strong>${app._esc(veliDili(o.code, yas))}</strong><span>${acts.length} etkinlik</span></summary>
+      <summary><strong>${app._esc(veliDili(o.code, yas))}</strong><span>${acts.length} etkinlik · oyun</span></summary>
       <div class="prog-ic">
+        ${this.oyunDugmesi(app, o.code, yas)}
         ${acts.map(({ a, ana }) => `<button class="prog-etk" onclick="App._openActivity('${a.id}')">
-          <span aria-hidden="true">${a.emoji}</span><span>${app._esc(a.title)}${ana ? '' : ' <small>destekler</small>'}</span><span>${done.has(a.id) ? '✓' : a.dur + ' dk'}</span></button>`).join('')}
+          <span aria-hidden="true">${a.emoji}</span><span>${app._esc(a.title)}${ana ? '' : ' <small>destekler</small>'}${harf.get(a.id).length && B.length ? ` <small>${harf.get(a.id).join(', ')}</small>` : ''}</span><span>${done.has(a.id) ? '✓' : a.dur + ' dk'}</span></button>`).join('')}
         <p class="prog-resmi"><b>${o.code}</b> ${app._esc(o.title)}</p>
-        ${bilesen.length ? `<ul>${bilesen.map((b) => `<li>${app._esc(b)}</li>`).join('')}</ul>` : ''}
+        ${B.length ? `<ul>${B.map((b) => `<li>${b.harf}) ${app._esc(b.metin)}</li>`).join('')}</ul><p class="prog-not">Etkinliğin yanındaki harfler, çalıştığı süreç bileşenleridir. Oyunda hepsinden soru vardır.</p>` : ''}
       </div></details>`;
+  }
+
+  static oyunDugmesi(app, kod, yas){
+    const arg = `'${kod}'${yas ? `,'${yas}'` : ''}`;
+    return `<button class="prog-etk oyun" onclick="App._okulOyunu(${arg})"><span aria-hidden="true">${OYUN[kod].ikon}</span><span>${OYUN[kod].ad}</span><span>Oyna ▸</span></button>`;
   }
 
   /* ── Ana sayfa: bu hafta ────────────────────────────────── */
@@ -98,7 +105,7 @@ export class ProgramView extends BaseView {
           || ((KOLAY[x.a.difficulty] ?? 1) - (KOLAY[y.a.difficulty] ?? 1)) || (x.a.dur - y.a.dur))[0]?.a;
       if(a) kullanilan.add(a.id);
       return `<div class="prog-hafta-satir"><p>${app._esc(veliDili(o.code, g ? undefined : c.programYas))}</p>
-        ${a ? `<button class="prog-etk" onclick="App._openActivity('${a.id}')"><span aria-hidden="true">${a.emoji}</span><span>${app._esc(a.title)}</span><span>${done.has(a.id) ? '✓' : a.dur + ' dk'}</span></button>` : ''}</div>`;
+        ${a ? `<button class="prog-etk" onclick="App._openActivity('${a.id}')"><span aria-hidden="true">${a.emoji}</span><span>${app._esc(a.title)}</span><span>${done.has(a.id) ? '✓' : a.dur + ' dk'}</span></button>` : ''}${this.oyunDugmesi(app, o.code, g ? undefined : c.programYas)}</div>`;
     }).join('');
     return kutu(g ? (unite ? `Okulda: ${unite.ad}` : `Bu hafta okulda · ${g}. sınıf`) : `Bu hafta · ${yasAd(c.programYas)}`,
       satir + (g && !unite ? `<p class="prog-not">Okulda işlenen temayı <button class="prog-baglanti" onclick="App._progAc()">buradan seçin</button>, öneriler ona uysun.</p>` : ''));
@@ -111,13 +118,14 @@ export class ProgramView extends BaseView {
     const c = app._getChild(), g = GRADE[c?.ageGroup];
     const satir = (code, ek = '', yas) => {
       const o = getOutcomeByCode(code);
-      return `<li><strong>${app._esc(veliDili(code, yas))}</strong>${ek}<p class="prog-resmi"><b>${code}</b> ${app._esc(o.title)}</p></li>`;
+      const H = yas ? [] : l.bil[code] || [], B = bilesenListesi(code, yas).filter((b) => H.includes(b.harf));
+      return `<li><strong>${app._esc(veliDili(code, yas))}</strong>${ek}<p class="prog-resmi"><b>${code}</b> ${app._esc(o.title)}</p>${B.length ? `<ul>${B.map((b) => `<li>${b.harf}) ${app._esc(b.metin)}</li>`).join('')}</ul>` : ''}${this.oyunDugmesi(app, code, yas)}</li>`;
     };
     const bolum = [];
     for(const [y, L] of Object.entries(l.oo)){
       const kod = [...new Set(L.map((x) => x.code))];
       bolum.push({ ad:yasAd(y), benim:!g && (!c?.programYas || c.programYas === y), html:kod.map((k) => satir(k, '', y)
-        .replace('</li>', `<ul>${L.filter((x) => x.code === k).map((x) => `<li>${x.harf}) ${app._esc(ooBilesen(k, y, x.harf))}</li>`).join('')}</ul></li>`)).join('') });
+        .replace('<button', `<ul>${L.filter((x) => x.code === k).map((x) => `<li>${x.harf}) ${app._esc(ooBilesen(k, y, x.harf))}</li>`).join('')}</ul><button`)).join('') });
     }
     for(const s of [1, 2, 3, 4]){
       const f = (L) => L.filter((k) => k.startsWith(`MAT.${s}.`));

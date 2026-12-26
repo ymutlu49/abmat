@@ -65,4 +65,17 @@ export function activitiesForOutcome(code, yas){
   return out.sort((a, b) => b.ana - a.ana);
 }
 
+/** Bir öğrenme çıktısının süreç bileşenleri: [{harf, metin}] (bileşensiz çıktıda boş) */
+export function bilesenListesi(code, yas){
+  const o = getOutcomeByCode(code);
+  if(!o) return [];
+  if(yas) return (o.yas[yas] || []).map((metin, i) => ({ harf:OO_HARF[i], metin }));
+  return o.bullets.map((b) => ({ harf:b[0], metin:b.replace(/^\S+\)\s*/, '') }));
+}
+/** Etkinliğin bu çıktıda çalıştığı bileşen harfleri */
+export function etkinlikHarfleri(id, code, yas){
+  const l = programLink(id);
+  return !l ? [] : yas ? (l.oo[yas] || []).filter((x) => x.code === code).map((x) => x.harf) : l.bil[code] || [];
+}
+
 export { TYMM_IL_OUTCOMES, TYMM_OO_OUTCOMES, OO_YASLAR, OO_HARF, TRAJ_PROG, SB_PROG, programLink, programKodlari };

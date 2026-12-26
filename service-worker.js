@@ -7,7 +7,7 @@
  * Sürüm kontrolü: CACHE_NAME'yi yeni deploy'da güncelle.
  */
 
-const CACHE_VERSION = 'v15';
+const CACHE_VERSION = 'v16';
 const CACHE_NAME = `abmat-${CACHE_VERSION}`;
 const OFFLINE_URL = './offline.html';
 
@@ -28,6 +28,7 @@ const CORE_ASSETS = [
   './css/tokens.css',
   './css/base.css',
   './css/components.css',
+  './css/oyun.css',
   './css/utilities.css',
   './css/a11y.css',
   './js/main.js',
@@ -40,6 +41,12 @@ const CORE_ASSETS = [
   './js/data/tymm-veli-dili.js',
   './js/data/activity-curriculum.js',
   './js/data/math-talk-extended.js',
+  './js/data/oyun-gorsel.js',
+  './js/data/oyun-cekirdek.js',
+  './js/data/oyunlar-1-2.js',
+  './js/data/oyunlar-3-4.js',
+  './js/data/oyunlar-oo.js',
+  './js/data/oyunlar.js',
   './js/services/StorageService.js',
   './js/services/ActivityRepository.js',
   './js/services/RecommendationEngine.js',
@@ -74,6 +81,7 @@ const CORE_ASSETS = [
   './js/views/AdminPanelView.js',
   './js/views/AboutView.js',
   './js/views/ProgramView.js',
+  './js/views/OyunView.js',
   './js/skill-bridge/index.js',
   './js/skill-bridge/data.js',
   './js/skill-bridge/SkillProgressStore.js',

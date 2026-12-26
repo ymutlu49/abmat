@@ -5,6 +5,7 @@
 ══════════════════════════════════════════════════════════ */
 
 import { BaseView } from './BaseView.js';
+import { OyunView } from './OyunView.js';
 
 export class KidsModeView extends BaseView {
   static render(app){
@@ -36,6 +37,8 @@ export class KidsModeView extends BaseView {
           </button>
         `).join('')}
       </div>
+
+      <button class="satir" style="background:var(--surface)" onclick="App._okulOyunlari('${OyunView.varsayilan(app)}')"><span aria-hidden="true">🎒</span><span><strong>Okul oyunları</strong><small>Daha çok oyun</small></span></button>
 
       <div style="text-align:center;margin-top:1.5rem">
         <button class="btn btn-soft btn-sm" onclick="App._kidsExit()" style="font-size:.9rem">

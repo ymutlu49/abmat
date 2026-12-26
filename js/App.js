@@ -45,13 +45,14 @@ import { A11ySettingsView } from './views/A11ySettingsView.js';
 import { KidsModeView } from './views/KidsModeView.js';
 import { AdminPanelView } from './views/AdminPanelView.js';
 import { AboutView } from './views/AboutView.js';
+import { OyunView } from './views/OyunView.js';
 import { ProgramView } from './views/ProgramView.js';
 
 // ── Aile rutin tetikleyicileri (Math Talk extended) ──────
 import { ROUTINE_TRIGGERS, pickRandomTalk } from './data/math-talk-extended.js';
 
 // Çocuk modunda açılabilen ekranlar
-const KIDS_VIEWS = new Set(['kids','magnitude','struct-sub','corsi','fact','splash','onboarding']);
+const KIDS_VIEWS = new Set(['kids','oyun','magnitude','struct-sub','corsi','fact','splash','onboarding']);
 
 class MatEvdeApp {
   constructor(){
@@ -406,7 +407,7 @@ class MatEvdeApp {
       // PWA install banner — sadece splash/dashboard'da görünmesi gerekir
       this._maybeShowInstallBanner?.();
       // Sayfa başlığını güncelle
-      const titles = {'dashboard': 'ABMATO — Ana Sayfa', 'activities': 'ABMATO — Etkinlikler', 'learn': 'ABMATO — Akademi', 'progress': 'ABMATO — Gelişim', 'planner': 'ABMATO — Planlayıcı', 'teacher': 'ABMATO — Öğretmen Köprüsü', 'skill': 'ABMATO — Beceri Köprüsü', 'books': 'ABMATO — Kitap & Sayı Sohbeti', 'mathtalk': 'ABMATO — Sayı Sohbeti', 'dyscalculia': 'ABMATO — Diskalkuli Bilgi', 'tymm': 'ABMATO — Okulda Ne Öğreniliyor?', 'spatial': 'ABMATO — Uzamsal Düşünme', 'breathing': 'ABMATO — Nefes Egzersizi', 'profile': 'ABMATO — Profil', 'sms': 'ABMATO — Haftalık Görev', 'stories': 'ABMATO — Başarı Hikayeleri', 'notifications': 'ABMATO — Bildirimler', 'magnitude': 'ABMATO — Hangisi Büyük?', 'struct-sub': 'ABMATO — Yapılı Sayma', 'corsi': 'ABMATO — Hafıza Blokları', 'fact': 'ABMATO — Aralıklı Tekrar', 'strategies': 'ABMATO — Stratejiler', 'subtype': 'ABMATO — Alt-Tip Profili', 'embodied': 'ABMATO — Yer Sayı Doğrusu', 'mtext': 'ABMATO — Sayı Sohbeti+', 'errreport': 'ABMATO — Hata Deseni', 'a11y': 'ABMATO — Erişilebilirlik', 'kids': 'ABMATO — Çocuk Modu', 'admin': 'ABMATO — Yönetici Paneli', 'about': 'ABMATO — Hakkında'};
+      const titles = {'dashboard': 'ABMATO — Ana Sayfa', 'activities': 'ABMATO — Etkinlikler', 'learn': 'ABMATO — Akademi', 'progress': 'ABMATO — Gelişim', 'planner': 'ABMATO — Planlayıcı', 'teacher': 'ABMATO — Öğretmen Köprüsü', 'skill': 'ABMATO — Beceri Köprüsü', 'books': 'ABMATO — Kitap & Sayı Sohbeti', 'mathtalk': 'ABMATO — Sayı Sohbeti', 'dyscalculia': 'ABMATO — Diskalkuli Bilgi', 'tymm': 'ABMATO — Okulda Ne Öğreniliyor?', 'games': 'ABMATO — Oyunlar', 'oyun': 'ABMATO — Okul Oyunları', 'spatial': 'ABMATO — Uzamsal Düşünme', 'breathing': 'ABMATO — Nefes Egzersizi', 'profile': 'ABMATO — Profil', 'sms': 'ABMATO — Haftalık Görev', 'stories': 'ABMATO — Başarı Hikayeleri', 'notifications': 'ABMATO — Bildirimler', 'magnitude': 'ABMATO — Hangisi Büyük?', 'struct-sub': 'ABMATO — Yapılı Sayma', 'corsi': 'ABMATO — Hafıza Blokları', 'fact': 'ABMATO — Aralıklı Tekrar', 'strategies': 'ABMATO — Stratejiler', 'subtype': 'ABMATO — Alt-Tip Profili', 'embodied': 'ABMATO — Yer Sayı Doğrusu', 'mtext': 'ABMATO — Sayı Sohbeti+', 'errreport': 'ABMATO — Hata Deseni', 'a11y': 'ABMATO — Erişilebilirlik', 'kids': 'ABMATO — Çocuk Modu', 'admin': 'ABMATO — Yönetici Paneli', 'about': 'ABMATO — Hakkında'};
       if(titles[name]) document.title = titles[name];
     }
     const renders = {
@@ -426,6 +427,7 @@ class MatEvdeApp {
       breathing:()=>this._renderBreathing(),
       spatial:()=>this._renderSpatialModule(),
       games:()=>this._renderOyunlar(),
+      oyun:()=>OyunView.render(this),
       // ── Yeni view'lar ────────────────────────────────────
       magnitude:()=>MagnitudeGameView.render(this),
       'struct-sub':()=>StructuredSubitizingView.render(this),
@@ -472,9 +474,8 @@ class MatEvdeApp {
       this._parent = saved;
       this._childId = saved.children?.[0]?.id || null;
       this.show('dashboard');
-      return;
-    }
-    this.show('splash');
+    } else this.show('splash');
+    this._oyunAdresten();
   }
 
   /**
@@ -918,6 +919,38 @@ class MatEvdeApp {
      MAARİF MODELİ — bkz. js/views/ProgramView.js
   ══════════════════════════════════════════════ */
   _progAc(){ this._progSel = null; this.show('tymm'); }
+
+  // ─── Öğrenme çıktısı oyunları — bkz. js/views/OyunView.js ─
+  _okulOyunlari(sinif){ this._oyun = null; if(sinif) this._oyunSinif = sinif; this.show('oyun'); }
+  _oyunSinifSec(k){ this._oyunSinif = k; OyunView.render(this); }
+  _okulOyunu(kod, yas){
+    this._a11y?.stop?.();
+    if(document.getElementById('view-oyun')?.classList.contains('active') && !this._oyun) this._oyunListeden = true;
+    else if(this._activeView !== 'oyun') this._oyunListeden = false;
+    if(!OyunView.ac(this, kod, yas)) return;
+    this._closeModal?.();
+    this.show('oyun');
+    const b = document.getElementById('oyun-body');
+    b?.scrollTo?.(0,0);
+    b?.querySelector('#oy-soru')?.focus({ preventScroll:true });
+  }
+  _oyunSinifAdi(k){ return k.includes('-') ? k.replace('-', '–') + ' ay' : k + '. sınıf'; }
+  _oy(is, v){ OyunView.hamle(this, is, v); }
+  _oyunGeri(){
+    this._a11y?.stop?.();
+    const listeye = this._oyun && this._oyunListeden;
+    this._oyun = null;
+    if(listeye) return this.show('oyun');
+    if(this._kidsMode?.isOn()) return this.show('kids');
+    this.back();
+  }
+  /** #oyun=MAT.1.1.1 ya da #oyun=MAB.1@48-60 adresiyle gelen doğrudan oyunu açar (profil gerekmez). */
+  _oyunAdresten(){
+    const m = /^#oyun=([A-Z]{3}\.[\d.]+)(?:@([\d-]+))?$/.exec(location.hash);
+    if(!m) return;
+    history.replaceState(history.state, '', location.pathname + location.search);
+    this._okulOyunu(m[1], m[2]);
+  }
   _progSec(k){
     this._progSel = k;
     const c = this._getChild();
@@ -2415,6 +2448,11 @@ class MatEvdeApp {
     const o = (ikon,ad,ne,is) => `<button class="arac" onclick="${is}"><span aria-hidden="true">${ikon}</span><strong>${ad}</strong><small>${ne}</small></button>`;
     el.innerHTML = `
       <p style="font-size:var(--t-md);color:var(--text2);line-height:1.6;margin-bottom:.9rem">Çocuğunuzla yan yana oynayın. Süre tutmayın; sıkılınca bırakın.</p>
+      <div class="baslik-satir"><h2>Okuldaki konular</h2></div>
+      <div class="etk-liste">
+        <button class="satir" onclick="App._okulOyunlari('${OyunView.varsayilan(this)}')"><span aria-hidden="true">🎒</span><span><strong>${this._oyunSinifAdi(OyunView.varsayilan(this))} oyunları</strong><small>Her öğrenme çıktısı için kısa bir oyun</small></span></button>
+      </div>
+      <div class="baslik-satir"><h2>Sayı duygusu</h2></div>
       <div class="araclar iki">
         ${o('⚖️','Hangisi Büyük?','İki miktarı karşılaştırma',"App.show('magnitude')")}
         ${o('🎲','Bir Bakışta Kaç?','Zar, parmak, onluk kart',"App.show('struct-sub')")}
@@ -3299,7 +3337,7 @@ ${this._canEdit()?`
     const navMap = {
       'tymm':'learn','stories':'learn',
       'books':'learn','mtext':'learn','dyscalculia':'learn',
-      'spatial':'learn','breathing':'learn',
+      'spatial':'learn','breathing':'learn','oyun':'learn',
       'teacher':'planner',
       'notifications':'dashboard',
     };

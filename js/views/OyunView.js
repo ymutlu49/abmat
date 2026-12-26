@@ -1,0 +1,284 @@
+/* ══════════════════════════════════════════════════════════
+   ABMATO — OyunView
+   Her öğrenme çıktısının oyunu. İki hâli vardır:
+     app._oyun yok → sınıfa / yaşa göre oyun listesi
+     app._oyun var → oyunun kendisi
+   Süre ve puan yoktur. Yanlışta bir daha denenir; ikinci yanlışta doğrusu gösterilir.
+   İçerik: js/data/oyunlar*.js · Çizim sınıfları: css/oyun.css
+══════════════════════════════════════════════════════════ */
+import { BaseView } from './BaseView.js';
+import { OYUN, oyunKur } from '../data/oyunlar.js';
+import { bs, kar } from '../data/oyun-cekirdek.js';
+import {
+  OO_YASLAR, unitsByGrade, getOutcomesByAge, activitiesForOutcome, bilesenListesi, etkinlikHarfleri, veliDili,
+} from '../core/tymm.js';
+
+const GRADE = { grade_1:1, grade_2:2, grade_3:3, grade_4:4 };
+const yasAd = (y) => y.replace('-', '–') + ' ay';
+export const oyunAnahtar = (kod, yas) => yas ? `${kod}@${yas}` : kod;
+const YON = { u:[0, -1, '⬆️', 'yukarı'], d:[0, 1, '⬇️', 'aşağı'], l:[-1, 0, '⬅️', 'sola'], r:[1, 0, '➡️', 'sağa'] };
+
+/** HTML soruyu sesli okunacak metne çevirir. */
+const sese = (h) => String(h)
+  .replace(/<svg.*?<\/svg>/gs, ' ').replace(/<table.*?<\/table>/gs, ' ')
+  .replace(/<span class="og-kesir"><b>(.*?)<\/b><b>(.*?)<\/b><\/span>/g, ' $1 bölü $2 ')
+  .replace(/<br>/g, '. ').replace(/<[^>]+>/g, ' ').replace(/&lt;/g, ' küçüktür ').replace(/&gt;/g, ' büyüktür ')
+  .replace(/(\d)\s(?=\d{3}(?!\d))/g, '$1')
+  .replace(/\s[−-]\s/g, ' eksi ').replace(/\s\+\s/g, ' artı ').replace(/\s×\s/g, ' çarpı ').replace(/\s÷\s/g, ' bölü ').replace(/\s=\s/g, ' eşittir ')
+  .replace(/▢|\?(?=\s*[,.])/g, ' boşluk ').replace(/…/g, ' ').replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').replace(/\s+/g, ' ').trim();
+
+export class OyunView extends BaseView {
+  static render(app){
+    const el = document.getElementById('oyun-body');
+    if(!el) return;
+    const ad = document.getElementById('oyun-ad');
+    if(ad) ad.textContent = app._oyun ? OYUN[app._oyun.kod].ad : 'Okul Oyunları';
+    app._oyun ? this.#ciz(app) : this.#liste(app, el);
+  }
+
+  /* ── Liste ──────────────────────────────────────────────── */
+  static varsayilan(app){
+    const c = app._getChild();
+    return GRADE[c?.ageGroup] ? String(GRADE[c.ageGroup]) : (c?.programYas || '48-60');
+  }
+  static kart(app, kod, yas){
+    const d = app._getChild()?.ciktiOyun?.[oyunAnahtar(kod, yas)];
+    return `<button class="satir" onclick="App._okulOyunu('${kod}'${yas ? `,'${yas}'` : ''})"><span aria-hidden="true">${OYUN[kod].ikon}</span><span><strong>${OYUN[kod].ad}</strong><small>${app._esc(veliDili(kod, yas))}</small></span>${d ? '<b class="oy-ok" aria-label="Oynandı">✓</b>' : ''}</button>`;
+  }
+  static #liste(app, el){
+    const sel = app._oyunSinif || this.varsayilan(app), oo = OO_YASLAR.includes(sel);
+    const btn = (k, ad) => `<button class="prog-sec" aria-pressed="${sel === k}" onclick="App._oyunSinifSec('${k}')">${ad}</button>`;
+    const grup = oo ? [{ ad:yasAd(sel), L:getOutcomesByAge(sel) }] : unitsByGrade(+sel).map((u) => ({ ad:u.ad, L:u.outcomes }));
+    el.innerHTML = `<p class="prog-giris">Okulda işlenen her konunun kısa bir oyunu var. Yan yana oynayın; süre ve puan yok.</p>
+      <p class="prog-grup">Okul öncesi</p><div class="prog-secim">${OO_YASLAR.map((y) => btn(y, yasAd(y))).join('')}</div>
+      <p class="prog-grup">İlkokul</p><div class="prog-secim">${[1, 2, 3, 4].map((g) => btn(String(g), g + '. sınıf')).join('')}</div>
+      ${grup.map((g) => `<h2 class="prog-baslik">${g.ad}</h2><div class="etk-liste">${g.L.map((o) => this.kart(app, o.code, oo ? sel : undefined)).join('')}</div>`).join('')}`;
+  }
+
+  /* ── Oyun akışı ─────────────────────────────────────────── */
+  static ac(app, kod, yas){
+    const L = oyunKur(kod, yas);
+    if(!L.length) return false;
+    app._oyun = { kod, yas, L, i:0, sonuc:[] };
+    this.#kur(app._oyun);
+    return true;
+  }
+  /** Tura girerken oyuncunun yapacağı seçimleri sıfırlar. */
+  static #kur(o){
+    const t = o.L[o.i];
+    o.yanlis = 0; o.bitti = false; o.mesaj = '';
+    o.s = {
+      sec:() => ({ elendi:[] }), cok:() => ({ sec:[] }), sayi:() => ({ y:'' }), yap:() => ({}),
+      sira:() => { let k; do { k = kar(t.ogeler.map((_, i) => i)); } while(k.every((x, i) => x === i)); return { k, d:[] }; },
+      esle:() => ({ sag:kar(t.cift.map((_, i) => i)), sol:null, ok:[] }),
+      ayir:() => ({ i:0, yer:[] }), dog:() => ({ v:t.min }), boya:() => ({ sec:[] }),
+      yol:() => ({ p:[...t.bas], iz:[] }), tahmin:() => ({ v:0, asama:0 }),
+    }[t.tip]();
+  }
+
+  static #ciz(app, odak){
+    const el = document.getElementById('oyun-body'), o = app._oyun, t = o.L[o.i];
+    if(o.i >= o.L.length) return this.#son(app, el);
+    const metin = `${sese(t.soru)}${t.tip === 'sec' || t.tip === 'cok' ? this.#secenekSesi(t) : ''}`;
+    const ses = app._a11y?.ttsButton?.(metin, { label:'🔊' }) || '';
+    el.innerHTML = `<div class="oy" data-tip="${t.tip}">
+      <div class="oy-ilerleme" role="img" aria-label="${o.L.length} sorudan ${o.i + 1}. soru">${o.L.map((_, i) => `<i class="${i < o.i ? 'gecti' : i === o.i ? 'simdi' : ''}"></i>`).join('')}</div>
+      <div class="oy-soru"><p id="oy-soru" tabindex="-1">${t.soru}</p>${ses}</div>
+      ${t.gorsel ? `<div class="oy-gorsel">${t.gorsel}</div>` : ''}
+      <div class="oy-alan">${this.#alan(t, o)}</div>
+      <div class="oy-geri${o.mesaj ? ' ' + o.mesajTur : ''}" role="status">${o.mesaj}</div>
+      ${o.bitti ? `<button class="btn btn-primary btn-block oy-devam" onclick="App._oy('ileri')">${o.i + 1 === o.L.length ? 'Bitir' : 'Sıradaki'}</button>` : ''}
+      ${this.#bilesen(app, o, t)}</div>`;
+    if(odak) el.querySelector(odak)?.focus({ preventScroll:odak !== '#oy-soru' });
+    if(o.bitti) el.querySelector('.oy-devam')?.scrollIntoView({ block:'nearest' });
+  }
+  static #secenekSesi(t){
+    const L = t.secenek.map(sese);
+    return L.every(Boolean) ? ' Seçenekler: ' + L.join('; ') + '.' : '';
+  }
+  static #bilesen(app, o, t){
+    const b = bilesenListesi(o.kod, o.yas).find((x) => x.harf === t.harf);
+    return app._kidsMode?.isOn() ? '' : `<details class="oy-okul"><summary>Bu soru okulda neyin karşılığı?</summary>
+      <p>${app._esc(veliDili(o.kod, o.yas))}</p><p><b>${o.kod}${b ? ' · ' + b.harf : ''}</b> ${app._esc(b ? b.metin : '')}</p></details>`;
+  }
+
+  static #alan(t, o){
+    const s = o.s, kapali = o.bitti ? 'disabled' : '';
+    const kontrol = (hazir, ad = 'Kontrol et') => o.bitti ? '' : `<button class="btn btn-primary btn-block oy-kontrol" ${hazir ? '' : 'disabled'} onclick="App._oy('kontrol')">${ad}</button>`;
+    const resimli = t.secenek?.some((x) => /<svg|og-(emoji|tabak|yan|para)/.test(x));
+    // Kısa seçenekler (sayı, tek resim) yan yana ve büyük durur.
+    const bicim = !t.secenek ? '' : resimli ? (/og-tabak/.test(t.secenek.join()) ? ' resim genis' : ' resim') : t.secenek.every((x) => { const y = x.replace(/<span class="og-kesir.*/, '1/2').replace(/<[^>]+>/g, '').trim(); return y.length <= 6 && (t.secenek.length < 3 || !/\p{L}{4}/u.test(y)); }) ? ' kisa' : '';
+    const im = (d) => `<span class="oy-im" aria-hidden="true">${d}</span>`;
+    switch(t.tip){
+      case 'sec': return `<div class="oy-sec${bicim}">${t.secenek.map((x, i) => {
+        const dogru = o.bitti && i === t.dogru, elendi = s.elendi.includes(i);
+        return `<button data-i="${i}" class="${dogru ? 'dogru' : elendi ? 'elendi' : ''}" ${kapali || (elendi ? 'disabled' : '')} onclick="App._oy('sec',${i})">${x}${dogru ? im('✓') : ''}</button>`; }).join('')}</div>`;
+      case 'cok': return `<p class="oy-ipucu">Birden çok seçebilirsin.</p><div class="oy-sec${bicim}">${t.secenek.map((x, i) => {
+        const v = s.sec.includes(i), dogru = o.bitti && t.dogru.includes(i);
+        return `<button data-i="${i}" aria-pressed="${v}" class="${dogru ? 'dogru' : ''}" ${kapali} onclick="App._oy('cok',${i})">${x}${dogru || v ? im('✓') : ''}</button>`; }).join('')}</div>${kontrol(s.sec.length)}`;
+      case 'sira': return `<p class="oy-ipucu">Sırayla dokun: baştan başla.</p>
+        <ol class="oy-sirali" aria-label="Senin sıran">${t.ogeler.map((_, i) => s.d[i] === undefined ? `<li class="bos">${i === 0 ? t.uc[0] : i === t.ogeler.length - 1 ? t.uc[1] : ''}</li>`
+          : `<li><button ${kapali} data-d="${i}" aria-label="${sese(t.ogeler[s.d[i]])}, geri al" onclick="App._oy('siraGeri',${i})">${t.ogeler[s.d[i]]}</button></li>`).join('')}</ol>
+        <div class="oy-karolar">${s.k.filter((x) => !s.d.includes(x)).map((x) => `<button data-i="${x}" onclick="App._oy('sira',${x})">${t.ogeler[x]}</button>`).join('')}</div>
+        ${kontrol(s.d.length === t.ogeler.length)}`;
+      case 'esle': return `<p class="oy-ipucu">Önce soldan, sonra sağdan birine dokun.</p><div class="oy-esle">
+        <div>${t.cift.map((c, i) => `<button data-l="${i}" aria-pressed="${s.sol === i}" class="${s.ok.includes(i) ? 'dogru c' + i % 4 : ''}" ${s.ok.includes(i) ? 'disabled' : kapali} onclick="App._oy('sol',${i})">${c[0]}</button>`).join('')}</div>
+        <div>${s.sag.map((i) => `<button data-r="${i}" class="${s.ok.includes(i) ? 'dogru c' + i % 4 : ''}" ${s.ok.includes(i) || s.sol === null ? 'disabled' : kapali} onclick="App._oy('sag',${i})">${t.cift[i][1]}</button>`).join('')}</div></div>`;
+      case 'ayir': { const x = t.oge[s.i];
+        return `<div class="oy-elde">${x ? x[0] : ''}</div>
+        <div class="oy-kutular">${t.kutu.map((k, j) => `<button data-i="${j}" ${kapali} onclick="App._oy('ayir',${j})"><strong>${k}</strong><span>${t.oge.map((g, n) => s.yer[n] === j ? `<em>${g[0]}</em>` : '').join('')}</span></button>`).join('')}</div>`; }
+      case 'dog': return `${this.#dogru(t, s, o.bitti)}<input class="oy-kaydir" type="range" min="${t.min}" max="${t.max}" step="${(t.max - t.min) / 200}" value="${s.v}" ${kapali} aria-label="Sayı doğrusunda yer" oninput="App._oy('dog',this.value)">${kontrol(true, 'Buraya koy')}`;
+      case 'sayi': return `<div class="oy-yaz"><output id="oy-yazi" aria-label="Yazdığın sayı">${s.y ? bs(s.y) : '<i>?</i>'}</output>${t.birim ? `<span>${t.birim}</span>` : ''}</div>
+        ${o.bitti ? '' : `<div class="oy-tus">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 'sil', 0].map((k) => `<button data-i="${k}" ${k === 'sil' ? 'aria-label="Son rakamı sil"' : ''} onclick="App._oy('tus','${k}')">${k === 'sil' ? '⌫' : k}</button>`).join('')}<button class="tamam" ${s.y ? '' : 'disabled'} onclick="App._oy('kontrol')">Tamam</button></div>`}`;
+      case 'boya': return `${t.say ? `<p class="oy-ipucu">Boyadığın: ${s.sec.length}</p>` : ''}${this.#izgara(t, s, kapali)}${kontrol(s.sec.length)}`;
+      case 'yol': return `${this.#harita(t, s)}<p class="oy-iz" aria-label="Komutların">${s.iz.map((y) => YON[y][2]).join(' ') || '&nbsp;'}</p>
+        ${o.bitti ? '' : `<div class="oy-oklar">${Object.entries(YON).map(([k, y]) => `<button class="${k}" data-i="${k}" aria-label="Bir kare ${y[3]}" onclick="App._oy('yol','${k}')">${y[2]}</button>`).join('')}<button class="g" ${s.iz.length ? '' : 'disabled'} onclick="App._oy('yolGeri')">Geri al</button></div>`}`;
+      case 'tahmin': return s.asama === 0 ? `<div class="oy-yaz"><output id="oy-yazi">${bs(s.v) || 0}</output><span>${t.birim}</span></div>
+          <input class="oy-kaydir" type="range" min="0" max="${t.max}" step="1" value="${s.v}" aria-label="Tahminin" oninput="App._oy('tahmin',this.value)">
+          <button class="btn btn-primary btn-block oy-kontrol" ${s.v ? '' : 'disabled'} onclick="App._oy('kontrol')">Tahminim bu</button>`
+        : `<p class="oy-kiyas">Tahminin <b>${bs(s.v)}</b> · Gerçekte <b>${bs(t.cevap)}</b> ${t.birim}</p>${o.bitti ? '' : `<p class="oy-ipucu">Tahminin nasıldı?</p>
+          <div class="oy-sec uc">${[['az', 'Gerçekten az'], ['tam', 'Tam o kadar'], ['cok', 'Gerçekten çok']].map(([k, ad]) => `<button data-i="${k}" onclick="App._oy('kiyas','${k}')">${ad}</button>`).join('')}</div>`}`;
+      case 'yap': return `<div class="kutu"><p>${t.ipucu}</p></div>${o.bitti ? '' : `<div class="oy-iki"><button class="btn btn-soft" onclick="App._oy('yap',0)">Şimdi değil</button><button class="btn btn-primary" onclick="App._oy('yap',1)">${t.bitince}</button></div>`}`;
+    }
+  }
+  static #dogru(t, s, bitti){
+    const x = (v) => 14 + (v - t.min) / (t.max - t.min) * 272, orta = (t.min + t.max) / 2;
+    const isaret = [t.min, ...(t.etiket || bitti ? [orta] : []), t.max];
+    return `<svg class="og oy-dogru" viewBox="0 0 300 62" role="img" aria-label="${t.min} ile ${t.max} arasında sayı doğrusu"><line class="og-c" x1="14" y1="34" x2="286" y2="34"/>
+      ${isaret.map((v) => `<line class="og-c" x1="${x(v)}" y1="27" x2="${x(v)}" y2="41"/><text class="og-y" x="${x(v)}" y="54" font-size="12" text-anchor="middle">${bs(v)}</text>`).join('')}
+      ${bitti ? `<path class="oy-hedef" d="M${x(t.hedef)} 32l-6-11h12z"/><text class="og-y" x="${Math.min(280, Math.max(20, x(t.hedef)))}" y="15" font-size="13" text-anchor="middle">${bs(t.hedef)}</text>` : ''}
+      <circle id="oy-top" class="og-b og-k1" cx="${x(s.v)}" cy="34" r="8"/></svg>`;
+  }
+  static #izgara(t, s, kapali){
+    return `<div class="oy-izgara${t.eksen ? ' eksen-' + t.eksen : ''}" style="--w:${t.w};--h:${t.h}">${Array.from({ length:t.w * t.h }, (_, i) => {
+      const sabit = t.on.includes(i), v = sabit || s.sec.includes(i), ad = t.et?.[i] ?? `${Math.floor(i / t.w) + 1}. sıra, ${i % t.w + 1}. kare`;
+      return `<button data-i="${i}" class="${sabit ? 'sabit' : ''}" aria-pressed="${v}" aria-label="${ad}" ${sabit ? 'disabled' : kapali} onclick="App._oy('boya',${i})">${t.et?.[i] ?? ''}</button>`; }).join('')}</div>`;
+  }
+  static #harita(t, s){
+    const e = new Set(t.engel);
+    return `<div class="oy-harita" style="--w:${t.w}" role="img" aria-label="Robot ${s.p[0] + 1}. sütun ${s.p[1] + 1}. satırda, bayrak ${t.hedef[0] + 1}. sütun ${t.hedef[1] + 1}. satırda">${Array.from({ length:t.w * t.h }, (_, i) => {
+      const k = `${i % t.w},${Math.floor(i / t.w)}`;
+      return `<span>${k === s.p.join() ? '🤖' : k === t.hedef.join() ? '🚩' : e.has(i) ? '🪨' : ''}</span>`; }).join('')}</div>`;
+  }
+
+  /* ── Hamleler ───────────────────────────────────────────── */
+  static hamle(app, is, v){
+    const o = app._oyun, t = o?.L[o.i];
+    if(!o) return;
+    if(is === 'ileri'){
+      app._a11y?.stop?.();
+      o.i++;
+      if(o.i < o.L.length) this.#kur(o); else this.#kaydet(app);
+      this.#ciz(app, '#oy-soru');
+      document.getElementById('oyun-body')?.scrollTo?.(0, 0);
+      return;
+    }
+    if(!t || o.bitti) return;
+    const s = o.s;
+    o.mesaj = '';
+    const ciz = (odak) => this.#ciz(app, odak);
+    const dogru = () => { this.#bitir(o, true); ciz('.oy-devam'); };
+    /** İlk yanlışta neye bakacağı söylenir; `sinir` kez yanlışta doğrusu gösterilir. */
+    const yanlis = (ipucu, odak, { goster, sifirla, sinir = 2 } = {}) => {
+      if(++o.yanlis >= sinir){ goster?.(); this.#bitir(o, false); ciz('.oy-devam'); }
+      else { sifirla?.(); o.mesajTur = 'tekrar'; o.mesaj = ipucu; ciz(odak); }
+    };
+    switch(is){
+      case 'sec':
+        if(v === t.dogru) return dogru();
+        s.elendi.push(v);
+        return yanlis('Bu değil. Bir daha bak, sonra başka birini dene.', '.oy-sec button:not(:disabled)', { sinir:t.secenek.length === 2 ? 1 : 2 });
+      case 'cok': s.sec = s.sec.includes(v) ? s.sec.filter((x) => x !== v) : [...s.sec, v]; return ciz(`[data-i="${v}"]`);
+      case 'sira': s.d.push(v); return ciz(s.d.length === t.ogeler.length ? '.oy-kontrol' : '.oy-karolar button');
+      case 'siraGeri': s.d.splice(v, 1); return ciz('.oy-karolar button');
+      case 'sol': s.sol = s.sol === v ? null : v; return ciz(`[data-l="${v}"]`);
+      case 'sag': {
+        // Sağda aynı yazan iki kart varsa ikisi de doğrudur.
+        if(t.cift[v][1] === t.cift[s.sol][1]){
+          if(v !== s.sol){ const a = s.sag.indexOf(v), b = s.sag.indexOf(s.sol); [s.sag[a], s.sag[b]] = [s.sag[b], s.sag[a]]; }
+          s.ok.push(s.sol); s.sol = null;
+          return s.ok.length === t.cift.length ? dogru() : ciz('[data-l]:not(:disabled)');
+        }
+        s.sol = null;
+        return yanlis('Bu ikisi eş değil. İkisine de yeniden bak.', '[data-l]:not(:disabled)', { sinir:3, goster:() => { s.ok = t.cift.map((_, i) => i); s.sag = s.ok.slice(); } });
+      }
+      case 'ayir':
+        if(t.oge[s.i][1] !== v) return yanlis('Bu kutuya uymuyor. Kutunun adına bir daha bak.', `[data-i="${v}"]`, { sinir:3, goster:() => { s.yer = t.oge.map((x) => x[1]); s.i = t.oge.length; } });
+        s.yer[s.i++] = v;
+        return s.i === t.oge.length ? dogru() : ciz(`[data-i="${v}"]`);
+      case 'dog': { s.v = +v; const c = document.getElementById('oy-top'); return c?.setAttribute('cx', 14 + (s.v - t.min) / (t.max - t.min) * 272); }
+      case 'tahmin': { const once = !!s.v; s.v = +v; document.getElementById('oy-yazi').textContent = bs(s.v); if(once !== !!s.v) document.querySelector('.oy-kontrol').disabled = !s.v; return; }
+      case 'tus': s.y = v === 'sil' ? s.y.slice(0, -1) : (s.y + v).replace(/^0+(?=\d)/, '').slice(0, 7); return ciz(`[data-i="${v}"]`);
+      case 'boya': s.sec = s.sec.includes(v) ? s.sec.filter((x) => x !== v) : [...s.sec, v]; return ciz(`[data-i="${v}"]`);
+      case 'yolGeri': { const [dx, dy] = YON[s.iz.pop()]; s.p = [s.p[0] - dx, s.p[1] - dy]; return ciz('.g'); }
+      case 'yol': {
+        const [dx, dy] = YON[v], p = [s.p[0] + dx, s.p[1] + dy];
+        if(p[0] < 0 || p[1] < 0 || p[0] >= t.w || p[1] >= t.h || t.engel.includes(p[1] * t.w + p[0])){ o.mesajTur = 'tekrar'; o.mesaj = 'O yana geçilmez. Başka bir yön dene.'; return ciz(`[data-i="${v}"]`); }
+        s.p = p; s.iz.push(v);
+        if(p.join() !== t.hedef.join()) return ciz(`[data-i="${v}"]`);
+        if(!t.enCok || s.iz.length <= t.enCok) return dogru();
+        const n = s.iz.length;
+        return yanlis(`Robot vardı ama ${n} adımda. Daha kısa bir yol var; bir daha dene.`, '[data-i="u"]', {
+          goster:() => { o.ek = `Sen ${n} adımda vardın; en kısası ${t.enCok} adım.`; }, sifirla:() => { s.p = [...t.bas]; s.iz = []; } });
+      }
+      case 'kiyas': {
+        const g = s.v < t.cevap ? 'az' : s.v > t.cevap ? 'cok' : 'tam';
+        return v === g ? dogru() : yanlis(`İki sayıyı karşılaştır: ${bs(s.v)} ve ${bs(t.cevap)}.`, '.oy-sec button');
+      }
+      case 'yap': o.atla = !v; this.#bitir(o, !!v); return ciz('.oy-devam');
+      case 'kontrol': return this.#kontrol(t, s, o, dogru, yanlis, ciz);
+    }
+  }
+  static #kontrol(t, s, o, dogru, yanlis, ciz){
+    const ayni = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
+    if(t.tip === 'cok') return ayni(s.sec, t.dogru) ? dogru()
+      : yanlis(s.sec.every((x) => t.dogru.includes(x)) ? 'Seçtiklerin doğru ama eksik var.' : 'Seçtiklerinden biri uymuyor. Tek tek yeniden bak.', '.oy-sec button', { goster:() => { s.sec = [...t.dogru]; } });
+    if(t.tip === 'sira') return s.d.every((x, i) => t.ogeler[x] === t.ogeler[i]) ? dogru()
+      : yanlis('Sıra tam değil. Yerini değiştirmek istediğine dokun.', '.oy-sirali button', { goster:() => { s.d = t.ogeler.map((_, i) => i); } });
+    if(t.tip === 'sayi') return +s.y === t.cevap ? dogru()
+      : yanlis(t.gorsel ? 'Tam o değil. Resme ve soruya bir daha bak.' : 'Tam o değil. Soruyu bir daha oku.', '[data-i="1"]', { goster:() => { s.y = String(t.cevap); }, sifirla:() => { s.y = ''; } });
+    if(t.tip === 'dog') return Math.abs(s.v - t.hedef) <= t.tol ? dogru() : yanlis(s.v < t.hedef ? 'Biraz daha sağda olmalı.' : 'Biraz daha solda olmalı.', '.oy-kaydir');
+    if(t.tip === 'boya') return (t.say ? s.sec.length === t.say : ayni(s.sec, t.hedef)) ? dogru()
+      : yanlis(t.say ? 'Boyadığın kareleri say; istenen kadar mı?' : t.hedef.length > s.sec.length ? 'Eksik kare var.' : 'Bir ya da birkaç kare yerinde değil.', '.oy-izgara button:not(:disabled)', { goster:() => { s.sec = t.say ? Array.from({ length:t.say }, (_, i) => i) : [...t.hedef]; } });
+    if(t.tip === 'tahmin'){ s.asama = 1; return ciz('.oy-sec button'); }
+  }
+  static #bitir(o, ok){
+    const t = o.L[o.i];
+    o.bitti = true;
+    o.mesajTur = ok ? 'iyi' : 'goster';
+    o.mesaj = t.tip === 'yap' ? (ok ? '<b>Güzel iş.</b>' : 'Sonra da yapabilirsiniz.') : `<b>${ok ? (o.yanlis ? 'Şimdi oldu.' : 'Doğru.') : 'Birlikte bakalım.'}</b> ${o.ek ? o.ek + ' ' : ''}${t.acik || ''}`;
+    o.ek = '';
+    o.sonuc.push({ harf:t.harf, ilk:ok && !o.yanlis, ok, atla:!!o.atla });
+    o.atla = false;
+  }
+
+  /* ── Bitiş ──────────────────────────────────────────────── */
+  static #kaydet(app){
+    const c = app._getChild(), o = app._oyun;
+    if(!c) return;
+    const k = oyunAnahtar(o.kod, o.yas), d = (c.ciktiOyun ||= {})[k] || { n:0, b:{} };
+    d.n++; d.son = new Date().toISOString().slice(0, 10);
+    for(const s of o.sonuc) if(!s.atla){ const b = d.b[s.harf] || [0, 0]; d.b[s.harf] = [b[0] + 1, b[1] + (s.ilk ? 1 : 0)]; }
+    c.ciktiOyun[k] = d;
+    app._storage.set('parent', app._parent);
+  }
+  static #son(app, el){
+    const o = app._oyun, cocuk = app._kidsMode?.isOn(), arg = `'${o.kod}'${o.yas ? `,'${o.yas}'` : ''}`;
+    const B = bilesenListesi(o.kod, o.yas), done = new Set(app._getChild()?.completedActivities || []);
+    const durum = (h) => { const L = o.sonuc.filter((x) => x.harf === h), y = L.filter((x) => !x.atla); return !y.length ? '' : y.every((x) => x.ilk) ? 'ilk denemede' : y.every((x) => x.ok) ? 'yeniden deneyerek' : 'birlikte baktık'; };
+    const zor = new Set(o.sonuc.filter((x) => !x.ok && !x.atla).map((x) => x.harf));
+    const etk = cocuk ? [] : activitiesForOutcome(o.kod, o.yas).map((x) => ({ a:app._repo.byId(x.id), ana:x.ana, uyan:etkinlikHarfleri(x.id, o.kod, o.yas).some((h) => zor.has(h)) }))
+      .filter((x) => x.a).sort((x, y) => (y.uyan - x.uyan) || (y.ana - x.ana) || (done.has(x.a.id) - done.has(y.a.id))).slice(0, 3);
+    el.innerHTML = `<div class="oy oy-son">
+      <p class="oy-son-ikon" aria-hidden="true">${OYUN[o.kod].ikon}</p>
+      <h2 id="oy-soru" tabindex="-1">Oyun bitti</h2>
+      <p class="oy-son-metin">Bir daha oynarsan sayılar ve sorular değişir.</p>
+      <div class="oy-iki"><button class="btn btn-soft" onclick="App._oyunGeri()">Oyunlara dön</button><button class="btn btn-primary" onclick="App._okulOyunu(${arg})">Yeniden oyna</button></div>
+      ${cocuk ? '' : `<div class="kutu"><h3>Bu oyunda neler vardı?</h3><p>${app._esc(veliDili(o.kod, o.yas))}</p>
+        ${B.length ? `<ul class="oy-bil">${B.map((b) => `<li><span>${b.harf}) ${app._esc(b.metin)}</span><small>${durum(b.harf)}</small></li>`).join('')}</ul>` : ''}
+        <p class="prog-not">Tek bir oyun çocuğun ne bildiğini göstermez. Maddeler Maarif Modeli programından (${o.kod}), eşleme ABMATO’dandır.</p></div>
+      ${etk.length ? `<h3 class="prog-baslik">Ekransız devam edin</h3>${etk.map(({ a }) => `<button class="prog-etk" onclick="App._openActivity('${a.id}')"><span aria-hidden="true">${a.emoji}</span><span>${app._esc(a.title)}</span><span>${done.has(a.id) ? '✓' : a.dur + ' dk'}</span></button>`).join('')}` : ''}`}
+    </div>`;
+    el.querySelector('#oy-soru')?.focus({ preventScroll:true });
+  }
+}
