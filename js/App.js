@@ -4382,6 +4382,7 @@ ${this._canEdit()?`
         title: r.label,
         text: r.time === 'evening' ? AksamView.baslik() : r.soru,
         hedef: r.time === 'evening' ? 'aksam:' + AksamView.bugunId() : 'mtext', // ertesi gün açılınca da adı yazan öykü gelsin
+        read: document.visibilityState === 'visible', // aynı öneri zaten Bugün’de: aile bakarken kırmızı nokta çıkmaz
       });
       this._updateNotifDot?.();
       // Tarayıcı izniyle gerçek push bildirimi (varsa)

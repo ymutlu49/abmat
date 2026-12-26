@@ -16,6 +16,11 @@ const uyg = (p, v) => p.waitForFunction((v) => window.App?._activeView === v, v)
       await p.click('.nav-toggle'); await p.waitForTimeout(350); t('menü açılır', await p.locator('.drop a').first().isVisible());
       await p.keyboard.press('Escape'); t('Esc kapatır', await p.getAttribute('.nav', 'data-open') === 'false' && await p.evaluate(() => document.activeElement.className === 'nav-toggle'));
     })(),
+    (async () => { // bir hafta sonra: kaldığı yer görünür, kırmızı nokta ve suçlama yok
+      const K = kayit('grade_2'), g = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10); K.children[0].ciktiOyun = { 'MAT.2.2.1':{ n:1, b:{ a:[2, 0], b:[2, 1] }, s:[[1, 4, g(8)]], t:0, son:g(8) } };
+      const p = await yeni(b, 360, 740, K); await p.goto(HOST + '/app/'); await uyg(p, 'dashboard'); await p.waitForTimeout(400); const m = await p.innerText('#dash-body');
+      t('dönünce kısa tekrar', /kısa tekrar\s+Problem Dedektifi/.test(m)); t('dönünce suçlama yok', !/kaçır|unuttun|özledik|neredeydiniz|gün oldu/i.test(m)); t('kırmızı nokta yok', !(await p.locator('#notif-dot').isVisible()));
+    })(),
     (async () => { // süzgeç
       const p = await yeni(b, 390, 800); await p.goto(HOST + '/etkinlikler' + U);
       await p.click('[data-filter-age="grade_3"]'); await p.click('[data-hizli="mlz0"]'); await p.click('.suz summary'); const n = await p.innerText('#ac-count');
