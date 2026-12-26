@@ -24,4 +24,14 @@ export function sorulacak(a, sinif){
   const q = [...a.steps.join('\n').matchAll(/“([^”]*\?)/g)][s || 0]?.[1] || '';
   return q && q[0].toLocaleUpperCase('tr') + q.slice(1);
 }
+/** Soruyu sorduktan sonra: çocuk ne derse ebeveyn ne desin? [durum, söz, not] */
+export const yanitRehberi = (okulOncesi) => okulOncesi ? [
+  ['Doğru söylerse:', 'Nereden anladın?', 'Eliyle göstermesi de yeter.'],
+  ['Başka bir şey söylerse:', 'Göster bakalım.', 'Düzeltmeyin; bir kez de birlikte deneyin.'],
+  ['Susarsa:', 'Ben başlayayım, sen sürdür.', 'Önce üç saniye bekleyin.'],
+] : [
+  ['Doğru söylerse:', 'Nasıl buldun? Başka yolu var mı?', 'Yanıttan çok yolu konuşun.'],
+  ['Yanlış söylerse:', 'Bana gösterir misin?', 'Anlatırken yanlışını kendisi görebilir.'],
+  ['“Bilmiyorum” derse:', 'Bildiğin neresi?', 'Oradan başlayın. Önce üç saniye bekleyin.'],
+];
 export const sorKodlari = Object.keys(SOR);

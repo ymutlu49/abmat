@@ -27,7 +27,7 @@ import { YAZ, YAZ_SINIF, YAZ_DAYANAK, yazYas } from './js/data/yaz.js';
 import { TATIL } from './js/data/tatil.js';
 import * as DRN from './js/data/derin.js';
 import { ANLAR, AN_SURE } from './js/data/anlar.js';
-import { sorulacak } from './js/data/etk-sor.js';
+import { sorulacak, yanitRehberi } from './js/data/etk-sor.js';
 import { BAK, GIRIS, OYNA, NOT, YARDIMLA, birinciUst, birinciAlt } from './js/data/birinci.js';
 import { ACTIVITIES } from './js/data/activities.js';
 import { OYUN } from './js/data/oyunlar.js';
@@ -436,6 +436,8 @@ function activityDetail(a, prev, next) {
       <div class="note note--amber mt-4"><span class="ni" aria-hidden="true">💡</span><div><strong>İpucu:</strong> ${escH(a.tip)}</div></div>
 
       ${ETK_DUZEY[a.id] ? `<div class="grid grid-2 mt-3"><div class="card"><h2 style="font-size:1.1rem">Zor geldiyse</h2><p class="mt-2">${escH(ETK_DUZEY[a.id][0])}</p></div><div class="card"><h2 style="font-size:1.1rem">Kolay geldiyse</h2><p class="mt-2">${escH(ETK_DUZEY[a.id][1])}</p></div></div>` : ''}
+
+      <div class="card mt-3"><h2 style="font-size:1.1rem">Yanıt verince</h2><ul class="prose mt-2">${yanitRehberi(a.ageGroups.every((g) => g === 'preschool')).map(([ne, soz, not]) => `<li><strong>${ne}</strong> “${soz}” ${not}</li>`).join('')}</ul></div>
 
       ${etkinlikProgram(a)}
       ${trajSection}

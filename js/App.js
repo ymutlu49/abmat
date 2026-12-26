@@ -69,7 +69,7 @@ import { BirinciView } from './views/BirinciView.js';
 import { birinciMi } from './data/birinci.js';
 import { AnView } from './views/AnView.js';
 import { ANLAR } from './data/anlar.js';
-import { sorulacak } from './data/etk-sor.js';
+import { sorulacak, yanitRehberi } from './data/etk-sor.js';
 import { DerinView } from './views/DerinView.js';
 import { tatilSimdi, tatilSira } from './data/tatil.js';
 import { ETK_CIZIM } from './data/etkinlik-cizim.js';
@@ -1021,7 +1021,7 @@ class MatEvdeApp {
     return `
       <section class="kutu" aria-label="Bu haftanız">
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:.6rem">
-          <h3>Bu haftanız</h3><strong style="font-size:var(--t-md);white-space:nowrap">${thisWeekCount} gün</strong></div>
+          <h3>Bu haftanız</h3><strong style="font-size:var(--t-md);white-space:nowrap">${thisWeekCount ? thisWeekCount + ' gün' : ''}</strong></div>
         <p style="font-size:var(--t-sm)">${sub}</p>
         <div class="ritim" role="img" aria-label="Etkinlik yapılan günler: ${[...yapilan].map(i=>this._DAYS[i]).join(', ') || 'henüz yok'}">
           ${this._DAYS.map((d,i)=>`<span class="${yapilan.has(i)?'var':''}${i===todayIdx?' bugun':''}">${d}<b>${yapilan.has(i)?'✓':''}</b></span>`).join('')}
@@ -1152,53 +1152,6 @@ class MatEvdeApp {
     };
     return growths[a.category] ||
       'Bugün matematiği birlikte konuştunuz.';
-  }
-
-  /* ══════════════════════════════════════════════
-     R3 — Soru taksonomisi: "Nasıl soracağım?"
-     Her etkinlik için 3 soru: açık uçlu + kapalı uçlu + yansıtıcı
-     Kanıt: DREME 2021 — açık uçlu sorular daha uzun sayı konuşmaları tetikler
-  ══════════════════════════════════════════════ */
-
-  // Son adım tipik olarak yansıtıcı sorudur — onu kullan; değilse kategoriye göre üret
-  _renderQuestionPrompts(a){
-    // Mevcut etkinlik adımlarından yansıtıcı soruyu çek (sonuncu adım genelde öyle)
-    const lastStep = a.steps[a.steps.length - 1] || '';
-    const isReflective = /\?/.test(lastStep);
-    const reflective = isReflective ? lastStep : this._defaultReflectiveQ(a);
-
-    // Kategoriye göre örnek açık & kapalı sorular
-    const prompts = this._questionPromptsFor(a);
-
-    return `
-      <div class="kutu"><h3>💬 Sorabilecekleriniz</h3>
-        <ul class="sorular">${[prompts.open, prompts.closed, reflective].map(q=>`<li>${q}</li>`).join('')}</ul>
-        <p style="font-size:var(--t-sm);margin-top:.5rem">Bir soru sorun, en az üç saniye bekleyin, sonra söylediğini genişletin. Cevabı siz vermeyin.</p>
-      </div>
-    `;
-  }
-
-  // Kategoriye göre jenerik açık/kapalı soru şablonları
-  _questionPromptsFor(a){
-    const generic = {
-      [Category.NUMBER]:     { open:'Nasıl saydın? Başka hangi yolla sayabilirsin?',       closed:'Kaç tane var?' },
-      [Category.PATTERNS]:   { open:'Bu örüntüde ne fark ettin?',                           closed:'Sıradaki ne olur?' },
-      [Category.GEOMETRY]:   { open:'Bu şekil sana neyi hatırlatıyor?',                     closed:'Kaç kenarı var?' },
-      [Category.MEASUREMENT]:{ open:'Başka ne ile ölçebilirdik? Neden farklı çıkar?',       closed:'Hangisi daha uzun?' },
-      [Category.PROBLEM]:    { open:'Sence en iyi yol hangisi? Başka nasıl çözebiliriz?',   closed:'Cevap kaç?' },
-      [Category.DAILY]:      { open:'Bunu evde nerede daha görüyorsun?',                    closed:'Kaç tane / ne kadar?' },
-      [Category.SPATIAL]:    { open:'Tersine döndürsek nasıl görünür?',                      closed:'Hangisi sağda?' },
-      [Category.KITCHEN]:    { open:'Eğer 2 kat daha yapsak, neler değişir?',                closed:'Kaç kaşık gerekiyor?' },
-      [Category.MARKET]:     { open:'Bu fiyat sana pahalı mı ucuz mu? Neden?',               closed:'Toplam ne kadar?' },
-      [Category.TIME]:       { open:'Bekleme hissi nasıl — uzun mu kısa mı geldi?',          closed:'Kaç dakika sürdü?' },
-      [Category.GAME]:       { open:'Bu oyunda ne keşfettin?',                                closed:'Kim kaç puan aldı?' },
-      [Category.NATURE]:     { open:'Bunu daha önce başka yerde gördün mü?',                 closed:'Kaç tane saydın?' },
-    };
-    return generic[a.category] || { open:'Nasıl buldun?', closed:'Kaç tane?' };
-  }
-
-  _defaultReflectiveQ(a){
-    return 'Bir dahaki sefere farklı ne deneyebiliriz?';
   }
 
   /* ══════════════════════════════════════════════
@@ -1835,7 +1788,7 @@ class MatEvdeApp {
 
       <div class="kutu" style="background:var(--amber-a)"><h3>💡 İpucu</h3><p>${a.tip}</p></div>
       ${this._duzeyKutusu(id)}
-      ${this._renderQuestionPrompts(a)}
+      <div class="kutu"><h3>💬 Yanıt verince</h3><ul class="sorular">${yanitRehberi(this._getChild()?.ageGroup === AgeGroup.PRESCHOOL).map(([ne, soz, not])=>`<li><b>${ne}</b> “${soz}” ${not}</li>`).join('')}</ul></div>
       ${kucuk('🧠','Neden işe yarar?',this._factFor(a)+(ETK_KAYNAK[id]?`<small class="kaynak">Etkinliğin kaynağı: ${this._esc(ETK_KAYNAK[id])}</small>`:''))}
       ${ProgramView.activityBox(this, a)}
       <label for="etk-not" style="font-size:var(--t-md);font-weight:800;display:block;margin:1.1rem 0 .4rem">Gözlem notunuz <span style="font-weight:600;color:var(--muted)">(isterseniz)</span></label>
