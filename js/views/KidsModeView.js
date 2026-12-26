@@ -7,6 +7,7 @@
 import { BaseView } from './BaseView.js';
 import { OyunView } from './OyunView.js';
 import { BugunView } from './BugunView.js';
+import { ProblemView } from './ProblemView.js';
 
 const RENK = ['#14627F', '#95501F', '#6B3FA0', '#1F6B62', '#A8322D', '#2A6E2E'];
 
@@ -23,6 +24,7 @@ export class KidsModeView extends BaseView {
       </div>
       <div class="oyun-izgara cocuk">${BugunView.siradakiOyunlar(app, 6).map((x, i) => OyunView.kutu(app, x.kod, x.yas, RENK[i])).join('')}
         ${[['mag', '⚖️', 'Hangisi Büyük?'], ['ssub', '🎲', 'Bir Bakışta Kaç?'], ['nl', '📏', 'Sayı Doğrusu'], ['corsi', '🧠', 'Hafıza Blokları'], ['fact', '🧩', 'Toplama Kartları'], ['sub', '🎯', 'Kaç Nokta?']].map(([id, ikon, ad], i) => `<button class="oyun-kutu" style="background:${RENK[(i + 3) % 6]}" onclick="App._kidsPlay('${id}')"><span aria-hidden="true">${ikon}</span><strong>${ad}</strong></button>`).join('')}</div>
+      ${ProblemView.uygun(app) ? '<button class="satir" onclick="App.show(\'problem\')"><span aria-hidden="true">📖</span><span><strong>Hikâye Problemleri</strong></span></button>' : ''}
       <button class="satir" onclick="App._okulOyunlari('${OyunView.varsayilan(app)}')"><span aria-hidden="true">🎒</span><span><strong>Bütün oyunlar</strong></span></button>
 
       <div style="text-align:center;margin-top:1.5rem">

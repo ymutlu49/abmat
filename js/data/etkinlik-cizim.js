@@ -120,4 +120,11 @@ export const ETK_CIZIM = {
   v47:() => [V.sira(['👏', '🦵', '👏', '🦵', '👏', '👏']), 'Son alkışın yerine ne gelmeliydi?'],
   v53:() => [V.yan(V.sekil('ucgen'), V.sekil('kare'), V.sekil('daire')), 'Üç yılan üçgen, dört eş yılan kare, bir yılan daire olur.'],
   v54:() => [V.grafik([['Araba', 5], ['Hayvan', 3], ['Bebek', 2]]), 'Sıralar aynı çizgiden başlayınca karşılaştırmak kolaydır.'],
+  w01:() => [V.serit({ tur:'parca', b:5, p:3, q:2, x:'q' }), 'Hepsi 5, görünen 3. Örtünün altındaki, aranan parçadır.'],
+  w02:() => [V.serit({ tur:'parca', b:7, p:4, q:3, x:'q' }), 'Hepsi 7 olacak, 4 tanesi hazır. Eksik parça aranıyor.'],
+  w03:() => [V.serit({ tur:'kiyas', X:['Sen', 8], Y:['Ben', 5], f:3, x:'f' }), 'Sıralar yan yana gelince fazlalık görünür.'],
+  w04:() => [V.serit({ tur:'parca', b:13, p:5, q:8, x:'b' }), 'Çıkan 5, kalan 8. Aranan, baştaki bütündür.'],
+  w05:() => [V.serit({ tur:'parca', b:45, p:18, q:27, x:'q' }), 'Üstte hepsi, altta parçalar. Soru işareti aranan yere konur.'],
+  w06:() => [V.serit({ tur:'kat', X:['3 katı', 12], Y:['Kule', 4], c:3, x:'x' }), '3 katı: aynı parçadan üç tane.'],
+  w07:() => [V.serit({ tur:'parca', b:26, p:24, q:2, x:'q' }), '26 içinde 4 tane altı var, bir de artan.'],
 };

@@ -95,7 +95,8 @@ async function renderActivity(doc, a, ML, W) {
   doc.font('bold').fontSize(13).fillColor(GREEN).text('ABMATO', ML + s + 9, top, { lineBreak: false });
   doc.font('reg').fontSize(8.5).fillColor(MUT).text('Anne-Baba Matematik Okulu', ML + s + 9, top + 15, { lineBreak: false });
   doc.image(qr, ML + W - qs, top - 6, { width: qs, height: qs });
-  doc.font('reg').fontSize(6).fillColor(MUT).text('Karekodu okut · aç', ML + W - qs - 14, top + qs - 5, { width: qs + 14, align: 'center', lineBreak: false });
+  // Karekodun solunda, okunur boyda iki satır; çizgiye ve koda değmez
+  ['Telefon kamerasıyla okutun,', 'etkinliğin sayfası açılsın.'].forEach((t, i) => doc.font('reg').fontSize(9).fillColor(MUT).text(t, ML + W - qs - 170, top + 8 + i * 12, { width: 162, align: 'right', lineBreak: false }));
   doc.moveTo(ML, top + 50).lineTo(ML + W, top + 50).lineWidth(1).strokeColor(LINE).stroke();
 
   doc.y = top + 64;

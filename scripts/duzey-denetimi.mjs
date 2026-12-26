@@ -10,7 +10,7 @@ import { MALZEME } from '../js/data/malzeme.js';
 import { SAYFA, EN, BOY } from '../malzeme-cizim.mjs';
 import { mesajlar, ATOLYE, masaEtkinlik } from '../ogretmen-icerik.mjs';
 import { getOutcomesByGrade, getOutcomesByAge, OO_YASLAR } from '../js/core/tymm.js';
-import { OKUL, YANLIS, TABLO, BOLUM, REHBER_SINIF, rehberHtml } from '../js/data/rehber.js';
+import { OKUL, YANLIS, TABLO, PROBLEM, BOLUM, REHBER_SINIF, rehberHtml } from '../js/data/rehber.js';
 import { StrategyView } from '../js/views/StrategyView.js';
 import { ICERIK_PROG } from '../js/data/icerik-curriculum.js';
 import { bagHatasi } from './program-denetimi.mjs';
@@ -48,6 +48,7 @@ export function duzeyDenetimi(){
   };
   for(const [g, L] of Object.entries(OKUL)) for(const x of L){ esit(`okul ${x.ad}`, x.adim.join(' ') + ' ' + x.demeyin); if(!OYUN[x.kod] || x.kod[4] > g) hata.push(`okul ${x.ad}: ${x.kod}`); }
   for(const x of YANLIS){ if(!x.yanlis) esit('yanlış ' + x.gor, x.gor.replace(/sorusu.*/, '')); esit('yanlış ' + x.gor, x.yap); if(!OYUN[x.kod] || (x.s !== 'oo' && x.kod[4] !== x.s)) hata.push(`yanlış ${x.gor}: ${x.kod}`); }
+  for(const x of PROBLEM.tur) esit('problem ' + x[0], x[6]);
   for(const x of TABLO.yol) esit('tablo ' + x[0], x[2]);
   for(const b of BOLUM) for(const [s] of REHBER_SINIF) if(/undefined|null|NaN/.test(rehberHtml(b.id, s))) hata.push(`rehber ${b.id} ${s}: eksik alan`);
   for(const s of StrategyView.all()){ esit('strateji ' + s.title, [s.why, s.parentTip, ...s.steps.flatMap((x) => [x.eylem, x.ipucu])].join(' | ')); if(ICERIK_PROG['str-' + s.id] === undefined) hata.push(`strateji ${s.title}: program bağı yok`); }

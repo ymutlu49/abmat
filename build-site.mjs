@@ -21,6 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { generateContent } from './generate-content.mjs';
 import { programDenetimi } from './scripts/program-denetimi.mjs';
 import { oyunDenetimi } from './scripts/oyun-denetimi.mjs';
+import { problemDenetimi } from './scripts/problem-denetimi.mjs';
 import { duzeyDenetimi } from './scripts/duzey-denetimi.mjs';
 import { ACTIVITIES } from './js/data/activities.js';
 
@@ -76,10 +77,13 @@ async function main() {
   log('program ilişkilendirmesi denetlendi');
   const oyun = oyunDenetimi(20);
   if (oyun.hata.length) throw new Error('Oyun denetimi:\n- ' + oyun.hata.join('\n- '));
+  const problem = problemDenetimi(40);
+  if (problem.length) throw new Error('Problem denetimi:\n- ' + problem.slice(0, 20).join('\n- '));
   const duzey = duzeyDenetimi();
   if (duzey.hata.length) throw new Error('Düzey denetimi:\n- ' + duzey.hata.join('\n- '));
   log(`${duzey.soru} akşam sorusu ve kolay/zor hâller denetlendi`);
   log(`${oyun.oyun} oyun, ${oyun.bilesen} süreç bileşeni denetlendi`);
+  log('hikâye problemleri denetlendi');
 
   // 1) Temiz dist/
   if (existsSync(DIST)) await rm(DIST, { recursive: true, force: true });

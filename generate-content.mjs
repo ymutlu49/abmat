@@ -688,15 +688,15 @@ function rehberSayfa() {
   const masa = (y) => `<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="/app/#masa=${y}">🧮 Masada göster</a>`;
   const bolum = (b) => `<section id="${b.id}" class="rhb-ic mt-4" style="scroll-margin-top:90px"><h2>${b.ikon} ${b.ad}</h2>${b.sinifli
     ? REHBER_SINIF.filter(([k]) => b.id !== 'okul' || k !== 'oo').map(([k, ad], i) => `<h3 class="mt-3" id="${b.id}-${k}">${ad}</h3>${rehberHtml(b.id, k, oyunLink, masa).replace(/<p class="rhb-giris">.*?<\/p>/s, (m) => i ? '' : m)}`).join('')
-    : rehberHtml(b.id, '1', oyunLink)}</section>`;
+    : rehberHtml(b.id, '1', oyunLink, masa, `<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="/app/#problem">📖 Hikâye Problemleri</a>`)}</section>`;
   return page({
-    title: 'Matematikte Takıldığınızda: Ödev, Yanlışlar, Çarpım Tablosu | ABMATO',
-    desc: 'Ödevde cevabı vermeden yardım, okulda öğretilen yollar, sık yapılan yanlışların anlamı, çarpım tablosu ve “Matematiği sevmiyorum” diyen çocuk için kısa rehber.',
+    title: 'Matematikte Takıldığınızda: Ödev, Problem, Çarpım Tablosu | ABMATO',
+    desc: 'Ödevde cevabı vermeden yardım, anlaşılmayan problem, okulda öğretilen yollar, sık yapılan yanlışların anlamı, çarpım tablosu ve “Matematiği sevmiyorum” diyen çocuk için kısa rehber.',
     canonical: SITE + '/takildiginizda',
     body: `
   <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)"><div class="container container--narrow">
     <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Takıldığınızda</nav>
-    <div class="section-head" style="margin:1rem 0 0"><h1>Takıldığınızda</h1><p class="lead">Evde en çok zorlayan beş an. Size uyanı açın.</p></div>
+    <div class="section-head" style="margin:1rem 0 0"><h1>Takıldığınızda</h1><p class="lead">Evde en çok zorlayan altı an. Size uyanı açın.</p></div>
     <nav class="flex wrap gap mt-3" aria-label="Bölümler">${BOLUM.map((b) => `<a class="btn btn-ghost" href="#${b.id}">${b.ikon} ${b.ad}</a>`).join('')}</nav>
   </div></section>
   <section class="section" style="padding-block:1.2rem 2.4rem"><div class="container container--narrow">${BOLUM.map(bolum).join('')}
@@ -724,7 +724,7 @@ function hub() {
         <a class="card card-hover yatay" href="/etkinlikler"><div class="card__icon" aria-hidden="true">📚</div><div><h3>Etkinlikler</h3><p>Yaşa ve konuya göre ${ACTIVITIES.length} etkinlik, yazdırılabilir kartlarıyla.</p></div></a>
         <a class="card card-hover yatay" href="/beceri-koprusu"><div class="card__icon" aria-hidden="true">🧱</div><div><h3>Beceri Köprüsü</h3><p>Sayılarla zorlanan çocuk için ${SB_MODULLER.length} adım: önce nesne, sonra çizim, sonra sayı.</p></div></a>
         <a class="card card-hover yatay" href="/sayi-sohbeti"><div class="card__icon" aria-hidden="true">💬</div><div><h3>Sayı Sohbeti</h3><p>Mutfakta, yolda, markette sorabileceğiniz ${MATH_TALK_EXTENDED.length} soru.</p></div></a>
-        <a class="card card-hover yatay" href="/takildiginizda"><div class="card__icon" aria-hidden="true">🛟</div><div><h3>Takıldığınızda</h3><p>Ödev, sık yanlışlar, çarpım tablosu, “Matematiği sevmiyorum”.</p></div></a>
+        <a class="card card-hover yatay" href="/takildiginizda"><div class="card__icon" aria-hidden="true">🛟</div><div><h3>Takıldığınızda</h3><p>Ödev, anlaşılmayan problem, sık yanlışlar, çarpım tablosu.</p></div></a>
         <a class="card card-hover yatay" href="/aksam-sorulari"><div class="card__icon" aria-hidden="true">🌙</div><div><h3>Akşam Soruları</h3><p>Yatmadan önce kısa bir öykü ve üç yaş düzeyine birer soru.</p></div></a>
         <a class="card card-hover yatay" href="/akademi"><div class="card__icon" aria-hidden="true">📖</div><div><h3>Ebeveyn Akademisi</h3><p>${ACADEMY.length} kısa okuma: kaygı, evde ortam, öğretmenle iş birliği.</p></div></a>
         <a class="card card-hover yatay" href="/hikayeler"><div class="card__icon" aria-hidden="true">🌟</div><div><h3>Aile Öyküleri</h3><p>${STORIES.length} kurgusal örnek: farklı koşullarda evde matematik.</p></div></a>

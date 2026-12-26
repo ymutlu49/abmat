@@ -207,6 +207,14 @@ export const ETK_DUZEY = {
   v52:['Yalnız “aynısını bul” diye oynayın.', '+ ve − işaretini kumandada ya da ocakta arasın: “Ne işe yarıyor?”'],
   v53:['Siz yapın, o köşelerine dokunsun ve şekli göstersin.', 'İki üçgeni birleştirsin: “Yeni şeklin adı ne olsun?”'],
   v54:['İki tür oyuncakla yapın.', 'Dizdiğini kâğıda kutucuk boyayarak aktarsın.'],
+  w01:['3 oyuncakla oynayın; yalnız birini saklayın.', 'İki yere saklayın: “8 oyuncak vardı. Örtünün altında ve kutuda kaçar tane olabilir?”'],
+  w02:['5 kişilik sofrada tek bir eksikle başlayın.', 'Baştaki sayıyı saklayın: “3 bardak daha koydum, 9 oldu. Başta kaç vardı?”'],
+  w03:['En çok 5’er mandalla, yalnız “kimde çok?” diye sorun.', 'Ters söyleyin: “Bende 9 tane var, senden 4 fazla. Sende kaç?”'],
+  w04:['10 mandalla oynayın; geri koyarak saysın.', 'İki kez çıkarın: “Önce 4, sonra 3 çıktı, 6 kaldı. Başta kaç vardı?”'],
+  w05:['Şeritleri siz çizin; o sayıları ve soru işaretini yerleştirsin.', 'Çizilmiş bir şeride bakıp hikâyeyi o uydursun.'],
+  w06:['Yalnız “2 katı” ile kurun; elleriyle üst üste koysun.', '“Hem 4 fazlası hem 2 katı aynı olan kule kaç blok?” diye sorun.'],
+  w07:['13 nesneyi dörderli gruplarla deneyin.', '“Artanı da paylaşalım” deyin: 26 kurabiye 4 kişiye nasıl bölünür?'],
+  w08:['Tek cümlelik bir olayla başlayın: “Kuşlar geldi.”', 'İki adımlı bir problem seçin; önce hangi adımın geleceğini söylesin.'],
 };
 
 /* Güvenlik notu gereken etkinlikler: ısı, kesici, küçük parça, sokak, alerji. */
@@ -263,4 +271,10 @@ export const ETK_DIKKAT = {
   v52:'Temizlik ürünü ve ilaç paketlerini kullanmayın.',
   v53:'Hamuru ağzına götürmesin; bitince elleri yıkayın.',
   v54:KUCUK,
+  w01:KUCUK,
+  w02:'Cam bardağı ve bıçağı siz taşıyın; çocuk plastik bardak ve kaşıkla çalışsın.',
+  w03:KUCUK,
+  w04:'Torba bez olsun; naylon torba küçük çocuk için boğulma tehlikesidir. Mandalları da oyun bitince toplayın.',
+  w06:'Yüksek kule küçük kardeşin üstüne devrilmesin; blokları oyun bitince toplayın.',
+  w07:KUCUK,
 };

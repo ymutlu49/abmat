@@ -1,7 +1,9 @@
-/* ABMATO — Takıldığınızda: ailenin zorlandığı beş an için kısa rehber.
+/* ABMATO — Takıldığınızda: ailenin zorlandığı altı an için kısa rehber.
    Uygulama (RehberView) ve site (/takildiginizda) aynı veriyi ve aynı çizimi kullanır.
    Sınır ve adımlar Maarif Modeli programından; örnekler, “eskiden” satırları ve evde yapılacaklar ABMATO’nundur.
    scripts/duzey-denetimi.mjs içindeki eşitlikleri ve öğrenme çıktısı kodlarını denetler. */
+
+import { V } from './oyun-gorsel.js';
 
 /** Okulda nasıl öğretiliyor? — sınıf → kartlar */
 export const OKUL = {
@@ -111,8 +113,32 @@ export const SEVMIYOR = {
   kanit:'Bu konuşmanın matematiği sevdirdiğini gösteren bir deney bulamadık. Öneriler, aile tepkileri ve duygu üzerine yapılan ilişki çalışmalarına dayanıyor.',
 };
 
+/** Problemi anlamıyor: beş adım ve sorulan yeri değişen hikâyeler. tur: [ad, sınıf, hikâye, şerit, sanılan, söz, işlem] */
+export const PROBLEM = {
+  giris:'Hesabı yapabiliyor ama problemde duruyorsa, takıldığı yer hikâye olabilir. İşlemi söylemeyin; hikâyeyi birlikte kurun.',
+  basamak:[
+    ['Sayısız okuyun', 'Sayıların üstünü kapatalım. Ne olmuş?'],
+    ['Ayırın', 'Neyi biliyoruz? Neyi arıyoruz?'],
+    ['Oynayın ya da çizin', 'Bunu fasulyeyle gösterir misin? Şeride çizsek “?” nereye gelir?'],
+    ['İşlemi o seçsin', 'Hangi işlem uyar? Neden?'],
+    ['Hikâyeye geri koyun', 'Bulduğun sayıyı hikâyede oku. Olabilir mi?'],
+  ],
+  tur:[
+    ['Kaç tane geldi?', 1, 'Sepette 5 ceviz vardı. Elif biraz daha koydu. Şimdi 8 ceviz var. Elif kaç ceviz koydu?', { tur:'parca', b:8, p:5, q:3, x:'q' }, '“Koydu” sözünü görüp 5 ile 8 sayısını toplar.', 'Sepette şimdi 13 ceviz mi var?', '8 − 5 = 3'],
+    ['Kaç tane fazla?', 1, 'Ali 9 yaprak, Ece 6 yaprak topladı. Ali kaç yaprak fazla topladı?', { tur:'kiyas', X:['Ali', 9], Y:['Ece', 6], f:3, x:'f' }, '“Fazla” sözünü görüp toplar.', 'İkisininkini yan yana dizelim. Eşi olmayan kaç yaprak var?', '9 − 6 = 3'],
+    ['Başta kaç vardı?', 2, 'Can kumbarasından 15 lira harcadı. 20 lirası kaldı. Başta kaç lirası vardı?', { tur:'parca', b:35, p:15, q:20, x:'b' }, '“Harcadı” sözünü görüp çıkarır.', 'Filmi geri saralım. Harcadığı para geri gelse kaç lira olur?', '20 + 15 = 35'],
+    ['Eşit paylaşma ve gruplama', 2, '12 kurabiye var. Her tabağa 3 kurabiye konuyor. Kaç tabak gerekir?', { tur:'es', n:4, k:3, t:12, x:'n' }, '12 ile 3 sayısını çarpar ya da çıkarır.', 'Bir tabağı kur. Kaç kurabiye kaldı? Bir tabak daha kur.', '12 ÷ 3 = 4'],
+    ['Yanıltan “fazla”', 3, 'Defne 120 sayfa okudu. Defne, Mert’ten 35 sayfa fazla okudu. Mert kaç sayfa okudu?', { tur:'kiyas', X:['Defne', 120], Y:['Mert', 85], f:35, x:'y' }, '“Fazla” sözünü görüp toplar.', 'Kim daha çok okudu? Mert’in sayısı büyük mü olmalı, küçük mü?', '120 − 35 = 85'],
+    ['Katı mı, fazlası mı?', 3, 'Rojin 6 ceviz topladı. Baran, Rojin’in 3 katı kadar topladı. Baran kaç ceviz topladı?', { tur:'kat', X:['Baran', 18], Y:['Rojin', 6], c:3, x:'x' }, '6 ile 3 sayısını toplar.', 'Rojin’in cevizlerinden üç tane aynısını yan yana koy.', '3 × 6 = 18'],
+    ['Artan ne olacak?', 3, '26 kişi geziye gidiyor. Bir minibüse 6 kişi biniyor. Herkes gidecek. Kaç minibüs gerekir?', null, '4 der; kalan 2 kişiyi unutur.', '4 minibüs doldu. Kalan 2 kişi nasıl gidecek?', '26 ÷ 6: bölüm 4, kalan 2. 5 minibüs gerekir.'],
+  ],
+  yapmayin:['“Fazla görünce topla, kaldı görünce çıkar” demek. Bu kural sık sık yanıltır.', 'İşlemi söyleyip hesabı ona bırakmak.', 'Aynı problemi başka sayılarla üst üste çözdürmek. Hikâyenin türünü değiştirin.'],
+  kanit:'Beş adım, Maarif Modeli programındaki problem çözme basamaklarından uyarlandı: verileni ve isteneni ayırma, resme dökme, kendi sözüyle anlatma, çözme ve kontrol etme. Problemleri sorulan yere göre ayırmak matematik eğitiminde yaygın bir yoldur. Örnekler ABMATO’nundur; bu bölümün etkisi ayrıca denenmedi.',
+};
+
 export const BOLUM = [
   { id:'odev', ikon:'✏️', ad:'Ödevde takıldı', alt:'Cevabı vermeden beş basamakta yardım' },
+  { id:'problem', ikon:'📖', ad:'Problemi anlamıyor', alt:'Hikâyeyi kurmak için beş adım ve yanıltan sorular' },
   { id:'okul', ikon:'🏫', ad:'Okulda nasıl öğretiliyor?', alt:'Toplamadan kesre, sınıf sınıf adımlar', sinifli:true },
   { id:'yanlis', ikon:'🔍', ad:'Bu yanlış ne anlatıyor?', alt:'Sık görülen yanlışlar ve sorulacak soru', sinifli:true },
   { id:'tablo', ikon:'✖️', ad:'Çarpım tablosu', alt:'Ezbersiz, günde 5 dakikalık yol' },
@@ -122,8 +148,13 @@ export const REHBER_SINIF = [['oo', 'Okul öncesi'], ['1', '1. sınıf'], ['2', 
 
 const li = (L) => L.map((x) => `<li>${x}</li>`).join('');
 const kanit = (m) => `<details class="rhb-kanit"><summary>Neye dayanıyor?</summary><p>${m}</p></details>`;
-/** Bir bölümün HTML’i. `oyun(kod, yas)` o konunun oyununa giden düğmeyi üretir. */
-export function rehberHtml(id, sinif, oyun = () => '', masa = () => ''){
+/** Bir bölümün HTML’i. `oyun(kod, yas)` o konunun oyununa, `hikaye` Hikâye Problemleri ekranına giden düğmeyi üretir. */
+export function rehberHtml(id, sinif, oyun = () => '', masa = () => '', hikaye = ''){
+  if(id === 'problem') return `<p class="rhb-giris">${PROBLEM.giris}</p>
+    <ol class="rhb-basamak">${PROBLEM.basamak.map(([a, b]) => `<li><b>${a}</b><span>“${b}”</span></li>`).join('')}</ol>
+    <h3>Hangi soruda duruyor?</h3>${PROBLEM.tur.map(([ad, s, m, serit, san, soz, isl]) => `<details class="rhb"><summary><span>${ad}</span><b>${s}. sınıf</b></summary><div><p>${m}</p>${serit ? `<figure class="etk-cizim">${V.serit(serit)}</figure>` : ''}<p><b>Sık olan:</b> ${san}</p><p class="rhb-de"><b>Sorun:</b> “${soz}”</p><p><b>Çözümü:</b> ${isl}</p></div></details>`).join('')}
+    <div class="rhb-dug">${hikaye}</div>
+    <h3>Yapmayın</h3><ul>${li(PROBLEM.yapmayin)}</ul>${kanit(PROBLEM.kanit)}`;
   if(id === 'okul') return `<p class="rhb-giris">${sinif === 'oo' ? 'Okul öncesinde yazılı işlem yoktur. Sayma, eşleme, sıralama ve şekiller oyunla öğrenilir. 1. sınıfa başlarken toplama bilmesi gerekmez.' : 'Çocuğunuzun yolu sizinkine benzemeyebilir; ikisi de aynı sonuca varır. Önce onun yolunu dinleyin, kendi yolunuzu sonra gösterin. Öğretmeni başka bir yol da kullanabilir.'}</p>
     ${(OKUL[sinif] || []).map((x) => `<details class="rhb"><summary><span>${x.ad}</span><b>${x.soru}</b></summary><div><p>${x.sinir}</p><ol>${li(x.adim)}</ol>
       <p class="rhb-de"><b>Deyin:</b> “${x.deyin}”</p><p class="rhb-deme"><b>Demeyin:</b> “${x.demeyin}”</p><p class="rhb-eski"><b>Siz böyle öğrenmiş olabilirsiniz:</b> ${x.eski}</p><div class="rhb-dug">${x.masa ? masa(x.masa) : ''}${oyun(x.kod)}</div><small>${x.kod}</small></div></details>`).join('')}`;

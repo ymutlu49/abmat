@@ -174,6 +174,30 @@ export const V = {
     if(atla) for(let i = 0; i < atla[2]; i++){ const a = x(atla[0] + i * atla[1]), b = x(atla[0] + (i + 1) * atla[1]); s += `<path class="og-atla" d="M${a} 33Q${(a + b) / 2} 6 ${b} 33"/>`; }
     return svg(300, 68, s, `${min} ile ${max} arasında sayı doğrusu`);
   },
+  /** Problem şeridi. x: aranan yer (boşsa hepsi yazılır).
+      parca {b, p, q} bütün üstte, iki parça altta · kiyas {X:[ad,n], Y:[ad,n], f} · es {n, k, t} eş gruplar · kat {X, Y, c} */
+  serit(o){
+    const y = (z, v) => o.x === z ? '?' : String(v), k = (z, c) => (o.x === z ? 'og-ara' : c) + ' og-k1', W = 280;
+    const kutu = (a, b, w, z, v, c) => kare(a, b, w, 30, k(z, c), 3) + yazi(a + w / 2, b + 15.5, v === undefined ? '' : y(z, v), String(v ?? '').length * 8.5 > w ? 9 : 14, 'og-ys');
+    const son = (h, s, ad) => svg(W, h, s, ad).replace('class="og"', 'class="og og-serit"');
+    if(o.tur === 'parca'){
+      const p = Math.min(.74, Math.max(.26, o.p / o.b)) * (W - 4);
+      return son(72, kutu(2, 3, W - 4, 'b', o.b, 'og-s1') + kutu(2, 37, p, 'p', o.p, 'og-s2') + kutu(2 + p, 37, W - 4 - p, 'q', o.q, 'og-s3'), `Üstte hepsi: ${y('b', o.b)}. Altta iki parça: ${y('p', o.p)} ve ${y('q', o.q)}`);
+    }
+    if(o.tur === 'es'){
+      const bil = o.x !== 'n', n = bil ? o.n : 4, w = (W - 4) / n;
+      return son(bil ? 72 : 90, kutu(2, 3, W - 4, 't', o.t, 'og-s1') + Array.from({ length:n }, (_, i) => !bil && i === 2 ? yazi(2 + w * 2.5, 52, '…', 18, 'og-ys') : kutu(2 + i * w, 37, w, 'k', i && o.x === 'k' ? undefined : o.k, 'og-s2')).join('') + (bil ? '' : yazi(W / 2, 80, 'kaç tane? ?', 12, 'og-y')),
+        `Üstte hepsi: ${y('t', o.t)}. Altta ${bil ? n : 'kaç tane olduğu sorulan'} eş parça; birinde ${y('k', o.k)}`);
+    }
+    const L = 74, G = W - L - 2, [xa, xn] = o.X, [ya, yn] = o.Y, ad = (t, b) => { const q = t.split(' '); return t.length < 9 ? `<text class="og-y" x="0" y="${b}" font-size="12" dominant-baseline="central">${t}</text>` : q.map((z, i) => `<text class="og-y" x="0" y="${b - 6 + i * 13}" font-size="11" dominant-baseline="central">${z}</text>`).join(''); };
+    if(o.tur === 'kat'){
+      const c = o.x === 'c' ? 3 : o.c, w = G / c;
+      return son(o.x === 'c' ? 90 : 72, ad(xa, 18) + ad(ya, 52) + (o.x === 'c' ? kutu(L, 3, G, 'X', xn, 'og-s1') : Array.from({ length:c }, (_, i) => kare(L + i * w, 3, w, 30, (o.x === 'x' ? 'og-ara' : 'og-s1') + ' og-k1', 3)).join('') + kare(L + G / 2 - 24, 7, 48, 22, 'og-plaka', 4) + yazi(L + G / 2, 18.5, y('x', xn), 14, 'og-ys')) + kutu(L, 37, w, 'y', yn, 'og-s2') + (o.x === 'c' ? yazi(L + G / 2, 80, 'kaç katı? ?', 12, 'og-y') : ''),
+        `${xa}: ${o.x === 'c' ? xn : `${o.c} eş parça, ${y('x', xn)}`}. ${ya}: ${o.x === 'c' ? 'bir parça, ' : ''}${y('y', yn)}`);
+    }
+    const w = Math.min(.74, Math.max(.3, yn / xn)) * G;
+    return son(72, ad(xa, 18) + ad(ya, 52) + kutu(L, 3, G, 'x', xn, 'og-s1') + kutu(L, 37, w, 'y', yn, 'og-s2') + kare(L + w, 37, G - w, 30, o.x === 'f' ? 'og-ara og-k1' : 'og-fark', 3) + yazi(L + w + (G - w) / 2, 52.5, y('f', o.f), 14, 'og-ys'), `${xa}: ${y('x', xn)}. ${ya}: ${y('y', yn)}. Aradaki fark: ${y('f', o.f)}`);
+  },
   yan(...L){ return `<div class="og-yan">${L.map((x) => `<div>${x}</div>`).join('')}</div>`; },
   tabak(e1, n1, e2 = '', n2 = 0){ return `<div class="og-tabak">${Array(n1).fill(`<span>${e1}</span>`).join('')}${Array(n2).fill(`<span>${e2}</span>`).join('')}</div>`; },
   /** kutuya göre topun yeri */

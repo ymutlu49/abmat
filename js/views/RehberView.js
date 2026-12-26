@@ -17,12 +17,12 @@ export class RehberView extends BaseView {
     const el = document.getElementById('rehber-body'); if(!el) return;
     const b = BOLUM.find((x) => x.id === app._rehber);
     document.getElementById('rehber-baslik').textContent = b ? b.ad : 'Takıldığınızda';
-    if(!b){ el.innerHTML = `<p class="rhb-giris">Evde en çok zorlayan beş an. Size uyanı açın.</p>${this.liste()}`; return; }
+    if(!b){ el.innerHTML = `<p class="rhb-giris">Evde en çok zorlayan altı an. Size uyanı açın.</p>${this.liste()}`; return; }
     const s = app._rehberSinif || SINIF[app._getChild()?.ageGroup] || '1';
     const masa = (y) => `<button class="btn btn-soft btn-sm" onclick="App._masaKisa('${y}')">🧮 Masada göster</button>`;
     const oyun = (k, yas) => OYUN[k] ? `<button class="btn btn-soft btn-sm" onclick="App._okulOyunu('${k}'${yas ? `,'${yas}'` : ''})">🎮 ${OYUN[k].ad}</button>` : '';
     el.innerHTML = `<div class="rhb-ic">${b.sinifli ? `<div class="rhb-sinif" role="group" aria-label="Sınıf seçin">${REHBER_SINIF.map(([k, ad]) => `<button class="btn btn-sm ${k === s ? 'btn-primary' : 'btn-soft'}" aria-pressed="${k === s}" onclick="App._rehberSinifSec('${k}')">${ad}</button>`).join('')}</div>` : ''}
-      ${rehberHtml(b.id, s, oyun, masa)}
+      ${rehberHtml(b.id, s, oyun, masa, '<button class="btn btn-soft btn-sm" onclick="App.show(\'problem\')">📖 Hikâye Problemleri</button>')}
       ${b.id === 'odev' ? '<button class="btn btn-soft btn-block" onclick="App._rehberKopya(this)">Notu kopyala</button>' : ''}
       <button class="baglanti" onclick="App._rehberAc()">← Öteki konular</button></div>`;
   }

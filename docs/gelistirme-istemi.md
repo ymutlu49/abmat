@@ -61,14 +61,15 @@ Sayılarla zorlanan çocuk için yardım vardır, ama **tanı konmaz**. Uzmana y
 
 | Parça | Ne | Nerede |
 |---|---|---|
-| Etkinlik (205) | Adımlar, süre, malzeme, kolay/zor hâli, güvenlik notu, çizim | `js/data/activities.js`, `etkinlik-duzey.js`, `etkinlik-cizim.js` |
+| Etkinlik (213) | Adımlar, süre, malzeme, kolay/zor hâli, güvenlik notu, çizim | `js/data/activities.js`, `etkinlik-duzey.js`, `etkinlik-cizim.js` |
 | Etkinlik süzgeçleri | Süre, malzeme düzeyi, kardeşlerle, şapkasız arama (uygulama ve site aynı kuralı kullanır) | `js/core/etkinlik-suz.js` |
 | Etkinlik kaynakları | Esin ve başvuru kaynakları; ipucuna yazılmaz | `js/data/etkinlik-kaynak.js` |
 | Matematik Masası (8 araç), Sayı Yolu (4 yol) | Araçların soruları, program bağı, adres yazımı | `js/data/masa.js`, `js/views/MasaView.js`, `SayiYoluView.js` |
 | Okul oyunu (124) | Her öğrenme çıktısına bir oyun; her süreç bileşeni sorulur | `js/data/oyunlar*.js`, `oyun-cekirdek.js`, `oyun-gorsel.js`, `oyun-ipucu.js`; `js/views/OyunView.js` |
+| Hikâye Problemleri (7 öbek, 26 tür) | Sorulan yere göre türler, sınıf sınırları, şerit resmi, beş soruluk alıştırma; çıktı oyunlarını da besler | `js/data/problem.js`, `js/views/ProblemView.js`, `scripts/problem-denetimi.mjs` |
 | Öğrenme yolu | Başlangıç oyunu, sıradaki konu, karışık tekrar, gerekçeli öneri | `js/services/YolService.js`, `js/views/YolView.js` |
 | Akşam sorusu (48) | Öykü ve üç düzeyde soru | `js/data/aksam-sorulari.js` |
-| Takıldığınızda | Ödev, okulun yolu, sık yanlışlar, çarpım tablosu, "sevmiyorum" | `js/data/rehber.js`, `js/views/RehberView.js`, `/takildiginizda` |
+| Takıldığınızda | Ödev, anlaşılmayan problem, okulun yolu, sık yanlışlar, çarpım tablosu, "sevmiyorum" | `js/data/rehber.js`, `js/views/RehberView.js`, `/takildiginizda` |
 | Stratejiler (11) | Zihinden işlem yolları | `js/views/StrategyView.js` |
 | Malzemeler (17) | Yazdır, kes, oyna | `js/data/malzeme.js`, `malzeme-cizim.mjs` |
 | Öğretmenler | Haftalık ileti, 40 dakikalık atölye | `ogretmen-icerik.mjs` |
@@ -142,10 +143,11 @@ Güç: ●●● birden çok deneme ya da meta-analiz · ●● tek iyi deneme y
 - [ ] Eşitlik: akşam sorularına altı denge öyküsü eklendi; elle yapılan bir terazi etkinliği ve malzemesi de olsun (MAT.1.2.3, 2.2.6, 3.2.8, 4.2.9).
 - [x] Matematik Masası (sekiz araç) ve Sayı Yolu (2–4 kişilik kutu oyunu).
 - [ ] Masadaki sayı doğrusuna 0–1 ve 0–2 aralığı; sayı doğrusu oyunu: 0–10, 0–20, 0–100, 0–1, 0–2; her tahminden sonra doğru yer gösterilsin.
-- [ ] Sözel problem yapıları: değişen, birleşen, karşılaştırılan. "Toplam görünce topla" öğretilmesin.
+- [x] Sözel problem yapıları: değişen, birleşen, karşılaştırılan, eş gruplar, kat, birkaç adımlı (`problem.js`). "Fazla görünce topla" öğretilmez.
+- [ ] Problem türleri için sınıf öğretmeni okuması ve çocuklarla deneme; türlere ayırma için kaynak eklenmesi.
 - [ ] 1. sınıfa başlarken, yaz planı (8 hafta, haftada 3 gün, 10 dakika), çabuk bitiren çocuk (derine inme).
 - [ ] 1. sınıf problem çözme ve okul öncesi ölçme etkinliği az. En az 15 malzemesiz, en çok 5 dakikalık etkinlik: yol, sıra, market.
-- [ ] Süzgeçler: malzemesiz, okumadan, kardeşlerle.
+- [x] Süzgeçler: süre, malzemesiz, kardeşlerle. (“Okumadan” yapılmadı.)
 - [ ] Birbirine çok yakın etkinlikler ayrıştırılsın ya da birleştirilsin: g09/p04, o06/q05, o20/q03, m01/q07.
 - [ ] Çizimli kısa gösterimler; Kürtçe ve Arapça aile kartları (anadili konuşan bir eğitimci okumadan yayımlanmaz).
 

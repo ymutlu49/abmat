@@ -67,6 +67,8 @@ body.a11y-contrast.a11y-dark{--og-a:#6CC071;--og-b:#EE9A63;--og-m:#E8C16C;--og-s
 .oy-ipucu{font-size:var(--t-sm);font-weight:700;color:var(--muted);margin-bottom:.5rem}
 .oy-sec{display:grid;gap:.55rem}
 .oy-sec.resim{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
+.oy-sec.tek{grid-template-columns:1fr}
+.oy-sec.tek .og{width:min(100%,300px)}
 .oy-sec.dort{grid-template-columns:1fr 1fr}
 .oy-sec.genis{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 .oy-sec.kisa{grid-template-columns:repeat(auto-fit,minmax(68px,1fr))}
@@ -150,6 +152,19 @@ body.a11y-contrast.a11y-dark{--og-a:#6CC071;--og-b:#EE9A63;--og-m:#E8C16C;--og-s
 .prog-etk.oyun span:last-child{color:var(--teal-d);font-weight:800}
 .og-dizim{display:block;margin-top:.5rem;font-size:clamp(1.2rem,5.6vw,1.6rem);font-weight:800;letter-spacing:.04em;line-height:1.5}
 .og-hikaye{display:block;margin-bottom:.6rem;padding:.7rem .85rem;background:var(--raised);border-radius:var(--r-md);font-weight:600}
+.oy-serit{margin:0 0 .9rem;padding:.7rem .6rem .5rem;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);text-align:center}
+.oy-serit .og{width:min(100%,320px)}
+.oy-serit figcaption{font-size:var(--t-sm);color:var(--muted)}
+.oy-resim{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;margin-bottom:.4rem}
+.og-s1{fill:var(--teal-a)}.og-s2{fill:var(--amber-a)}.og-s3{fill:var(--raised)}
+.og-ara{fill:var(--og-bos);stroke-dasharray:4 3}
+.og-fark{fill:none;stroke:var(--og-cizgi);stroke-width:1.2;stroke-dasharray:3 3}
+.og-plaka{fill:var(--og-bos)}
+.og-ys{fill:var(--text);font-family:var(--ff-body);font-weight:800}
+.pr-sinif{margin-bottom:.8rem}
+.pr-son{color:var(--teal-d)!important;font-weight:700}
+.pr-adim{margin:.5rem 0;padding-left:1.2rem;line-height:1.55}
+.pr-adim li{margin:.3rem 0}
 .og-pul{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;width:28px;margin:0 auto}
 .og-pul i{width:8px;height:8px;border-radius:50%;background:var(--og-a)}
 @media (max-width:360px){.og-tablo th{font-size:.7rem;padding:.3rem .15rem}.og-tablo td{padding:.35rem .15rem}}

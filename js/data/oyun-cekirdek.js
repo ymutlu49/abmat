@@ -56,9 +56,6 @@ const ISIM = ['Elif', 'Can', 'Zeynep', 'Baran', 'Defne', 'Mert', 'Rojin', 'Ali',
 export const isim = (n = 1) => n === 1 ? bir(ISIM) : al(ISIM, n);
 /** Üleştirme sayıları yazıyla yazılır (TDK). */
 export const USTE = { 2:'ikişer', 3:'üçer', 4:'dörder', 5:'beşer', 6:'altışar', 7:'yedişer', 8:'sekizer', 9:'dokuzar', 10:'onar' };
-/** Kutulanan, satılan, paylaşılan şeyler: büyük sayılarda da akla yatkın */
-const COKLU = [['✏️', 'kalem'], ['🃏', 'kart'], ['🌰', 'kestane'], ['🎈', 'balon'], ['🍪', 'kurabiye']];
-const baska = (a) => bir(ISIM.filter((x) => x !== a));
 const NES = [['🍎', 'elma'], ['🍓', 'çilek'], ['🍪', 'kurabiye'], ['✏️', 'kalem'], ['🎈', 'balon'], ['🚗', 'araba'], ['🥚', 'yumurta'], ['🍋', 'limon']];
 export const nesne = (n = 1) => n === 1 ? bir(NES) : al(NES, n);
 
@@ -196,43 +193,6 @@ export const sirala = (g) => { const yeni = () => g === 3 ? r(101, 989) : r(1101
 
 /** Tahmin–ölçme–yargı üçlüsünün son adımı */
 export const yargi = (birim, lo, hi, ne) => () => { const n = r(lo, hi), y = Math.random() < .5, t = y ? n + bir([-1, 1]) : (n > (lo + hi) / 2 ? Math.max(1, Math.round(n / 3)) : n * 3); return S(`${isim()} ${ne} için “<b>${t} ${birim}</b>” dedi. Ölçünce <b>${n} ${birim}</b> çıktı. Tahmin nasıldı?`, y ? 'Yakın bir tahmin' : 'Uzak bir tahmin; yeniden düşünmeli', ['Yakın bir tahmin', 'Uzak bir tahmin; yeniden düşünmeli'], `Arada ${Math.abs(n - t)} ${birim} var.`); };
-
-/** Problem çözmenin on adımı (2.2.1, 3.2.6, 4.2.7) */
-export const problem = (g) => {
-  const yeni = () => { const a = isim(), [e, n] = bir(COKLU);
-    if(g === 2) return Math.random() < .5 ? (() => { const y = r(12, 35), x = y + r(6, 25); return { a, e, n, x, y, op:'+', s:x + y, m:`${a} sabah ${x}, öğleden sonra ${y} ${n} saydı. Toplam kaç ${n} saydı?`, ist:`Toplam kaç ${n} olduğu`, ver:[`Sabah ${x} ${n}`, `Öğleden sonra ${y} ${n}`], isl:`${x} + ${y}`, yan:[`${x} − ${y}`, `${y} × 2`] }; })()
-      : (() => { const y = r(12, 35), s = r(14, 45), x = y + s; return { a, e, n, x, y, op:'−', s, m:`Kutuda ${x} ${n} vardı. ${y} tanesi dağıtıldı. Kutuda kaç ${n} kaldı?`, ist:`Kutuda kaç ${n} kaldığı`, ver:[`Kutuda ${x} ${n} vardı`, `${y} tanesi dağıtıldı`], isl:`${x} − ${y}`, yan:[`${x} + ${y}`, `${y} + ${y}`] }; })();
-    if(Math.random() < .5){ const p = r(3, g === 3 ? 6 : 9), k = g === 3 ? r(4, 9) : r(12, 25), d = r(3, 9); return { a, e, n, x:p, y:k, z:d, op:'×−', s:p * k - d, ara:p * k, m:`Rafta ${p} kutu var. Her kutuda ${k} ${n} var. ${d} ${n} satıldı. Geriye kaç ${n} kaldı?`, ist:`Geriye kaç ${n} kaldığı`, ver:[`${p} kutu`, `Her kutuda ${k} ${n}`, `${d} ${n} satıldı`], isl:`${p} × ${k} − ${d}`, yan:[`${p} + ${k} − ${d}`, `${p} × ${k} + ${d}`] }; }
-    const k = r(3, g === 3 ? 6 : 8), s = g === 3 ? r(4, 9) : r(12, 24), t = k * s, x = r(Math.ceil(t / 3), Math.floor(t * 2 / 3)), y = t - x; return { a, e, n, x, y, z:k, op:'+÷', s, ara:t, m:`${a} ${x}, kardeşi ${y} ${n} getirdi. Hepsini ${k} arkadaşa eşit dağıttılar. Bir arkadaş kaç ${n} aldı?`, ist:`Bir arkadaşın kaç ${n} aldığı`, ver:[`${a} ${x} ${n} getirdi`, `Kardeşi ${y} ${n} getirdi`, `${k} arkadaşa eşit dağıtıldı`], isl:`(${x} + ${y}) ÷ ${k}`, yan:[`(${x} + ${y}) × ${k}`, `(${x} + ${y}) − ${k}`] };
-  };
-  const H = (p) => `<span class="og-hikaye">${p.e} ${p.m}</span>`;
-  return {
-    a:() => { const p = yeni(); return A(`${H(p)}Ne biliyoruz, ne arıyoruz?`, ['Biliyoruz', 'Arıyoruz'], [...p.ver.map((v) => [v, 0]), [p.ist, 1]], 'Önce bilinenleri, sonra aranan şeyi ayırmak çözümün yarısıdır.'); },
-    b:() => { const p = yeni(), L = { '+':'İki parçayı birleştiriyoruz: toplama', '−':'Bütünden bir parça ayrılıyor: çıkarma', ...(g === 2 ? { '÷':'Eşit paylaştırıyoruz: bölme' } : {}), ...(g > 2 && { '×−':'Önce eş grupları bulmak için çarpma, sonra çıkarma', '+÷':'Önce hepsini toplama, sonra eşit paylaştırma' }) }; return S(`${H(p)}Hangi düşünce bu probleme uyar?`, L[p.op], Object.values(L).filter((x) => x !== L[p.op]), `Hikâyede ne olduğuna baktın. İşlem: ${p.isl}`); },
-    c:() => { const p = yeni(); return S(`${H(p)}Bunu matematik diliyle nasıl yazarız?`, p.isl, p.yan, `${p.isl} = ${p.s}`); },
-    ç:() => { const p = yeni(); return Yap(`${H(p)}Bu problemi <b>kendi sözlerinle</b>, sayıları söylemeden anlat: Ne oldu? Ne soruluyor?`, `Anlatırken resim çizebilir ya da nesne kullanabilirsin. Sayısız anlatabiliyorsan problemi anlamışsın demektir. Örnek: “${{ '+':'İki kez toplamış, hepsini merak ediyoruz.', '−':'Bir kısmı gitmiş, kalanı arıyoruz.', '×−':'Eşit dolu kutular var, birazı satılmış, kalanı arıyoruz.', '+÷':'Birleştirip eşit paylaşmışlar, bir kişinin payını arıyoruz.' }[p.op]}”`, 'Anlattım'); },
-    d:() => { const p = yeni(), d = p.s < 10 ? p.s : Math.round(p.s / 10) * 10; return S(`${H(p)}Hesaplamadan söyle: sonuç hangisine <b>en yakın</b> olur?`, `${d} dolayında`, (g === 2 ? (d > 50 ? [d - 30, d - 50] : [d + 30, d + 50]) : [d * 4, d * 10]).map((x) => `${x} dolayında`), `Tam sonuç ${p.s}. Tahminin, sonucun akla yatkın olup olmadığını görmene yarar.`); },
-    e:() => { const p = yeni(); return N(`${H(p)}Bir yol seç ve çöz.`, p.s, p.ara ? `${p.op === '×−' ? `${p.x} × ${p.y} = ${p.ara}, ${p.ara} − ${p.z} = ${p.s}` : `${p.x} + ${p.y} = ${p.ara}, ${p.ara} ÷ ${p.z} = ${p.s}`}` : `${p.isl} = ${p.s}`, '', p.n); },
-    f:() => { const p = yeni(), y = p.op === '+' ? [Math.abs(p.x - p.y), 'Toplamalı; iki miktar birleşiyor'] : p.op === '−' ? [p.x + p.y, 'Çıkarmalı; kutudan alınıyor'] : p.op === '×−' ? [p.ara + p.z, 'Satılanları çıkarmalı; eklemiş'] : [p.ara * p.z, 'Toplamı bölmeli; paylaştırılıyor'];
-      return S(`${H(p)}${baska(p.a)} <b>${y[0]}</b> buldu ama sonuç akla yatmıyor. Ne yapmalı?`, y[1], ['Aynı işlemi daha hızlı yapmalı', 'Sayıları tersten yazmalı'], `Uymayan yol değiştirilir. Doğru sonuç ${p.s}.`); },
-    g:() => { const L = g === 2 ? (() => { const x = r(2, 6) * 10 + 9, y = r(12, 28); return [`${x} + ${y}`, x + y, `${x + 1} + ${y}, sonra 1 geri`, `${x} sayısından başlayıp ${y} kez birer sayma`]; })() : g === 3 ? (() => { const k = bir([4, 8]); return [`${k} × 25`, k * 25, `4 tane 25 bir 100 eder: ${k / 4} tane 100`, `${k} tane 25 sayısını tek tek birer sayma`]; })() : (() => { const k = r(3, 9); return [`19 × ${k}`, 19 * k, `20 × ${k}, sonra ${k} geri`, `19 sayısını birer birer ${k} kez sayma`]; })();
-      return S(`<b>${L[0]} = ${L[1]}</b><br>İkisi de doğru sonucu verir. Hangi yol <b>daha kısa</b>?`, L[2], [L[3]], 'Kısa yol, sayıların birbirine yakınlığını kullanır.'); },
-    ğ:() => { const L = g === 2 ? ['“Sonu 9 olan sayıya 1 ekle, topla, 1 geri al” yolu', ['39 + 16', '49 + 25'], ['30 + 20', '42 + 11']] : g === 3 ? ['“4 tane 25, 100 eder” yolu', ['12 × 25', '4 × 25 + 7'], ['3 × 7', '6 × 9']] : ['“20 ile çarp, bir tanesini geri al” yolu', ['19 × 5', '19 × 8'], ['12 × 5', '31 × 3']]; return C(`${L[0]} hangi işlemlerde <b>işe yarar</b>? Hepsini seç.`, L[1], L[2], 'Bir yol her soruya uymaz; hangi sayılarda işe yaradığını bilmek gerekir.'); },
-    h:() => { const L = g === 2 ? (() => { const x = r(2, 6) * 10 + 9, y = r(11, 28); return [`“Sonu 9 olan sayıya ekleme yaparken bir sonraki onluğu kullanıp 1 geri alabilirim.”`, `${x} + ${y}`, `${x + 1} + ${y} = ${x + 1 + y}`, x + y]; })() : g === 3 ? (() => { const k = bir([8, 12, 16]); return ['“25 ile çarparken dörtlü gruplar yapabilirim.”', `${k} × 25`, `${k} içinde ${k / 4} tane dört var`, k * 25]; })() : (() => { const k = r(3, 8), y = bir([29, 39]); return ['“Sonu 9 olan sayıyla çarparken bir sonraki onlukla çarpıp bir tanesini geri alabilirim.”', `${y} × ${k}`, `${y + 1} × ${k} = ${(y + 1) * k}`, y * k]; })();
-      return N(`${L[0]}<br>Yeni bir örnekle dene: <b>${L[1]}</b><br>İpucu: ${L[2]}`, L[3], `${L[1]} = ${L[3]}. Kural bu örnekte de tuttu.`); },
-  };
-};
-
-/** Problem kurma (3.2.7, 4.2.8) */
-export const kurma = (g) => ({
-  a:() => { const L = bir([
-    ['Bir kalemin fiyatını ve kaç kalem aldığını biliyorum.', 'Toplam ne ödeyeceğimi', ['Kasadaki kişinin adını', 'Kalemin rengini']],
-    ['Kitabın kaç sayfa olduğunu ve günde kaç sayfa okuduğumu biliyorum.', 'Kaç günde bitireceğimi', ['Kitabı kimin yazdığını', 'Sayfaların kalınlığını']],
-    ['Otobüse binen ve inen yolcuların sayısını biliyorum.', 'Yolcu sayısının ne kadar değiştiğini', ['Otobüsün hızını', 'Yolcuların nereye gittiğini']],
-    ['Toplam yumurta sayısını ve bir kutuya kaç yumurta sığdığını biliyorum.', 'Kaç kutu gerektiğini', ['Yumurtaların tazeliğini', 'Kutunun rengini']],
-  ]); return S(`${L[0]}<br>Bunlarla <b>neyi</b> bulabilirim?`, L[1], L[2], 'Bir problem, bilinenlerden aranana giden bir ilişki kurar.'); },
-  b:() => { const a = r(3, 6), b = g === 3 ? r(4, 9) : r(12, 20), c = r(2, 9); return Math.random() < .5 ? S(`Hangi hikâye <b>${a} × ${b} + ${c}</b> işlemine uyar?`, `${a} paket var; her pakette ${b} bisküvi. Tabakta da ${c} bisküvi duruyor. Toplam kaç bisküvi var?`, [`${a} bisküvi vardı, ${b} tane daha aldım, ${c} tane yedim. Kaç kaldı?`, `${b} bisküviyi ${a} arkadaşa paylaştırdım. ${c} tane daha aldım.`], 'Çarpma eş grupları, toplama üstüne ekleneni anlatır.') : Yap(`Evde gördüğün bir şeyle <b>${a} × ${b} + ${c}</b> işlemine uyan bir problem kur ve birine sor.`, `Eş gruplar bul (raflar, paketler, sıralar), sonra üstüne ${c} tane ekle. Sorduğun kişi ${a * b + c} buluyorsa problemin tutuyor.`, 'Problemimi kurdum'); },
-});
 
 /** Yazılı toplama–çıkarma (3.2.2, 4.2.2) */
 export const algoritma = (g) => { const k = g === 3 ? 1 : 10; return {

@@ -1,5 +1,5 @@
 // ABMATO — etkinlik → öğrenme yörüngesi eşlemesi (otomatik ilk-geçiş; uzman gözden geçirebilir).
-// {id: {primary:<yörünge anahtarı>, traj:[{traj,levels:[min,max]}]}}. 205 etkinlik · 20 yörünge omurgası (LT_MASTER_TR 17 Eyl 2026: composing 10 düzey).
+// {id: {primary:<yörünge anahtarı>, traj:[{traj,levels:[min,max]}]}}. 213 etkinlik · 20 yörünge omurgası (LT_MASTER_TR 17 Eyl 2026: composing 10 düzey).
 export const ACT_TRAJ = {
  "a01": {
   "primary": "count",
@@ -2116,5 +2116,13 @@ export const ACT_TRAJ = {
  "v51": {"primary":"classif","traj":[{"traj":"classif","levels":[3,5]}]},
  "v52": {"primary":"classif","traj":[{"traj":"classif","levels":[3,6]}]},
  "v53": {"primary":"shape2d","traj":[{"traj":"shape2d","levels":[5,10]}]},
- "v54": {"primary":"classif","traj":[{"traj":"classif","levels":[4,7]}]}
+ "v54": {"primary":"classif","traj":[{"traj":"classif","levels":[4,7]}]},
+ "w01": {"primary":"add","traj":[{"traj":"add","levels":[4,6]}]},
+ "w02": {"primary":"add","traj":[{"traj":"add","levels":[5,8]}]},
+ "w03": {"primary":"add","traj":[{"traj":"add","levels":[5,8]}]},
+ "w04": {"primary":"add","traj":[{"traj":"add","levels":[7,9]}]},
+ "w05": {"primary":"add","traj":[{"traj":"add","levels":[7,10]}]},
+ "w06": {"primary":"multdiv","traj":[{"traj":"multdiv","levels":[7,9]}]},
+ "w07": {"primary":"multdiv","traj":[{"traj":"multdiv","levels":[7,9]}]},
+ "w08": {"primary":"add","traj":[{"traj":"add","levels":[7,10]}]}
 };

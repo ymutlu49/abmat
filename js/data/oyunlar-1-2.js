@@ -1,6 +1,7 @@
 /* ABMATO — 1. ve 2. sınıf çıktı oyunları. Her harf bir süreç bileşenidir; '-' bileşeni olmayan çıktılar içindir. */
 import { V, r, bir, kar, al, aralik, yk, S, C, Sr, E, A, D, N, B, Yap, T, isim, nesne, bs, oku, kesir,
-  cokluk, temsil, basamak, ritmik, oruntu, islem, ters, esit, carpma, sivi, veri, problem, yargi, robot, yarimDesen, aynaD, USTE } from './oyun-cekirdek.js';
+  cokluk, temsil, basamak, ritmik, oruntu, islem, ters, esit, carpma, sivi, veri, yargi, robot, yarimDesen, aynaD, USTE } from './oyun-cekirdek.js';
+import { problem, hikaye1 } from './problem.js';
 
 const farkli = (n, a, b) => al(aralik(b - a + 1, (i) => a + i), n);
 const HAY = ['🐰', '🐢', '🐱', '🐶', '🦊', '🐸', '🐻', '🐥'];
@@ -51,8 +52,8 @@ export const OYUN_1_2 = {
   c:() => Math.random() < .5 ? yargi('karış', 4, 12, 'masanın boyu')() : yargi('ceviz', 8, 16, 'elmanın ağırlığı')() } },
 'MAT.1.1.9':{ ad:'Hangi Para Büyük?', ikon:'💵', t:{ '-':() => { const L = al(PARA, 3), d = (x) => +x.split(' ')[0], s = [...L].sort((a, b) => d(a) - d(b)); if(Math.random() < .4){ const [n, k, b] = bir([[3, 5, 20], [2, 5, 20], [4, 1, 5], [3, 10, 50], [2, 20, 50], [4, 10, 50]]); return S(`Hangi yanda <b>daha çok para</b> var?`, V.para(`${b} TL`), [V.para(aralik(n, () => `${k} TL`))], `${n} tane ${k} TL, ${n * k} TL eder; ${b} TL daha çoktur. Tane sayısı değil, değer önemli.`); } return Math.random() < .5 ? S('En <b>büyük değerli</b> para hangisi?', V.para(s[2]), [V.para(s[0]), V.para(s[1])], `${s[2]} en büyük değerdir. Paranın kaç tane olduğuna değil, üstündeki sayıya bakılır.`) : Sr('Paraları küçük değerden büyüğe sırala.', s, `En küçük ${s[0]}, en büyük ${s[2]}. Üstündeki sayıya bakılır.`, ['en küçük', 'en büyük']); } } },
 'MAT.1.2.1':{ ad:'Bindi mi, İndi mi?', ikon:'🚌', t:{
-  a:() => { const [, n] = nesne(), a = r(5, 9), b = r(2, 4), rn = bir(['balon', 'kalem', 'boncuk']), L = bir([[`Kutuda ${a} ${n} vardı. Dedem ${b} ${n} daha koydu. Şimdi kaç ${n} var?`, 'Toplama'], [`Kutuda ${a} ${n} vardı. ${b} tanesini komşuya verdik. Kaç ${n} kaldı?`, 'Çıkarma'], [`Bahçede ${a} çocuk oynuyordu, ${b} çocuk eve gitti. Kaç çocuk kaldı?`, 'Çıkarma'], [`Masada ${a} kırmızı, ${b} sarı ${rn} var. Hepsi kaç?`, 'Toplama']]); return S(`${L[0]}<br>Hangi işlem gerekir?`, L[1], ['Toplama', 'Çıkarma'], L[1] === 'Toplama' ? 'Bir araya geliyorlar; toplarız.' : 'Bir kısmı ayrılıyor; çıkarırız.'); },
-  b:() => { const a = r(6, 12), b = r(2, 5), g = Math.random() < .5; return g ? S(`${a} balonun ${b} tanesi uçtu: <b>${a} − ${b} = ${a - b}</b>.<br>Uçan ${b} balon <b>geri gelse</b> hangi işlemi yazarız?`, `${a - b} + ${b} = ${a}`, [`${a} − ${a - b} = ${b}`, `${a} + ${b} = ${a + b}`], 'Giden geri gelince başa döndük. Toplama, çıkarmayı geri aldı.') : S(`Otobüste ${a} kişi vardı, ${b} kişi bindi: <b>${a} + ${b} = ${a + b}</b>.<br>Aynı ${b} kişi <b>inse</b> hangi işlemi yazarız?`, `${a + b} − ${b} = ${a}`, [`${a} − ${b} = ${a - b}`, `${a + b} + ${b} = ${a + 2 * b}`], 'Binenler indi, başa döndük. Çıkarma, toplamayı geri aldı.'); } } },
+  a:hikaye1.islem,
+  b:() => { const z = Math.random(); if(z < .35) return hikaye1.bul(); if(z < .6) return hikaye1.ters(); const a = r(6, 12), b = r(2, 5), g = Math.random() < .5; return g ? S(`${a} balonun ${b} tanesi uçtu: <b>${a} − ${b} = ${a - b}</b>.<br>Uçan ${b} balon <b>geri gelse</b> hangi işlemi yazarız?`, `${a - b} + ${b} = ${a}`, [`${a} − ${a - b} = ${b}`, `${a} + ${b} = ${a + b}`], 'Giden geri gelince başa döndük. Toplama, çıkarmayı geri aldı.') : S(`Otobüste ${a} kişi vardı, ${b} kişi bindi: <b>${a} + ${b} = ${a + b}</b>.<br>Aynı ${b} kişi <b>inse</b> hangi işlemi yazarız?`, `${a + b} − ${b} = ${a}`, [`${a} − ${b} = ${a - b}`, `${a + b} + ${b} = ${a + 2 * b}`], 'Binenler indi, başa döndük. Çıkarma, toplamayı geri aldı.'); } } },
 'MAT.1.2.2':{ ad:'Önce Tahmin, Sonra Hesap', ikon:'🎯', t:islem(1) },
 'MAT.1.2.3':{ ad:'Terazi Dengede mi?', ikon:'⚖️', t:esit(1) },
 'MAT.1.2.4':{ ad:'İleri Git, Geri Dön', ikon:'🔁', t:ters(1) },

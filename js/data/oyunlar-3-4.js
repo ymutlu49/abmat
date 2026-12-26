@@ -1,7 +1,8 @@
 /* ABMATO — 3. ve 4. sınıf çıktı oyunları. Her harf bir süreç bileşenidir; '-' bileşeni olmayan çıktılar içindir. */
 import { V, r, bir, kar, al, aralik, yk, S, C, Sr, E, A, D, N, B, Y, T, Yap, isim, nesne, bs, oku, kesir, tam,
-  cokluk, temsil, basamak, ritmik, oruntu, islem, esit, carpma, sirala, sivi, veri, problem, kurma, algoritma, carpbol, yonerge, yargi, robot,
+  cokluk, temsil, basamak, ritmik, oruntu, islem, esit, carpma, sirala, sivi, veri, algoritma, carpbol, yonerge, yargi, robot,
   yarimDesen, aynaD, aynaY } from './oyun-cekirdek.js';
+import { problem, kurma } from './problem.js';
 
 const farkli = (n, a, b) => al(aralik(b - a + 1, (i) => a + i), n);
 const don = () => bir([0, 20, 35, 60, -25]);
