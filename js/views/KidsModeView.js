@@ -27,8 +27,8 @@ export class KidsModeView extends BaseView {
       </div>
       <div class="oyun-izgara cocuk">${this.bugunkuOyunlar(app).map((x) => OyunView.kutu(app, x.kod, x.yas, this.#renk(x.kod + (x.yas || '')))).join('')}
         ${[['mag', '⚖️', 'Hangisi Büyük?'], ['ssub', '👀', 'Bir Bakışta Kaç?'], ['nl', '📏', 'Sayı Doğrusu'], ['corsi', '🧠', 'Hafıza Blokları'], ['fact', '🧩', 'İşlem Kartları'], ['sub', '🎯', 'Kaç Nokta?']].map(([id, ikon, ad], i) => `<button class="oyun-kutu" style="background:${RENK[(i + 3) % 6]}" onclick="App._kidsPlay('${id}')"><span aria-hidden="true">${ikon}</span><strong>${ad}</strong></button>`).join('')}</div>
-      ${ProblemView.uygun(app) ? '<button class="satir" onclick="App.show(\'problem\')"><span aria-hidden="true">📖</span><span><strong>Hikâye Problemleri</strong></span></button>' : ''}
-      <button class="satir" onclick="App._okulOyunlari('${OyunView.varsayilan(app)}')"><span aria-hidden="true">🎒</span><span><strong>Bütün oyunlar</strong></span></button>
+      <div class="etk-liste">${ProblemView.uygun(app) ? '<button class="satir" onclick="App.show(\'problem\')"><span aria-hidden="true">📖</span><span><strong>Hikâye Problemleri</strong></span></button>' : ''}
+      <button class="satir" onclick="App._okulOyunlari('${OyunView.varsayilan(app)}')"><span aria-hidden="true">🎒</span><span><strong>Bütün oyunlar</strong></span></button></div>
 
       <div style="text-align:center;margin-top:1.5rem">
         <button class="btn btn-soft btn-sm" onclick="App._kidsExit()" style="font-size:.9rem">

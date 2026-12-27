@@ -295,6 +295,7 @@ class MatEvdeApp {
     if(this._kidsMode?.isOn() && !KIDS_VIEWS.has(name)) name = 'kids';
     if(name === 'mathtalk') name = 'mtext'; // eski bağlantılar
     if(!this._parent && PROFIL_GEREK.has(name)) name = 'splash'; // siteden doğrudan gelen, henüz başlamamış ziyaretçi
+    if(!document.getElementById(`view-${name}`)) name = this._parent ? 'dashboard' : 'splash'; // kalkmış ya da yanlış yazılmış ekran adı boş sayfa açmasın
     // Navigation history stack — geri butonunu güçlendir
     const historyExclude = new Set(['splash','onboarding']);
     if(this._activeView && this._activeView !== name && !historyExclude.has(this._activeView)){
@@ -1225,7 +1226,7 @@ class MatEvdeApp {
     const el = document.getElementById('stories-body'); if(!el) return;
     const ek = this._stories || []; // yönetim ekranında eklenenler
     el.innerHTML = `<div class="kutu"><h3>Kurgusal örnekler</h3><p>Gerçek kişileri anlatmaz. Sorunun nasıl sorulduğuna, sonra nasıl beklendiğine bakın.</p></div>
-      ${OYKULER.map(oykuHtml).join('')}${ek.map((s, i) => oykuHtml(s) + this._editBar(String(i), 'story')).join('')}
+      ${OYKULER.map((s) => oykuHtml(s)).join('')}${ek.map((s, i) => oykuHtml(s) + this._editBar(String(i), 'story')).join('')}
       <button class="btn btn-soft btn-block" onclick="App.show('an')">Siz de deneyin: Şu an ne yapıyorsunuz?</button>`;
   }
 
