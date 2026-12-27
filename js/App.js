@@ -661,6 +661,9 @@ class MatEvdeApp {
   _problemAc(o){ this._closeModal?.(); this._a11y?.stop?.(); this._oyunListeden = false; if(OyunView.acAtolye(this, o)) this.show('oyun'); }
   _yanlisAc(id){ if(this._activeView !== 'oyun') this._yanlisten = this._activeView === 'ara' ? 'ara' : 'rehber'; this._closeModal?.(); this._a11y?.stop?.(); this._oyunListeden = false; if(OyunView.acYanlis(this, id)) this.show('oyun'); }
   _oy(is, v){ OyunView.hamle(this, is, v); }
+  _oyBenzer(){ this._a11y?.stop?.(); if(OyunView.acBenzer(this)) this.show('oyun'); }
+  /** Uzun oyunun ortasında mola: sıradaki sorudan sürmek üzere saklanır. */
+  _oyMola(){ this._oy('ileri'); this._oyunGeri(); this._toast('Kaldığınız yer duruyor ✓', 'ok'); }
   _oyunGeri(){
     this._a11y?.stop?.();
     const listeye = this._oyun && this._oyunListeden;
