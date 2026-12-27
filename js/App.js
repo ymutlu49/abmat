@@ -2034,7 +2034,7 @@ class MatEvdeApp {
       <div class="prof-alt">
         ${acilir('💾', 'Yedekleme', `<p>Kayıtlar yalnız bu cihazda durur. <strong>${this._storage.get('son_yedek') ? 'Son yedek: ' + new Date(this._storage.get('son_yedek')).toLocaleDateString('tr-TR') : 'Henüz yedek alınmadı.'}</strong></p>
           <div class="oy-iki"><button class="btn btn-soft" onclick="App._exportData()">Yedek al</button><button class="btn btn-soft" onclick="App._promptImportData()">Geri yükle</button></div>`)}
-        ${acilir('📋', 'Öğretmen için özet', '<div class="oy-iki"><button class="btn btn-soft" onclick="App._exportCsv()">Tablo indir</button><button class="btn btn-soft" onclick="App._exportSummary()">Özet yazdır</button></div>')}
+        ${acilir('📋', 'Öğretmen için özet', '<button class="btn btn-primary btn-block" style="margin-bottom:.6rem" onclick="App._ozetAc()">Kısa özet gönder</button><div class="oy-iki"><button class="btn btn-soft" onclick="App._exportCsv()">Tablo indir</button><button class="btn btn-soft" onclick="App._exportSummary()">Özet yazdır</button></div>')}
         ${acilir('🏅', 'Rozetlerim', (p.badges||[]).length ? `<div class="rozetler">${p.badges.map((b) => `<span><i aria-hidden="true">${b.emoji}</i>${b.label}</span>`).join('')}</div>` : '<p>Henüz rozet yok. İlk etkinlikle başlar.</p>')}
 
         ${this._canEdit()?`

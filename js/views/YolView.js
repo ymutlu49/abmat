@@ -11,6 +11,7 @@ import { BaseView } from './BaseView.js';
 import { YAS, izgara, kutu, simge, sinifSec } from '../core/sade.js';
 import { YolService, ALAN, anahtar } from '../services/YolService.js';
 import { OYUN } from '../data/oyunlar.js';
+import { KONU_ADI } from '../data/konu-adi.js';
 import { anlatKutu } from '../data/rehber.js';
 import { islemBag } from '../core/islem.js';
 import { oyunKomsu } from '../data/oyun-yollari.js';
@@ -44,7 +45,7 @@ export class YolView extends BaseView {
   }
   static #tas(c, { kod, yas }){
     const h = YolService.durum(c, kod, yas) || 'bos';
-    return `<button class="yol-tas ${h}" data-kod="${anahtar(kod, yas)}" onclick="App._yolKonu(${arg(kod, yas)})" aria-label="${OYUN[kod].ad.replace(/([^?!])$/, '$1.')} ${HAL[h][1]}">${simge(OYUN[kod].ikon)}<strong>${OYUN[kod].ad}</strong>${h === 'bos' ? '' : `<i class="yol-im ${h}" aria-hidden="true">${HAL[h][0]}</i>`}</button>`;
+    return `<button class="yol-tas ${h}" data-kod="${anahtar(kod, yas)}" onclick="App._yolKonu(${arg(kod, yas)})" aria-label="${KONU_ADI[kod].replace(/([^?!])$/, '$1.')} ${HAL[h][1]}">${simge(OYUN[kod].ikon)}<strong>${KONU_ADI[kod]}</strong>${h === 'bos' ? '' : `<i class="yol-im ${h}" aria-hidden="true">${HAL[h][0]}</i>`}</button>`;
   }
   static #davet(){
     return `<button class="satir yol-davet" onclick="App._baslangic()"><span aria-hidden="true">🧭</span><span><strong>Nereden başlayalım?</strong><small>8 soru · 5 dk</small></span></button>`;
@@ -70,8 +71,8 @@ export class YolView extends BaseView {
     const c = app._getChild(), h = YolService.durum(c, kod, yas) || 'bos', d = c?.ciktiOyun?.[anahtar(kod, yas)], done = new Set(c?.completedActivities || []);
     const g = d?.son ? YolService.gun(d.son) : 0, { once, sonra } = oyunKomsu(kod, yas);
     const etk = activitiesForOutcome(kod, yas).map((x) => ({ ana:x.ana, a:app._repo.byId(x.id) })).filter((x) => x.a).sort((x, y) => (done.has(x.a.id) - done.has(y.a.id)) || (y.ana - x.ana)).slice(0, 3);
-    const kom = (k, ad) => k ? `<button class="oy-yol" onclick="App._yolKonu(${arg(k.kod, k.yas)})"><small>${ad} · ${k.yas ? yasAd(k.yas) : k.kod[4] + '. sınıf'}</small><strong>${simge(OYUN[k.kod].ikon)} ${OYUN[k.kod].ad}</strong></button>` : '';
-    app._openModal(`<div class="yol-konu"><p class="oy-son-ikon">${simge(OYUN[kod].ikon)}</p><h2>${OYUN[kod].ad}</h2>
+    const kom = (k, ad) => k ? `<button class="oy-yol" onclick="App._yolKonu(${arg(k.kod, k.yas)})"><small>${ad} · ${k.yas ? yasAd(k.yas) : k.kod[4] + '. sınıf'}</small><strong>${simge(OYUN[k.kod].ikon)} ${KONU_ADI[k.kod]}</strong></button>` : '';
+    app._openModal(`<div class="yol-konu"><p class="oy-son-ikon">${simge(OYUN[kod].ikon)}</p><h2>${KONU_ADI[kod]}</h2>
       <p class="yol-ne">${app._esc(veliDili(kod, yas))}</p>
       ${h === 'bos' ? '' : `<p class="yol-hal"><i class="yol-im ${h}" aria-hidden="true">${HAL[h][0]}</i><span><b>${HAL[h][1]}</b> · ${d.n} kez${g > 0 ? `, ${g} gün önce` : ', bugün'}</span></p>`}
       ${islemBag(anlatKutu(kod))}

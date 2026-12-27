@@ -23,8 +23,8 @@ const OYUN = { 'MAT.2.1.1':D([6, 6, 5], [6, 6, 2]), 'MAT.2.2.1':D([1, 6, 4], [1,
   await Promise.all([
     ...[[320, 568, { xlarge:true }], [360, 740, null], [820, 1180, { dark:true, contrast:true }]].map(async ([w, h, a11y]) => {
       const p = await ac(DOLU, { w, h, a11y }), ad = (x) => w + ' ' + x; await p.evaluate(() => { App._teacherSvc.addNote('Toplarken baştan sayıyor'); App._adaptEng.recordFeedback('a08', 'hard'); });
-      await p.click('#view-progress .navbar button:has-text("Paylaş")'); await p.waitForTimeout(350); const y = await yazi(p);
-      t(ad('konular'), /Deniz ile evde/.test(y) && /Rahat yaptıkları:\n• 100’e kadar sayılar\n/.test(y) && /Biraz zorlandıkları:\n• Toplama ve çıkarma problemleri\n/.test(y) && !/Onluk/.test(y));
+      await p.click('#view-progress .navbar button:has-text("Öğretmene yaz")'); await p.waitForTimeout(350); const y = await yazi(p);
+      t(ad('konular'), /Deniz ile evde/.test(y) && /Rahat yaptıkları:\n• 100’e kadar sayılar\n/.test(y) && /Biraz zorlandıkları:\n• Toplama ve çıkarma problemleri\n/.test(y) && /Üzerinde çalıştıklarımız:\n• Onluk ve birlik\n/.test(y));
       t(ad('son üç etkinlik, yanıtıyla'), (y.split('Evde denediklerimiz:\n')[1] || '').split('\n\n')[0].split('\n').length === 3 && /\(zor geldi\)/.test(y)); t(ad('ölçme değildir'), /ölçme sonucu değildir/.test(y)); t(ad('not seçili gelmez'), !/baştan sayıyor/.test(y) && await p.locator('.ozet-satir:has-text("baştan sayıyor") input:not(:checked)').count() === 1);
       t(ad('taşmaz'), await tasma(p)); t(ad('dokunma yeri'), await p.evaluate(() => [...document.querySelectorAll('.ozet-satir')].every((e) => e.getBoundingClientRect().height >= 44)));
       await p.click('.ozet-satir:has-text("Toplama ve çıkarma")'); await p.click('.ozet-satir:has-text("Adı yazsın")'); await p.click('.ozet-satir:has-text("baştan sayıyor")'); await p.click('.ozet summary'); const z = await yazi(p);
@@ -33,7 +33,9 @@ const OYUN = { 'MAT.2.1.1':D([6, 6, 5], [6, 6, 2]), 'MAT.2.2.1':D([1, 6, 4], [1,
     }),
     (async () => { const p = await ac(DOLU, { paylas:false }); await p.evaluate(() => App._ozetAc()); t('paylaşım yoksa yalnız Kopyala', await p.locator('[data-ozet-is]').count() === 1); await p.click('[data-ozet-is]'); t('kopyalanır', await p.evaluate(() => window.__k) === await yazi(p));
       await p.evaluate(() => { document.querySelectorAll('.ozet input:checked').forEach((x) => x.click()); }); t('hepsi kapalı: düğme kapalı', await p.locator('[data-ozet-is]:disabled').count() === 1 && /Bir satır seçin/.test(await yazi(p))); await p.context().close(); })(),
-    (async () => { const p = await ac({}); await p.click('#view-progress .navbar button:has-text("Paylaş")'); t('boş: pencere açılmaz', !await p.locator('.ozet').count()); await p.context().close(); })(),
+    (async () => { const p = await ac({}); await p.click('#view-progress .navbar button:has-text("Öğretmene yaz")'); t('boş: pencere açılmaz', !await p.locator('.ozet').count()); await p.context().close(); })(),
+    (async () => { const p = await ac({ ciktiOyun:{ 'MAT.2.1.2':OYUN['MAT.2.1.2'] } }); await p.evaluate(() => App._ozetAc()); t('tek oyun yeter', /Onluk ve birlik/.test(await yazi(p)));
+      await p.evaluate(() => { App._closeModal(); const c = App._getChild(); c.ciktiOyun = {}; c.baslangic = { tarih:'2026-12-27', alan:{} }; App._ozetAc(); }); t('başlangıç oyunu yeter', /Başlangıç oyunu/.test(await yazi(p))); await p.context().close(); })(),
     (async () => { const p = await ac({ name:'Çocuğum', ciktiOyun:OYUN }); await p.evaluate(() => App._ozetAc()); t('adsız çocuk', /çocuğumla evde/.test(await yazi(p)) && !await p.locator('.ozet-satir:has-text("Adı yazsın")').count()); await p.context().close(); })(),
     (async () => { // notlar kardeşe geçmez; eski ortak notlar yerinde durur
       const p = await ac(DOLU, { kardes:{ name:'Can', ciktiOyun:OYUN } }); await p.evaluate(() => { App._storage.set('teacher_msgs', [{ id:'e', text:'Eski not', date:new Date().toISOString() }]); App._teacherSvc.addNote('Deniz notu'); App.show('teacher'); });

@@ -18,7 +18,8 @@ export class OzetView {
     return [
       { ad:'Rahat yaptıkları', satir:konu('rahat'), sec:true },
       { ad:'Biraz zorlandıkları', satir:konu('zor'), sec:true },
-      { ad:'Evde denediklerimiz', satir:etk.map((a) => a.title + (NASIL[F[a.id]?.difficulty] ? ` (${NASIL[F[a.id].difficulty]})` : '')), sec:true },
+      { ad:'Üzerinde çalıştıklarımız', satir:konu('surer'), sec:true },
+      { ad:'Evde denediklerimiz', satir:etk.map((a) => a.title + (NASIL[F[a.id]?.difficulty] ? ` (${NASIL[F[a.id].difficulty]})` : '')).concat(c.baslangic && !K.length ? ['Başlangıç oyunu'] : []), sec:true },
       { ad:'Notlarım', satir:app._teacherSvc.getMyNotes().slice(notlu ? -5 : -EN_COK).reverse().map((n) => n.text), sec:notlu },
     ].filter((o) => o.satir.length);
   }

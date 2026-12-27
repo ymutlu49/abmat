@@ -7,6 +7,7 @@ import { OYUN } from '../data/oyunlar.js';
 import { obekBilgi } from '../data/problem.js';
 import { YolService } from '../services/YolService.js';
 import { BasamakView } from './BasamakView.js';
+import { ProgramView } from './ProgramView.js';
 import { HAL } from './YolView.js';
 
 const EN_COK = 2; // öbek başına satır; kalanı haritada
@@ -31,19 +32,24 @@ export class GelisimView {
     return L.length ? `<section class="gel-obek" data-hal="${hal}"><h3><i class="yol-im ${hal}" aria-hidden="true">${HAL[hal][0]}</i>${HAL[hal][1]}</h3>${L.map(([is, ad, alt]) => `<button onclick="${is}"><span>${ad}${alt ? `<small>${alt}</small>` : ''}</span></button>`).join('')}</section>` : '';
   }
 
-  /** Tek öneri: zorlayan konu ya da etkinlik varsa önce o */
+  /** Tek öneri: zorlayan konu varsa önce o. Zor gelen etkinlik aynı gün değil, dinlenince (AdaptiveEngine.yeniden) önerilir. */
   static #simdi(app, zorEtk){
-    const L = YolService.oneriler(app, 3), x = L.find((o) => o.tur === 'zor') || (zorEtk ? null : L[0]);
+    const c = app._getChild(), L = YolService.oneriler(app, 3), x = L.find((o) => o.tur === 'zor') || (zorEtk ? null : L[0]);
     const a = x ? x.etkinlik && app._repo.byId(x.etkinlik) : zorEtk;
-    if(!a && !x) return '';
+    if(!a && !x){ // yeni aile: önce başlangıç oyunu, sonra denenmemiş bir etkinlik
+      if(!c.baslangic && !YolService.oynadi(c)) return this.#kart('🧭', 'Nereden başlayalım?', 'Oyun · 5 dk', 'App._baslangic()');
+      const done = new Set(c.completedActivities || []), yeni = app._recEngine.recommend(app._parent, c, 9, app._adaptEng, (a) => ProgramView.yakinlik(c, a), ProgramView.yasindan(c, app._repo.byAgeGroup(c.ageGroup))).find((a) => !done.has(a.id)); return yeni ? this.#kart(yeni.emoji, app._esc(yeni.title), `Evde · ${yeni.dur} dk`, `App._openActivity('${yeni.id}')`) : '';
+    }
     const [ikon, ad, alt, is] = a ? [a.emoji, app._esc(a.title), `Evde · ${a.dur} dk`, `App._openActivity('${a.id}')`]
       : x.tur === 'karisik' ? ['🔀', 'Karışık tekrar', 'Oyun', 'App._karisik()'] : [OYUN[x.kod].ikon, OYUN[x.kod].ad, 'Oyun', `App._okulOyunu('${x.kod}'${x.yas ? `,'${x.yas}'` : ''})`];
-    return `<section class="gel-simdi"><h3>Şimdi ne yapalım?</h3><button class="satir" onclick="${is}">${simge(ikon)}<span><strong>${ad}</strong><small>${alt}</small></span></button></section>`;
+    return this.#kart(ikon, ad, alt, is);
   }
+  static #kart(ikon, ad, alt, is){ return `<section class="gel-simdi"><h3>Şimdi ne yapalım?</h3><button class="satir" onclick="${is}">${simge(ikon)}<span><strong>${ad}</strong><small>${alt}</small></span></button></section>`; }
 
   static #oyunlar(c, konular){
     const satir = (t, ikon, ad, n, is, tur) => ({ t:t || '', h:kutu(ikon, ad, is, [tur, n > 1 && n + ' kez', gunce(t)].filter(Boolean).join(' · ')) });
     return [...konular.map((x) => satir(x.d.son, OYUN[x.kod].ikon, OYUN[x.kod].ad, x.d.n, konuAc(x.kod, x.yas))),
+      ...(c.baslangic ? [satir(c.baslangic.tarih, '🧭', 'Nereden başlayalım?', 1, 'App._yolAc()')] : []),
       ...YolService.ekOyun(c).map((x) => x.tur === 'problem' ? satir(x.t, obekBilgi(x.kod).ikon, 'Hikâye Problemleri', x.n, "App.show('problem')", obekBilgi(x.kod).ad) : satir(x.t, '🔍', 'Beş soruyla çalış', x.n, "App._rehberAc('yanlis')"))]
       .sort((a, b) => b.t.localeCompare(a.t)).slice(0, 6).map((x) => x.h);
   }
@@ -60,8 +66,8 @@ export class GelisimView {
     const zor = this.#etkinlik(app, c, 'hard'), var_ = done.length || oyunlar.length;
     const rahat = var_ ? this.#obek(app, c, konular, 'rahat', this.#etkinlik(app, c, 'easy'), 'Kolay dediniz') : '', zorlu = var_ ? this.#obek(app, c, konular, 'zor', zor, 'Zor dediniz') : '', surer = this.#obek(app, c, konular, 'surer');
     el.innerHTML = `
-      <div class="baslik-satir"><h2>${var_ ? `${app._esc(c.name)} ile: ${app._yapilan(c)}` : 'İlk etkinliğiniz sizi bekliyor'}</h2>${konular.length ? '<button class="baglanti" onclick="App._yolAc()">Harita →</button>' : ''}</div>
-      ${var_ ? `<div class="gel-ozet">${rahat}${zorlu}${this.#simdi(app, zor[0])}${surer}</div>` : `<button class="btn btn-primary gel-ilk" onclick="App.show('activities')">Etkinlik seç</button>`}
+      <div class="baslik-satir"><h2>${var_ ? `${c.name && c.name !== 'Çocuğum' ? `${app._esc(c.name)} ile` : 'Birlikte'}: ${app._yapilan(c)}` : 'İlk etkinliğiniz sizi bekliyor'}</h2>${konular.length ? '<button class="baglanti" onclick="App._yolAc()">Harita →</button>' : ''}</div>
+      ${var_ ? `<div class="gel-ozet">${rahat}${zorlu}${this.#simdi(app, app._repo.byId(app._adaptEng.yeniden().find((id) => zor.some((a) => a.id === id))))}${surer}</div>` : `<button class="btn btn-primary gel-ilk" onclick="App.show('activities')">Etkinlik seç</button>`}
       ${app._renderWeeklyRhythmCard(app._streakSvc.getWeeklyProgress())}
       ${izgara([kutu('🧭', 'Öğrenme haritası', 'App._yolAc()'), kutu('🪜', 'Hangi basamakta?', 'App._basamakAc()'), kutu(anx.assessed ? anx.emoji : '📝', 'Matematikle aranız', 'App._openAnxAssessment()', anx.assessed ? anx.label : '8 soru · 2 dk')], 'gelisim')}
       ${BasamakView.gelisim(app)}

@@ -127,8 +127,8 @@ export class YolService {
     const P = {}; for(const g in c?.problem || {}) for(const [k, d] of Object.entries(c.problem[g])){ const x = P[k] ||= { tur:'problem', kod:k, n:0, t:'' }; x.n += d.n || 0; if((d.t || '') > x.t) x.t = d.t; }
     return [...Object.values(P), ...Object.entries(c?.calis || {}).map(([kod, d]) => ({ tur:'yanlis', kod, ...d }))].filter((x) => x.n).sort((a, b) => (b.t || '').localeCompare(a.t || ''));
   }
-  /** Bitirilen oyun sayısı (konu başına kaç kez oynandıysa toplamı) */
-  static oyunSay(c){ return Object.values(c?.ciktiOyun || {}).concat(this.ekOyun(c)).reduce((t, d) => t + (d.n || 0), 0); }
+  /** Bitirilen oyun sayısı (konu başına kaç kez oynandıysa toplamı; başlangıç oyunu da bir oyundur) */
+  static oyunSay(c){ return Object.values(c?.ciktiOyun || {}).concat(this.ekOyun(c)).reduce((t, d) => t + (d.n || 0), c?.baslangic ? 1 : 0); }
   static oynadi(c){ return Object.keys(c?.ciktiOyun || {}).length > 0; }
 
   /* ── Sıradaki adımlar ───────────────────────────────────── */
