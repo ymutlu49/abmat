@@ -12,7 +12,7 @@ export class ErrorReportView extends BaseView {
     if(!el) return;
     const a = app._errPatterns.analyze(80);
     el.innerHTML = `
-      <p class="giris">Son ${a.totalSeen} cevaptan ${a.totalErrors} yanlışa bakıldı. Neden öyle yaptığını en iyi çocuğunuza “Nasıl buldun?” diye sorarak öğrenirsiniz.</p>
+      <p class="giris">${a.totalSeen ? `Son ${a.totalSeen} cevapta ${a.totalErrors} yanlış var.` : 'Oyunlarda yinelenen yanlışlar burada toplanır.'} Neden öyle yaptığını en iyi çocuğunuza “Nasıl buldun?” diye sorarak öğrenirsiniz.</p>
 
       ${a.significant.length ? `
         <div style="display:flex;flex-direction:column;gap:.6rem;margin-bottom:1rem">
@@ -48,8 +48,8 @@ export class ErrorReportView extends BaseView {
       `}
 
       <div style="display:flex;gap:.5rem;margin-top:1rem">
-        <button class="btn btn-ghost btn-sm" onclick="App._errReset()">🗑️ Geçmişi Sil</button>
-        <button class="btn btn-soft btn-sm" onclick="App._exportSummary()">🖨️ Özet yazdır</button>
+        ${a.totalSeen ? `<button class="btn btn-ghost btn-sm" onclick="App._errReset()">🗑️ Geçmişi sil</button>
+        <button class="btn btn-soft btn-sm" onclick="App._exportSummary()">🖨️ Özet yazdır</button>` : '<button class="btn btn-soft btn-sm" onclick="App.show(\'games\')">Oyunlara git</button>'}
       </div>
     `;
   }

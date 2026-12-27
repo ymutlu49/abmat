@@ -37,8 +37,8 @@ body.a11y-contrast.a11y-dark{--og-a:#3F9A4C;--og-b:#FFB48A;--og-m:#FFF8D6;--og-s
 .og-para .maden{min-width:56px;width:56px;height:56px;padding:0;border-radius:50%;border:3px double var(--og-m);background:var(--amber-a);font-size:var(--t-xs);text-align:center;line-height:1.1}
 .og-tablo{border-collapse:collapse;margin:0 auto;max-width:100%}
 .og-tablo th{font-size:var(--t-xs);line-height:1.2;color:var(--text2);padding:.35rem .3rem;border:1px solid var(--border2);background:var(--raised)}
-.og-tablo.az th{font-size:var(--t-sm);padding:.35rem .6rem}
-.og-tablo td{font-size:var(--t-xl);font-weight:800;text-align:center;padding:.4rem .35rem;border:1px solid var(--border2)}
+.og-tablo.az th{font-size:min(var(--t-sm),3.7vw);padding:.35rem min(.6rem,1.5vw)} /* dar telefon + en büyük yazı: tablo kutudan taşmasın */
+.og-tablo td{font-size:min(var(--t-xl),6.4vw);font-weight:800;text-align:center;padding:.4rem .35rem;border:1px solid var(--border2)}
 .og-grafik{border-collapse:collapse;margin:0 auto}
 .og-grafik th{text-align:right;font-size:var(--t-sm);padding:.3rem .6rem .3rem 0;white-space:nowrap}
 .og-grafik td{overflow-wrap:anywhere;border-left:2px solid var(--og-cizgi);padding:.3rem 0 .3rem .35rem;color:var(--og-a);letter-spacing:.06em;font-size:clamp(.85rem,4.4vw,1.0625rem);line-height:1.2;white-space:nowrap}

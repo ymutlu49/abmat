@@ -3670,7 +3670,8 @@ ${this._canEdit()?`
   // ─── Hata raporu ────────────────────────────────────────
   _openErrorReport(){ this.show('errreport'); }
   _errReset(){
-    if(confirm('Hata geçmişini silmek istiyor musunuz?')){
+    const c = this._getChild();
+    if(confirm(`${c ? c.name + ' için tutulan yanlışlar' : 'Tutulan yanlışlar'} silinsin mi? Öbür kayıtlar kalır.`)){
       this._errPatterns.reset();
       ErrorReportView.render(this);
       this._toast('Geçmiş silindi','ok');

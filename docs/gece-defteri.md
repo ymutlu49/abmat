@@ -246,3 +246,9 @@ Kodu yazmayan bir inceleyici gecenin değişikliklerini denedi. On üç bulgunun
 - Turuncu açılınca üç yerde üstündeki ya da içindeki yazı soluk kaldı: yüzlük tabloda boyanan kareler, haritadaki “Biraz zorladı” işareti, kâğıt saatin dakika rakamları. Üçü de düzeldi. 1.170 soru ekranı dokunulmuş hâliyle, açık ve koyu görünümde tarandı; soluk yazı kalmadı.
 - İki deneme düştü, ikisinde de uygulama doğruydu: `taze` ekranın açılış hareketi bitmeden, `yer` bölüm yüklenmeden ölçüyordu. Eşikler değişmedi, bekleme koşulu eklendi.
 - **Bilmediğimiz:** Hesap, gerçek bir renk körü çocuğun yerini tutmaz.
+
+### 34. tur (06.30–06.50) — Baştan sona gezinti (360 piksel, 38 ekran)
+- “Aile Öyküleri” ekranında kart başlıkları üç ayrı boydaydı: kartın sırası, yanlışlıkla başlık düzeyi olarak kullanılıyordu. **Bu gece eklenen bir hataydı;** düzeldi. `genis` denemesi artık her ekranda bozuk öğe, ikinci ana başlık ve eş kartlarda farklı başlık arıyor; eski sürümde hatayı yakaladığı görüldü.
+- Kalkmış ya da yanlış yazılmış bir ekran adı boş sayfa açıyordu; artık Bugün açılıyor.
+- “Yinelenen Yanlışlar” hiç oyun oynanmamışken “Son 0 cevaptan 0 yanlışa bakıldı” diyor ve silme düğmesi gösteriyordu. Artık yalnız “Oyunlara git” var. Silme sorusu, hangi çocuğun kaydının silineceğini söylüyor.
+- 320 piksel ve en büyük yazıda bütün kartlar açılıp ölçüldü: 1.027 öğeden yalnız iki basamak tablosu taşıyordu; düzeldi. Aynı satıra bir yerde “Taşınan”, başka yerde “Elde” deniyordu; ikisi de “Elde” oldu.
