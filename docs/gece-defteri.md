@@ -259,7 +259,7 @@ Kodu yazmayan bir inceleyici gecenin değişikliklerini denedi. On üç bulgunun
 - Denetim: her derlemede yüzlerce çift üretilir; iki metindeki sayıların aynı olduğu, işlemin ve yanıtın tuttuğu yeniden hesaplanır.
 - **Bilmediğimiz:** Çocuk iki metni sonuna kadar okuyor mu, yoksa “İkisi de” deyip geçiyor mu?
 
-### 36. tur (06.35–06.47) — Bağımsız kod incelemesi: 13 bulgu, 13 düzeltme
+### 36. tur (06.32–06.43) — Bağımsız kod incelemesi: 13 bulgu, 13 düzeltme
 Gece değişen kodu, benim görüşümü bilmeyen bir inceleme okudu ve denedi. Her bulguyu kaynağında yeniden gördüm, sonra düzelttim.
 - **PIN penceresi kendiliğinden kapanabiliyordu:** Pencere açıldıktan hemen sonra imleç “Kapat” düğmesine kayıyordu; Enter pencereyi kapatıyordu. Bizim denememiz de aynı yerde bir kez takılmıştı; onu “yavaşlık” sanmak kolay olurdu.
 - **Yedek dosyası:** Kötü niyetle hazırlanmış bir yedek, tırnak işaretleri yüzünden uygulamada kod çalıştırabiliyordu. Tırnaklar artık “ ” ve ’ oluyor; günlük öneriler dosyadan hiç alınmıyor.
