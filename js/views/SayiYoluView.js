@@ -39,7 +39,7 @@ export class SayiYoluView extends BaseView {
     if(!o?.basladi) return this.#kurulum(app, el);
     const Y = YOLLAR[o.yol], k = o.kisi[o.sira];
     const kare = (n) => { const T = o.kisi.filter((x) => x.yer === n), hedef = o.ipucu && n === o.ipucu;
-      return `<button class="sy-kare${yildiz(o.yol, n) ? ' yildiz' : ''}${n === Y.son ? ' son' : ''}${hedef ? ' ipucu' : ''}${T.some((x) => x === k) ? ' sira' : ''}${n <= k.yer ? ' gecti' : ''}" data-n="${n}" onclick="App._syKare(${n})" aria-label="${soyle(o.yol, n)}${T.length ? ': ' + T.map((x) => x.ad).join(', ') : ''}"><span>${yaz(o.yol, n)}</span>${T.length ? `<b class="t${T.length}">${T.map((x) => x.ikon).join('')}</b>` : n === Y.son ? '<b>🏁</b>' : yildiz(o.yol, n) ? '<i>★</i>' : ''}</button>`; };
+      return `<button class="sy-kare${yildiz(o.yol, n) ? ' yildiz' : ''}${n === Y.son ? ' son' : ''}${hedef ? ' ipucu' : ''}${T.some((x) => x === k) ? ' sira' : ''}${n <= k.yer ? ' gecti' : ''}" data-n="${n}" onclick="App._syKare(${n})" aria-label="${soyle(o.yol, n)}${T.length ? ': ' + T.map((x) => x.ad).join(', ') : ''}"><span>${yaz(o.yol, n)}</span>${T.length ? `<b class="t${T.length}">${T.map((x) => x.ikon).join('')}</b>` : n === Y.son ? '<b class="bayrak">🏁</b>' : yildiz(o.yol, n) ? '<i>★</i>' : ''}</button>`; };
     const kalan = o.hedef ? o.hedef - k.yer : 0;
     const komut = o.bitti ? '' : o.soru ? '' : o.hedef
       ? (Y.adim ? (kalan > 1 ? `${kalan} adım kaldı. Sıradaki sayıyı söyle, sonra ona dokun.` : 'Bir adım kaldı. Söyle ve dokun.') : `${Y.kesir ? KESIR(o.zar) : o.zar} ileri. Hangi kareye varırsın? Söyle ve dokun.`)

@@ -152,7 +152,7 @@ async function renderActivity(doc, a, ML, W) {
   }
 
   if (a.sesAlt) {
-    heading(doc, 'HER BÜTÇEYE UYGUN', ML);
+    heading(doc, 'ŞÖYLE DE OLUR', ML);
     box(doc, ML, doc.y, W, clean(a.sesAlt), LEAF, GREEN);
   }
   const kodlar = [...(a.tymm_oo || []), ...(a.tymm_outcomes || [])];
@@ -478,7 +478,9 @@ async function derinPdf(g, ad, outPath) {
   const doc = newDoc(`Derine inme: ${ad} soru kartları — ABMATO`), adres = `/derine-inme/${g}-sinif`, qr = await qrFor(SITE + adres);
   const ML = 40, W = doc.page.width - 80, ALT = doc.page.height - 52, ust = 92, SIRA = 5, ara = 8, kw = (W - 12) / 2, kh = (ALT - ust - (SIRA - 1) * ara) / SIRA, w = kw - 24;
   const K = unitsByGrade(+g).flatMap((u) => u.outcomes.flatMap((o) => DRN.DERIN[o.code].map((_, i) => DRN.derinSoru(`${o.code}:${i}`))));
-  const kart = (s) => [['bold', 8.5, GREEN2, `${DRN.TUR[s.tur][1]} · ${OYUN[s.kod].ad}`, 0], ['bold', 11.2, INK, s.soru, 2], ['reg', 9, INK2, s.ipucu, 5, 'İpucu:'], ['reg', 9, INK2, s.duy, 3, 'Ne duymalısınız?']];
+  // Üstte soru, kesikli çizginin altında büyüğe not: kart çizgiden arkaya katlanınca çocuk yalnız soruyu görür
+  const KAT = 12, kart = (s) => [['bold', 8.5, GREEN2, `${DRN.TUR[s.tur][1]} · ${OYUN[s.kod].ad}`, 0], ['bold', 11.2, INK, s.soru, 2]];
+  const not = (s) => [['reg', 9, INK2, s.ipucu, 0, 'İpucu:'], ['reg', 9, INK2, s.duy, 3, 'Ne duymalısınız?']];
   const cep = [['bold', 8.5, GREEN2, 'Her konuda işe yarar', 0], ...DRN.CEP.map((m) => ['bold', 11.2, INK, `“${m}”`, 3])];
   const dok = (P, x, y, o, ciz) => {
     for (const [f, b, r, m, u, on] of P) {
@@ -490,22 +492,26 @@ async function derinPdf(g, ad, outPath) {
     }
     return y;
   };
-  const olcek = [1.25, 1.2, 1.15, 1.1, 1.05, 1, 0.97].find((o) => K.every((s) => dok(kart(s), 0, 0, o) <= kh - 18));
-  if (!olcek) throw new Error(`Derine inme kartı taşıyor: ${K.filter((s) => dok(kart(s), 0, 0, 0.97) > kh - 18).map((s) => s.k).join(', ')}`);
-  const L = K.length % 2 || K.length % (SIRA * 2) ? [...K.map(kart), cep] : K.map(kart);
-  L.forEach((P, i) => {
+  const olcek = [1.25, 1.2, 1.15, 1.1, 1.05, 1, 0.97].find((o) => K.every((s) => dok(kart(s), 0, 0, o) + dok(not(s), 0, 0, o) + KAT <= kh - 18));
+  if (!olcek) throw new Error(`Derine inme kartı taşıyor: ${K.filter((s) => dok(kart(s), 0, 0, 0.97) + dok(not(s), 0, 0, 0.97) + KAT > kh - 18).map((s) => s.k).join(', ')}`);
+  const L = K.length % 2 || K.length % (SIRA * 2) ? [...K, null] : K;
+  L.forEach((s, i) => {
     const n = i % (SIRA * 2);
     if (!n) {
       if (i) doc.addPage();
       doc.page.margins.bottom = 0;
       logoMark(doc, ML, 34, 30);
       doc.font('bold').fontSize(18).fillColor(INK).text(`Derine inme: ${ad}`, ML + 40, 32, { width: W - 100, lineBreak: false });
-      doc.font('reg').fontSize(10.5).fillColor(INK2).text('Kartı siz okuyun, bekleyin, sonra “Nereden biliyorsun?” deyin. Bir akşam, bir kart.', ML + 40, 55, { width: W - 100, lineBreak: false });
+      doc.font('reg').fontSize(10.5).fillColor(INK2).text('Kesikli çizgiden arkaya katlayın. Bekleyin, sonra “Nereden biliyorsun?” deyin.', ML + 40, 55, { width: W - 100, lineBreak: false });
       doc.image(qr, ML + W - 50, 28, { width: 50 });
     }
     const x = ML + (n % 2) * (kw + 12), y = ust + Math.floor(n / 2) * (kh + ara);
     doc.roundedRect(x, y, kw, kh, 8).lineWidth(0.9).strokeColor(LINE).stroke();
-    dok(P, x + 12, y + 9, olcek, true);
+    dok(s ? kart(s) : cep, x + 12, y + 9, olcek, true);
+    if (!s) return;
+    const N = not(s), ny = y + kh - 9 - dok(N, 0, 0, olcek);
+    doc.moveTo(x + 8, ny - KAT / 2).lineTo(x + kw - 8, ny - KAT / 2).dash(4, { space: 3 }).lineWidth(0.7).strokeColor(GREEN2).stroke().undash();
+    dok(N, x + 12, ny, olcek, true);
   });
   drawFooters(doc, ML, W, 'abmato.com' + adres);
   await finalize(doc, outPath);

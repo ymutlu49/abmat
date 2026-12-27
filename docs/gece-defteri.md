@@ -135,3 +135,21 @@ Dayanak: `reports/gece-arastirmasi/2-konu-ogretimi.md`.
 - Uygulama her ekranda telefon genişliğindeydi: tablette ve bilgisayarda iki yan siyah kalıyordu; yan çevrilmiş telefonda üst ve alt çubuk ekranın beşte ikisini kaplıyordu.
 - Tablette sütun genişledi, yazı ve düğmeler büyüdü; Sayı Yolu kareleri ve masa araçları parmağa uygun. Yan telefonda ekranın eni kullanılıyor, çubuklar inceldi. Kenarlar artık açık renk.
 - Yeni deneme: `genis` (237 denetim; 5 ekran boyu, 45 ekran, bütün oyun soruları). **Gerçek tablette denenmedi.**
+
+### 19. tur (03.42–03.52) — Diskalkuli, hesap yolları, kısa oyunlar, kitaplar
+- **Canlıda duran yanlış bilgi:** Diskalkuli sayfasındaki uyarı listesi yaşa göre ayrılmamıştı; parmakla saymayı bile belirti sayıyordu. Yerine yaşa göre “ne beklenir, ne zaman öğretmenle konuşulur” yazıldı. Sayfa tanı koymuyor, puan vermiyor; işaretlenenler öğretmene bir nota dönüşüyor. **Bu metni alanın uzmanı (Hoca) okumalı.**
+- Hesap yolları, Yer Sayı Doğrusu, Kaç Nokta ve Kitaplar yeniden yazıldı. Kaç Nokta “hızını ölçüyoruz” diyordu, ölçmüyordu; süre sözü kalktı. İçeriğini doğrulayamadığımız kitap soruları çıkarıldı.
+- Haftada bir sorulan üç soruluk gözlem kaldırıldı: yanıtı hiçbir yerde kullanılmıyordu.
+- Yeni denemeler: `diskalkuli` (210), `kisa` (261).
+
+### 20. tur (03.52–04.12) — İkinci taze göz: 25 bulgu
+Uygulamayı bilmeyen bir okuyucu dört aile gibi gezdi. Bulguların 24’ü düzeltildi, biri (Matematik Masası’nın yanıtları) genişletildi. Öne çıkanlar:
+- **İpucu yanlışa göre.** 92 − 38’e 66 yazana “Birlikler yetmiyor. Bir onluğu boz” deniyor; 64 yazana “onluklar bir azalır”. Önce hepsine aynı genel cümle çıkıyordu. Kural yalnız tek işlemli sorularda ve yanıt tanıdık bir yanlışla birebir aynıysa çalışır; değilse eski ipucu kalır.
+- **Masa’daki 50 sorunun yanıtı var.** Aile önce dener, isterse “Yanıtı göster”e dokunur. Yanıtsız soru derlemeyi durdurur.
+- **Öğretmenin gönderdiği bağlantıyla oynayan aile** kurulum yapınca oyunu çocuğun kaydına geçiyor (yalnız aynı gün, yalnız o cihazda).
+- **Bugün:** hangi oyun oynandıysa onun adı işaretleniyor; gece açık kalan telefon sabah yeni günü gösteriyor; akşam öyküsü “Okuduk” deyince işaretleniyor.
+- **Geri dönünce** açık konu açık, sayfa bırakılan yerde. Kurulumda geri gidip dönen aile yazdıklarını buluyor.
+- **Toplama ve çıkarma basamaklarında çıkarma yoktu:** 12 basamağın her birine bir çıkarma örneği eklendi. Çerçevenin kendi satırlarına dokunulmadı.
+- Derine inme kartlarında yanıt sorunun altında duruyordu; artık kesikli çizgiden arkaya katlanıyor.
+- 320 piksel ve çok büyük yazıda üst üste binen düğme, gün adı ve kareler ayrıldı; yanlıştan sonra “Tamam” ekranda kalıyor.
+- Yeni deneme: `taze` (216). Yazarken bir hatayı yakaladı: kurulumdan önceki oyun kayda geçerken uygulama duruyordu. Bunun üzerine bütün kod tanımsız ad için tarandı: başka yok.

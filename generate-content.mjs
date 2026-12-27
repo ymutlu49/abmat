@@ -23,7 +23,7 @@ import { MALZEME, malzemeler } from './js/data/malzeme.js';
 import { KAGIT_OYUN } from './js/data/kagit-oyun.js';
 import { MALZEME_SET, SAYFA } from './malzeme-cizim.mjs';
 import { ETK_DUZEY, ETK_DIKKAT } from './js/data/etkinlik-duzey.js';
-import { basamakDikkat } from './js/data/basamak.js';
+import { basamakDikkat, CIKARMA, ORNEK } from './js/data/basamak.js';
 import { BOLUM, REHBER_SINIF, rehberHtml } from './js/data/rehber.js';
 import { AKSAM_SORULARI, aksamDuzeyAd } from './js/data/aksam-sorulari.js';
 import { YAZ, YAZ_SINIF, YAZ_DAYANAK, yazYas } from './js/data/yaz.js';
@@ -428,7 +428,7 @@ function activityDetail(a, prev, next) {
           <h2 class="h3">Gerekenler</h2>
           ${materials ? `<ul class="prose mt-2">${materials}</ul>` : '<p class="muted mt-2">Özel malzeme gerekmez.</p>'}
           ${ETK_DIKKAT[a.id] ? `<p class="note note--amber mt-2"><b>Dikkat:</b> ${escH(ETK_DIKKAT[a.id])}</p>` : ''}
-          ${a.sesAlt ? `<div class="note note--green mt-3"><span class="ni" aria-hidden="true">♻️</span><div><strong>Her bütçeye uygun:</strong> ${escH(a.sesAlt)}</div></div>` : ''}
+          ${a.sesAlt ? `<div class="note note--green mt-3"><span class="ni" aria-hidden="true">♻️</span><div><strong>Şöyle de olur:</strong> ${escH(a.sesAlt)}</div></div>` : ''}
           ${malzemeler(a.id).length ? `<p class="mt-3" style="font-weight:700">Yazdırıp kullanın</p><ul class="prose">${malzemeler(a.id).map((k) => `<li><a href="/malzemeler/${k}.pdf">${MALZEME[k].ikon} ${MALZEME[k].ad} (PDF)</a></li>`).join('')}</ul>` : ''}
         </div>
         <div class="card">
@@ -619,7 +619,7 @@ function ogretmenHub() {
     <p class="mt-2">1. sınıfa geçecek ya da yeni başlayan çocukların aileleri için tek yaprak: önünde sekiz küçük oyun, arkasında yılın sırası. Veli toplantısında dağıtabilirsiniz.</p>
     <p class="flex wrap gap mt-3"><a class="btn btn-primary" href="/birinci-sinifa-baslarken.pdf"><span aria-hidden="true">⬇</span> Yazdır (PDF)</a><a class="btn btn-ghost" href="/birinci-sinifa-baslarken">Sayfasını aç</a></p>
     <h2 class="mt-4">5. Çabuk bitiren öğrenci için soru kartları</h2>
-    <p class="mt-2">1–4. sınıfın her öğrenme çıktısı için ikişer soru. Üst sınıfın konusuna geçmez; programdaki “zenginleştirme” ilkesine göre yazıldı. Kesip kutuya koyabilir ya da eve gönderebilirsiniz.</p>
+    <p class="mt-2">1–4. sınıfın her öğrenme çıktısı için ikişer soru. Üst sınıfın konusuna geçmez; programdaki “zenginleştirme” ilkesine göre yazıldı. Kartı kesikli çizgiden arkaya katlayın; öğrenci yalnız soruyu görür. Kutuya koyabilir ya da eve gönderebilirsiniz.</p>
     <p class="flex wrap gap mt-3">${DRN.DERIN_SINIF.map(([g, ad]) => `<a class="btn btn-ghost" href="/derine-inme/${g}-sinif.pdf"><span aria-hidden="true">⬇</span> ${ad} kartları (PDF)</a>`).join('')}<a class="btn btn-ghost" href="/derine-inme">Sayfasını aç</a></p>
     <h2 class="mt-4">6. Konuyu hangi sırayla?</h2>
     <p class="mt-2">Eşit işareti, okul öncesinde ölçme ve hikâye problemi türleri: adım adım sıra, örnek soru ve etkinlikler. Kaynakları künyeleriyle yazılı.</p>
@@ -1152,14 +1152,14 @@ function htActBlock(cat, a) {
 }
 
 /** Basamağın kapalıyken de okunan satırı: çocuk o basamağı yapınca ne görülür? */
-const gorulen = (l) => { const x = (l.gunluk?.isaret || l.oyun?.isaret || '').replace(/^Çocuk /, ''); return x.charAt(0).toLocaleUpperCase('tr') + x.slice(1); };
+const gorulen = (l, k) => { const x = (l.gunluk?.isaret || l.oyun?.isaret || '').replace(/^Çocuk /, ''); return x.charAt(0).toLocaleUpperCase('tr') + x.slice(1) + (ORNEK[k]?.[l.order] ? ' ' + ORNEK[k][l.order] : ''); };
 
 function evdeDestekTrajectory(key) {
   const t = HOME_TRAJ.trajectories[key];
   const st = HT_STRAND[t.strand] || { ad: t.strand, emoji: '🎯' };
   const accs = t.levels.map((l) => `<details class="acc">
-        <summary><span><span class="muted" style="font-weight:600">${l.order}. basamak</span> · ${escH(l.kazanim)}<small>${escH(gorulen(l))}</small></span></summary>
-        <div class="acc-body">${['gunluk', 'oyun', 'yaprak'].map((c) => htActBlock(c, l[c])).join('')}</div>
+        <summary><span><span class="muted" style="font-weight:600">${l.order}. basamak</span> · ${escH(l.kazanim)}<small>${escH(gorulen(l, key))}</small></span></summary>
+        <div class="acc-body">${['gunluk', 'oyun', 'yaprak'].map((c) => htActBlock(c, l[c])).join('')}${key === 'add' ? `<p class="note note--green mt-1"><b>Aynı basamak, çıkarmayla:</b> ${escH(CIKARMA[l.order - 1])}</p>` : ''}</div>
       </details>`).join('\n');
   const acts = activitiesForTraj(key);
   const pk = programKodlari(TRAJ_PROG[key]);

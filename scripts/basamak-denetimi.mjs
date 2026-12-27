@@ -1,8 +1,11 @@
 /* “Evde Destek” basamak metinlerinin denetimi: 223 basamak × 3 iş. Yapı, noktalama, tırnak ve aile diline uymayan sözcükler. */
 import { HOME_TRAJ } from '../js/data/home-trajectory.js';
+import { CIKARMA } from '../js/data/basamak.js';
 const YASAK = /kavramsal|sezgisel|çıpa|optimal|strateji|modelley|kategori|ölçüt|özdeş|hiyerarş|kesiştir|birim-üstü|\b3B\b|sticker|[Ll]ego|başarı|kutlayın|takdir|aferin|övün|şampiyon|düello|galib|kazanım|kürdan|misket|çöp şiş|kibrit|deterjan|vücudun yolu|yer imi/;
 export function denetleBasamak(){
   const hata = [];
+  if(CIKARMA.length !== HOME_TRAJ.trajectories.add.levels.length) hata.push(`çıkarma örnekleri: ${CIKARMA.length} tane, toplama basamağı ${HOME_TRAJ.trajectories.add.levels.length} tane`);
+  for(const x of CIKARMA) if(x.length > 130 || /["']| -\d/.test(x) || !/[.?”]$/.test(x)) hata.push(`çıkarma örneği: ${x}`);
   for(const T of Object.values(HOME_TRAJ.trajectories)) for(const L of T.levels) for(const k of ['gunluk', 'oyun', 'yaprak']){
     const x = L[k], ad = `${T.code}-${L.order} ${k}`;
     if(!x?.t || !Array.isArray(x.adim) || !x.soyle || !x.isaret){ hata.push(`${ad}: eksik alan`); continue; }

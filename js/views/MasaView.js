@@ -117,15 +117,15 @@ const ARAC = {
   kesir:{
     ciz(d){
       const S = d.s, k = S.length === 2 ? Math.sign(S[0][1] * S[1][0] - S[1][1] * S[0][0]) : null;
-      return { ic:S.map(([p, n], i) => `<div class="ms-serit s${i}"><div class="ms-parca">${[...Array(p)].map((_, j) => `<button ${is('parca', i + '.' + j)} class="${j < n ? 'dolu' : ''}" aria-label="${j + 1}. parça, ${p === 1 ? '1' : '1/' + p}: ${j < n ? 'boyalı' : 'boş'}">${p <= 8 ? `<span>${p === 1 ? '1' : '1/' + p}</span>` : ''}</button>`).join('')}</div>${say(`${p} parça`, 's' + i, PAYDA.indexOf(p), 0, PAYDA.length - 1)}</div>`).join(''),
+      return { ic:S.map(([p, n, ilk], i) => `<div class="ms-serit s${i}"><div class="ms-parca">${[...Array(p)].map((_, j) => `<button ${is('parca', i + '.' + j)} class="${j < n ? (ilk && j >= ilk ? 'dolu iki' : 'dolu') : ''}" aria-label="${j + 1}. parça, ${p === 1 ? '1' : '1/' + p}: ${j < n ? 'boyalı' : 'boş'}">${p <= 8 ? `<span>${p === 1 ? '1' : '1/' + p}</span>` : ''}</button>`).join('')}</div>${say(`${p} parça`, 's' + i, PAYDA.indexOf(p), 0, PAYDA.length - 1)}</div>`).join(''),
         alt:`<div class="ms-dug">${dug('serit', 1, 'Şerit ekle', S.length > 2)}${dug('serit', -1, 'Şerit çıkar', S.length < 2)}</div>`,
-        oku:k === null ? S.map(([p, n]) => `${n}/${p}`).join(' , ') : `${S[0][1]}/${S[0][0]} ${k > 0 ? '>' : k < 0 ? '<' : '='} ${S[1][1]}/${S[1][0]}`,
+        oku:k === null ? S.map(([p, n, ilk]) => ilk && ilk < n ? `${ilk}/${p} + ${n - ilk}/${p} = ${n}/${p}` : `${n}/${p}`).join(' , ') : `${S[0][1]}/${S[0][0]} ${k > 0 ? '>' : k < 0 ? '<' : '='} ${S[1][1]}/${S[1][0]}`,
         ek:k === 0 && S[0][1] ? 'Boyalı uzunluklar aynı.' : k ? 'Boyalı uzunlukları karşılaştırın.' : '' };
     },
     hamle(d, c, a){
-      if(c === 'parca'){ const [i, j] = a.split('.').map(Number); d.s[i][1] = d.s[i][1] === j + 1 ? j : j + 1; }
+      if(c === 'parca'){ const [i, j] = a.split('.').map(Number); const x = d.s[i]; x[1] = x[1] === j + 1 ? j : j + 1; if(x[1] < x[2]) x.length = 2; }
       else if(c === 'serit') +a > 0 ? d.s.push([4, 0]) : d.s.pop();
-      else { const s = d.s[+a[1]]; s[0] = PAYDA[PAYDA.indexOf(s[0]) + (c === 'cok' ? 1 : -1)]; s[1] = 0; }
+      else { const s = d.s[+a[1]]; s[0] = PAYDA[PAYDA.indexOf(s[0]) + (c === 'cok' ? 1 : -1)]; s[1] = 0; s.length = 2; }
     },
   },
   saat:{
@@ -174,9 +174,9 @@ export class MasaView extends BaseView {
     el.innerHTML = `<div class="ms" data-arac="${m.arac}">
       <div class="ms-soru">${s ? `<p>${s[1]}</p>${tts}` : `<p>${x.ne}</p>`}</div>
       <div class="ms-alan-kutu">${c.ic}</div>
-      <div class="ms-oku" aria-live="polite">${m.gizli ? '<strong>?</strong><span>Önce çocuğunuz söylesin.</span>' : `<strong>${c.oku}</strong><span>${m.not || c.ek || ''}</span>`}</div>
+      <div class="ms-oku" aria-live="polite">${s && !m.gizli ? `<p class="ms-yanit"><b>Yanıt:</b> ${s[3]}</p>` : ''}${m.gizli ? '<strong>?</strong><span>Önce çocuğunuz söylesin.</span>' : `<strong>${c.oku}</strong><span>${m.not || c.ek || ''}</span>`}</div>
       <div class="ms-alt">${c.alt}</div>
-      <div class="oy-iki"><button class="btn btn-soft" ${is('gizle')} aria-pressed="${m.gizli}">${m.gizli ? 'Göster' : 'Sayıyı gizle'}</button><button class="btn btn-primary" ${is('sor')}>${s ? 'Başka soru' : 'Bir soru ver'}</button></div>
+      <div class="oy-iki"><button class="btn btn-soft" ${is('gizle')} aria-pressed="${m.gizli}">${m.gizli ? (s ? 'Yanıtı göster' : 'Göster') : s ? 'Gizle' : 'Sayıyı gizle'}</button><button class="btn btn-primary" ${is('sor')}>${s ? 'Başka soru' : 'Bir soru ver'}</button></div>
       ${app._kidsMode?.isOn() ? '' : ProgramView.bag(app, x.prog)}
       <button class="baglanti" onclick="App._masaAc()">← Bütün araçlar</button></div>`;
     if(odak) (el.querySelector(`[data-k="${CSS.escape(odak)}"]:not(:disabled)`) || el.querySelector('.ms-soru'))?.focus?.({ preventScroll:true });

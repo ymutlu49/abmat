@@ -13,7 +13,7 @@ import { BaseView } from './BaseView.js';
 import { OYUN, oyunKur } from '../data/oyunlar.js';
 import { bs, kar } from '../data/oyun-cekirdek.js';
 import { kesirYazi } from '../data/oyun-gorsel.js';
-import { ipucu as konuIpucu } from '../data/oyun-ipucu.js';
+import { ipucu as konuIpucu, yanlisOku } from '../data/oyun-ipucu.js';
 import { YolService } from '../services/YolService.js';
 import { YolView } from './YolView.js';
 import { ProblemView } from './ProblemView.js';
@@ -155,6 +155,7 @@ export class OyunView extends BaseView {
       ${kagit ? `<button class="baglanti oy-kagit" onclick="App._kagitAc('${kagit}','${o.kod}'${o.yas ? `,'${o.yas}'` : ''})"><span aria-hidden="true">✏️</span> Kâğıtta oynayalım</button>` : ''}
       ${o.basla || o.atolye ? '' : this.#bilesen(app, o, t)}</div>`);
     if(odak) el.querySelector(odak)?.focus({ preventScroll:odak !== '#oy-soru' });
+    if(o.mesajTur === 'tekrar' && o.mesaj && !o.s?.y) el.querySelector('.oy-tus')?.scrollIntoView({ block:'nearest' }); // küçük ekranda “Tamam” ekranın altında kalmasın
     if(o.mesaj !== o.duyuldu){ o.duyuldu = o.mesaj; app._duyur?.(o.mesaj ? sese(o.mesaj) : ''); if(o.mesaj && app._a11y?.prefs.otoOku) app._a11y.speak(sese(o.mesaj)); }
     if(o.okundu !== o.i){ o.okundu = o.i; if(app._a11y?.prefs.otoOku) app._a11y.speak(metin); }
     if(o.mesaj) el.querySelector('.oy-geri')?.scrollIntoView({ block:'nearest' });
@@ -266,10 +267,10 @@ export class OyunView extends BaseView {
       if(o.basla){
         o.sonuclar = YolService.ilerle(o);
         o.i++;
-        if(o.sonuclar) YolView.kaydet(app, o.sonuclar); else this.#kur(o);
+        if(o.sonuclar){ YolView.kaydet(app, o.sonuclar); app._bugunIsle?.('oyun', { tur:'basla' }); } else this.#kur(o);
       } else {
         o.i++;
-        if(o.i < o.L.length) this.#kur(o); else { this.#kaydet(app); app._bugunIsle?.('oyun', o.karisik || o.atolye ? null : { tur:'yeni', kod:o.kod, yas:o.yas }); }
+        if(o.i < o.L.length) this.#kur(o); else { this.#kaydet(app); app._bugunIsle?.('oyun', o.karisik ? { tur:'karisik', konular:[...new Map(o.L.map((x) => [oyunAnahtar(x.kod, x.yas), { kod:x.kod, yas:x.yas }])).values()] } : o.yanlisId ? { tur:'yanlis', kod:o.yanlisId } : o.atolye ? { tur:'problem', kod:o.atolye } : { tur:'yeni', kod:o.kod, yas:o.yas }); }
       }
       this.#sakla(app); app._updateBnavs?.('oyun');
       this.#ciz(app, '#oy-soru');
@@ -278,22 +279,23 @@ export class OyunView extends BaseView {
     }
     if(!t || o.bitti) return;
     const s = o.s;
-    o.mesaj = '';
+    if(is !== 'tus') o.mesaj = ''; // ipucu yazarken de dursun; tuşlar parmağın altından kaymasın
     const ciz = (odak) => this.#ciz(app, odak);
     // Kendiliğinden okuma açıksa dokunulan kart da söylenir.
     const soyle = (h) => { if(app._a11y?.prefs.otoOku) app._a11y.speak(sese(h)); };
     const dogru = () => { this.#bitir(o, true); ciz('.oy-devam'); };
     /** İlk yanlışta neye bakacağı söylenir; `sinir` kez yanlışta doğrusu gösterilir. */
-    const yanlis = (ipucu, odak, { goster, sifirla, sinir = 2 } = {}) => {
-      if(++o.yanlis >= sinir){ goster?.(); this.#bitir(o, false); ciz('.oy-devam'); }
-      else { sifirla?.(); o.mesajTur = 'tekrar'; const k = t.ipucu ? '' : t.bak || konuIpucu(t, o.kod, o.yas); o.mesaj = k ? `${(/^.*?[.!?](?= )/s.exec(ipucu) || [ipucu])[0]} <b class="oy-bak">${k}</b>` : ipucu; ciz(odak); }
+    const yanlis = (ipucu, odak, { goster, sifirla, sinir = 2, yanit } = {}) => {
+      const oku = yanit === undefined ? '' : yanlisOku(t, yanit);
+      if(++o.yanlis >= sinir){ if(oku) o.ek = oku; goster?.(); this.#bitir(o, false); ciz('.oy-devam'); }
+      else { sifirla?.(); o.mesajTur = 'tekrar'; const k = t.ipucu ? '' : oku || t.bak || konuIpucu(t, o.kod, o.yas); o.mesaj = k ? `${(/^.*?[.!?](?= )/s.exec(ipucu) || [ipucu])[0]} <b class="oy-bak">${k}</b>` : ipucu; ciz(odak); }
     };
     switch(is){
       case 'resim': o.resim = true; return ciz(t.tip === 'sayi' ? '[data-i="1"]' : '.oy-sec button');
       case 'sec':
         if(v === t.dogru) return dogru();
         s.elendi.push(v);
-        return yanlis('Bu değil. Bir daha bak, sonra başka birini dene.', '.oy-sec button:not(:disabled)', { sinir:t.secenek.length === 2 ? 1 : 2 });
+        return yanlis('Bu değil. Bir daha bak, sonra başka birini dene.', '.oy-sec button:not(:disabled)', { sinir:t.secenek.length === 2 ? 1 : 2, yanit:+sese(t.secenek[v]).replace(/\s/g, '') });
       case 'cok': s.sec = s.sec.includes(v) ? s.sec.filter((x) => x !== v) : [...s.sec, v]; return ciz(`[data-i="${v}"]`);
       case 'sira': s.d.push(v); soyle(t.ogeler[v]); return ciz(s.d.length === t.ogeler.length ? '.oy-kontrol' : '.oy-karolar button');
       case 'siraGeri': s.d.splice(v, 1); return ciz('.oy-karolar button');
@@ -344,7 +346,7 @@ export class OyunView extends BaseView {
     if(t.tip === 'sira') return s.d.every((x, i) => t.ogeler[x] === t.ogeler[i]) ? dogru()
       : yanlis('Sıra tam değil. Yerini değiştirmek istediğine dokun.', '.oy-sirali button', { goster:() => { s.d = t.ogeler.map((_, i) => i); } });
     if(t.tip === 'sayi') return +s.y === t.cevap ? dogru()
-      : yanlis(t.gorsel ? 'Tam o değil. Resme ve soruya bir daha bak.' : 'Tam o değil. Soruyu bir daha oku.', '[data-i="1"]', { goster:() => { s.y = String(t.cevap); }, sifirla:() => { s.y = ''; } });
+      : yanlis(t.gorsel ? 'Tam o değil. Resme ve soruya bir daha bak.' : 'Tam o değil. Soruyu bir daha oku.', '[data-i="1"]', { yanit:+s.y, goster:() => { s.y = String(t.cevap); }, sifirla:() => { s.y = ''; } });
     if(t.tip === 'dog') return Math.abs(s.v - t.hedef) <= t.tol ? dogru() : yanlis(s.v < t.hedef ? 'Biraz daha sağda olmalı.' : 'Biraz daha solda olmalı.', '.oy-kaydir');
     if(t.tip === 'boya') return (t.say ? s.sec.length === t.say : ayni(s.sec, t.hedef)) ? dogru()
       : yanlis(t.say ? 'Boyadığın kareleri say; istenen kadar mı?' : t.hedef.length > s.sec.length ? 'Eksik kare var.' : 'Bir ya da birkaç kare yerinde değil.', '.oy-izgara button:not(:disabled)', { goster:() => { s.sec = t.say ? Array.from({ length:t.say }, (_, i) => i) : [...t.hedef]; } });
@@ -365,7 +367,7 @@ export class OyunView extends BaseView {
   /* ── Bitiş ──────────────────────────────────────────────── */
   static #kaydet(app){
     const c = app._getChild(), o = app._oyun;
-    if(!c) return;
+    if(!c) return o.kod && !o.atolye && !o.karisik ? YolService.misafir(app, o) : undefined;
     if(o.atolye) return sahip(o).kaydet(app, o);
     if(o.karisik) for(const k of new Set(o.sonuc.map((x) => oyunAnahtar(x.kod, x.yas)))){ const L = o.sonuc.filter((x) => oyunAnahtar(x.kod, x.yas) === k); YolService.isle(c, L[0].kod, L[0].yas, L); }
     else YolService.isle(c, o.kod, o.yas, o.sonuc);
@@ -376,8 +378,9 @@ export class OyunView extends BaseView {
     const y = o.sonuc.filter((x) => !x.atla), ilk = y.filter((x) => x.ilk).length, { once, sonra } = oyunKomsu(o.kod, o.yas);
     const zor = y.length && ilk < y.length / 2, kolay = y.length && ilk === y.length;
     const kart = (k, ad, on) => k ? `<button class="oy-yol${on ? ' on' : ''}" onclick="App._okulOyunu('${k.kod}'${k.yas ? `,'${k.yas}'` : ''})"><small>${ad} · ${k.yas ? yasAd(k.yas) : k.kod[4] + '. sınıf'}</small><strong><span aria-hidden="true">${OYUN[k.kod].ikon}</span> ${OYUN[k.kod].ad}</strong></button>` : '';
-    const a = kart(once, 'Biraz daha kolayı', zor), b = kart(sonra, 'Bir adım ilerisi', kolay);
+    const a = kart(once, 'Biraz daha kolayı', zor), b = zor ? '' : kart(sonra, 'Bir adım ilerisi', kolay); // zorlanana üst basamak önerilmez
     const derin = kolay ? DerinView.oyunSonu(app, o.kod) : '';
+    if(zor && !a) return `<div class="oy-yollar"><p>Bugünlük bu kadar yeter. Aynı konuya elinizdeki nesnelerle bakın; birkaç gün sonra yeniden oynarsınız.</p></div>`;
     if(!a && !b) return derin;
     const soz = zor && a ? 'Bu oyun biraz zor geldi. Önce kolayını oynayabilirsiniz.' : kolay && b ? (derin ? 'İsterse bir adım ilerisini de deneyebilir.' : 'Hepsi ilk denemede oldu. Bir adım ilerisini deneyebilirsiniz.') : 'Aynı konunun öbür oyunları';
     return `${derin}<div class="oy-yollar"><p>${soz}</p><div>${a}${b}</div></div>`;
@@ -387,18 +390,19 @@ export class OyunView extends BaseView {
     const B = bilesenListesi(o.kod, o.yas), done = new Set(app._getChild()?.completedActivities || []);
     const durum = (h) => { const L = o.sonuc.filter((x) => x.harf === h), y = L.filter((x) => !x.atla); return !y.length ? '' : y.every((x) => x.ilk) ? 'ilk denemede' : y.every((x) => x.ok) ? 'yeniden deneyerek' : 'birlikte baktık'; };
     const zor = new Set(o.sonuc.filter((x) => !x.ok && !x.atla).map((x) => x.harf));
-    const soru = o.sonuc.filter((x) => !x.atla), ilk = soru.filter((x) => x.ilk).length, birlikte = soru.filter((x) => !x.ok).length;
+    const soru = o.sonuc.filter((x) => !x.atla), ilk = soru.filter((x) => x.ilk).length, birlikte = soru.filter((x) => !x.ok).length, yeniden = soru.length - ilk - birlikte;
     const etk = cocuk ? [] : activitiesForOutcome(o.kod, o.yas).map((x) => ({ a:app._repo.byId(x.id), ana:x.ana, uyan:etkinlikHarfleri(x.id, o.kod, o.yas).some((h) => zor.has(h)) }))
       .filter((x) => x.a).sort((x, y) => (y.uyan - x.uyan) || (y.ana - x.ana) || (done.has(x.a.id) - done.has(y.a.id))).slice(0, 3);
     el.innerHTML = islemBag(`<div class="oy oy-son">
       <p class="oy-son-ikon" aria-hidden="true">${OYUN[o.kod].ikon}</p>
       <h2 id="oy-soru" tabindex="-1">Oyun bitti</h2>
       <p class="oy-son-metin">Bir daha oynarsan sayılar ve sorular değişir.</p>
-      <div class="oy-iki"><button class="btn btn-soft" onclick="App._oyunGeri()">Oyunlara dön</button><button class="btn btn-primary" onclick="App._okulOyunu(${arg})">Yeniden oyna</button></div>
+      <div class="oy-iki"><button class="btn btn-soft" onclick="App._oyunGeri()">${app._parent ? 'Oyunlara dön' : app._sitedenMi() ? 'Sayfaya dön' : 'Başa dön'}</button><button class="btn btn-primary" onclick="App._okulOyunu(${arg})">Yeniden oyna</button></div>
+      ${app._parent || cocuk ? '' : `<div class="kutu oy-kur"><h3>Bu oyunu kaydedelim mi?</h3><p>Çocuğunuzun yaşını ya da sınıfını seçin; sıradaki oyunları ona göre önerelim. Üyelik yok.</p><button class="btn btn-soft" onclick="App.beginFree()">Uygulamayı kuralım</button></div>`}
       ${this.#siradaki(app, o)}
       ${cocuk || !app._parent ? '' : '<button class="baglanti" onclick="App._yolAc()">Öğrenme haritasında gör →</button>'}
       ${cocuk ? '' : `<div class="kutu"><h3>Bu oyunda neler vardı?</h3><p>${app._esc(veliDili(o.kod, o.yas))}</p>
-        ${soru.length ? `<p>${soru.length} sorunun ${ilk === soru.length ? 'hepsi' : ilk ? `${ilk} tanesi` : 'hiçbiri'} ilk denemede ${ilk ? 'oldu' : 'olmadı; yeniden denediniz'}.${birlikte ? ` ${birlikte} soruya birlikte baktınız.` : ''}</p>` : ''}
+        ${soru.length ? `<p>${soru.length} sorunun ${ilk === soru.length ? 'hepsi' : ilk ? `${ilk} tanesi` : 'hiçbiri'} ilk denemede ${ilk ? 'oldu' : 'olmadı'}.${yeniden ? ` ${yeniden === soru.length ? 'Hepsini' : `${yeniden} soruyu`} yeniden deneyip kendisi buldu.` : ''}${birlikte ? ` ${birlikte} soruya birlikte baktınız.` : ''}</p>` : ''}
         ${B.length ? `<details class="oy-bil-ac"><summary>Programdaki maddeler ▾</summary><ul class="oy-bil">${B.map((b) => `<li><span>${b.harf}) ${app._esc(b.metin)}</span><small>${durum(b.harf)}</small></li>`).join('')}</ul></details>` : ''}
         <p class="prog-not">Tek bir oyun çocuğun ne bildiğini göstermez. Maddeler Maarif Modeli programından (${o.kod}), eşleme ABMATO’dandır.</p></div>
       ${etk.length ? `<h3 class="prog-baslik">Ekransız devam edin</h3>${etk.map(({ a }) => `<button class="prog-etk" onclick="App._openActivity('${a.id}')"><span aria-hidden="true">${a.emoji}</span><span>${app._esc(a.title)}</span><span>${done.has(a.id) ? '✓' : a.dur + ' dk'}</span></button>`).join('')}` : ''}${soru.length && ilk < soru.length / 2 ? BasamakView.bag(app, o.kod) : ''}`}

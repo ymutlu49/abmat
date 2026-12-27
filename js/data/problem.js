@@ -10,7 +10,7 @@ import { V } from './oyun-gorsel.js';
 /** Aileye görünen öbekler: { ad, ikon, ornek, soz (yetişkine), siz (evde kurulacak hikâye), etk (ekransız etkinlikler), tur } */
 export const OBEK = {
   cogal:{ ad:'Çoğalıyor', ikon:'➕', ornek:'8 vardı, şimdi 13 oldu. Kaç geldi?', soz:'Her zaman sonuç sorulmaz. Bazen gelen, bazen başta olan aranır. Hikâyeyi geri sarmak işe yarar.', siz:'Tabağa birkaç zeytin koyun. Gözünü kapatsın, ekleyin. “Kaç tane geldi?”', etk:['w02', 'w04', 'v03', 'w05', 'w08'], tur:['ek-son', 'ek-gel', 'ek-bas'] },
-  azal:{ ad:'Azalıyor', ikon:'➖', ornek:'Bir kısmı gitti, 6 kaldı. Başta kaç vardı?', soz:'“Gitti” sözü her zaman çıkarma demek değildir. Baştaki sayı aranıyorsa gidenle kalan toplanır.', siz:'“Çantamdan 3 mandal aldım, 5 tane kaldı. Başta kaç vardı?” gibi bir soru sorun.', etk:['w01', 'w04', 'u32', 'v03', 'w05', 'w08'], tur:['az-son', 'az-git', 'az-bas'] },
+  azal:{ ad:'Azalıyor', ikon:'➖', ornek:'4 tanesi gitti, 6 kaldı. Başta kaç vardı?', soz:'“Gitti” sözü her zaman çıkarma demek değildir. Baştaki sayı aranıyorsa gidenle kalan toplanır.', siz:'“Çantamdan 3 mandal aldım, 5 tane kaldı. Başta kaç vardı?” gibi bir soru sorun.', etk:['w01', 'w04', 'u32', 'v03', 'w05', 'w08'], tur:['az-son', 'az-git', 'az-bas'] },
   parca:{ ad:'Parça ve bütün', ikon:'🧩', ornek:'12 çiçeğin 5 tanesi kırmızı. Kalanı kaç?', soz:'Hikâyede kimse gelip gitmez. “Bütün hangisi, parçalar hangisi?” diye sorun.', siz:'Çorap çekmecesinde hepsini ve beyazları sayın. Ötekiler kaç?', etk:['w01', 'w02', 'w05', 'v16'], tur:['but', 'par'] },
   kiyas:{ ad:'Kim daha çok?', ikon:'⚖️', ornek:'Ali 9, Ece 6 ceviz topladı. Fark kaç?', soz:'“Fazla” sözünü görünce hemen toplamasın. İki sırayı yan yana dizip artana baksın.', siz:'İki kişinin adımını, boyunu ya da kitap sayfasını yan yana koyun.', etk:['w03', 'v01', 'w05', 'w08'], tur:['fark', 'esit', 'cok', 'az', 'ters'] },
   grup:{ ad:'Eş gruplar', ikon:'🍽️', ornek:'4 tabakta beşer kurabiye var. Hepsi kaç?', soz:'Paylaştırmada bir kişiye düşen, gruplamada kaç grup olduğu aranır. İkisi de bölmedir.', siz:'Sofraya eşit tabaklar kurun: zeytin, kurabiye, erik.', etk:['w07', 'p02', 'u09', 'v18', 'v19'], tur:['grup', 'pay', 'olc', 'kalan'] },
@@ -107,7 +107,7 @@ const DUS = {
   artgit:['+−', 'Önce geleni ekleme, sonra gideni çıkarma'], ikisi:['++', 'Önce çok olanı bulma, sonra ikisini toplama'], uctopla:['−−', 'Satılanların hepsini baştaki miktardan çıkarma'], carpcik:['×−', 'Önce eş grupları bulmak için çarpma, sonra çıkarma'], toplabol:['+÷', 'Önce hepsini toplama, sonra eşit paylaştırma'], paraustu:['×−', 'Önce tutarı bulmak için çarpma, sonra verilen paradan çıkarma'], uc:['×+', 'İki tutarı ayrı ayrı çarparak bulma, sonra toplama'],
 };
 const BAK = {
-  hepsi:'İki parça da belli. İkisi birleşince ne olur?', kalan:'Baştaki miktarı düşün. Çoğaldı mı, azaldı mı?', eksik:'Hepsinin kaç olduğu belli. Aradığın, hepsinin içinde bir parça.', geri:'Hikâyeyi geri sar: gidenler geri gelse kaç olur?', fark:'İkisini yan yana diz. Eşleşmeyenler kaç tane?', coku:'Kim daha çok? Aradığın sayı büyük mü olmalı, küçük mü?', azi:'Kim daha az? Aradığın sayı büyük mü olmalı, küçük mü?',
+  hepsi:'İki parça da belli. İkisi birleşince ne olur?', kalan:'Baştaki miktardan gideni ayır. Geriye ne kaldı?', eksik:'Hepsinin kaç olduğu belli. Aradığın, hepsinin içinde bir parça.', geri:'Hikâyeyi geri sar: gidenler geri gelse kaç olur?', fark:'İkisini yan yana diz. Eşleşmeyenler kaç tane?', coku:'Kim daha çok? Aradığın sayı büyük mü olmalı, küçük mü?', azi:'Kim daha az? Aradığın sayı büyük mü olmalı, küçük mü?',
   grup:'Kaç grup var? Her birinde kaç tane var?', pay:'Hepsini eşit bölüştür. Birine kaç düşer?', olc:'Hepsinin içinden kaç grup çıkar?', kat:'Aynı miktarı üst üste koyduğunu düşün. Kaç kez?', katbir:'Çok olanı eş parçalara ayır. Bir parça kaç?', katkac:'Az olan, çok olanın içine kaç kez sığar?', artan:'Önce böl. Sonra artanı düşün: soru ne istiyor?',
   artgit:'Hikâyeyi sırayla izle: önce ne oldu, sonra ne oldu?', ikisi:'Önce çok olanı bul. Soru ikisini birlikte istiyor.', uctopla:'Hepsini birden çıkarabilir ya da sırayla gidebilirsin.', carpcik:'Önce bütün kutularda kaç tane olduğunu bul.', toplabol:'Paylaşmadan önce hepsi kaç taneydi?', paraustu:'Önce ne kadar tuttuğunu bul.', uc:'İki tutarı ayrı ayrı bul, sonra birleştir.',
 };
@@ -205,7 +205,7 @@ function deger(m){
 }
 export const hikaye = (p) => `<span class="og-hikaye">${p.e} ${p.m}</span>`;
 /** Yazarak cevaplanan soru; takılınca şerit resmi açılır, bitince cevapla dolar. */
-export const problemSoru = (p, soru = '') => ({ ...N(`${hikaye(p)}${soru}`, p.s, p.coz, '', p.birim), bak:p.bak, pt:p.tur, ...(p.serit && { serit:V.serit(p.serit), seritTam:V.serit({ ...p.serit, x:'' }) }) });
+export const problemSoru = (p, soru = '') => ({ ...N(`${hikaye(p)}${soru}`, p.s, p.coz, '', p.birim), bak:p.bak, isl:p.isl, yan:p.yanlis, pt:p.tur, ...(p.serit && { serit:V.serit(p.serit), seritTam:V.serit({ ...p.serit, x:'' }) }) });
 
 /* ————— Atölye: seçilen öbekten beş soru ————— */
 export const ATOLYE_SORU = 5;

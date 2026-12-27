@@ -37,13 +37,13 @@ export class RehberView extends BaseView {
     return { atolye:'yanlis', yanlisId:id, kod:x.kod, yas:x.yas, L:YANLIS_TUR[id](), i:0, sonuc:[] };
   }
   static baslik(){ return 'Beş soruyla çalış'; }
-  static kaydet(){}
+  static kaydet(app, o){ const c = app._getChild(); if(!c) return; const x = (c.calis ??= {})[o.yanlisId] ??= { n:0 }; x.n++; x.t = new Date().toISOString().slice(0, 10); app._storage.set('parent', app._parent); }
   static son(app, el, o){
     const x = YANLIS.find((y) => y.id === o.yanlisId), cocuk = app._kidsMode?.isOn(), zor = o.sonuc.filter((s) => !s.ok).length;
     el.innerHTML = islemBag(`<div class="oy oy-son"><p class="oy-son-ikon" aria-hidden="true">🔎</p>
       <h2 id="oy-soru" tabindex="-1">Beş soru bitti</h2>
       <p class="oy-son-metin">${zor > 1 ? 'Zor geldiyse bugün burada bırakın. Aşağıdakini eşyalarla yapmak daha çok işe yarar.' : 'Bir yanlışın nereden geldiğini bulmak iyi bir iştir.'}</p>
-      ${cocuk ? '' : `<div class="kutu"><h3>Şimdi birlikte</h3><p>${x.yap}</p><p><b>Sorun:</b> “${x.sor}”</p></div>`}
+      ${cocuk ? '' : `<div class="kutu"><h3>Şimdi birlikte</h3><p>${x.yap}</p><p><b>Şunu sorun:</b> “${x.sor}”</p></div>`}
       <div class="oy-iki" style="margin-top:1rem"><button class="btn btn-soft" onclick="App._oyunGeri()">Geri dön</button><button class="btn btn-primary" onclick="App._yanlisAc('${x.id}')">Beş soru daha</button></div>
       <h3 class="prog-baslik">Aynı konunun okul oyunu</h3>
       <div class="etk-liste" style="text-align:left"><button class="satir" onclick="App._okulOyunu('${x.kod}'${x.yas ? `,'${x.yas}'` : ''})"><span aria-hidden="true">${OYUN[x.kod].ikon}</span><span><strong>${OYUN[x.kod].ad}</strong><small>Karışık sorular</small></span></button></div></div>`);

@@ -5,6 +5,7 @@
    İçerik: js/data/aksam-sorulari.js
 ══════════════════════════════════════════════════════════ */
 import { BaseView } from './BaseView.js';
+import { BugunView } from './BugunView.js';
 import { ProgramView } from './ProgramView.js';
 import { AKSAM_SORULARI as Q, aksamDuzeyAd } from '../data/aksam-sorulari.js';
 
@@ -37,7 +38,7 @@ export class AksamView extends BaseView {
       return `<section class="aksam-soru${i === benim ? ' benim' : ''}">
         <h2>${aksamDuzeyAd(q, i)}${i === benim && c ? ` <small>${app._esc(c.name)} için${c.ageGroup === 'grade_3' && aksamDuzeyAd(q, i) === '4. sınıf' ? ' bir adım ilerisi' : ''}</small>` : ''}</h2>
         <div class="aksam-s"><p>${app._esc(s)}</p>${ses(s)}</div>
-        <details class="aksam-yanit" ontoggle="this.open && App._bugunIsle('aksam')"><summary>Yanıtı göster</summary><p><strong>${app._esc(yanit)}</strong></p><p>${app._esc(nasil)}</p></details>
+        <details class="aksam-yanit"><summary>Yanıtı göster</summary><p><strong>${app._esc(yanit)}</strong></p><p>${app._esc(nasil)}</p></details>
         ${ProgramView.bag(app, prog, { hepsi:true })}</section>`;
     };
     el.innerHTML = `
@@ -46,10 +47,13 @@ export class AksamView extends BaseView {
         <p>${app._esc(q.oyku)}</p>${ses(q.oyku)}</section>
       ${soru(sira[0])}
       <p class="aksam-not"><strong>Sorun, bekleyin, dinleyin.</strong> Yanıtı açmadan önce “Nasıl buldun?” deyin. Yorgunsa yalnız öyküyü okuyun.</p>
+      ${c ? this.dugme(app) : ''}
       <h2 class="prog-baslik">Kardeşine ya da daha isteyene</h2>
       ${soru(sira[1])}${soru(sira[2])}
       <div class="oy-iki"><button class="btn btn-soft" onclick="App._aksamBaska()">Başka öykü</button><button class="btn btn-soft" onclick="App._aksamPaylas()">WhatsApp’ta paylaş</button></div>`;
   }
+  /** Yalnız öyküyü okuyan aile de sayılır; işaret yanıta bağlı değildir. */
+  static dugme(app){ return BugunView.plan(app)?.yap.includes('aksam') ? '<p class="aksam-tamam" role="status">✓ Bugün okudunuz</p>' : '<button class="btn btn-primary btn-block" id="aksam-okuduk" onclick="App._aksamOkuduk()">✓ Okuduk</button>'; }
   static baska(app){ app._aksam = (app._aksam + 1) % Q.length; this.render(app); document.getElementById('aksam-ad')?.focus(); document.getElementById('aksam-body')?.scrollTo?.(0, 0); }
   static paylas(app){ window.open('https://wa.me/?text=' + encodeURIComponent(this.metin(Q[app._aksam])), '_blank', 'noopener,noreferrer'); }
 }

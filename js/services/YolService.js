@@ -2,7 +2,7 @@
    Kayıt: child.ciktiOyun[kod ya da kod@yaş] = { n:kaç kez, son:tarih, b:{harf:[soru, ilk denemede]}, s:[[ilk, soru, gün], …son 5 oyun], t:tekrar basamağı }
           child.baslangic = { tarih, alan:{ sayi:{ kod, yas }, … } }
    Kurallar ABMATO’nundur; ölçme aracı değildir, yalnız öneri sırası kurar. */
-import { oyunKur } from '../data/oyunlar.js';
+import { OYUN, oyunKur } from '../data/oyunlar.js';
 import { kar } from '../data/oyun-cekirdek.js';
 import { oyunKomsu } from '../data/oyun-yollari.js';
 import { getOutcomesByGrade, getOutcomesByAge, activitiesForOutcome, etkinlikHarfleri } from '../core/tymm.js';
@@ -113,8 +113,21 @@ export class YolService {
   static takildi(d){ const s = d.s?.at(-1); return !!s && s[1] >= 3 && s[0] / s[1] < .5; }
   static gun(tarih, bugun = new Date().toISOString().slice(0, 10)){ return Math.round((Date.parse(bugun) - Date.parse(tarih)) / 864e5); }
   static konular(sel){ return sel.includes('-') ? getOutcomesByAge(sel).map((o) => ({ kod:o.code, yas:sel })) : getOutcomesByGrade(+sel).map((o) => ({ kod:o.code })); }
+  /* Kurulumdan önce (ör. öğretmenin gönderdiği bağlantıyla) oynanan oyun: aynı gün kurulum yapılırsa çocuğun kaydına geçer. */
+  static misafir(app, { kod, yas, sonuc }){ const gun = new Date().toISOString().slice(0, 10); app._storage.set('misafir', [...(app._storage.get('misafir') || []).filter((x) => x.gun === gun), { gun, kod, yas, sonuc }].slice(-6)); }
+  static misafirAl(app){
+    const gun = new Date().toISOString().slice(0, 10), L = (app._storage.get('misafir') || []).filter((x) => x.gun === gun && OYUN[x.kod]), c = app._getChild(); app._storage.remove('misafir');
+    if(!c || !L.length) return;
+    for(const x of L) this.isle(c, x.kod, x.yas, x.sonuc);
+    app._storage.set('parent', app._parent); app._bugunIsle('oyun', { tur:'yeni', kod:L.at(-1).kod, yas:L.at(-1).yas });
+  }
+  /** Hikâye Problemleri ve “Beş soruyla çalış”: [{ tur, kod, n, t }], en yenisi önce */
+  static ekOyun(c){
+    const P = {}; for(const g in c?.problem || {}) for(const [k, d] of Object.entries(c.problem[g])){ const x = P[k] ||= { tur:'problem', kod:k, n:0, t:'' }; x.n += d.n || 0; if((d.t || '') > x.t) x.t = d.t; }
+    return [...Object.values(P), ...Object.entries(c?.calis || {}).map(([kod, d]) => ({ tur:'yanlis', kod, ...d }))].filter((x) => x.n).sort((a, b) => (b.t || '').localeCompare(a.t || ''));
+  }
   /** Bitirilen oyun sayısı (konu başına kaç kez oynandıysa toplamı) */
-  static oyunSay(c){ return Object.values(c?.ciktiOyun || {}).reduce((t, d) => t + (d.n || 0), 0); }
+  static oyunSay(c){ return Object.values(c?.ciktiOyun || {}).concat(this.ekOyun(c)).reduce((t, d) => t + (d.n || 0), 0); }
   static oynadi(c){ return Object.keys(c?.ciktiOyun || {}).length > 0; }
 
   /* ── Sıradaki adımlar ───────────────────────────────────── */

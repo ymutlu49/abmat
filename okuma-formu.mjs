@@ -30,7 +30,7 @@ const TURLER = {
     al:(s) => (OKUL[s] || []).map((x) => [`okul ${s} ${x.ad}`, x.ad, dl([['Örnek', e(x.soru)], ['Sınır', e(x.sinir)], ['Adımlar', sirali(x.adim)], ['Eski yol', e(x.eski)], ['Deyin', x.deyin && `“${e(x.deyin)}”`], ['Demeyin', x.demeyin && `“${e(x.demeyin)}”`]])]) },
   yanlis: { pay:.4, ad:'Bu yanlış ne anlatıyor?', ne:'Sık görülen yanlışlar, olası nedeni ve sorulacak soru.',
     bak:['Bu yanlışı sınıfta görüyor musunuz?', 'Yazılan neden doğru mu?', 'Önerilen soru çocuğa yardım eder mi?'],
-    al:(s) => YANLIS.filter((x) => x.s === s).map((x) => [`yanlis ${x.id}`, e(x.gor), dl([['Olası neden', e(x.dus)], ['Sorun', `“${e(x.sor)}”`], ['Yapın', e(x.yap)]])]) },
+    al:(s) => YANLIS.filter((x) => x.s === s).map((x) => [`yanlis ${x.id}`, e(x.gor), dl([['Olası neden', e(x.dus)], ['Çocuğa sorun', `“${e(x.sor)}”`], ['Yapın', e(x.yap)]])]) },
   derin: { pay:.45, ad:'Derine inme soruları', ne:'Konuyu çabuk kavrayan çocuk için sorular.',
     bak:['Soru açık mı, yanıtı doğru mu?', 'Üst sınıfın konusuna geçiyor mu?', 'Gerçekten düşündürüyor mu?'],
     al:(s) => (s === 'oo' ? [] : derinHepsi(s)).map((k) => { const x = derinSoru(k); return [`derin ${k}`, derinYazi(e(x.soru)), dl([['Tür', e(TUR[x.tur][1])], ['İpucu', derinYazi(e(x.ipucu))], ['Yanıt', derinYazi(e(x.duy))], ['Konu', x.kod]])]; }) },

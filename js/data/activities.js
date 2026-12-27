@@ -1634,7 +1634,7 @@ export const ACTIVITIES = [
         steps:['Bir sayaç sayısı yazın: 36 400. “Binler bölüğünde hangi sayı var? 6’nın değeri ne, 4’ün değeri ne?” diye sorun.','Yüzer ileri saysın: 36 500, 36 600… 37 000’e gelince durun: “Ne değişti? Neden?”','“On yüzlük bir binlik etti” gibi bir cümleyi o kursun.','37 000’den biner sayarak 42 000’e varsın. “Kaç kez saydın?”','42 000’den yüzer geriye üç adım gelsin: 41 900, 41 800, 41 700.'],
         tip:'Binliğe geçerken takılması olağandır. 9 yüzlük, 10 yüzlük diye parmakla sayın.',
         anxFriendly:true, dysc:true, tags:['büyük sayılar','ritmik sayma'],
-        sesAlt:'Araba yoksa adım sayarın ya da elektrik sayacının sayısını kullanın.',
+        sesAlt:'Araba yoksa adım sayın ya da elektrik sayacının sayısını kullanın.',
         context:['commute','indoor'], difficulty:'medium' },
 
       { id:'v12', emoji:'🕵️', title:'Örüntüye Sızan Yabancı',

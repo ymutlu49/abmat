@@ -226,3 +226,7 @@ Okuma düzeyi: (T) tam metin ya da ilgili bölümleri, (Ö) özet, (N) ekibin ö
 21. Rittle-Johnson, Loehr ve Durkin (2017). https://doi.org/10.1007/s11858-017-0834-z (Ö)
 22. McEldoon, Durkin ve Rittle-Johnson (2013). https://doi.org/10.1111/j.2044-8279.2012.02083.x (Ö)
 23. Matthews ve Rittle-Johnson (2009). https://doi.org/10.1016/j.jecp.2008.08.004 (Ö)
+24. Haberstroh ve Schulte-Körne (2019). https://doi.org/10.3238/arztebl.2019.0107 (T, ilgili bölümler)
+25. Kaufmann ve von Aster (2012). https://doi.org/10.3238/arztebl.2012.0767 (bir bölümü okundu)
+26. Dackermann ve ark. (2016). https://doi.org/10.1007/s10339-016-0763-8 (Ö)
+27. Fischer ve ark. (2011). https://doi.org/10.3758/s13423-010-0031-3 (Ö)

@@ -267,7 +267,7 @@ body.a11y-xlarge .oy-kutular button{min-height:84px}
 .takvim p{font-size:var(--t-md);line-height:1.55;color:var(--text2)}
 .takvim fieldset{border:0;padding:0;margin:1.1rem 0}
 .takvim legend,.takvim-saat{font-size:var(--t-md);font-weight:800;margin-bottom:.5rem}
-.takvim-gun{display:grid;grid-template-columns:repeat(7,1fr);gap:.3rem}
+.takvim-gun{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(2.6em,38px),1fr));gap:.3rem}
 .takvim-gun input{position:absolute;opacity:0;width:1px;height:1px}
 .takvim-gun span{display:grid;place-items:center;min-height:48px;border:1px solid var(--alan);border-radius:var(--r-sm);font-size:var(--t-sm);font-weight:700;cursor:pointer}
 .takvim-gun input:checked+span{background:var(--dolgu);border-color:var(--dolgu);color:#fff}

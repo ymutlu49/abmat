@@ -47,3 +47,21 @@ const TEHLIKE = [
 ];
 /** x: {t, adim, soyle} → 'cümle cümle' ya da '' */
 export const basamakDikkat = (x) => { const s = [x.t, ...x.adim, x.soyle].join(' ').toLocaleLowerCase('tr').replace(AYRIK, ' '); return TEHLIKE.filter(([r]) => r.test(s)).map(([, n]) => n).join(' '); };
+
+/* Toplama basamakları çoğunlukla ekleme üzerinden anlatılır; aynı basamağın çıkarma hâli burada durur (ABMATO’nun eki, sırayla 1–12). */
+export const CIKARMA = [
+  'Üç bisküviden ikisini alın. “Şimdi az mı kaldı, çok mu?” deyin.',
+  'Avucunuzda 3 kapak gösterin, kapatın, 1’ini çıkarın. Çocuk kalan kadarını önüne koysun.',
+  '“3 zeytin vardı, 1’ini yedin. Kaç kaldı?”',
+  '6 kapak sayın, 2’sini kenara alın. Çocuk kalanları sayıp söylesin.',
+  '“8 kapağım var. 5’i kalsın istiyorum. Kaçını almalıyım?”',
+  '“7 cevizimiz vardı, 4’ü kaldı. Kaçını yedik?”',
+  '“9’dan 2 geri say: sekiz, yedi.” Fark küçükse ileri de sayılır: 9 − 7 için “sekiz, dokuz”.',
+  '10 kapaktan 6’sını gösterin, kalanını kâseyle örtün. “Altında kaç var?”',
+  'Bir elin 5, öbür elin 3 parmağı açık: 8. 5’i kapatın. “Kaç kaldı?”',
+  '“10 − 5 = 5. Öyleyse 11 − 5 kaç?” Biri biliniyorsa öbürü ondan bulunur.',
+  '“12 liram vardı, 5 lira harcadım, sonra 3 lira buldum. Kaç liram var?”',
+  '43 − 18: 3 birlikten 8 birlik alınmıyor. Bir onluğu bozun; 13 birlik olur.',
+];
+/* Örneksiz okununca anlaşılmayan satırların örneği */
+export const ORNEK = { add:{ 9:'8’e bakıp içindeki 5’i görür.', 10:'5 + 5 = 10 ise 5 + 6 = 11 der.', 12:'36 + 27 gibi.' } };

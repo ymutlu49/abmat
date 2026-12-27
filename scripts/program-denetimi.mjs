@@ -83,6 +83,7 @@ export function programDenetimi(){
     ...Object.entries(MASA).map(([k, x]) => ['masa ' + k, x.prog]), ...Object.entries(YOLLAR).map(([k, x]) => ['Sayı Yolu ' + k, x.prog])];
   for(const [ad, p] of icerik) hata.push(...bagHatasi(ad, p));
   // Etkinliklerde süreç bileşenleri: harfler geçerli mi, her bileşenin en az iki etkinliği var mı?
+  for(const [k, x] of Object.entries(MASA)) for(const s of x.soru || []) if(typeof s[3] !== 'string' || s[3].length < 2 || s[3].length > 120) hata.push(`masa ${k}: yanıtı yok ya da uzun: ${s[1]}`);
   const ilBil = {};
   for(const a of ACTIVITIES) for(const [kod, L] of Object.entries(programLink(a.id)?.bil || {})){
     const B = bilesenListesi(kod).map((b) => b.harf);

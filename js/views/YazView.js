@@ -48,7 +48,7 @@ export class YazView extends BaseView {
   static isle(app, tur, ne){
     if(ne) for(const p in TATIL){
       const k = this.#secili(app._getChild(), p); if(!k) continue;
-      const g = tur === 'etkinlik' ? 'e' : 'o', i = TATIL[p].L[k].findIndex((x) => tur === 'etkinlik' ? x.e === ne : x.o === ne.kod && yazYas(k) === (ne.yas || undefined));
+      const g = tur === 'etkinlik' ? 'e' : 'o', i = TATIL[p].L[k].findIndex((x) => tur === 'etkinlik' ? x.e === ne : ne.kod && x.o === ne.kod && yazYas(k) === (ne.yas || undefined));
       const Y = this.#yapilan(app, k, p); if(i < 0 || Y.has(i + 1 + g)) continue;
       this.#yaz(app, k, Y.add(i + 1 + g), p); if(app._activeView === 'yaz') this.render(app);
     }

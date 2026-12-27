@@ -207,13 +207,13 @@ export const V = {
     }
     if(o.tur === 'es'){
       const bil = o.x !== 'n', n = bil ? o.n : 4, w = (W - 4) / n;
-      return son(bil ? 72 : 90, kutu(2, 3, W - 4, 't', o.t, 'og-s1') + Array.from({ length:n }, (_, i) => !bil && i === 2 ? yazi(2 + w * 2.5, 52, '…', 18, 'og-ys') : kutu(2 + i * w, 37, w, 'k', i && o.x === 'k' ? undefined : o.k, 'og-s2')).join('') + (bil ? '' : yazi(W / 2, 80, 'kaç tane? ?', 12, 'og-y')),
+      return son(bil ? 72 : 90, kutu(2, 3, W - 4, 't', o.t, 'og-s1') + Array.from({ length:n }, (_, i) => !bil && i === 2 ? yazi(2 + w * 2.5, 52, '…', 18, 'og-ys') : kutu(2 + i * w, 37, w, 'k', i && o.x === 'k' ? undefined : o.k, 'og-s2')).join('') + (bil ? '' : yazi(W / 2, 80, 'kaç tane?', 12, 'og-y')),
         `Üstte hepsi: ${y('t', o.t)}. Altta ${bil ? n : 'kaç tane olduğu sorulan'} eş parça; birinde ${y('k', o.k)}`);
     }
     const L = 74, G = W - L - 2, [xa, xn] = o.X, [ya, yn] = o.Y, ad = (t, b) => { const q = t.split(' '); return t.length < 9 ? `<text class="og-y" x="0" y="${b}" font-size="12" dominant-baseline="central">${t}</text>` : q.map((z, i) => `<text class="og-y" x="0" y="${b - 6 + i * 13}" font-size="11" dominant-baseline="central">${z}</text>`).join(''); };
     if(o.tur === 'kat'){
       const c = o.x === 'c' ? 3 : o.c, w = G / c;
-      return son(o.x === 'c' ? 90 : 72, ad(xa, 18) + ad(ya, 52) + (o.x === 'c' ? kutu(L, 3, G, 'X', xn, 'og-s1') : Array.from({ length:c }, (_, i) => kare(L + i * w, 3, w, 30, (o.x === 'x' ? 'og-ara' : 'og-s1') + ' og-k1', 3)).join('') + kare(L + G / 2 - 24, 7, 48, 22, 'og-plaka', 4) + yazi(L + G / 2, 18.5, y('x', xn), 14, 'og-ys')) + kutu(L, 37, w, 'y', yn, 'og-s2') + (o.x === 'c' ? yazi(L + G / 2, 80, 'kaç katı? ?', 12, 'og-y') : ''),
+      return son(o.x === 'c' ? 90 : 72, ad(xa, 18) + ad(ya, 52) + (o.x === 'c' ? kutu(L, 3, G, 'X', xn, 'og-s1') : Array.from({ length:c }, (_, i) => kare(L + i * w, 3, w, 30, (o.x === 'x' ? 'og-ara' : 'og-s1') + ' og-k1', 3)).join('') + kare(L + G / 2 - 24, 7, 48, 22, 'og-plaka', 4) + yazi(L + G / 2, 18.5, y('x', xn), 14, 'og-ys')) + kutu(L, 37, w, 'y', yn, 'og-s2') + (o.x === 'c' ? yazi(L + G / 2, 80, 'kaç katı?', 12, 'og-y') : ''),
         `${xa}: ${o.x === 'c' ? xn : `${o.c} eş parça, ${y('x', xn)}`}. ${ya}: ${o.x === 'c' ? 'bir parça, ' : ''}${y('y', yn)}`);
     }
     const w = Math.min(.74, Math.max(.3, yn / xn)) * G;

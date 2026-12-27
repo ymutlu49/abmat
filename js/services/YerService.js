@@ -3,13 +3,23 @@
    Yalnız bu sekmede (sessionStorage), aynı sürümde, aynı çocukta, en çok iki saat. Uygulamayı yeniden açan Bugün’ü görür.
    Yeni bir ekran kendi seçimini app._xxx içinde tutuyorsa adını ALAN’a ekleyin (düz veri olmalı). */
 const ANAHTAR = 'abmato_yer', SURE = 2 * 36e5, ERKEN = 4000;
-const ALAN = ['_aksam', '_an', '_derin', '_derinKonu', '_basamak', '_basamakDegis', '_basamakSecim', '_rehber', '_rehberSinif', '_tatil', '_yazSinif', '_yazHafta', '_prSinif', '_progSel', '_yolSel', '_filter', '_mtFilter',
+const ALAN = ['_aksam', '_an', '_derin', '_derinKonu', '_basamak', '_basamakDegis', '_basamakSecim', '_basamakListeden', '_rehber', '_rehberSinif', '_tatil', '_yazSinif', '_yazHafta', '_prSinif', '_progSel', '_yolSel', '_filter', '_mtFilter',
   '_sy', '_sd', '_masaD', '_oyun', '_oyunListeden', '_oyunSinif', '_birinci', '_birinciAcik', '_navHistory'];
 const HARIC = new Set(['splash', 'onboarding', 'admin']);
 const surum = () => document.querySelector('script[type=module][src*="main"]')?.getAttribute('src') || '';
 /** Açık ekranda gerçekten kayan öge (pencere açıksa pencerenin gövdesi) */
 const kayan = () => { const k = document.querySelector('.modal-body') || document.querySelector('.view.active'); return k && [k, ...k.querySelectorAll('*')].find((e) => e.scrollTop > 0) || null; };
 const yolu = (e, kok) => { const y = []; for(; e && e !== kok; e = e.parentElement) y.unshift([...e.parentElement.children].indexOf(e)); return y; };
+
+/** Bir ekranın açık bölümleri ve kaydırma yeri: başka ekrandan geri dönünce aile bıraktığı yeri bulur. */
+const baslik = (k) => k.querySelector('h1,h2')?.textContent || '';
+export const konumAl = (k) => { const e = k && [k, ...k.querySelectorAll('*')].find((x) => x.scrollTop > 0), D = k ? [...k.querySelectorAll('details')] : [], ac = D.map((d, i) => d.open ? i : -1).filter((i) => i > -1); return k && (e || ac.length) ? { yol:e && yolu(e, k), y:e?.scrollTop || 0, n:D.length, ac, ad:baslik(k) } : null; };
+export const konumKoy = (k, v, son) => {
+  const D = [...k.querySelectorAll('details')];
+  if(D.length !== v.n || baslik(k) !== v.ad) return son || setTimeout(() => k.classList.contains('active') && konumKoy(k, v, true), 180); // veri sonradan iniyorsa bir kez daha bakılır
+  D.forEach((d, i) => { d.open = v.ac.includes(i); });
+  if(v.yol){ let e = k; for(const i of v.yol) e = e?.children[i]; if(e) e.scrollTop = v.y; }
+};
 
 export class YerService {
   constructor(app){ this._app = app; this._an = 0; }

@@ -40,6 +40,7 @@
     ciz();
   }
 
+  var yer = -1; // en son bakılan madde: “Sıradaki” işaretlenmeyende takılıp kalmaz, sona gelince başa döner
   madde.forEach(function (f) {
     var x = d.m[anahtar(f)];
     if (x) {
@@ -48,6 +49,7 @@
       f.querySelector('textarea').value = x.n || '';
     }
     f.addEventListener('input', function () {
+      yer = madde.indexOf(f);
       var s = f.querySelector('input[type=radio]:checked');
       d.m[anahtar(f)] = { s: s ? s.value : '', t: [].map.call(f.querySelectorAll('input[type=checkbox]:checked'), function (c) { return c.value; }), n: f.querySelector('textarea').value };
       yaz();
@@ -58,7 +60,8 @@
 
   function kay(el) { el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
   git.addEventListener('click', function () {
-    var s = madde.filter(function (f) { return !f.classList.contains('tamam'); })[0];
+    var kalan = madde.filter(function (f) { return !f.classList.contains('tamam'); }), s = kalan.filter(function (f) { return madde.indexOf(f) > yer; })[0] || kalan[0];
+    if (s) yer = madde.indexOf(s);
     kay(s || form.querySelector('.ok-son'));
     if (s) s.querySelector('input').focus({ preventScroll: true });
   });

@@ -29,7 +29,7 @@ import { ChildModeService }      from './services/ChildModeService.js';
 import { ExportService }         from './services/ExportService.js';
 import { ContentService }        from './services/ContentService.js';
 import { AuthService }           from './services/AuthService.js';
-import { YerService }            from './services/YerService.js';
+import { YerService, konumAl, konumKoy } from './services/YerService.js';
 
 // ── Alt uygulama: Beceri Köprüsü ──────────────────────────
 import { createSkillBridge } from './skill-bridge/index.js';
@@ -65,6 +65,7 @@ import { KITAPLAR, HER_KITAP } from './data/kitaplar.js';
 import { ICERIK_PROG } from './data/icerik-curriculum.js';
 import { OyunView } from './views/OyunView.js';
 import { OYUN } from './data/oyunlar.js';
+import { OBEK } from './data/problem.js';
 import { YolService } from './services/YolService.js';
 import { YolView } from './views/YolView.js';
 import { YazView } from './views/YazView.js';
@@ -88,6 +89,7 @@ import { ROUTINE_TRIGGERS, pickRandomTalk } from './data/math-talk-extended.js';
 // Çocuk modunda açılabilen ekranlar
 /** Çocuk bilgisi olmadan boş kalan ekranlar */
 const PROFIL_GEREK = new Set(['dashboard','progress','profile','planner','teacher','yol']);
+const KONUMSUZ = new Set(['dashboard','splash','oyun','kids','onboarding']); // bunlar hep baştan açılır
 const KIDS_VIEWS = new Set(['kids','oyun','masa','sayiyolu','problem','sayidogrusu','magnitude','struct-sub','corsi','fact','splash','onboarding']);
 
 /* Etkinlikler ekranının süzgeçleri */
@@ -233,6 +235,8 @@ class MatEvdeApp {
   _sitedenMi(){ return !!this._siteden && this._siteden.v === this._activeView && this._siteden.p === !!document.querySelector('.modal-overlay'); }
   _bekciBasla(){
     if(this._bekci) return; this._bekci = true;
+    const gunDon = () => { if(document.visibilityState !== 'hidden' && this._activeView === 'dashboard' && this._dashGun && this._dashGun !== new Date().toDateString()) this._renderDash(); };
+    document.addEventListener('visibilitychange', gunDon); window.addEventListener('pageshow', gunDon); // gece açık kalan telefonda sabah yeni günün kartı
     window.addEventListener('popstate', () => {
       if(history.state?.abmato) return; // ileri tuşu
       if(location.hash.length > 1){ // uygulama açıkken takvim, karekod ya da site bağlantısına dokunuldu
@@ -282,6 +286,7 @@ class MatEvdeApp {
 
   show(name, opts={}){
     if(this._siteden && name !== this._siteden.v) this._siteden = null;
+    if(this._activeView === 'onboarding' && name !== 'onboarding') this._obSakla();
     // Çocuk modu açıkken yalnız çocuk ekranları açılır; yetişkin ekranına giden her yol oyun seçimine döner.
     if(this._kidsMode?.isOn() && !KIDS_VIEWS.has(name)) name = 'kids';
     if(name === 'mathtalk') name = 'mtext'; // eski bağlantılar
@@ -299,6 +304,7 @@ class MatEvdeApp {
       }
     }
     this._a11y?.stop?.();
+    if(this._activeView && this._activeView !== name) (this._konum ||= {})[this._activeView] = konumAl(document.getElementById(`view-${this._activeView}`));
     document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
     const el = document.getElementById(`view-${name}`);
     if(el){
@@ -372,6 +378,7 @@ class MatEvdeApp {
       if(this._ilkAcilis && !el.contains(document.activeElement)) ana.focus({ preventScroll:true });
       this._ilkAcilis = true;
     }
+    if(opts.isBack && this._konum?.[name] && !KONUMSUZ.has(name)) konumKoy(el, this._konum[name]);
     if(name !== 'splash' && name !== 'dashboard') this._bekciKoy();
     this._updateBnavs(name);
     this._updateNotifDot();
@@ -423,7 +430,7 @@ class MatEvdeApp {
   beginFree(){
     // Cihazda tamamlanmış profil varsa üzerine yazma; kaldığı yerden aç.
     if(this._storage.get('parent')?.onboardingComplete){ this.start(); return; }
-    this._ob = { name:'', childName:'', sinif:'' };
+    this._ob ||= { name:'', childName:'', sinif:'' }; // yarım bırakıp dönen aile yazdıklarını bulur
     this.show('onboarding');
     this._renderOb();
   }
@@ -519,6 +526,10 @@ class MatEvdeApp {
     return !v ? null : v.includes('-') ? { ageGroup:AgeGroup.PRESCHOOL, programYas:v } : { ageGroup:v };
   }
 
+  _obSakla(){
+    const v = (id) => document.getElementById(id)?.value; if(v('ob-cname') === undefined) return;
+    this._ob = { name:v('ob-name'), childName:v('ob-cname'), sinif:document.querySelector('#ob-body [name="sinif"]:checked')?.value || '' };
+  }
   _obFinish(){
     const sinif = this._sinifOku();
     if(!sinif){
@@ -539,6 +550,7 @@ class MatEvdeApp {
     this._childId = cid;
     this._storage.set('parent', this._parent);
     this._kaliciYap();
+    this._ob = null; YolService.misafirAl(this);
     document.getElementById('ob-body').innerHTML = ''; // sınıf düğmeleri düzenleme penceresindekilerle aynı adı taşır
     this.show('dashboard');
   }
@@ -552,6 +564,7 @@ class MatEvdeApp {
     const c=this._getChild(); if(!c) return;
     // v4: aile rutin tetikleyicilerini kontrol et (sabah/öğle/akşam)
     try { this._checkRoutineTriggers(); } catch(e) { /* sessiz */ }
+    this._dashGun = new Date().toDateString();
     const hour=new Date().getHours();
     const greet = hour<5?'İyi geceler':hour<12?'Günaydın':hour<18?'İyi günler':'İyi akşamlar';
     const cocuk = `${this._esc(c.name)} · ${this._AGLabels[c.ageGroup]}`;
@@ -725,12 +738,18 @@ class MatEvdeApp {
   _derinSinif(g){ DerinView.sinif(this, g); }
   _derinKonustuk(k){ DerinView.konustuk(this, k); }
   _birinciSec(id, d){ BirinciView.sec(this, id, d); }
-  _basamakAc(k = null){ this._closeModal(); BasamakView.ac(this, k); this.show('basamak'); document.getElementById('basamak-body')?.scrollTo?.(0, 0); }
+  _basamakAc(k = null){ this._basamakListeden = this._activeView === 'basamak' && !!k && !this._basamak; this._closeModal(); BasamakView.ac(this, k); this.show('basamak'); document.getElementById('basamak-body')?.scrollTo?.(0, 0); }
+  /** Geri: satır seçiminden konuya, konudan (listeden açıldıysa) listeye, listeden geldiği ekrana. */
+  _basamakGeri(){
+    if(this._basamakDegis){ this._basamakDegis = false; return BasamakView.render(this); }
+    this._basamak && this._basamakListeden ? this._basamakAc() : this.back();
+  }
   _basamakSec(n){ return BasamakView.sec(this, n); }
   _basamakAdim(d){ return BasamakView.adim(this, d); }
   _basamakDegistir(){ this._basamakDegis = true; BasamakView.render(this).then(() => document.querySelector('.bsm-s[aria-pressed="true"]')?.focus()); }
   _yazIsaret(is){ YazView.isaret(this, is); }
   _yazGit(is){ YazView.git(this, is); }
+  _aksamOkuduk(){ this._bugunIsle('aksam'); AksamView.render(this); document.querySelector('.aksam-tamam')?.scrollIntoView({ block:'nearest' }); this._toast('Haftanıza eklendi ✓','ok'); }
   _bugunKarisik(){ const x = BugunView.plan(this)?.o; if(!x?.konular) return this.show('yol'); this._a11y?.stop?.(); this._oyunListeden = false; OyunView.acKarisik(this, x.konular); this.show('oyun'); }
   _masaAc(ad = null, durum = null){ this._closeModal?.(); MasaView.ac(this, ad, durum); this.show('masa'); document.getElementById('masa-body')?.scrollTo?.(0, 0); }
   _masaKisa(y){ const [ad, d] = y.split(':'); this._masaAc(ad, MasaView.durum(ad, d)); }
@@ -917,12 +936,14 @@ class MatEvdeApp {
   }
   _takvimAc(k){
     const x = ANLAR[k], t = x ? { gunler:x.gunler, saat:x.saat, an:k } : { gunler:[1,3], saat:'19:30', ...this._storage.get('takvim') };
+    const kayit = !x && this._storage.get('takvim'), V = kayit && ANLAR[kayit.an];
+    this._takvimElle = !!kayit && !(V && V.saat === kayit.saat && String(V.gunler) === String(kayit.gunler));
     this._openModal(`<div class="takvim">
       <h2 id="takvim-ad">Telefonunuz hatırlatsın</h2>
       <p>Zaten yaptığınız bir işe bağlayın; akılda kalması kolaylaşır. Kayıt telefonunuzun takvimine eklenir ve ${HAFTA} hafta sürer.</p>
       <fieldset><legend>Hangi iş hatırlatsın?</legend><div class="takvim-an">${[...Object.entries(ANLAR).filter(([,y])=>y.saat), ['', { ikon:'✏️', an:'Fark etmez' }]].map(([y,z])=>`<label><input type="radio" name="takvim-an" value="${y}"${(t.an||'')===y?' checked':''} onchange="App._takvimAn(this.value)"><span><i aria-hidden="true">${z.ikon}</i> ${z.an}</span></label>`).join('')}</div></fieldset>
-      <fieldset><legend>Hangi günler?</legend><div class="takvim-gun">${this._DAYS.map((d,i)=>`<label><input type="checkbox" name="takvim-gun" value="${i}"${t.gunler.includes(i)?' checked':''}><span>${d}</span></label>`).join('')}</div></fieldset>
-      <label class="takvim-saat">Saat kaçta? <input class="input" type="time" id="takvim-saat" value="${this._esc(t.saat)}" required></label>
+      <fieldset><legend>Hangi günler?</legend><div class="takvim-gun" onchange="App._takvimElle=true">${this._DAYS.map((d,i)=>`<label><input type="checkbox" name="takvim-gun" value="${i}"${t.gunler.includes(i)?' checked':''}><span>${d}</span></label>`).join('')}</div></fieldset>
+      <label class="takvim-saat">Saat kaçta? <input class="input" type="time" id="takvim-saat" value="${this._esc(t.saat)}" onchange="App._takvimElle=true" required></label>
       ${this._storage.get('takvim') ? '<p class="takvim-not">Takviminizde eski bir kayıt varsa önce onu silin; iki kez çalmasın.</p>' : ''}
       <p class="takvim-uyari" id="takvim-uyari" role="alert"></p>
       <button class="btn btn-primary btn-block" onclick="App._takvimEkle('dosya')">Takvime ekle</button>
@@ -931,7 +952,7 @@ class MatEvdeApp {
   }
   /** An seçilince gün ve saat önerisi gelir; aile değiştirebilir. */
   _takvimAn(k){
-    const x = ANLAR[k]; if(!x) return;
+    const x = ANLAR[k]; if(!x || this._takvimElle) return; // ailenin kendi seçtiği gün ve saat değişmez
     document.querySelectorAll('[name="takvim-gun"]').forEach(e=>{ e.checked = x.gunler.includes(+e.value); });
     document.getElementById('takvim-saat').value = x.saat;
   }
@@ -1424,8 +1445,8 @@ class MatEvdeApp {
       ${done ? `<div class="kutu" style="background:var(--teal-a)"><h3>✓ Yaptınız</h3><p>${this._growthFor(a)}</p></div>` : ''}
 
       ${a.materials.length?`<div class="kutu"><h3>Gerekenler</h3><p data-oku="Gerekenler:">${a.materials.join(', ')}</p>
-        ${a.sesAlt?`<p style="font-size:var(--t-sm);margin-top:.4rem"><strong>Yoksa:</strong> ${a.sesAlt}</p>`:''}</div>`
-        : a.sesAlt?`<div class="kutu"><h3>Malzeme yoksa</h3><p>${a.sesAlt}</p></div>`:''}
+        ${a.sesAlt?`<p style="font-size:var(--t-sm);margin-top:.4rem"><strong>Şöyle de olur:</strong> ${a.sesAlt}</p>`:''}</div>`
+        : a.sesAlt?`<div class="kutu"><h3>Şöyle de olur</h3><p>${a.sesAlt}</p></div>`:''}
       ${malzemeler(id).length ? `<div class="mlz-satir"><span>🖨️ Yazdırıp kullanın:</span>${malzemeler(id).map(k=>`<a href="${MALZEME_YOL}${k}.pdf" target="_blank" rel="noopener">${MALZEME[k].ad}</a>`).join('')}</div>` : ''}
       ${ETK_DIKKAT[id] ? `<p class="dikkat" data-oku=""><strong>Dikkat:</strong> ${ETK_DIKKAT[id]}</p>` : ''}
 
@@ -1809,6 +1830,10 @@ class MatEvdeApp {
     const done=(c.completedActivities||[]).filter(id=>this._repo.byId(id));
     const allActs = this._repo.byAgeGroup(c.ageGroup);
     const oyn = Object.entries(c.ciktiOyun || {}).filter(([k,d])=>OYUN[k.split('@')[0]] && d.son).sort((a,b)=>b[1].son.localeCompare(a[1].son));
+    const ek = YolService.ekOyun(c), gunce = (t) => { const g = t ? YolService.gun(t) : -1; return !t ? '' : g <= 0 ? 'bugün' : g === 1 ? 'dün' : g + ' gün önce'; };
+    const satir = (t, ikon, ad, n, is) => ({ t:t || '', h:`<button class="satir" onclick="${is}"><span aria-hidden="true">${ikon}</span><span><strong>${ad}</strong><small>${[n > 1 && n + ' kez', gunce(t)].filter(Boolean).join(' · ')}</small></span></button>` });
+    const oynanan = [...oyn.map(([k,d])=>{ const [kod,yas] = k.split('@'); return satir(d.son, OYUN[kod].ikon, OYUN[kod].ad, d.n, `App._yolKonu('${kod}'${yas ? `,'${yas}'` : ''})`); }),
+      ...ek.map((x) => x.tur === 'problem' ? OBEK[x.kod] && satir(x.t, OBEK[x.kod].ikon, `Hikâye Problemleri: ${OBEK[x.kod].ad}`, x.n, "App.show('problem')") : satir(x.t, '🔍', 'Beş soruyla çalış', x.n, "App._rehberAc('yanlis')"))].filter(Boolean).sort((a,b)=>b.t.localeCompare(a.t));
     const anx = this._anxInfo();
     const say = {}; done.forEach(id=>{ const k=this._repo.byId(id).category; say[k]=(say[k]||0)+1; });
     const denenen = Object.keys(this._CatLabels).filter(k=>say[k]).sort((a,b)=>say[b]-say[a]);
@@ -1820,16 +1845,15 @@ class MatEvdeApp {
 
       <button class="satir" style="margin-top:1rem" onclick="App._yolAc()"><span aria-hidden="true">🧭</span><span><strong>Öğrenme haritası</strong><small>Okul konularından hangilerini oynadınız, sırada ne var?</small></span></button>
 
-      <div class="baslik-satir"><h2>${done.length || oyn.length ? `${this._esc(c.name)} ile yaptıklarınız: ${this._yapilan(c)}` : 'İlk etkinliğiniz sizi bekliyor'}</h2></div>
+      <div class="baslik-satir"><h2>${done.length || oynanan.length ? `${this._esc(c.name)} ile yaptıklarınız: ${this._yapilan(c)}` : 'İlk etkinliğiniz sizi bekliyor'}</h2></div>
       ${done.length ? `<div class="kutu" style="background:var(--surface);border:1px solid var(--border)">
           ${denenen.map(k=>`<div class="konu"><span>${this._CatEmoji[k]} ${this._CatLabels[k]}</span><b>${say[k]}</b><i style="width:${Math.round(say[k]/enCok*100)}%"></i></div>`).join('')}
         </div>`
-        : `<div class="kutu"><p>${oyn.length ? 'Ekransız etkinlikler de burada konularına göre birikir.' : 'Bitirdiğiniz etkinlikler burada konularına göre birikir. Kısa bir etkinlikle başlayın.'}</p>
+        : `<div class="kutu"><p>${oynanan.length ? 'Ekransız etkinlikler de burada konularına göre birikir.' : 'Bitirdiğiniz etkinlikler burada konularına göre birikir. Kısa bir etkinlikle başlayın.'}</p>
           <button class="btn btn-primary" style="margin-top:.8rem" onclick="App.show('activities')">Etkinlik seç</button></div>`}
 
-      ${oyn.length ? `<div class="baslik-satir"><h2>Oynadığınız oyunlar</h2><button class="baglanti" onclick="App._yolAc()">Harita →</button></div>
-        <div class="etk-liste">${oyn.slice(0,5).map(([k,d])=>{ const [kod,yas] = k.split('@'), g = YolService.gun(d.son), a = `'${kod}'${yas ? `,'${yas}'` : ''}`;
-          return `<button class="satir" onclick="App._yolKonu(${a})"><span aria-hidden="true">${OYUN[kod].ikon}</span><span><strong>${OYUN[kod].ad}</strong><small>${d.n > 1 ? d.n + ' kez · ' : ''}${g <= 0 ? 'bugün' : g === 1 ? 'dün' : g + ' gün önce'}</small></span></button>`; }).join('')}</div>` : ''}
+      ${oynanan.length ? `<div class="baslik-satir"><h2>Oynadığınız oyunlar</h2><button class="baglanti" onclick="App._yolAc()">Harita →</button></div>
+        <div class="etk-liste">${oynanan.slice(0,5).map((x)=>x.h).join('')}</div>` : ''}
 
       ${BasamakView.gelisim(this)}
 
@@ -2392,7 +2416,7 @@ ${this._canEdit()?`
     // Sub-view'lar için aktif nav item tespiti
     const navMap = {
       'tymm':'learn','stories':'learn',
-      'books':'learn','mtext':'learn','aksam':'dashboard','rehber':'learn','yaz':'activities','birinci':'learn','basamak':'learn','derin':'learn','an':'dashboard','dyscalculia':'learn',
+      'books':'learn','mtext':'learn','aksam':'dashboard','rehber':'learn','yaz':'activities','birinci':'learn','basamak':'progress','derin':'learn','an':'dashboard','dyscalculia':'learn',
       'spatial':'learn','breathing':'learn','skill':'learn','oyun':'games','masa':'games','sayiyolu':'games','problem':'games','sayidogrusu':'games',
       'strategies':'games','embodied':'games','magnitude':'games','struct-sub':'games','corsi':'games','fact':'games',
       'errreport':'games','subtype':'games',
