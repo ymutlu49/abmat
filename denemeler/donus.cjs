@@ -19,7 +19,7 @@ const uyg = (p, v) => p.waitForFunction((v) => window.App?._activeView === v, v)
     (async () => { // bir hafta sonra: kaldığı yer görünür, kırmızı nokta ve suçlama yok
       const K = kayit('grade_2'), g = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10); K.children[0].ciktiOyun = { 'MAT.2.2.1':{ n:1, b:{ a:[2, 0], b:[2, 1] }, s:[[1, 4, g(8)]], t:0, son:g(8) } };
       const p = await yeni(b, 360, 740, K); await p.goto(HOST + '/app/'); await uyg(p, 'dashboard'); await p.waitForTimeout(400); const m = await p.innerText('#dash-body');
-      t('dönünce kısa tekrar', /kısa tekrar\s+Problem Dedektifi/.test(m)); t('dönünce suçlama yok', !/kaçır|unuttun|özledik|neredeydiniz|gün oldu/i.test(m)); t('kırmızı nokta yok', !(await p.locator('#notif-dot').isVisible()));
+      t('dönünce kısa tekrar', /Problem Dedektifi\s+3–5 dk · tekrar/.test(m)); t('dönünce suçlama yok', !/kaçır|unuttun|özledik|neredeydiniz|gün oldu/i.test(m)); t('kırmızı nokta yok', !(await p.locator('#notif-btn').isVisible()));
     })(),
     (async () => { // süzgeç
       const p = await yeni(b, 390, 800); await p.goto(HOST + '/etkinlikler' + U);

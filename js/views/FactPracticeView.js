@@ -9,6 +9,7 @@
 ══════════════════════════════════════════════════════════ */
 
 import { BaseView } from './BaseView.js';
+import { izgara, kutu } from '../core/sade.js';
 
 const SINIF = { preschool:0, grade_1:1, grade_2:2, grade_3:3, grade_4:4 };
 
@@ -18,10 +19,8 @@ export class FactPracticeView extends BaseView {
     if(!el) return;
     const g = SINIF[app._getChild()?.ageGroup] ?? 4, H = Object.values(app._spaced.decks()), L = H.filter((d) => d.min <= g);
     el.innerHTML = `
-      ${this.giris(app, 'Bilinen kart giderek daha seyrek sorulur: 1, 2, 4, 7, 14, 30 gün sonra. Bilinmeyen kart ertesi gün yeniden gelir.', 'Bir deste seç. Sekiz kart çıkacak.')}
-      <div class="etk-liste">${L.map((d) => { const o = app._spaced.summary(d.id);
-        return `<button class="satir" onclick="App._factOpen('${d.id}')"><span aria-hidden="true">${d.emoji}</span><span><strong>${d.ad}</strong><small>${o.bugun ? '✓ Bugünkü kartlar bitti' : 'Bugün 8 kart'}${o.mastered ? ` · ${o.mastered} kart öğrenildi` : ''}</small></span></button>`; }).join('')}</div>
-      ${this.yalnizBuyuk(app, '<p class="muted" style="font-size:var(--t-sm);margin-top:1rem;line-height:1.55">Çocuğunuz hatırlamıyorsa söylemek yerine “10’a tamamlasak?” diye sorun. Parmakla bulması da olur.</p>')}`;
+      ${this.giris(app, 'Bir deste seç. Sekiz kart çıkacak.')}
+      ${izgara(L.map((d) => { const o = app._spaced.summary(d.id); return kutu(d.emoji, d.ad, `App._factOpen('${d.id}')`, [o.bugun && '✓ Bitti', o.mastered && `${o.mastered} öğrenildi`].filter(Boolean).join(' · ')); }))}`;
   }
 
   static openDeck(app, deckId){
@@ -58,7 +57,7 @@ export class FactPracticeView extends BaseView {
       if(cand !== card.a) opts.add(cand);
     }
     const shuffled = [...opts].sort(() => Math.random() - .5);
-    const isCocuk = app._kidsMode?.isOn(), ttsBtn = app._a11y ? app._a11y.ttsButton(`${card.q} kaç eder?`, { cls:'tts-btn' }) : '';
+    const ttsBtn = app._a11y ? app._a11y.ttsButton(`${card.q} kaç eder?`, { cls:'tts-btn' }) : '';
     el.innerHTML = `
       <button class="btn btn-ghost btn-sm" onclick="App._factHome()" style="margin-bottom:.6rem">← Desteler</button>
       <div class="card">
@@ -76,9 +75,6 @@ export class FactPracticeView extends BaseView {
                 onclick="App._factAnswer(${v})">${v}</button>
             `).join('')}
           </div>
-          <p class="muted" style="font-size:var(--t-xs);margin-top:.7rem;line-height:1.5">
-            ${isCocuk ? '' : 'Bilmiyorsa birlikte bulun. Bu kartı yarın yine görürsünüz.'}
-          </p>
         </div>
       </div>
     `;

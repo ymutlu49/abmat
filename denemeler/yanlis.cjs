@@ -44,7 +44,7 @@ const t = (ad, x) => x ? gecti++ : kaldi.push(ad);
     t(ad('haritaya yazılmaz'), await p.evaluate(() => !Object.keys(App._getChild().ciktiOyun || {}).length && !App._storage.get('yarim')));
     await p.waitForTimeout(350); await p.screenshot({ path:`/tmp/abmato-ekran/yanlis-son-${w}.png`, fullPage:true });
     await p.locator('.oy-son .btn:has-text("Geri dön")').click(); t(ad('rehbere döner'), await p.evaluate(() => App._activeView === 'rehber' && App._rehber === 'yanlis'));
-    await p.locator('#rehber-body details summary').first().click(); await p.locator('#rehber-body details[open] .btn:has-text("Beş soruyla çalış")').click(); t(ad('rehberden açılır'), await p.innerText('#oy-soru').then((x) => /birlikler yetmiyor/.test(x)));
+    await p.locator('#rehber-body details.rhb summary').first().click(); await p.locator('#rehber-body details.rhb[open] .btn:has-text("Beş soruyla çalış")').click(); t(ad('rehberden açılır'), await p.innerText('#oy-soru').then((x) => /birlikler yetmiyor/.test(x)));
     await p.click('#view-oyun .back-btn, #view-oyun [onclick*="_oyunGeri"]'); t(ad('başlıktan geri'), await p.evaluate(() => App._activeView) === 'rehber');
     await p.goto(HOST + '/takildiginizda.html'); t(ad('sitede 32 bağ'), await p.locator('a[href^="/app/#yanlis="]').count() === 32);
     await c.close();

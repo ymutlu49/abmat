@@ -33,7 +33,7 @@ const t = (ad, x) => x ? gecti++ : kaldi.push(ad);
       const q = await ac(kayit()); const r = await q.evaluate(() => { App.show('dyscalculia'); document.querySelectorAll('#dysc-body details').forEach((d) => d.open = true); return document.getElementById('dysc-body').textContent; }); t('kayıtlıda var', /Görüşme notu hazırla/.test(r) && /okudum/.test(r));
     },
     async () => { // karışık hikâye oyunu Gelişim’de görünür
-      const g = yerelGun(); const p = await ac(kayit({}, [{ problem:{ 2:{ karisik:{ n:1, s:[4, 5], t:g } } } }])); await p.evaluate(() => App.show('progress')); const x = await p.innerText('#prog-body'); t('karışık satırı', /Hikâye Problemleri: Karışık/.test(x) && !/İlk etkinliğiniz/.test(x));
+      const g = yerelGun(); const p = await ac(kayit({}, [{ problem:{ 2:{ karisik:{ n:1, s:[4, 5], t:g } } } }])); await p.evaluate(() => App.show('progress')); const x = await p.innerText('#prog-body'); t('karışık satırı', /Karışık hikâyeler/.test(x) && !/İlk etkinliğiniz/.test(x));
     },
     async () => { // yedekten gelen yazı kod olarak çalışmaz; sağlam yedek aynen geri gelir
       const p = await ac(kayit({}, [{ ciktiOyun:{ 'MAT.2.1.1':{ n:2, b:{ a:[4, 3], 'ç':[2, 1] }, s:[[3, 5, '2026-12-20']], t:1, son:'2026-12-24' } }, basamak:{ add:5 }, problem:{ 2:{ artis:{ n:1, s:[4, 5], t:'2026-12-20' } } } }]));
@@ -53,7 +53,7 @@ const t = (ad, x) => x ? gecti++ : kaldi.push(ad);
       t(`yer yokken kayıt görünür (${r.dolu}, ${r.sonra})`, r.dolu === 200 && r.sonra === 200); t('silinen çocuğun günlük kaydı gider', r.once && !r.kaldi);
     },
     async () => { // Hesap yolları: ayrıntı baştan açılır
-      const p = await ac(kayit()); await p.evaluate(() => App.show('strategies')); const s = p.locator('#strategies-body .satir').last(); await s.scrollIntoViewIfNeeded(); await s.click(); await p.waitForTimeout(150); t('yol baştan', await p.evaluate(() => { const r = document.querySelector('#strategies-body h2').getBoundingClientRect(); return r.top > 40 && r.top < 400 && document.activeElement.tagName === 'H2'; }));
+      const p = await ac(kayit()); await p.evaluate(() => App.show('strategies')); await p.click('#strategies-body summary:has-text("Öbür yollar")'); const s = p.locator('#strategies-body .oyun-kutu').last(); await s.scrollIntoViewIfNeeded(); await s.click(); await p.waitForTimeout(150); t('yol baştan', await p.evaluate(() => { const r = document.querySelector('#strategies-body h2').getBoundingClientRect(); return r.top > 40 && r.top < 400 && document.activeElement.tagName === 'H2'; }));
     },
     async () => { // iki kez bulamayan çocuk isterse yolu görür; bulan görmez
       const p = await ac(kayit()); await p.evaluate(() => App._problemAc('azal'));  await p.waitForSelector('#view-oyun.active .oy-soru, .oy-soru'); await p.evaluate(() => { const t = App._oyun.L[0]; Object.assign(t, { soru:'52 fındığın 27’si yendi. Kaç fındık kaldı?', isl:'52 − 27', tip:'sayi', cevap:25, acik:'52 − 27 = 25' }); App._oyun.s = { y:'' }; delete t.secenek; delete t.gorsel; delete t.serit; delete t.seritTam; App._oy('tus', 9); });
@@ -66,8 +66,10 @@ const t = (ad, x) => x ? gecti++ : kaldi.push(ad);
       const [o, i] = [await f('preschool'), await f('grade_2')]; t(`okul öncesi sözü (${o})`, /Dört ve beş/.test(o)); t('2. sınıf sözü', /Beşten çok/.test(i));
     },
     async () => { // yenilenen ekranda odak kaybolmaz
-      const p = await ac(kayit()); for(const [v, sec] of [['aksam', '#aksam-okuduk'], ['books', '#books-body .btn-ghost'], ['dyscalculia', '#dysc-body > .btn-ghost'], ['activities', '#act-body [onclick*="_setFilter"], #act-body .sec-dugme'], ['yol', '#view-yol .prog-sec:not([aria-pressed="true"])']]){
+      const p = await ac(kayit()); for(const [v, sec] of [['aksam', '#aksam-okuduk'], ['books', '#books-body .btn-ghost'], ['activities', '#act-body [onclick*="_setFilter"], #act-body .sec-dugme'], ['yol', '#view-yol .prog-sec:not([aria-pressed="true"])']]){
         await p.evaluate((x) => App.show(x), v); await p.waitForTimeout(150); const d = p.locator(sec).first(); if(!await d.count()){ t(`${v}: düğme bulunamadı`, false); continue; } await d.focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(260); t(`${v}: odak duruyor`, await p.evaluate(() => document.activeElement !== document.body && document.querySelector('.view.active').contains(document.activeElement))); }
+      const q = await ac(null, '#diskalkuli'); await q.waitForSelector('#view-dyscalculia.active details'); await q.locator('#dysc-body summary', { hasText:'Bu yaşta ne olağan?' }).click(); const s = q.locator('#dysc-body .rhb-sinif .sec-dugme:not([aria-pressed="true"])').last(), ad = await s.innerText(); await s.focus(); await q.keyboard.press('Enter'); await q.waitForTimeout(200);
+      t('diskalkuli: odak seçilen sınıfta', await q.evaluate(() => document.activeElement.matches('.rhb-sinif [aria-pressed="true"]') && document.activeElement.textContent) === ad);
     },
     async () => { // gece yarısından sonra oynanan oyun aynı gün “bugün”
       const p = await ac(kayit(), '', { timezoneId:'Europe/Istanbul', saat:'2026-12-26T22:30:00Z' }); await p.evaluate(() => { const c = App._getChild(); App._oyunKayit = 1; return c; });

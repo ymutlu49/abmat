@@ -16,7 +16,7 @@ const { chromium } = require('playwright'); const HOST = process.argv[2] || 'htt
     await p.evaluate((iki) => { App._parent = { name:'Deneme', onboardingComplete:true, parentingStyle:'mixed', badges:[], children:[{ id:'c1', name:'Deniz', ageGroup:'grade_3', completedActivities:[], badges:[] }, ...(iki ? [{ id:'c2', name:'Ada', ageGroup:'grade_1', completedActivities:[], badges:[] }] : [])] }; App._childId = 'c1'; App._storage.set('parent', App._parent); App.show('dashboard'); }, iki);
     if(koyu) await p.evaluate(() => { App._a11ySet('contrast', true); App._a11ySet('dark', true); });
     const G3 = A.filter((a) => a.ageGroups.includes('grade_3'));
-    await p.click('.cip-sira .sec-dugme:has-text("10 dakikam var")'); t(ad('ana sayfadan 10 dk'), await sayi() === G3.filter((a) => a.dur <= 10).length);
+    await p.click('#bnav .nav-btn[aria-label="Etkinlikler"]'); await hizli('10 dakika'); t(ad('10 dk'), await sayi() === G3.filter((a) => a.dur <= 10).length);
     t(ad('basılı görünür'), await p.getAttribute('.hizli .sec-dugme:has-text("10 dakika")', 'aria-pressed') === 'true');
     await hizli('Malzemesiz'); const n = await sayi(); t(ad('iki süzgeç birlikte'), n === G3.filter((a) => a.dur <= 10 && malzemeDuzeyi(a) === 0).length && n > 3);
     t(ad('odak düğmede kalır'), await p.evaluate(() => document.activeElement.textContent.includes('Malzemesiz')));
@@ -38,8 +38,7 @@ const { chromium } = require('playwright'); const HOST = process.argv[2] || 'htt
     await p.click('.etk-sayi .baglanti:has-text("Birini seç")'); await p.waitForTimeout(150); t(ad('birini seç açar'), await p.isVisible('.adimlar')); await p.evaluate(() => App._closeModal());
     await p.waitForTimeout(400); await p.click('.etk-sayi .baglanti:has-text("Temizle")'); t(ad('temizle'), await sayi() === G3.length && !await p.locator('.kardes').count());
     await p.fill('#act-body input', 'kagit makas'); await p.waitForTimeout(350); t(ad('arama'), await sayi() === G3.filter((a) => ararBulur(a, 'kağıt makas')).length); await p.fill('#act-body input', ''); await p.waitForTimeout(300);
-    await p.evaluate(() => App.show('dashboard')); await p.click('.cip-sira .sec-dugme:has-text("Kardeşlerle")'); t(ad('ana sayfadan kardeş'), await p.isVisible('.kardes'));
-    await p.evaluate(() => App.show('dashboard')); await p.locator('.cip-sira:has-text("Kardeşlerle")').scrollIntoViewIfNeeded(); await p.screenshot({ path:`${E}ana-${W}.png` });
+    await hizli('Kardeşlerle'); t(ad('kardeş sorusu açılır'), await p.isVisible('.kardes')); await p.screenshot({ path:`${E}ana-${W}.png` });
     // Yaşı uzak kardeş: az sonuçta öneri çıkar, boş ekran kalmaz
     await p.evaluate(() => { App._getChild().ageGroup = 'grade_4'; App._suzAc({ kardesAc:true, kardes:'preschool' }); }); t(ad('uzak yaş önerisi'), /Sayı Yolu/.test(await p.innerText('.kardes')) && await sayi() === A.filter((a) => a.ageGroups.includes('grade_4') && a.ageGroups.includes('preschool')).length);
     await S.close();

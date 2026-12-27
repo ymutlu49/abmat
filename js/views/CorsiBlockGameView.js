@@ -15,20 +15,19 @@ export class CorsiBlockGameView extends BaseView {
     if(!el) return;
     app._corsi = null; // ekrandan çıkılınca yarım kalan sıra yeni ekrana karışmaz
     el.innerHTML = `
-      ${this.giris(app, 'Kutular sırayla yanar; aynı sırayla dokunun. Bu oyun sırayı akılda tutmayı çalıştırır, matematik başarısını tek başına artırmaz.', 'Kutular sırayla yanacak. İyi bak! Sonra sen de aynı sırayla dokun.')}
+      ${this.giris(app, 'Kutular sırayla yanacak. İyi bak! Sonra sen de aynı sırayla dokun.')}
 
       <div class="card">
         <div class="card-body" style="text-align:center">
-          <div id="corsi-hud" style="font-size:var(--t-sm);color:var(--muted);margin-bottom:.5rem">
+          <div id="corsi-hud" hidden style="font-size:var(--t-sm);color:var(--muted);margin-bottom:.5rem">
             Kutu sayısı: <strong id="corsi-level">2</strong> · En uzun sıra: <strong id="corsi-best">${app._cocukDepo.get('corsi_best', 0)}</strong>
           </div>
           <div id="corsi-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;max-width:280px;margin:0 auto;aspect-ratio:1;padding:.5rem"></div>
-          <div id="corsi-status" style="margin-top:.6rem;font-size:var(--t-md);font-weight:700;min-height:1.5rem">“Başla” düğmesi oyunu açar.</div>
+          <div id="corsi-status" style="margin-top:.6rem;font-size:var(--t-md);font-weight:700;min-height:1.5rem"></div>
           <div style="display:flex;gap:.5rem;justify-content:center;margin-top:.7rem">
-            <button id="corsi-start" class="btn btn-primary btn-sm" onclick="App._corsiStart()">Başla →</button>
+            <button id="corsi-start" class="btn btn-primary btn-lg" onclick="App._corsiStart()">Başla</button>
             <button id="corsi-reset" class="btn btn-ghost btn-sm" onclick="App._corsiReset()" style="display:none">Baştan başla</button>
           </div>
-          ${this.yalnizBuyuk(app, '<p class="muted" style="font-size:var(--t-xs);margin-top:.6rem;line-height:1.5">İpucu: Yanan kutuları bir yol gibi düşünün.</p>')}
         </div>
       </div>
     `;
@@ -61,7 +60,7 @@ export class CorsiBlockGameView extends BaseView {
   static start(app){
     app._corsi = { level: 2, sequence: [], userIndex: 0, isShowing: true, startedAt: 0 };
     document.getElementById('corsi-start').style.display = 'none';
-    document.getElementById('corsi-reset').style.display = 'inline-flex';
+    document.getElementById('corsi-reset').style.display = 'inline-flex'; document.getElementById('corsi-hud').hidden = false;
     CorsiBlockGameView.next(app);
   }
 
@@ -176,7 +175,7 @@ export class CorsiBlockGameView extends BaseView {
     document.getElementById('corsi-start').style.display = 'inline-flex';
     document.getElementById('corsi-reset').style.display = 'none';
     document.getElementById('corsi-level').textContent = '2';
-    document.getElementById('corsi-status').textContent = '“Başla” düğmesi oyunu açar.';
+    document.getElementById('corsi-status').textContent = ''; document.getElementById('corsi-hud').hidden = true;
     CorsiBlockGameView._renderGrid();
   }
 }

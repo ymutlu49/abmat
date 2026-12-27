@@ -11,7 +11,7 @@ const YASAK = { test:(s) => !!Y2(s) }, Y2 = (s) => s.match(/undefined|\bNaN\b|\[
     const p = await (await b.newContext({ viewport:{ width:w, height:900 }, serviceWorkers:'block', permissions:['clipboard-read', 'clipboard-write'] })).newPage(), ad = (x) => `${w} ${x}`; p.on('pageerror', (e) => hata.push(e.message));
     // kayıtsız aile siteden gelir
     await p.goto(HOST + '/app/#diskalkuli'); await p.waitForFunction(() => window.App?._activeView === 'dyscalculia'); await p.waitForTimeout(300);
-    await p.locator('#dysc-body summary', { hasText:'Bu yaşta olağan mı?' }).click(); t(ad('kayıtsız: sınıf seçimi'), await p.locator('#dysc-body .rhb-sinif button').count() === 5);
+    await p.locator('#dysc-body summary', { hasText:'Bu yaşta ne olağan?' }).click(); t(ad('kayıtsız: sınıf seçimi'), await p.locator('#dysc-body .rhb-sinif button').count() === 5);
     await p.locator('#dysc-body .rhb-sinif button', { hasText:'4. sınıf' }).click(); t(ad('kayıtsız: 4. sınıf'), (await p.innerText('#dysc-body')).includes('48 + 35 için 713'));
     // kayıtlı aile
     for(const y of Y){
@@ -27,12 +27,12 @@ const YASAK = { test:(s) => !!Y2(s) }, Y2 = (s) => s.match(/undefined|\bNaN\b|\[
       if(y === 'grade_2'){ await p.locator('#dk-liste label').nth(0).click(); await p.waitForTimeout(100); await p.screenshot({ path:`/tmp/abmato-ekran/dk-${w}.png`, fullPage:false }); await p.locator('#dk-not button', { hasText:'Görüşme' }).click(); await p.waitForTimeout(250);
         t(ad('nota eklendi'), await p.evaluate(() => App._activeView === 'teacher' && /10’a kadar olan toplamaları/.test(document.getElementById('teacher-notes').innerText)));
         // hesap yolları
-        await p.evaluate(() => App.show("strategies")); await p.waitForTimeout(450); const s = await p.innerText('#strategies-body'); t(ad('yollar yaşa göre'), s.indexOf('Zerrin için') === s.search(/Zerrin için/) && s.includes('Zerrin için') && s.indexOf('Parmakla Hesapla') < s.indexOf('Öbür yollar') && s.indexOf('Araya Ekle') > s.indexOf('Öbür yollar'));
+        await p.evaluate(() => App.show("strategies")); await p.waitForTimeout(450); const s = await p.innerText('#strategies-body'); t(ad('yollar yaşa göre'), s.includes('Parmakla Hesapla') && !s.includes('Araya Ekle') && await p.locator('#strategies-body details .oyun-kutu', { hasText:'Araya Ekle' }).count() === 1);
         await p.screenshot({ path:`/tmp/abmato-ekran/yol-${w}.png` });
         for(const id of ['finger_count', 'count_on', 'doubles', 'make10', 'chunking', 'think_add', 'add_up', 'shift', 'double_mul', 'known_mul', 'reverse_mul']){ await p.evaluate((id) => App._hesapYolu(id), id); await p.evaluate(() => document.querySelectorAll('#strategies-body details').forEach((d) => d.open = true)); const x = await p.innerText('#strategies-body'), T = await tasma(p);
           t(ad(`${id} ${Y2(x)} ${T}`), !YASAK.test(x) && !T.length && /= \?/.test(x) && !/\d[+×÷]\d|"/.test(x) && /Neye dayanıyor/.test(x)); t(ad(id + ' masa'), id === 'finger_count' || id === 'chunking' || await p.locator('#strategies-body [onclick*="_masaKisa"]').count() === 1); if(id === "make10") await p.waitForTimeout(400), await p.screenshot({ path:`/tmp/abmato-ekran/yol10-${w}.png` }); }
         await p.locator('#strategies-body .btn-primary').click(); t(ad('denendi'), await p.evaluate(() => JSON.parse(localStorage.getItem('matevde_v2:strategies_done') || '[]').length === 1));
-        await p.evaluate(() => App.show('embodied')); await p.waitForTimeout(100); const e = await p.innerText('#embodied-body'), T = await tasma(p); t(ad(`yer ${T}`), !YASAK.test(e) && !T.length && !/"|—|\d-\d/.test(e) && (e.match(/\n\d\. /g) || []).length === 5); await p.screenshot({ path:`/tmp/abmato-ekran/yerd-${w}.png` });
+        await p.evaluate(() => App.show('embodied')); await p.waitForTimeout(100); const e = await p.innerText('#embodied-body'), T = await tasma(p); t(ad(`yer ${T} ${Y2(e)}`), !YASAK.test(e) && !T.length && !/"|—|\d-\d/.test(e) && (e.match(/\n\d\. /g) || []).length === 5); await p.screenshot({ path:`/tmp/abmato-ekran/yerd-${w}.png` });
       }
     }
     // bölümlerdeki düğmeler açılıyor

@@ -103,6 +103,8 @@ html.yazi-dev { font-size: 112.5%; }
   html.yazi-dev { font-size: 130%; }
 }
 
+body.a11y-large .rhb > summary { flex-wrap: wrap; }
+body.a11y-large .rhb > summary b { max-width: 100%; }
 body.a11y-large .btn { padding: .9rem 1.2rem; min-height: 48px; }
 body.a11y-large input,
 body.a11y-large textarea,
@@ -187,8 +189,8 @@ body.a11y-no-pressure [data-pressure-text]::after {
 }
 
 /* ─── Odak Halkasını Görünür Yap ─────────────────────── */
-body.a11y-contrast *:focus-visible,
-body.a11y-large *:focus-visible {
+body.a11y-contrast *:not([tabindex="-1"]):focus-visible,
+body.a11y-large *:not([tabindex="-1"]):focus-visible {
   outline: 3px solid var(--teal-d) !important;
   outline-offset: 2px !important;
   border-radius: 4px;

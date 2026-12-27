@@ -45,7 +45,7 @@ const SES = () => {
       await git(p, '#an=meal'); await p.click('.an-soru button'); await p.evaluate(() => App.show('dashboard')); t('ekran değişince ses kesilir', !await okunan(p));
       await git(p, '#derine-inme=2'); const s = p.locator('#derin-kart button:has-text("🔊")').first(); await s.click(); t('derin okunur', (await okunan(p)).length > 5); await p.locator('#derin-body button:has-text("Başka soru")').first().click(); t('derinde ses kesilir', !await okunan(p));
       // 12. Ses motoru hata verirse düğme eski hâline döner
-      await git(p, '#an=meal'); const d = p.locator('.an-ad button'), ad = await d.innerText(); await d.click(); t('dinle sürer', /Durdur|⏹/.test(await d.innerText())); await p.evaluate(() => window.__ses.okunan.onerror({ error:'synthesis-failed' })); t('ses hatasında düğme döner', await d.innerText() === ad && await p.locator('.okunuyor').count() === 0);
+      await git(p); const d = p.locator('.bgn-dug .dinle'), ad = await d.innerText(); await d.click(); t('dinle sürer', /Durdur|⏹/.test(await d.innerText())); await p.evaluate(() => window.__ses.okunan.onerror({ error:'synthesis-failed' })); t('ses hatasında düğme döner', await d.innerText() === ad && await p.locator('.okunuyor').count() === 0);
     }),
     // 5. Çocuk modunda dışarı bağlantı yok
     ac(async (p) => {

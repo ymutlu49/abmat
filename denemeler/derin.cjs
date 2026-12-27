@@ -17,6 +17,8 @@ const kayit = (y, ek = {}) => ({ id:'p', name:'Deneme', onboardingComplete:true,
     // Oyunu bitirir: ilk=true ise bütün sorular ilk denemede
     const bitir = (kod, ilk) => p.evaluate(([k, i]) => { App._okulOyunu(k); const o = App._oyun; o.sonuc = o.L.map((x, n) => ({ harf:x.harf, ilk:i || n > 0, ok:true, atla:false })); o.i = o.L.length; App.show('oyun'); }, [kod, ilk]);
 
+    const sinif = async (g) => { if(!(await p.locator('#derin-body .yas-sec[open]').count())) await p.click('#derin-body .yas-sec summary'); await p.click(`#derin-body .prog-sec:has-text("${g}. sınıf")`); };
+
     // Kaydı olmayan aile
     await p.goto(HOST + '/app/#derine-inme'); await p.waitForSelector('#derin-kart [data-derin]'); await koy(); await p.waitForTimeout(300);
     t(ad('adresten açıldı'), /Derine İnme/.test(await p.title()) && !(await p.evaluate(() => location.hash)) && (await kart()).startsWith('MAT.1.'));
@@ -30,9 +32,9 @@ const kayit = (y, ek = {}) => ({ id:'p', name:'Deneme', onboardingComplete:true,
     await p.waitForTimeout(200); await p.screenshot({ path:yer('acik') });
     t(ad('kayıtsız depoya yazmaz'), await p.evaluate(() => !JSON.stringify(localStorage).includes('derin')));
     await p.click('#derin-kart [data-konustuk]'); t(ad('geri alınır'), await p.locator('[data-konustuk][aria-pressed="true"]').count() === 0 && (await p.textContent(`[data-iz="${k1.split(':')[0]}"]`)) === '');
-    await p.click('#derin-body [data-g="2"]'); t(ad('2. sınıf: 25 konu 50 soru'), (await kart()).startsWith('MAT.2.') && await p.locator('#derin-body details.rhb').count() === 25 && await p.locator('#derin-body details.rhb .rhb-drn').count() === 50);
-    for(const [g, n] of [['3', 33], ['4', 34]]){ await p.click(`#derin-body [data-g="${g}"]`); t(ad(`${g}. sınıf: ${n} konu ${n * 2} soru`), (await kart()).startsWith(`MAT.${g}.`) && await p.locator('#derin-body details.rhb').count() === n && await p.locator('#derin-body details.rhb .rhb-drn').count() === n * 2 && await p.locator('#derin-body .og-kesir').count() > 5); t(ad(`${g}. sınıf taşma`), !(await tasma(p)).length); }
-    await p.click('#derin-body [data-g="2"]'); t(ad('yazdırma 2. sınıfa döndü'), await p.locator('#derin-body a[href="/derine-inme/2-sinif.pdf"]').count() === 1);
+    await sinif(2); t(ad('2. sınıf: 25 konu 50 soru'), (await kart()).startsWith('MAT.2.') && await p.locator('#derin-body details.rhb').count() === 25 && await p.locator('#derin-body details.rhb .rhb-drn').count() === 50);
+    for(const [g, n] of [['3', 33], ['4', 34]]){ await sinif(g); t(ad(`${g}. sınıf: ${n} konu ${n * 2} soru`), (await kart()).startsWith(`MAT.${g}.`) && await p.locator('#derin-body details.rhb').count() === n && await p.locator('#derin-body details.rhb .rhb-drn').count() === n * 2 && await p.locator('#derin-body .og-kesir').count() > 5); t(ad(`${g}. sınıf taşma`), !(await tasma(p)).length); }
+    await sinif(2); t(ad('yazdırma 2. sınıfa döndü'), await p.locator('#derin-body a[href="/derine-inme/2-sinif.pdf"]').count() === 1);
     t(ad('taşma'), !(await tasma(p)).length); const kk = await kucuk(p, '#derin-body button, #derin-body summary, #derin-body .oy-iki a'); t(ad('dokunma boyu ' + kk), !kk.length);
     await p.click('#view-derin button[aria-label="Geri"]'); t(ad('kayıtsız geri'), await gor() === 'splash');
     // Konu adresi
@@ -41,7 +43,7 @@ const kayit = (y, ek = {}) => ({ id:'p', name:'Deneme', onboardingComplete:true,
     for(const [h, g] of [['1', '1'], ['2', '2'], ['4', '4'], ['5', '1'], ['MAT.3.1.1', '3'], ['yok', '1']]){ await p.goto(HOST + `/app/?${h}#derine-inme=${h}`); await p.waitForSelector('#derin-kart [data-derin]'); t(ad('adres ' + h), (await kart())[4] === g); }
 
     // Kayıtsız aile oyunu bitirince
-    await bitir('MAT.1.2.2', true); t(ad('oyun sonu: soru çıktı'), await p.getAttribute('.oy-derin [data-derin]', 'data-derin') === 'MAT.1.2.2:0' && /İsterse bir adım ilerisini/.test(await p.innerText('.oy-yollar')));
+    await bitir('MAT.1.2.2', true); t(ad('oyun sonu: soru çıktı'), await p.getAttribute('.oy-derin [data-derin]', 'data-derin') === 'MAT.1.2.2:0' && /Bir adım ilerisi/.test(await p.innerText('.oy-yol.on')));
     await koy(); await p.waitForTimeout(200); await p.screenshot({ path:yer('oyun') }); t(ad('oyun sonu taşma'), !(await tasma(p)).length);
     await p.click('.oy-derin [data-konustuk]'); await p.click('.oy-derin button:has-text("Bu konunun soruları")');
     t(ad('konunun ikinci sorusu'), await gor() === 'derin' && await kart() === 'MAT.1.2.2:1');
@@ -54,7 +56,7 @@ const kayit = (y, ek = {}) => ({ id:'p', name:'Deneme', onboardingComplete:true,
     // Kayıtlı aile
     const rahat = { 'MAT.2.2.4':{ n:3, son:new Date().toISOString().slice(0, 10), s:[[6, 6, '2026-01-05'], [6, 6, '2026-01-08'], [6, 6, '2026-01-12']], b:{} } };
     await p.evaluate((r) => { App._parent = r; App._childId = 'c'; App._derin = null; App._derinKonu = null; App._storage.set('parent', r); App.show('learn'); }, kayit('grade_2', { ciktiOyun:rahat })); await koy();
-    await p.click('#learn-body button:has-text("Derine inme")'); t(ad('Akademi’den açıldı, rahat konudan soru'), await gor() === 'derin' && (await kart()).startsWith('MAT.2.2.4:'));
+    await p.click('#learn-body summary:has-text("Evde matematik")'); await p.click('#learn-body button:has-text("Derine inme")'); t(ad('Akademi’den açıldı, rahat konudan soru'), await gor() === 'derin' && (await kart()).startsWith('MAT.2.2.4:'));
     await p.click('#derin-kart [data-konustuk]'); const iz = await p.evaluate(() => App._getChild().derin); t(ad('kayda geçti'), Object.keys(iz).length === 1 && await p.evaluate(() => Object.values(localStorage).some((v) => /"derin":\{"MAT\.2\.2\.4/.test(v))));
     await p.click('#derin-kart button:has-text("Başka soru")'); t(ad('önce rahat konunun öbür sorusu'), (await kart()).startsWith('MAT.2.2.4:') && !(await kart() in iz));
     t(ad('kardeşe karışmaz'), await p.evaluate(() => !App._parent.children[1].derin));
@@ -65,7 +67,7 @@ const kayit = (y, ek = {}) => ({ id:'p', name:'Deneme', onboardingComplete:true,
     await p.evaluate(() => App.show('tymm')); t(ad('programda 25 bağlantı'), await p.locator('#tymm-body [data-derin-ac]').count() === 25);
     await p.evaluate(() => App._progSec('3')); t(ad('3. sınıf programında 33 bağlantı'), await p.locator('#tymm-body [data-derin-ac]').count() === 33);
     await p.evaluate((r) => { App._parent = r; App._derin = null; App.show('derin'); }, kayit('grade_4')); t(ad('4. sınıf çocuğu'), (await kart())[4] === '4' && !/hazırlanıyor/.test(await p.innerText('#derin-body')));
-    await p.locator('#derin-body details.rhb[data-derin-konu="MAT.4.1.7"] > summary').click(); await koy(); await p.locator('[data-derin-konu="MAT.4.1.7"] details summary').nth(1).click(); await p.waitForTimeout(200); await p.locator('[data-derin-konu="MAT.4.1.7"]').screenshot({ path:yer('kesir') });
+    await p.click('#derin-body .bolum summary:has-text("bütün soruları")'); await p.locator('#derin-body details.rhb[data-derin-konu="MAT.4.1.7"] > summary').click(); await koy(); await p.locator('[data-derin-konu="MAT.4.1.7"] details summary').nth(1).click(); await p.waitForTimeout(200); await p.locator('[data-derin-konu="MAT.4.1.7"]').screenshot({ path:yer('kesir') });
     await p.evaluate((r) => { App._parent = r; App._derin = null; App.show('derin'); }, kayit('grade_1')); t(ad('1. sınıf çocuğu'), (await kart())[4] === '1');
     await p.evaluate(() => { App._kidsMode.isOn = () => true; }); await bitir('MAT.1.2.2', true); t(ad('çocuk ekranında çıkmaz'), await p.locator('.oy-son').count() === 1 && await p.locator('.oy-derin').count() === 0);
 

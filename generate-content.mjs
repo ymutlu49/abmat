@@ -10,6 +10,8 @@
      /beceri-koprusu         → 20 küçük adım
      /sayi-sohbeti           → sohbet kartları (6 bağlam)
      /icerik                 → içerik merkezi (hub)
+     /okusay                 → OkuSay öyküleri ↔ etkinlik ve oyun
+     /data/konu-baglari.json → aynı bağlar, OkuSay’ın okuyacağı biçimde
    ═══════════════════════════════════════════════════════════════ */
 
 import { islemBag } from './js/core/islem.js';
@@ -35,6 +37,7 @@ import { BAK, GIRIS, OYNA, NOT, YARDIMLA, birinciUst, birinciAlt } from './js/da
 import * as DK from './js/data/diskalkuli.js';
 import { ACTIVITIES } from './js/data/activities.js';
 import { OYUN } from './js/data/oyunlar.js';
+import { ACIK, OYKU, oykuAdres, oykuler } from './js/data/okusay.js';
 import { mesajlar, HATIRLATMA, ATOLYE, SIRA } from './ogretmen-icerik.mjs';
 import { okumaPaketleri, okumaHub, okumaSayfa } from './okuma-formu.mjs';
 import { SINIF_TUR } from './js/data/problem.js';
@@ -285,10 +288,12 @@ const etkLink = (id) => { const a = ACT_BY_ID.get(id); return `<a class="tag" hr
 const oyunHref = (code, y) => `/app/#oyun=${code}${y ? '@' + y : ''}`;
 const oyunLink = (code, y, yanlis) => yanlis ? `<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="/app/#yanlis=${yanlis}">🎮 Beş soruyla çalış</a>` : OYUN[code] ? `<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="${oyunHref(code, y)}">🎮 Oyunu aç: ${escH(OYUN[code].ad)}</a>` : '';
 const masaLink = (y) => `<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="/app/#masa=${y}">🧮 Masada göster</a>`;
+/** Aynı ekibin öykü sitesi OkuSay: konunun öyküsü. 🔒 olanlar OkuSay hesabı ister. */
+const oykuLink = (x, sinif = '', oz = '') => `<a${sinif ? ` class="${sinif}"` : ''}${oz} href="${oykuAdres(x)}" rel="noopener">📖 ${escH(x.acik ? ACIK[x.acik][1] : x.ad)}${x.acik ? '' : ' <span role="img" aria-label="OkuSay hesabı ister">🔒</span>'}</a>`;
 /** Bir öğrenme çıktısı: oyunu, programdaki metni ve her süreç bileşeninin etkinlikleri */
 function cikti(o, y) {
   const acts = activitiesForOutcome(o.code, y), B = bilesenListesi(o.code, y);
-  const harf = new Map(acts.map((x) => [x.id, etkinlikHarfleri(x.id, o.code, y)]));
+  const harf = new Map(acts.map((x) => [x.id, etkinlikHarfleri(x.id, o.code, y)])), oyku = oykuler(o.code, y);
   return `<details class="acc" id="${o.code}${y ? '-' + y : ''}"><summary><span>${escH(veliDili(o.code, y))} <span class="muted" style="font-weight:600">· ${acts.length} etkinlik, 1 oyun</span></span></summary>
       <div class="acc-body">
         <p class="flex wrap gap">${oyunLink(o.code, y)}${y || !DRN.derinVar(o.code) ? '' : `<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="/derine-inme/${o.code[4]}-sinif#${o.code}">🐳 Derine inme soruları</a>`}</p>
@@ -296,6 +301,7 @@ function cikti(o, y) {
         <p class="mt-3"><strong>${o.code}</strong> ${escH(o.title)}</p>
         ${B.length ? B.map((b) => `<p class="mt-3">${b.harf}) ${escH(b.metin)}</p><div class="flex wrap gap mt-2">${acts.filter((x) => (harf.get(x.id) || []).includes(b.harf)).map((x) => etkLink(x.id)).join('')}</div>`).join('')
     : `<div class="flex wrap gap mt-2">${acts.map((x) => etkLink(x.id)).join('')}</div>`}
+        ${oyku.length ? `<p class="mt-3 oyku"><a href="/okusay">OkuSay</a>’da öyküsü: ${oyku.map((x) => oykuLink(x)).join(' · ')}</p>` : ''}
       </div></details>`;
 }
 /** Etkinlik dışındaki içeriklerin (modül, soru) program bağı */
@@ -358,6 +364,45 @@ function maarifHub() {
     body,
   });
 }
+/** Önce öykü, sonra evde: OkuSay öyküleri ile ABMATO etkinlik ve oyunları aynı öğrenme çıktısında buluşur */
+function okusaySayfa() {
+  const sAd = (x) => PROG_SAYFA.find((p) => (p.g ? String(p.g) : 'oo') === x.s).ad;
+  const kart = OYKU.filter((x) => x.acik).map((x) => `<section class="card"><h2 style="font-size:1.2rem"><span aria-hidden="true">${ACIK[x.acik][0]}</span> ${ACIK[x.acik][1]} <span class="muted" style="font-size:.9rem;font-weight:600">${sAd(x)}</span></h2>
+      <p class="flex wrap gap mt-2"><a class="btn btn-primary" href="${oykuAdres(x)}" rel="noopener">📖 Oku</a><a class="btn btn-ghost" href="/etkinlikler/${x.etk[0]}">🏠 Yap</a><a class="btn btn-ghost" href="${oyunHref(x.kod, x.yas)}">🎮 Oyna</a></p></section>`).join('');
+  const liste = PROG_SAYFA.map((p) => { const L = OYKU.filter((x) => x.s === (p.g ? String(p.g) : 'oo') && !x.acik);
+    return `<details class="acc"><summary><span>${p.ad} <span class="muted" style="font-weight:600">· ${L.length} öykü</span></span></summary><div class="acc-body"><ul class="prose">${L.map((x) => `<li><a href="${ciktiHref(x.kod, x.yas || undefined)}">${escH(x.ad)}</a></li>`).join('')}</ul></div></details>`; }).join('');
+  const body = `
+  <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)">
+    <div class="container container--narrow">
+      <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › OkuSay öyküleri</nav>
+      <div class="section-head" style="margin:1rem 0 0">
+        <h1>Önce öykü, sonra evde</h1>
+        <p class="lead">OkuSay, aynı ekibin ailece okunan matematik öyküleri. Bu dördü herkese açık.</p>
+      </div>
+    </div>
+  </section>
+  <section class="section" style="padding-block:1.6rem 2.4rem"><div class="container container--narrow">
+    <div class="grid grid-2">${kart}</div>
+    <h2 class="mt-4" style="font-size:1.3rem">Öteki konular</h2>
+    <p class="muted mt-1">Konuyu açın: evde yapacağınız etkinlik ve oyun orada. Öyküsü OkuSay hesabı ister; hesabı OkuSay ekibi açar, ücret alınmaz.</p>
+    <div class="mt-2">${liste}</div>
+  </div></section>`;
+  return page({
+    title: 'OkuSay Öyküleri ve Ev Etkinlikleri | ABMATO',
+    desc: 'Ailece okunan matematik öyküleri ve her öykünün evde yapılacak etkinliği ile oyunu. Okul öncesi ve ilkokul, Maarif Modeli öğrenme çıktılarına göre.',
+    canonical: SITE + '/okusay',
+    body,
+  });
+}
+/** OkuSay ve ekibin öteki siteleri için: öğrenme çıktısı → konu sayfası, oyun, seçilmiş etkinlikler */
+const konuBaglari = () => ({
+  aciklama: 'Ortak anahtar, Türkiye Yüzyılı Maarif Modeli matematik programındaki öğrenme çıktısının kodudur. Eşleme ABMATO ekibine aittir; MEB onayı değildir.',
+  konular: OYKU.map((x) => ({
+    okusay: x.ad, sinif: x.s === 'oo' ? null : +x.s, yas: x.yas, kod: x.kod, konu: veliDili(x.kod, x.yas || undefined),
+    sayfa: SITE + ciktiHref(x.kod, x.yas || undefined), oyun: { ad: OYUN[x.kod].ad, url: SITE + oyunHref(x.kod, x.yas) },
+    etkinlikler: x.etk.map((id) => { const a = ACT_BY_ID.get(id); return { id, ad: a.title, dk: a.dur, url: SITE + '/etkinlikler/' + id }; }),
+  })),
+});
 /** Kod listesini aile diliyle, programdaki yerine bağlı satırlara çevirir */
 const kodListesi = (kodlar) => kodlar.map((k) => `<li>${escH(veliDili(k))} <a href="${ciktiHref(k)}" style="white-space:nowrap">${k.startsWith('MAB') ? 'Okul öncesi' : k[4] + '. sınıf'} · ${k}</a></li>`).join('');
 
@@ -1016,6 +1061,7 @@ function hub() {
         <a class="card card-hover yatay" href="/birinci-sinifa-baslarken"><div class="card__icon" aria-hidden="true">🎒</div><div><h2>1. sınıfa başlarken</h2><p>Ne beklemeli, okul nereden başlar? Sekiz küçük oyun.</p></div></a>
         <a class="card card-hover yatay" href="/derine-inme"><div class="card__icon" aria-hidden="true">🐳</div><div><h2>Derine İnme</h2><p>Konuyu çabuk kavrayan çocuk için ${DRN.derinHepsi().length} düşündürücü soru.</p></div></a>
         <a class="card card-hover yatay" href="/aksam-sorulari"><div class="card__icon" aria-hidden="true">🌙</div><div><h2>Akşam Soruları</h2><p>Yatmadan önce kısa bir öykü ve üç yaş düzeyine birer soru.</p></div></a>
+        <a class="card card-hover yatay" href="/okusay"><div class="card__icon" aria-hidden="true">📚</div><div><h2>OkuSay Öyküleri</h2><p>Önce öykü, sonra evde: aynı konunun etkinliği ve oyunu.</p></div></a>
         <a class="card card-hover yatay" href="/yariyil-plani"><div class="card__icon" aria-hidden="true">❄️</div><div><h2>Yarıyıl Planı</h2><p>İki hafta, haftada üç gün, günde 10 dakika. Okuduğu sınıfa göre.</p></div></a>
         <a class="card card-hover yatay" href="/yaz-plani"><div class="card__icon" aria-hidden="true">☀️</div><div><h2>Yaz Planı</h2><p>Sekiz hafta, haftada üç gün, günde 10 dakika. Bitirdiği sınıfa göre.</p></div></a>
         <a class="card card-hover yatay" href="/akademi"><div class="card__icon" aria-hidden="true">📖</div><div><h2>Ebeveyn Akademisi</h2><p>${OKUMA.length} kısa okuma: kaygı, evde ortam, öğretmenle iş birliği.</p></div></a>
@@ -1265,6 +1311,8 @@ export async function generateContent(DIST) {
     await write(`maarif-modeli/${p.slug}.html`, maarifSayfa(p));
     routes.push(`/maarif-modeli/${p.slug}`);
   }
+  await write('okusay.html', okusaySayfa());
+  routes.push('/okusay');
 
   await mkdir(join(DIST, 'ogretmenler'), { recursive: true });
   await write('malzemeler.html', malzemeSayfa());
@@ -1309,6 +1357,7 @@ export async function generateContent(DIST) {
     }));
   }
   await write('data/home-by-trajectory.json', JSON.stringify(enriched));
+  await write('data/konu-baglari.json', JSON.stringify(konuBaglari()));
 
   return routes;
 }

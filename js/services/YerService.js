@@ -3,7 +3,7 @@
    Yalnız bu sekmede (sessionStorage), aynı sürümde, aynı çocukta, en çok iki saat. Uygulamayı yeniden açan Bugün’ü görür.
    Yeni bir ekran kendi seçimini app._xxx içinde tutuyorsa adını ALAN’a ekleyin (düz veri olmalı). */
 const ANAHTAR = 'abmato_yer', SURE = 2 * 36e5, ERKEN = 4000;
-const ALAN = ['_aksam', '_an', '_derin', '_derinKonu', '_basamak', '_basamakDegis', '_basamakSecim', '_basamakListeden', '_rehber', '_rehberSinif', '_ara', '_tatil', '_yazSinif', '_yazHafta', '_prSinif', '_progSel', '_yolSel', '_filter', '_mtFilter',
+const ALAN = ['_aksam', '_an', '_derin', '_derinKonu', '_basamak', '_basamakDegis', '_basamakAra', '_basamakSecim', '_basamakListeden', '_rehber', '_rehberSinif', '_ara', '_tatil', '_yazSinif', '_yazHafta', '_prSinif', '_progSel', '_yolSel', '_filter', '_mtFilter',
   '_sy', '_sd', '_masaD', '_oyun', '_oyunListeden', '_oyunSinif', '_birinci', '_birinciAcik', '_navHistory'];
 const HARIC = new Set(['splash', 'onboarding', 'admin']);
 const surum = () => document.querySelector('script[type=module][src*="main"]')?.getAttribute('src') || '';

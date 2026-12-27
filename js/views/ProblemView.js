@@ -6,6 +6,7 @@
 ══════════════════════════════════════════════════════════ */
 import { yerelGun } from '../core/gun.js';
 import { BaseView } from './BaseView.js';
+import { acilir, izgara, kutu, sinifSec } from '../core/sade.js';
 import { OBEK, obekBilgi as obek, obekTur, ozelVar, SINIF_TUR, atolyeKur } from '../data/problem.js';
 
 const GRADE = { grade_1:1, grade_2:2, grade_3:3, grade_4:4 };
@@ -17,16 +18,13 @@ export class ProblemView extends BaseView {
   static render(app){
     const el = document.getElementById('problem-body'); if(!el) return;
     const g = this.sinif(app), d = app._getChild()?.problem?.[g] || {}, cocuk = app._kidsMode?.isOn();
-    const alt = (o) => { const x = d[o]; return x ? `<small class="pr-son">${x.n > 1 ? `${x.n} kez oynandı. ` : ''}Son oyunda ${x.s[1]} sorudan ${x.s[0]} tanesi ilk denemede</small>` : ''; };
-    const kart = (o) => `<button class="satir" data-obek="${o}" onclick="App._problemAc('${o}')"><span aria-hidden="true">${obek(o).ikon}</span><span><strong>${obek(o).ad}</strong><small>${obek(o).ornek}</small>${alt(o)}</span></button>`;
-    el.innerHTML = `
-      <p class="rhb-giris">${cocuk ? 'Bir hikâye türü seç.' : 'Her hikâyede başka bir şey aranır: gelen, giden, baştaki, aradaki fark. Birini seçin, beş soru gelsin.'}</p>
-      <div class="prog-secim pr-sinif" role="group" aria-label="Sınıf">${[1, 2, 3, 4].map((x) => `<button class="prog-sec" aria-pressed="${x === g}" onclick="App._problemSinif(${x})">${x}. sınıf</button>`).join('')}</div>
-      <div class="etk-liste">${Object.keys(OBEK).filter((o) => obekTur(o, g).length).map(kart).join('')}${kart('karisik')}${ozelVar('ikiz', g) ? kart('ikiz') : ''}</div>
-      ${cocuk ? '' : `<div class="kutu" style="margin-top:1rem"><h2 style="font-size:var(--t-lg)">Yan yana çözerken</h2>
-        <ol class="pr-adim"><li>Hikâyeyi birlikte okuyun. Sonra çocuğunuz <b>sayıları söylemeden</b> anlatsın.</li><li>“Ne biliyoruz, ne arıyoruz?” diye sorun.</li><li>Oynasın ya da çizsin: nohut, düğme, parmak, <b>şerit resmi</b>.</li><li>Sonucu hikâyeye geri koyun: “Olabilir mi?”</li></ol>
-        <button class="baglanti" onclick="App._rehberAc('problem')">Problemi anlamıyorsa →</button></div>
-        <p class="prog-not">Sayılar ve işlemler ${g}. sınıf programının sınırları içindedir${g === 2 ? '. Çarpma ve bölmeli hikâyeler en çok 5’li gruplarladır' : ''}. Türlere ayırma ABMATO’nundur.</p>`}`;
+    const alt = (o) => { const x = d[o]; return x ? `<span aria-hidden="true">Son: ${x.s[0]} / ${x.s[1]}</span><span class="sr-only">Son oyunda ${x.s[1]} sorudan ${x.s[0]} tanesi ilk denemede</span>` : ''; };
+    const kart = (o) => kutu(obek(o).ikon, obek(o).ad, `App._problemAc('${o}')`, alt(o), ` data-obek="${o}"`);
+    el.innerHTML = `${this.giris(app, 'Bir hikâye türü seç.')}
+      ${sinifSec(String(g), 'App._problemSinif', { L:[1, 2, 3, 4].map((x) => [String(x), `${x}. sınıf`]), acik:!cocuk && !GRADE[app._getChild()?.ageGroup] && !app._prSinif })}
+      ${izgara([...Object.keys(OBEK).filter((o) => obekTur(o, g).length), 'karisik', ...(ozelVar('ikiz', g) ? ['ikiz'] : [])].map(kart))}
+      ${cocuk ? '' : acilir('💬', 'Yan yana çözerken', `<ol class="pr-adim"><li>Hikâyeyi birlikte okuyun. Sonra çocuğunuz <b>sayıları söylemeden</b> anlatsın.</li><li>“Ne biliyoruz, ne arıyoruz?” diye sorun.</li><li>Oynasın ya da çizsin: nohut, düğme, parmak, <b>şerit resmi</b>.</li><li>Sonucu hikâyeye geri koyun: “Olabilir mi?”</li></ol>
+        <button class="baglanti" onclick="App._rehberAc('problem')">Problemi anlamıyorsa →</button>`)}`;
   }
   /** Sıradaki öbek: hiç oynanmamış ilk tür, hepsi oynandıysa en çok yardım gereken. */
   static oneri(app, g, haric){
@@ -51,8 +49,8 @@ export class ProblemView extends BaseView {
       <h2 id="oy-soru" tabindex="-1">Hikâyeler bitti</h2>
       <p class="oy-son-metin">${ilk === o.sonuc.length ? 'Beş hikâyeyi de ilk denemede çözdün.' : 'Takıldığın hikâyede yeniden baktın. Problem çözmek böyle bir iştir.'}</p>
       <div class="oy-iki"><button class="btn btn-soft" onclick="App._oyunGeri()">Türlere dön</button><button class="btn btn-primary" onclick="App._problemAc('${o.atolye}')">Beş soru daha</button></div>
-      ${y ? `<div class="etk-liste" style="text-align:left;margin-top:1rem"><button class="satir" onclick="App._problemAc('${y}')"><span aria-hidden="true">${OBEK[y].ikon}</span><span><small class="yol-tur">Başka bir tür</small><strong>${OBEK[y].ad}</strong><small>${OBEK[y].ornek}</small></span></button></div>` : ''}
-      ${cocuk ? '' : `<div class="kutu" style="margin-top:1rem"><h3>Büyüğe not</h3><p>${x.soz}</p><p><b>Şimdi siz kurun:</b> ${x.siz}</p></div>
+      ${y ? `<div class="etk-liste" style="text-align:left;margin-top:1rem"><button class="satir" onclick="App._problemAc('${y}')"><span aria-hidden="true">${OBEK[y].ikon}</span><span><small class="yol-tur">Başka bir tür</small><strong>${OBEK[y].ad}</strong></span></button></div>` : ''}
+      ${cocuk ? '' : `${acilir('💬', 'Büyüğe not', `<p>${x.soz}</p><p><b>Şimdi siz kurun:</b> ${x.siz}</p>`)}
       ${etk.length ? `<h3 class="prog-baslik">Ekransız devam edin</h3>${etk.map((a) => `<button class="prog-etk" onclick="App._openActivity('${a.id}')"><span aria-hidden="true">${a.emoji}</span><span>${app._esc(a.title)}</span><span>${a.dur} dk</span></button>`).join('')}` : ''}`}</div>`;
     el.querySelector('#oy-soru')?.focus({ preventScroll:true });
   }

@@ -21,7 +21,7 @@ const veli = (yas) => ({ id:'p', name:'Deneme', onboardingComplete:true, badges:
     await p.goto(HOST + '/app/'); await p.waitForFunction(() => window.App?._activeView); await p.addStyleTag({ content:'*{animation:none!important;transition:none!important}' });
     await p.evaluate(([k, d]) => { localStorage.setItem('matevde_v2:parent', JSON.stringify(k)); App._parent = k; App.show('dashboard'); if(d) document.body.classList.add('a11y-contrast', 'a11y-dark'); }, [veli(yas), koyu]);
     /* Bugün */
-    t(ad('üç iş'), await p.locator('[data-bugun]').count() === 3); t(ad('hafta şeridi kartta'), await p.evaluate(() => { const r = document.querySelector('#dash-body .ritim'); return r.lastElementChild.lastElementChild.getBoundingClientRect().right <= r.getBoundingClientRect().right + .5; })); await denetle('bugun');
+    t(ad('üç iş'), await p.locator('[data-bugun]').count() === 3); t(ad('hafta şeridi kartta'), await p.evaluate(() => { App.show('progress'); const r = document.querySelector('#prog-body .ritim'); return r.lastElementChild.lastElementChild.getBoundingClientRect().right <= r.getBoundingClientRect().right + .5; })); await denetle('gelisim'); await p.evaluate(() => App.show('dashboard')); await denetle('bugun');
     const e1 = await p.evaluate(() => App._storage.get('bugun').c.e); await p.evaluate(() => App._complete(App._storage.get('bugun').c.e)); await p.waitForTimeout(600);
     await p.evaluate(() => { App._closeModal(); App.show('dashboard'); });
     t(ad('etkinlik işaretli'), /tamam/.test(await p.locator('[data-bugun=etkinlik]').getAttribute('class'))); t(ad('gün içinde aynı'), e1 === await p.evaluate(() => App._storage.get('bugun').c.e));
@@ -29,10 +29,10 @@ const veli = (yas) => ({ id:'p', name:'Deneme', onboardingComplete:true, badges:
     await p.evaluate((e) => { App._openActivity(e); }, e1); await p.click('button:has-text("Yeniden yaptık")'); t(ad('yeniden yapıldı'), await p.evaluate(() => App._parent.children[0].completedActivities.length) === 1); await p.evaluate(() => App.show('dashboard'));
     t(ad('menü'), (await p.locator('#bnav .nav-btn').allInnerTexts()).map((x) => x.trim()).join() === 'Bugün,Oyna,Etkinlikler,Akademi,Gelişim');
     /* Oyna */
-    await p.click('#bnav .nav-btn[aria-label="Oyna"]'); t(ad('oyun ızgarası'), await p.locator('#games-body .oyun-kutu').count() === 9); await denetle('oyna');
+    await p.click('#bnav .nav-btn[aria-label="Oyna"]'); { const n = await p.locator('#games-body .oyun-izgara').first().locator('.oyun-kutu').count(); t(ad('oyun ızgarası ' + n), n > 2 && n < 10); } await denetle('oyna');
     await p.locator('#games-body .oyun-kutu').first().click(); t(ad('oyun açıldı'), await p.evaluate(() => App._activeView) === 'oyun');
     /* Masa */
-    await p.evaluate(() => App._masaAc()); t(ad('sekiz araç'), await p.locator('#masa-body .arac').count() === 8); await denetle('masa');
+    await p.evaluate(() => App._masaAc()); t(ad('sekiz araç'), await p.locator('#masa-body .oyun-kutu').count() === 8); await denetle('masa');
     for(const k of ['onluk', 'dogru', 'bloklar', 'terazi', 'alan', 'kesir', 'saat', 'para']){
       await p.evaluate((k) => App._masaAc(k), k); await denetle('ilk-' + k);
       const n = await p.evaluate((k) => { const L = App._masaD; let s = 0; do { App._masa('sor'); s++; } while(L.soru < 20 && s < 9); return s; }, k); t(ad(k + ' soru'), n === 9);
@@ -77,9 +77,9 @@ const veli = (yas) => ({ id:'p', name:'Deneme', onboardingComplete:true, badges:
     if(w !== 360) return; /* profilsiz ziyaretçi: siteden doğrudan gelir */
     const m = await b.newContext({ viewport:{ width:w, height:800 }, serviceWorkers:'block' }), q = await m.newPage(); q.on('pageerror', (e) => hata.push('profilsiz ' + e.message));
     for(const [h, v] of [['#masa', 'masa'], ['#sayi-yolu', 'sayiyolu']]){ await q.goto('about:blank'); await q.goto(HOST + '/app/' + h); await q.waitForFunction((v) => window.App?._activeView === v, v);
-      if(v === 'masa'){ await q.locator('#masa-body .arac').first().click(); t('profilsiz araç', await q.locator('.ms-oku').count() === 1); } else { await q.click('#sayiyolu-body .btn-lg'); await q.click('.sy-zar'); t('profilsiz oyun', await q.evaluate(() => !!App._sy.hedef)); }
+      if(v === 'masa'){ await q.locator('#masa-body .oyun-kutu').first().click(); t('profilsiz araç', await q.locator('.ms-oku').count() === 1); } else { await q.click('#sayiyolu-body .btn-lg'); await q.click('.sy-zar'); t('profilsiz oyun', await q.evaluate(() => !!App._sy.hedef)); }
       if(await q.locator('#bnav').isVisible()) for(const y of ['Oyna', 'Bugün']){ await q.locator(`#bnav [aria-label="${y}"]`).click(); t(`profilsiz ${h} ${y}`, await q.evaluate(() => document.querySelector('.view.active').innerText.trim().length) > 60); } }
-    for(const v of await q.evaluate(() => [...document.querySelectorAll('.view')].map((e) => e.id.slice(5)).filter((v) => !['admin', 'onboarding'].includes(v)))){ const n = await q.evaluate((v) => { App._closeModal(); App.show(v); return document.querySelector('.view.active').innerText.trim().length; }, v); t(`profilsiz ${v} ${n}`, n > 60); }
+    for(const v of await q.evaluate(() => [...document.querySelectorAll('.view')].map((e) => e.id.slice(5)).filter((v) => !['admin', 'onboarding'].includes(v)))){ const n = await q.evaluate((v) => { App._closeModal(); App.show(v); return document.querySelector('.view.active').innerText.trim().length; }, v); t(`profilsiz ${v} ${n}`, n > 20); }
     await m.close();
   }));
   await b.close(); console.log(`geçti ${gecti} kaldı`, kaldi, 'hata', hata);

@@ -51,21 +51,18 @@ export class SayiYoluView extends BaseView {
         : o.soru ? `<div class="kutu sy-soru"><h2>★ ${o.soru[0]}</h2>${o.acik ? `<p><strong>${o.soru[1]}</strong></p>` : ''}<div class="oy-iki">${o.acik ? '' : '<button class="btn btn-soft" onclick="App._syYanit()">Yanıtı göster</button>'}<button class="btn btn-primary" onclick="App._sySoruBitti()">Devam</button></div></div>`
         : `<button class="btn btn-primary btn-lg btn-block sy-zar" onclick="App._syZar()" ${o.hedef ? 'disabled' : ''}>${o.hedef ? `<span aria-hidden="true">🎲</span> ${Y.kesir ? KESIR(o.zar) : o.zar}` : `<span aria-hidden="true">🎲</span> ${k.ikon} Zarı at`}</button>`}
       <div class="sy-tahta s${Y.sut}" role="group" aria-label="Sayı yolu">${[...Array(Y.son)].map((_, i) => kare(i + 1)).join('')}</div>
-      ${this.yalnizBuyuk(app, '<p class="prog-not">Geçtiğiniz her sayıyı yüksek sesle söyleyin. Çocuk yanılırsa siz söylemeyin; “Neredeydin, bir sonraki ne?” diye sorun.</p>')}
       ${app._kidsMode?.isOn() ? '' : ProgramView.bag(app, Y.prog)}
       <button class="baglanti" onclick="App._syBirak()">Oyunu bırak, yolu değiştir</button></div>`;
   }
   static #kurulum(app, el){
     const c = app._getChild(), o = app._sy ||= { yol:SINIF[c?.ageGroup] || '20', kac:2 };
     const sec = (a, ad, v, f) => `<button class="prog-sec" aria-pressed="${a}" onclick="App.${f}('${v}')">${ad}</button>`;
-    el.innerHTML = `<div class="sy">${this.giris(app, 'Sırayla ilerleyin; geçtiğiniz her sayıyı yüksek sesle söyleyin.', 'Zarı at. Sayarak ilerle. Yolun sonuna varınca oyun biter.', 'rhb-giris')}
+    el.innerHTML = `<div class="sy">${this.giris(app, 'Zarı at. Sayarak ilerle. Yolun sonuna varınca oyun biter.')}
       <h2 class="prog-baslik">Hangi yol?</h2><div class="prog-secim">${['10', '20', '100', 'kesir'].map((k) => sec(k === o.yol, YOLLAR[k].ad, k, '_syYol')).join('')}</div>
-      <p class="prog-not">${{ 10:'Okul öncesi için. 5 dakika.', 20:'1. sınıf için. 5–8 dakika.', 100:'2. ve 3. sınıf için. Onar onar atlamalar var. 10 dakika.', kesir:'3. ve 4. sınıf için. Çeyrek çeyrek ilerlenir. 5–8 dakika.' }[o.yol]}</p>
       <h2 class="prog-baslik">Kaç kişi?</h2><div class="prog-secim">${[2, 3, 4].map((n) => sec(n === o.kac, `${n} kişi`, n, '_syKac')).join('')}</div>
       <p class="sy-taslar">${TAS.slice(0, o.kac).map(([i, a]) => `<span>${i} ${a}</span>`).join('')}</p>
-      <h2 class="prog-baslik">Nerede oynayalım?</h2>
-      <div class="sy-yer"><button class="btn btn-primary btn-lg" onclick="App._syBasla()"><span aria-hidden="true">📱</span>Telefonda<small>Masaya yatırın</small></button>
-        <button class="btn btn-primary btn-lg" onclick="App._syKagit()"><span aria-hidden="true">✏️</span>Kâğıtta<small>Çizin, yazdırın</small></button></div></div>`;
+      <div class="sy-yer"><button class="btn btn-primary btn-lg" onclick="App._syBasla()"><span aria-hidden="true">📱</span>Telefonda</button>
+        <button class="btn btn-primary btn-lg" onclick="App._syKagit()"><span aria-hidden="true">✏️</span>Kâğıtta</button></div></div>`;
   }
   /** Aynı oyunun kâğıttaki hâli: çizilecek yol, çekilecek kâğıtlar, sorulacak soru. */
   static kagit(app){
@@ -74,7 +71,7 @@ export class SayiYoluView extends BaseView {
       ${app._kidsMode?.isOn() ? '' : `<p class="mlz-satir"><span>🖨️ Yazıcınız varsa:</span><a href="${MALZEME_YOL}yol-tahtasi.pdf" target="_blank" rel="noopener">Hazır tahta (PDF)</a></p>`}
       <div class="kg-ust"><h3>Yazıcı yoksa çizin</h3>${app._a11y?.dinleButton?.('🔊 Dinle') || ''}</div>
       <ol class="kg-adim">${kagitYolAdimlari(o.yol).map((x) => `<li data-oku="">${x}</li>`).join('')}</ol>
-      <p class="prog-not">Çocuk yanılırsa siz söylemeyin. “Neredeydin, bir sonraki ne?” diye sorun. Düğmeleri küçük kardeşten uzak tutun.</p>
+      <p class="dikkat"><strong>Dikkat:</strong> Düğmeleri küçük kardeşten uzak tutun.</p>
       <div class="oy-iki"><button class="btn btn-soft" onclick="App._syBirak()">Yolu değiştir</button><button class="btn btn-primary" onclick="App._syKagitBitti()">✓ Oynadık</button></div></div>`;
   }
   static kagitBitti(app){

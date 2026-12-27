@@ -12,6 +12,8 @@
 
 import { BaseView } from './BaseView.js';
 
+const BOS = '<span class="oy-bos" aria-hidden="true">🎲</span>';
+
 const PATTERNS = {
   dice: {
     1: [[50,50]],
@@ -36,11 +38,11 @@ export class StructuredSubitizingView extends BaseView {
     const el = document.getElementById('struct-sub-body');
     if(!el) return;
     el.innerHTML = `
-      ${this.giris(app, 'Zar, parmak ve onluk kart düzenlerini saymadan tanıma oyunu. Beşi bir bütün olarak görmek, sayıları parçalamaya hazırlar.', 'Bak bakalım, kaç tane? Sayısına dokun.')}
+      ${this.giris(app, 'Bak bakalım, kaç tane? Sayısına dokun.')}
 
       <div class="card">
         <div class="card-body" style="text-align:center">
-          <div id="ssub-hud" style="font-size:var(--t-sm);color:var(--muted);margin-bottom:.5rem">
+          <div id="ssub-hud" hidden style="font-size:var(--t-sm);color:var(--muted);margin-bottom:.5rem">
             Tur: <strong id="ssub-turn">0</strong> · Doğru: <strong id="ssub-correct">0</strong>
           </div>
 
@@ -53,13 +55,13 @@ export class StructuredSubitizingView extends BaseView {
           </div>
 
           <div id="ssub-canvas" style="min-height:160px;background:var(--raised);border-radius:var(--r-md);padding:1rem;display:flex;align-items:center;justify-content:center;margin-bottom:.7rem">
-            <p class="muted" style="font-size:var(--t-md)">“Başla” düğmesi oyunu açar.</p>
+            ${BOS}
           </div>
 
           <div id="ssub-options" style="display:none;flex-wrap:wrap;gap:.35rem;justify-content:center;margin-bottom:.5rem"></div>
           <div id="ssub-feedback" style="font-size:var(--t-md);font-weight:700;min-height:1.5rem;margin-bottom:.6rem"></div>
           <div style="display:flex;gap:.5rem;justify-content:center">
-            <button id="ssub-start" class="btn btn-primary btn-sm" onclick="App._ssubStart()">Başla →</button>
+            <button id="ssub-start" class="btn btn-primary btn-lg" onclick="App._ssubStart()">Başla</button>
             <button id="ssub-reset" class="btn btn-ghost btn-sm" onclick="App._ssubReset()" style="display:none">Baştan başla</button>
           </div>
         </div>
@@ -82,7 +84,7 @@ export class StructuredSubitizingView extends BaseView {
       mode: app._ssub?.mode || 'dice' };
     document.getElementById('ssub-start').style.display = 'none';
     document.getElementById('ssub-reset').style.display = 'inline-flex';
-    document.getElementById('ssub-options').style.display = 'flex';
+    document.getElementById('ssub-options').style.display = 'flex'; document.getElementById('ssub-hud').hidden = false;
     StructuredSubitizingView.next(app);
   }
 
@@ -194,8 +196,8 @@ export class StructuredSubitizingView extends BaseView {
     document.querySelector('#struct-sub-body .siradaki')?.remove();
     document.getElementById('ssub-start').style.display = 'inline-flex';
     document.getElementById('ssub-reset').style.display = 'none';
-    document.getElementById('ssub-canvas').innerHTML = '<p class="muted" style="font-size:var(--t-md)">“Başla” düğmesi oyunu açar.</p>';
-    document.getElementById('ssub-options').style.display = 'none';
+    document.getElementById('ssub-canvas').innerHTML = BOS;
+    document.getElementById('ssub-options').style.display = 'none'; document.getElementById('ssub-hud').hidden = true;
     document.getElementById('ssub-feedback').textContent = '';
     ['ssub-turn','ssub-correct'].forEach(id => {
       const el = document.getElementById(id);

@@ -7,6 +7,8 @@
    Çocuğun seçimleri profilinde durur: child.programYas, child.programUnite
 ══════════════════════════════════════════════════════════ */
 import { BaseView } from './BaseView.js';
+import { acilir, sinifSec } from '../core/sade.js';
+import { OykuView } from './OykuView.js';
 import {
   OO_YASLAR, unitsByGrade, getOutcomesByAge, getOutcomesByGrade, getOutcomeByCode,
   activitiesForOutcome, etkinlikHarfleri, bilesenListesi, ooBilesen, programLink, veliDili,
@@ -20,7 +22,6 @@ import { bagCoz } from '../data/icerik-curriculum.js';
 const GRADE = { grade_1:1, grade_2:2, grade_3:3, grade_4:4 };
 const yasAd = (y) => y.replace('-', '–') + ' ay';
 const KOLAY = { easy:0, medium:1, hard:2 };
-const NOT = 'Etkinliklerin programla bağını ABMATO ekibi kurmuştur; MEB onayı değildir.';
 
 export class ProgramView extends BaseView {
 
@@ -32,39 +33,21 @@ export class ProgramView extends BaseView {
     const sel = app._progSel || (GRADE[c?.ageGroup] ? String(GRADE[c.ageGroup]) : (c?.programYas || '48-60'));
     app._progSel = sel;
     const oo = OO_YASLAR.includes(sel);
-    const btn = (k, ad) => `<button class="prog-sec" aria-pressed="${sel === k}" onclick="App._progSec('${k}')">${ad}</button>`;
-    el.innerHTML = `
-      <p class="prog-giris">Okulda ne öğreniliyor, evde ne yapabilirsiniz? Yaşı ya da sınıfı seçin; her öğrenme çıktısının altında ona uygun etkinlikler var.</p>
-      <p class="prog-grup">Okul öncesi</p>
-      <div class="prog-secim">${OO_YASLAR.map((y) => btn(y, yasAd(y))).join('')}</div>
-      <p class="prog-grup">İlkokul</p>
-      <div class="prog-secim">${[1, 2, 3, 4].map((g) => btn(String(g), g + '. sınıf')).join('')}</div>
-      ${oo ? this.#okulOncesi(app, sel) : this.#sinif(app, +sel, c)}
-      <details class="prog-kaynak"><summary>Kaynaklar ve açıklama</summary>
-        <p>Resmî metinler: MEB, <em>Okul Öncesi Eğitim Programı</em> (2026) ve <em>İlkokul Matematik Dersi Öğretim Programı</em> (2026), Türkiye Yüzyılı Maarif Modeli. Koyu yazılan kısa anlatımlar aileler için ABMATO ekibince yazılmıştır.</p>
-        <p>${NOT}</p>
-      </details>`;
+    el.innerHTML = `${sinifSec(sel, 'App._progSec', { acik:!c })}${oo ? this.#okulOncesi(app, sel) : this.#sinif(app, +sel, c)}`;
   }
 
   static #okulOncesi(app, yas){
     const L = getOutcomesByAge(yas);
-    return `<h2 class="prog-baslik">${yasAd(yas)} · ${L.length} öğrenme çıktısı</h2>
-      <p class="prog-not">Her çocuk kendi hızında ilerler. Bunlar bir sınav listesi değildir.</p>
-      <div class="prog-liste">${L.map((o) => this.#cikti(app, o, yas)).join('')}</div>`;
+    return `<div class="prog-liste">${L.map((o) => this.#cikti(app, o, yas)).join('')}</div>`;
   }
 
   static #sinif(app, g, c){
     const benim = GRADE[c?.ageGroup] === g;
-    return `<h2 class="prog-baslik">${g}. sınıf · ${getOutcomesByGrade(g).length} öğrenme çıktısı</h2>
-      <p class="prog-not">Temalar programdaki işleniş sırasındadır; öğretmeniniz farklı bir sıra izleyebilir.${benim ? ' Okulda işlenen temayı seçerseniz ana sayfadaki haftalık öneriler ona göre gelir.' : ''}</p>
-      ${unitsByGrade(g).map((u) => {
-        const secili = benim && c.programUnite === u.id;
-        return `<section class="prog-unite${secili ? ' secili' : ''}">
-          <div class="prog-unite-ust"><h3>${u.no}. ${u.ad}</h3><span>${u.saat} ders saati</span></div>
-          ${benim ? `<button class="btn btn-sm ${secili ? 'btn-primary' : 'btn-ghost'}" aria-pressed="${secili}" onclick="App._progUnite('${u.id}')">${secili ? '✓ Okulda bunu işliyoruz' : 'Okulda bunu işliyoruz'}</button>` : ''}
-          <div class="prog-liste">${u.outcomes.map((o) => this.#cikti(app, o)).join('')}</div>
-        </section>`;
-      }).join('')}`;
+    return unitsByGrade(g).map((u) => {
+      const secili = benim && c.programUnite === u.id;
+      return acilir('', `${u.ad}${secili ? ' <b class="oy-ok" aria-label="Okulda bunu işliyoruz">✓</b>' : ''}`, `${benim ? `<button class="btn btn-sm ${secili ? 'btn-primary' : 'btn-ghost'}" aria-pressed="${secili}" onclick="App._progUnite('${u.id}')">${secili ? '✓ Okulda bunu işliyoruz' : 'Okulda bunu işliyoruz'}</button>` : ''}
+        <div class="prog-liste">${u.outcomes.map((o) => this.#cikti(app, o)).join('')}</div>`, { sinif:'prog-unite' + (secili ? ' secili' : ''), acik:secili, oz:` data-unite="${u.id}"` });
+    }).join('');
   }
 
   static #cikti(app, o, yas){
@@ -72,15 +55,14 @@ export class ProgramView extends BaseView {
     const acts = activitiesForOutcome(o.code, yas).map((x) => ({ ...x, a:app._repo.byId(x.id) })).filter((x) => x.a);
     const B = bilesenListesi(o.code, yas), harf = new Map(acts.map(({ a }) => [a.id, etkinlikHarfleri(a.id, o.code, yas)]));
     return `<details class="prog-cikti">
-      <summary><strong>${app._esc(veliDili(o.code, yas))}</strong><span>${acts.length} etkinlik · oyun</span></summary>
+      <summary><strong>${app._esc(veliDili(o.code, yas))}</strong></summary>
       <div class="prog-ic">
         ${this.oyunDugmesi(app, o.code, yas)}
         ${islemBag(anlatKutu(o.code))}
         ${acts.map(({ a, ana }) => `<button class="prog-etk" onclick="App._openActivity('${a.id}')">
           <span aria-hidden="true">${a.emoji}</span><span>${app._esc(a.title)}${ana ? '' : ' <small>destekler</small>'}${harf.get(a.id).length && B.length ? ` <small>${harf.get(a.id).join(', ')}</small>` : ''}</span><span>${done.has(a.id) ? '✓' : a.dur + ' dk'}</span></button>`).join('')}
-        ${yas ? '' : DerinView.dugme(o.code)}
-        <p class="prog-resmi"><b>${o.code}</b> ${app._esc(o.title)}</p>
-        ${B.length ? `<ul>${B.map((b) => `<li>${b.harf}) ${app._esc(b.metin)}</li>`).join('')}</ul><p class="prog-not">Etkinliğin yanındaki harfler, çalıştığı süreç bileşenleridir. Oyunda hepsinden soru vardır.</p>` : ''}
+        ${OykuView.satir(o.code, yas)}${yas ? '' : DerinView.dugme(o.code)}
+        <details class="prog-bag-ac"><summary>Programdaki sözleriyle</summary><p class="prog-resmi"><b>${o.code}</b> ${app._esc(o.title)}</p>${B.length ? `<ul>${B.map((b) => `<li>${b.harf}) ${app._esc(b.metin)}</li>`).join('')}</ul>` : ''}</details>
       </div></details>`;
   }
 
@@ -124,9 +106,9 @@ export class ProgramView extends BaseView {
     if(!c) return '';
     const g = GRADE[c.ageGroup];
     const kutu = (baslik, ic) => `<section class="prog-hafta" aria-label="Bu hafta programda">
-      <div class="prog-hafta-ust"><h2>${baslik}</h2><button onclick="App._progAc()">Tümü →</button></div>${ic}</section>`;
-    if(!g && !c.programYas) return kutu('Okul öncesi programı', `
-      <p class="prog-not">Öneriler yaşa göre değişir. ${app._esc(c.name)} kaç aylık?</p>
+      <div class="prog-hafta-ust"><h3>${baslik}</h3><button onclick="App._progAc()">Tümü →</button></div>${ic}</section>`;
+    if(!g && !c.programYas) return kutu('Okul öncesi', `
+      <p class="prog-not">${app._esc(c.name)} kaç aylık?</p>
       <div class="prog-secim">${OO_YASLAR.map((y) => `<button class="prog-sec" onclick="App._progYas('${y}')">${yasAd(y)}</button>`).join('')}</div>`);
 
     const unite = g && unitsByGrade(g).find((u) => u.id === c.programUnite);
@@ -142,8 +124,8 @@ export class ProgramView extends BaseView {
       return `<div class="prog-hafta-satir"><p>${app._esc(veliDili(o.code, g ? undefined : c.programYas))}</p>
         ${a ? `<button class="prog-etk" onclick="App._openActivity('${a.id}')"><span aria-hidden="true">${a.emoji}</span><span>${app._esc(a.title)}</span><span>${done.has(a.id) ? '✓' : a.dur + ' dk'}</span></button>` : ''}${this.oyunDugmesi(app, o.code, g ? undefined : c.programYas)}</div>`;
     }).join('');
-    return kutu(g ? (unite ? `Okulda: ${unite.ad}` : `Bu hafta okulda · ${g}. sınıf`) : `Bu hafta · ${yasAd(c.programYas)}`,
-      satir + (g && !unite ? `<p class="prog-not">Okulda işlenen temayı <button class="prog-baglanti" onclick="App._progAc()">buradan seçin</button>, öneriler ona uysun.</p>` : ''));
+    return kutu(g ? (unite ? unite.ad : `${g}. sınıf`) : yasAd(c.programYas),
+      satir + (g && !unite ? '<button class="baglanti" onclick="App._progAc()">Okulda işlenen temayı seçin →</button>' : ''));
   }
 
   /* ── Etkinlik ayrıntısı ─────────────────────────────────── */
@@ -172,8 +154,8 @@ export class ProgramView extends BaseView {
       if(html) bolum.push({ ad:s + '. sınıf', benim:g === s, html });
     }
     if(!bolum.some((b) => b.benim)) bolum[0].benim = true;
-    return `<section class="prog-kutu"><h3>🎓 Okuldaki karşılığı</h3>
+    return `<section class="prog-kutu"><h3>Okuldaki karşılığı</h3>
       ${bolum.map((b) => `<details${b.benim ? ' open' : ''}><summary>${b.ad}</summary><ul>${b.html}</ul></details>`).join('')}
-      <p class="prog-not">Maarif Modeli programları (MEB, 2026). ${NOT}</p></section>`;
+      </section>`;
   }
 }

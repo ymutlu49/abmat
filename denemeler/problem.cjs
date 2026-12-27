@@ -16,8 +16,8 @@ const { chromium } = require('playwright'); const HOST = process.argv[2] || 'htt
     await p.goto(HOST + '/app/'); await p.waitForFunction(() => window.App); await p.addStyleTag({ content:'*{animation:none!important;transition:none!important}' });
     await p.evaluate((g) => { App._parent = { name:'Deneme', onboardingComplete:true, parentingStyle:'mixed', badges:[], children:[{ id:'c1', name:'Deniz', ageGroup:'grade_' + g, completedActivities:[], badges:[] }], activeChildId:'c1' }; App._storage.set('parent', App._parent); App.show('games'); }, g);
     if(koyu) await p.evaluate(() => { App._a11ySet('contrast', true); App._a11ySet('dark', true); });
-    await p.click('.pr-ac'); await p.screenshot({ path:`${E}liste-${W}.png`, fullPage:true }); t(ad('liste taşma ' + await tas()), !(await tas()));
-    t(ad('çocuğun sınıfı seçili'), await p.getAttribute(`.pr-sinif button:nth-child(${g})`, 'aria-pressed') === 'true'); t(ad('öbek sayısı'), await p.locator('[data-obek]').count() === Object.keys(OBEK).filter((o) => obekTur(o, g).length).length + 2);
+    await p.click('#games-body .oyun-kutu:has-text("Hikâye Problemleri")'); await p.screenshot({ path:`${E}liste-${W}.png`, fullPage:true }); t(ad('liste taşma ' + await tas()), !(await tas()));
+    t(ad('çocuğun sınıfı seçili'), await p.getAttribute(`#problem-body .prog-sec:nth-child(${g})`, 'aria-pressed') === 'true'); t(ad('öbek sayısı'), await p.locator('[data-obek]').count() === Object.keys(OBEK).filter((o) => obekTur(o, g).length).length + 2);
     for(const o of Object.keys(OBEK).filter((x) => obekTur(x, g).length)){
       await p.click(`[data-obek="${o}"]`);
       for(let i = 0; i < 5; i++){
@@ -47,7 +47,7 @@ const { chromium } = require('playwright'); const HOST = process.argv[2] || 'htt
     await p.evaluate(() => { App._kidsMode.enter?.(); App.show('kids'); }); t(ad('çocuk ekranında'), await p.locator('#kids-body button:has-text("Hikâye Problemleri")').count() === 1);
     await S.close();
   }
-  { const p = await b.newPage({ viewport:{ width:390, height:844 } }); p.on('pageerror', (e) => hata.push('konuk ' + e.message)); await p.goto(HOST + '/app/#problem=3'); await p.waitForSelector('[data-obek]'); t('siteden 3. sınıf', await p.getAttribute('.pr-sinif button:nth-child(3)', 'aria-pressed') === 'true');
+  { const p = await b.newPage({ viewport:{ width:390, height:844 } }); p.on('pageerror', (e) => hata.push('konuk ' + e.message)); await p.goto(HOST + '/app/#problem=3'); await p.waitForSelector('[data-obek]'); t('siteden 3. sınıf', await p.getAttribute('#problem-body .prog-sec:nth-child(3)', 'aria-pressed') === 'true');
     await p.click('[data-obek="kat"]'); await p.waitForSelector('.oy-tus'); t('kayıtsız kişi oynar', true); await p.evaluate(() => { const o = App._oyun; while(o.i < 4 || !o.bitti){ if(o.bitti) App._oy('ileri'); else { o.s.y = String(o.L[o.i].cevap); App._oy('kontrol'); } } App._oy('ileri'); }); t('kayıtsız biter', await p.isVisible('.oy-son')); await p.close(); }
   await b.close(); const K = R.filter((x) => !x[1]); console.log(`problem: ${R.length - K.length}/${R.length}`); K.forEach((x) => console.log('  ✗', x[0])); [...new Set(hata)].forEach((x) => console.log('  !', x)); process.exit(K.length || hata.length ? 1 : 0);
 })();

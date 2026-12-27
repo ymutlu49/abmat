@@ -3,6 +3,7 @@
 import { yerelGun } from '../core/gun.js';
 import { islemBag } from '../core/islem.js';
 import { BaseView } from './BaseView.js';
+import { izgara, katla, kutu, sinifSec } from '../core/sade.js';
 import { BOLUM, REHBER_SINIF, YANLIS, masaDug, rehberHtml } from '../data/rehber.js';
 import { YANLIS_TUR } from '../data/yanlis-tur.js';
 import { OYUN } from '../data/oyunlar.js';
@@ -12,33 +13,23 @@ import { BirinciView } from './BirinciView.js';
 const SINIF = { preschool:'oo', grade_1:'1', grade_2:'2', grade_3:'3', grade_4:'4' };
 
 export class RehberView extends BaseView {
-  static kart(){
-    return `<div class="baslik-satir"><h2>Takıldığınızda</h2><button class="baglanti" onclick="App._rehberAc()">Hepsi →</button></div>
-      ${AraView.kutu()}
-      <div class="araclar">${[['odev', 'Ödevde takıldı'], ['okul', 'Okulda nasıl?'], ['yanlis', 'Bu yanlış ne?']].map(([id, ad]) => `<button class="arac kisa" onclick="App._rehberAc('${id}')"><span aria-hidden="true">${BOLUM.find((b) => b.id === id).ikon}</span><strong>${ad}</strong></button>`).join('')}</div>`;
-  }
-  static #satir(b){ return `<button class="satir" onclick="App._rehberAc('${b.id}')"><span aria-hidden="true">${b.ikon}</span><span><strong>${b.ad}</strong><small>${b.alt}</small></span></button>`; }
-  static liste(){ return `<div class="etk-liste">${BOLUM.map((b) => this.#satir(b)).join('')}</div>`; }
-  /** Uzun kart listesinde bölüm başlıklarına atlama bağları */
-  static #atla(h){
-    const T = [...h.matchAll(/<h3 class="rhb-tema">(.*?)<\/h3>/g)].map((m) => m[1]);
-    return T.length < 2 ? h : h.replace('<h3 class="rhb-tema">', `<div class="rhb-atla" role="group" aria-label="Bölüme git">${T.map((t, i) => `<button class="baglanti" onclick="App._temaGit(${i})">${t.split(/,| ve /)[0]} ↓</button>`).join('')}</div><h3 class="rhb-tema">`);
-  }
-  static temaGit(i){ const h = document.querySelectorAll('#rehber-body .rhb-tema')[i]; if(h){ h.tabIndex = -1; h.scrollIntoView({ block:'start' }); h.focus({ preventScroll:true }); } }
+  /** Altı an, simge ve ad */
+  static liste(){ return izgara(BOLUM.map((b) => kutu(b.ikon, b.kisa, `App._rehberAc('${b.id}')`))); }
   static render(app){
     const el = document.getElementById('rehber-body'); if(!el) return;
     const b = BOLUM.find((x) => x.id === app._rehber);
     document.getElementById('rehber-baslik').textContent = b ? b.ad : 'Takıldığınızda';
-    if(!b){ el.innerHTML = islemBag(`<p class="rhb-giris">Evde en çok zorlayan altı an. Size uyanı açın.</p>${AraView.kutu()}${this.liste()}`); return; }
+    if(!b){ el.innerHTML = `${AraView.kutu()}${this.liste()}`; return; }
     const s = app._rehberSinif || SINIF[app._getChild()?.ageGroup] || '1';
     const oyun = (k, yas, id) => id ? `<button class="btn btn-soft btn-sm" onclick="App._yanlisAc('${id}')">🎮 Beş soruyla çalış</button>` : OYUN[k] ? `<button class="btn btn-soft btn-sm" onclick="App._okulOyunu('${k}'${yas ? `,'${yas}'` : ''})">🎮 ${OYUN[k].ad}</button>` : '';
-    el.innerHTML = islemBag(`<div class="rhb-ic">${b.sinifli ? `<div class="rhb-sinif" role="group" aria-label="Sınıf seçin">${REHBER_SINIF.map(([k, ad]) => `<button class="btn btn-sm ${k === s ? 'btn-primary' : 'btn-soft'}" aria-pressed="${k === s}" onclick="App._rehberSinifSec('${k}')">${ad}</button>`).join('')}</div>` : ''}
-      ${b.id === 'yanlis' && s !== 'oo' ? AraView.kutu('İşlemi yanıtıyla yazın: 52 − 27 = 35') : ''}
-      ${this.#atla(rehberHtml(b.id, s, oyun, masaDug, '<button class="btn btn-soft btn-sm" onclick="App.show(\'problem\')">📖 Hikâye Problemleri</button>'))}
-      ${b.id === 'okul' && s === 'oo' ? BirinciView.satir('Yılın sırası ve sekiz küçük oyun') : ''}
-      ${b.id === 'odev' ? AraView.kutu('İşlemi yanıtıyla yazın: 52 − 27 = 35') : ''}
-      ${b.id === 'odev' ? '<button class="btn btn-soft btn-block" onclick="App._rehberKopya(this)">Notu kopyala</button>' : ''}
+    el.innerHTML = islemBag(`<div class="rhb-ic">${b.sinifli ? sinifSec(s, 'App._rehberSinifSec', { L:REHBER_SINIF, acik:!app._getChild() && !app._rehberSinif }) : ''}
+      ${b.id === 'yanlis' && s !== 'oo' ? AraView.kutu('Yanıtıyla yazın: 52 − 27 = 35') : ''}
+      <div class="kat">${rehberHtml(b.id, s, oyun, masaDug, '<button class="btn btn-soft btn-sm" onclick="App.show(\'problem\')">📖 Hikâye Problemleri</button>', '<button class="btn btn-soft btn-sm" onclick="App._rehberKopya(this)">Notu kopyala</button>')}</div>
+      ${b.id === 'okul' && s === 'oo' ? BirinciView.satir() : ''}
+      ${b.id === 'odev' ? AraView.kutu('Yanıtıyla yazın: 52 − 27 = 35') : ''}
       <button class="baglanti" onclick="App._rehberAc()">← Öteki konular</button></div>`);
+    if(b.id !== 'sevmiyor') el.querySelector('.rhb-giris')?.remove(); // açıklaması üstteki “i” düğmesinde
+    katla(el.querySelector('.kat'));
   }
 
   /* ── “Bu yanlış ne?”: o yanlışa özel beş soru. Oyun ekranında oynanır, öğrenme haritasına yazılmaz. ── */
@@ -56,7 +47,7 @@ export class RehberView extends BaseView {
       ${cocuk ? '' : `<div class="kutu"><h3>Şimdi birlikte</h3><p>${x.yap}</p><p><b>Şunu sorun:</b> “${x.sor}”</p></div>`}
       <div class="oy-iki" style="margin-top:1rem"><button class="btn btn-soft" onclick="App._oyunGeri()">Geri dön</button><button class="btn btn-primary" onclick="App._yanlisAc('${x.id}')">Beş soru daha</button></div>
       <h3 class="prog-baslik">Aynı konunun okul oyunu</h3>
-      <div class="etk-liste" style="text-align:left"><button class="satir" onclick="App._okulOyunu('${x.kod}'${x.yas ? `,'${x.yas}'` : ''})"><span aria-hidden="true">${OYUN[x.kod].ikon}</span><span><strong>${OYUN[x.kod].ad}</strong><small>Karışık sorular</small></span></button></div></div>`);
+      ${izgara([kutu(OYUN[x.kod].ikon, OYUN[x.kod].ad, `App._okulOyunu('${x.kod}'${x.yas ? `,'${x.yas}'` : ''})`)])}</div>`);
     el.querySelector('#oy-soru')?.focus({ preventScroll:true });
   }
 }

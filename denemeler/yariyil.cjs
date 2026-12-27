@@ -16,12 +16,12 @@ const kayit = (y) => ({ id:'p', name:'Deneme', onboardingComplete:true, activeCh
     const baslik = () => p.innerText('#yaz-baslik'), yer = (x) => `/tmp/abmato-ekran/yariyil/${x}-${w}.png`;
     // Kaydı olmayan aile
     await p.goto(HOST + '/app/#yariyil-plani=3'); await p.waitForSelector('#yaz-body .yaz-hafta');
-    t(ad('adresten açıldı'), await baslik() === 'Yarıyıl Planı' && (await p.innerText('#yaz-body .rhb-sinif [aria-pressed="true"]')) === '3. sınıf' && await p.locator('.yaz-tik').count() === 0);
+    t(ad('adresten açıldı'), await baslik() === 'Yarıyıl Planı' && (await p.textContent('#yaz-body .prog-sec[aria-pressed="true"]')) === '3. sınıf' && await p.locator('.yaz-tik').count() === 0);
     t(ad('sitede oku'), await p.getAttribute('#yaz-body a:has-text("Sitede oku")', 'href') === '/yariyil-plani#3-sinif');
     for(const [k, slug] of S){
       await p.evaluate(([r]) => { App._parent = r; App._childId = 'c'; App._yazHafta = null; App._storage.set('parent', r); App._tatilAc('yariyil'); }, [kayit(YAS[k])]); await koy(); await p.waitForTimeout(300);
       t(ad(`${k} iki hafta`), await p.locator('.yaz-hafta').count() === 2 && await p.locator('.yaz-tik').count() === 6);
-      t(ad(`${k} sınıf kendiliğinden`), await p.evaluate(() => document.querySelector('#yaz-body .rhb-sinif [aria-pressed="true"]')?.getAttribute('onclick')) === `App._yazSec('${k}')`);
+      t(ad(`${k} sınıf kendiliğinden`), await p.evaluate(() => document.querySelector('#yaz-body .prog-sec[aria-pressed="true"]')?.getAttribute('onclick')) === `App._yazSec('${k}')`);
       await p.evaluate(() => document.querySelectorAll('#yaz-body details').forEach((d) => { d.removeAttribute('name'); d.open = true; }));
       const m = await p.innerText('#yaz-body'), T = await tasma(p);
       t(ad(`${k} metin`), m.length > 1200 && /Tatilin içinde/.test(m) && /Okuduğu sınıf/.test(m) && !/Yazın içinde|Bitirdiği|undefined|null|NaN/.test(m)); t(ad(`${k} taşma ${T}`), !T.length);
@@ -42,7 +42,7 @@ const kayit = (y) => ({ id:'p', name:'Deneme', onboardingComplete:true, activeCh
     t(ad('yarıyıl işaretleri duruyor'), await p.locator('.yaz-tik[aria-pressed="true"]').count() === 3 && await p.evaluate(() => { const c = App._parent.children[0]; return c.yaz.yap[2].join() === '1d' && c.yariyil.yap[2].length === 3; }));
     t(ad('ikinci hafta açık'), await p.evaluate(() => { App._yazHafta = null; App._tatilAc('yariyil'); return [...document.querySelectorAll('.yaz-hafta')].findIndex((d) => d.open); }) === 1);
     await p.reload(); await p.waitForFunction(() => window.App?._activeView); t(ad('yenileyince duruyor'), await p.evaluate(() => App._parent.children[0].yariyil?.yap[2].length) === 3);
-    const seneye = await p.evaluate(() => { App._parent.children[0].ageGroup = 'grade_3'; App._childId = 'c'; App._yazHafta = null; App._tatilAc('yariyil'); const a = document.querySelector('#yaz-body .rhb-sinif [aria-pressed="true"]').textContent; App._tatilAc('yaz'); return [a, document.querySelector('#yaz-body .rhb-sinif [aria-pressed="true"]').textContent].join(); });
+    const seneye = await p.evaluate(() => { App._parent.children[0].ageGroup = 'grade_3'; App._childId = 'c'; App._yazHafta = null; App._tatilAc('yariyil'); const a = document.querySelector('#yaz-body .prog-sec[aria-pressed="true"]').textContent; App._tatilAc('yaz'); return [a, document.querySelector('#yaz-body .prog-sec[aria-pressed="true"]').textContent].join(); });
     t(ad('sınıf değişince ' + seneye), seneye === '3. sınıf,2. sınıf'); // yazın bitirdiği sınıf kalır
     // Ana sayfa kartı yalnız tatil zamanı; haftalık planda iki plan da var, mevsimin planı önde
     for(const [gun, bek, ilk] of [['2027-01-17', '', '❄️'], ['2027-01-18', 'Yarıyıl planı', '❄️'], ['2027-01-25', 'Yarıyıl planı', '❄️'], ['2027-02-10', 'Yarıyıl planı', '❄️'], ['2027-02-11', '', '❄️'], ['2027-06-20', 'Yaz planı', '☀️'], ['2027-10-05', '', '❄️']]){
@@ -61,7 +61,7 @@ const kayit = (y) => ({ id:'p', name:'Deneme', onboardingComplete:true, activeCh
       t(ad(`site ${slug}`), await p.locator(`[id="${slug}"] article`).count() === 2 && await p.getAttribute(`[id="${slug}"] a:has-text("Uygulamada aç")`, 'href') === `/app/#yariyil-plani=${k}`);
       const r = await p.request.get(`${HOST}/yariyil-plani/${slug}.pdf`), g = await r.body(); t(ad(`pdf ${slug}`), r.status() === 200 && g.subarray(0, 4).toString() === '%PDF' && g.length > 1.5e4);
     }
-    await p.click('[id="4-sinif"] a:has-text("Uygulamada aç")'); await p.waitForSelector('#yaz-body .yaz-hafta'); t(ad('siteden uygulamaya'), await baslik() === 'Yarıyıl Planı' && (await p.innerText('#yaz-body .rhb-sinif [aria-pressed="true"]')) === '4. sınıf');
+    await p.click('[id="4-sinif"] a:has-text("Uygulamada aç")'); await p.waitForSelector('#yaz-body .yaz-hafta'); t(ad('siteden uygulamaya'), await baslik() === 'Yarıyıl Planı' && (await p.textContent('#yaz-body .prog-sec[aria-pressed="true"]')) === '4. sınıf');
     await c.close();
   }));
   await b.close(); console.log('geçti', gecti, 'kaldı', kaldi, 'hata', hata); process.exit(kaldi.length || hata.length ? 1 : 0);

@@ -10,6 +10,7 @@ import { ayirtEden, yanitBak, yanitOku } from '../core/islem-yanlis.js';
 import { ARA_OBEK, araBul, araDisi } from '../services/AraService.js';
 import { SIK } from '../data/rehber.js';
 import { BaseView } from './BaseView.js';
+import { acilir } from '../core/sade.js';
 
 const SINIF = { preschool:'oo', grade_1:'1', grade_2:'2', grade_3:'3', grade_4:'4' };
 const AD = { oo:'Okul öncesi', 1:'1. sınıf', 2:'2. sınıf', 3:'3. sınıf', 4:'4. sınıf' };
@@ -21,12 +22,12 @@ const ILK = 3;
 
 export class AraView extends BaseView {
   /** Başka ekranlarda aramaya götüren kutu */
-  static kutu(soz = 'Konu ya da işlem yazın: kesir, 52 − 27'){ return `<button class="ara-kutu" onclick="App._araAc()"><span aria-hidden="true">🔎</span><span>${soz}</span></button>`; }
+  static kutu(soz = 'Konu ya da işlem yazın'){ return `<button class="ara-kutu" onclick="App._araAc()"><span aria-hidden="true">🔎</span><span>${soz}</span></button>`; }
   static #sinif(app){ return SINIF[app._getChild()?.ageGroup] || ''; }
   static render(app){
     const el = document.getElementById('ara-body'); if(!el) return;
     const o = app._ara ||= { q:'' };
-    el.innerHTML = `<div class="ara-ust"><label for="ara-q">Konuyu ya da işlemi yazın</label>
+    el.innerHTML = `<div class="ara-ust"><label for="ara-q" class="sr-only">Konuyu ya da işlemi yazın</label>
       <input class="input" type="search" id="ara-q" value="${app._esc(o.q)}" placeholder="kesir, saat, 52 − 27" autocomplete="off" enterkeyhint="search" oninput="App._araYaz(this.value)" onkeydown="if(event.key==='Enter')this.blur()"></div>
       <div id="ara-sonuc"></div>`;
     this.sonuc(app);
@@ -34,14 +35,13 @@ export class AraView extends BaseView {
   static sonuc(app){
     const el = document.getElementById('ara-sonuc'), o = app._ara; if(!el || !o) return;
     const q = o.q.trim(), islem = islemCoz(q);
-    el.innerHTML = islemBag(!q ? this.#bos(app) : islem ? this.#islem(app, islem) + this.#liste(app, islemKonu(islem)[0], islemSinif(islem), [islemKonu(islem)[1]]) : this.#liste(app, q, this.#sinif(app)));
+    el.innerHTML = islemBag(!q ? this.#bos(app) : islem ? this.#islem(app, islem) + this.#liste(app, islemKonu(islem)[0], islemSinif(islem), [islemKonu(islem)[1]], true) : this.#liste(app, q, this.#sinif(app)));
   }
   static #bos(app){
     const s = this.#sinif(app) || '1', K = [...new Set(SIK[s] || [])], or = ORNEK[s];
     const dug = (y) => `<button class="btn btn-soft btn-sm" onclick="App._araDoldur('${y}')">${y}</button>`;
     return `<h3 class="prog-baslik">${AD[s]} konuları</h3><div class="ara-cip">${K.map(dug).join('')}</div>
-      ${or ? `<h3 class="prog-baslik">Ödevdeki işlemi yazın</h3><p class="ara-not">Önce soracağınız soruyu, sonra adımları gösterir.</p><div class="ara-cip">${or.map(dug).join('')}</div>
-      <h3 class="prog-baslik">Yanıtı yanlış mı? Onu da yazın</h3><p class="ara-not">Ne düşünmüş olabilir, ona ne sorarsınız? İkisi de çıkar.</p><div class="ara-cip">${dug(ORNEK_YANIT[s])}</div>` : ''}`;
+      ${or ? `<h3 class="prog-baslik">Ödevdeki işlem</h3><div class="ara-cip">${[...or, ORNEK_YANIT[s]].map(dug).join('')}</div>` : ''}`;
   }
   /* ── İşlem ──
      app._araGor: bu açılışta bakılan yanlış yanıtların olası yolları { soru:[yol, …] }. Aynı yol başka bir soruda da çıkınca söylenir; saklanmaz.
@@ -86,20 +86,22 @@ export class AraView extends BaseView {
   static adim(app){ app._ara.n = (app._ara.n || 0) + 1; this.sonuc(app); document.querySelector('.ara-adim .son')?.focus({ preventScroll:true }); }
   static doldur(app, q){ app._ara = { q }; const i = document.getElementById('ara-q'); if(i) i.value = q; this.sonuc(app); document.getElementById('ara-body')?.scrollTo?.(0, 0); }
   /* ── Sonuçlar ── */
-  static #liste(app, q, sinif, ek = []){
+  static #liste(app, q, sinif, ek = [], kisa = false){
     if(/\d\s*[+\-−×x*:÷]\s*\d/.test(q)) return '<div class="kutu"><h3>Bir seferde tek işlem yazın</h3><p>Örneğin 5 + 3. Sonra çıkan sayıyla sürdürün.</p></div>';
     const disi = araDisi(q); if(disi) return `<div class="kutu"><h3>${disi}</h3><p>Bu konu ilkokul programında yok. Ödevde geçiyorsa öğretmenine sorun.</p></div>`;
     const R = araBul(q, { cocuk:sinif, etk:app._repo.all(), ek }), G = ARA_OBEK.map(([k, ad]) => [k, ad, R.L.filter((x) => x.g === k)]).filter(([, , L]) => L.length), acik = app._ara.acik || {};
     if(!R.L.length) return `<div class="kutu" role="status"><h3>Bunu bulamadık</h3><p>Daha kısa yazmayı deneyin: kesir, saat, bölme.</p></div>${this.#bos(app)}`;
-    return `<p class="ara-not" role="status">${R.gevsek ? 'Tam karşılığı yok; yakın olanlar:' : `${R.L.length} sonuç`}</p>${G.map(([k, ad, L]) => { const t = acik[k] ? L.slice(0, 30) : L.slice(0, ILK);
-      return `<h3 class="prog-baslik">${ad}</h3><div class="etk-liste">${t.map((x) => `<button class="satir" onclick="App._araSec('${x.is.join('|')}')"><span aria-hidden="true">${x.ikon}</span><span>${this.#yas(x.s, sinif)}<strong>${app._esc(x.ad)}</strong><small>${app._esc(x.alt)}</small></span></button>`).join('')}</div>${L.length > ILK && !acik[k] ? `<button class="baglanti" onclick="App._araHepsi('${k}')">${Math.min(L.length, 30) - ILK} tane daha</button>` : ''}`; }).join('')}`;
+    const obek = ([k, ad, L]) => { const t = acik[k] ? L.slice(0, 30) : L.slice(0, ILK);
+      return `<h3 class="prog-baslik">${ad}</h3><div class="etk-liste">${t.map((x) => `<button class="satir" onclick="App._araSec('${x.is.join('|')}')"><span aria-hidden="true">${x.ikon}</span><span>${this.#yas(x.s, sinif)}<strong>${app._esc(x.ad)}</strong></span></button>`).join('')}</div>${L.length > ILK && !acik[k] ? `<button class="baglanti" onclick="App._araHepsi('${k}')">${Math.min(L.length, 30) - ILK} tane daha</button>` : ''}`; };
+    if(kisa) return obek(G[0]) + (G.length > 1 ? acilir('', 'Oyunlar, etkinlikler, okumalar', G.slice(1).map(obek).join(''), { acik:app._ara.daha, oz:' ontoggle="App._ara.daha=this.open"' }) : '');
+    return `<p class="${R.gevsek ? 'ara-not' : 'sr-only'}" role="status">${R.gevsek ? 'Tam karşılığı yok; yakın olanlar:' : `${R.L.length} sonuç`}</p>${G.map(obek).join('')}`;
   }
   /** Başka sınıfın içeriğinde sınıfı yazar; çocuğun kendi sınıfında yazmaz. */
   static #yas(S, s){ if(!S.length || S.includes(s)) return ''; const N = S.map((x) => AD[x]); return `<small>${N.length > 1 ? `${N[0].replace(' sınıf', '')}–${N[N.length - 1]}` : N[0]}</small>`; }
   static hepsi(app, k){ (app._ara.acik ||= {})[k] = 1; this.sonuc(app); }
   static sec(app, is){
     const [ne, a, b] = is.split('|');
-    if(ne === 'okul' || ne === 'yanlis'){ app._rehberSinif = a; app._rehberAc(ne); const d = document.querySelectorAll('#rehber-body details.rhb')[+b]; if(d){ d.open = true; setTimeout(() => { d.scrollIntoView({ block:'start' }); d.querySelector('summary')?.focus({ preventScroll:true }); }, 60); } return; }
+    if(ne === 'okul' || ne === 'yanlis'){ app._rehberSinif = a; app._rehberAc(ne); const d = document.querySelectorAll('#rehber-body details.rhb')[+b]; if(d){ for(let u = d; u; u = u.parentElement.closest('details')) u.open = true; setTimeout(() => { d.scrollIntoView({ block:'start' }); d.querySelector('summary')?.focus({ preventScroll:true }); }, 60); } return; }
     if(ne === 'rehber') return app._rehberAc(a);
     if(ne === 'oyun') return app._okulOyunu(a, b);
     if(ne === 'masa') return app._masaKisa(a);
@@ -108,6 +110,7 @@ export class AraView extends BaseView {
     if(ne === 'basamak') return app._basamakAc(a);
     if(ne === 'okuma') return app._openLearn(a);
     if(ne === 'plan') return app._tatilAc(a);
+    if(ne === 'oyku') return app._yolKonu(a, b);
     return app.show(a);
   }
 }

@@ -27,8 +27,8 @@ class NotificationService {
 
   _defaults(){
     return [
-      { id:'n1', emoji:'📚', title:'Akşam sorusu', text:'Yatmadan önce kısa bir öykü ve tek bir soru. Üç dakika sürer.', hedef:'aksam', date:new Date().toISOString(), read:true },
-      { id:'n2', emoji:'🎉', title:'Hoş geldiniz', text:'Ana sayfadaki etkinlikle başlayabilirsiniz. Beş on dakika yeter.', hedef:'dashboard', date:new Date().toISOString(), read:true },
+      { id:'n1', emoji:'📚', title:'Akşam sorusu', text:'Yatmadan önce, üç dakika.', hedef:'aksam', date:new Date().toISOString(), read:true },
+      { id:'n2', emoji:'🎉', title:'Hoş geldiniz', text:'Bugünün işiyle başlayın.', hedef:'dashboard', date:new Date().toISOString(), read:true },
     ];
   }
 }

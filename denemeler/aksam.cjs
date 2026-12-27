@@ -26,14 +26,14 @@ const HOST = process.argv[2] || 'http://localhost:8123';
     t(ad('paylaş'), /aksam-sorulari%23q-/.test(await p.evaluate(() => window.__u)));
     await p.evaluate(() => App.back()); await p.waitForTimeout(200); t(ad('geri'), await p.isVisible('#dash-body'));
     // etkinlik: kolay/zor
-    let et = 0; for(const id of await p.evaluate(() => App._repo.all().map((a) => a.id))){ await p.evaluate((i) => App._openActivity(i), id); if(await p.locator('.duzey p').count() !== 2 || (await tas()).length) et++; if(id === 'a05') { await p.locator('.duzey').scrollIntoViewIfNeeded(); await p.screenshot({ path:`/tmp/abmato-ekran/duz-${W}${koyu}.png` }); } }
+    let et = 0; for(const id of await p.evaluate(() => App._repo.all().map((a) => a.id))){ await p.evaluate((i) => App._openActivity(i), id); if(await p.locator('.duzey p').count() !== 2 || (await tas()).length) et++; if(id === 'a05') { t(ad('kolay/zor kapalı durur'), !(await p.isVisible('.duzey'))); await p.click('.etk-ekler button:has-text("Zor ya da kolay")'); await p.locator('.duzey').scrollIntoViewIfNeeded(); await p.screenshot({ path:`/tmp/abmato-ekran/duz-${W}${koyu}.png` }); } }
     t(ad('etkinlik düzeyi ' + et), et === 0);
     await p.evaluate(() => App._shareActivityOnWhatsApp('a05')); const u = decodeURIComponent(await p.evaluate(() => window.__u)); t(ad('etkinlik paylaş'), /abmato\.com\/etkinlikler\/a05/.test(u) && /Zor geldiyse/.test(u));
     await p.evaluate(() => App._closeModal());
     // oyun sonu: üç durum
-    for(const [d, m] of [['iyi', 'bir adım ilerisini'], ['zor', 'zor geldi'], ['karma', 'öbür oyunları']]){
+    for(const [d, m] of [['iyi', 'Bir adım ilerisi'], ['zor', 'Biraz daha kolayı'], ['karma', '']]){
       await p.evaluate((d) => { App._okulOyunu('MAT.2.1.2'); const o = App._oyun; o.sonuc = o.L.map((x, i) => ({ harf:x.harf, ok:d !== 'zor', ilk:d === 'iyi' || (d === 'karma' && i > 0) })); o.i = o.L.length - 1; o.bitti = true; App._oy('ileri'); }, d);
-      t(ad('oyun sonu ' + d), (await p.innerText('.oy-yollar')).includes(m)); t(ad('derine inme yalnız iyide ' + d), await p.locator('.oy-derin:has-text("Hepsi ilk denemede oldu")').count() === (d === 'iyi' ? 1 : 0)); if(d === 'zor') await p.screenshot({ path:`/tmp/abmato-ekran/yol-${W}${koyu}.png` });
+      t(ad('oyun sonu ' + d), (await p.locator('.oy-yol.on small').allInnerTexts()).join().includes(m) && (await p.locator('.oy-yol.on').count() === (m ? 1 : 0)) && (d !== 'zor' || !(await p.innerText('.oy-yollar')).includes('Bir adım ilerisi'))); t(ad('derine inme yalnız iyide ' + d), await p.locator('.oy-derin').count() === (d === 'iyi' ? 1 : 0)); if(d === 'zor') await p.screenshot({ path:`/tmp/abmato-ekran/yol-${W}${koyu}.png` });
     }
     t(ad('yol taşma'), !(await tas()).length);
     await p.click('.oy-yol.on, .oy-yol'); await p.waitForTimeout(150); t(ad('yola geçti'), await p.evaluate(() => App._oyun?.i === 0));

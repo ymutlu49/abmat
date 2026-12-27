@@ -11,7 +11,7 @@ const HOST = process.argv[2] || 'http://localhost:8123', U = (u) => HOST + u + (
     await p.addStyleTag({ content:'*{animation:none!important;transition:none!important}' });
     await p.evaluate(([ag]) => { App._parent = { name:'ilknur', onboardingComplete:true, parentingStyle:'mixed', badges:[], children:[{ id:'c1', name:'Deniz', ageGroup:ag, programYas:'60-72', completedActivities:[] }] }; App._childId = 'c1'; App._storage.set('parent', App._parent); }, [ag]);
     if(koyu) await p.evaluate(() => { App._a11ySet('contrast', true); App._a11ySet('dark', true); });
-    await p.evaluate(() => App.show('dashboard')); await p.click('.ritim-ek'); await p.waitForTimeout(200);
+    await p.evaluate(() => App.show('progress')); await p.click('.ritim-ek'); await p.waitForTimeout(200);
     await p.screenshot({ path:`${D}takvim-${W}.png` }); t(ad('takvim taşma ' + await tas()), !(await tas()).length);
     await p.evaluate(() => document.querySelectorAll('[name="takvim-gun"]').forEach((e) => e.checked = false)); await p.click('button:has-text("Takvime ekle")'); t(ad('gün uyarısı'), /En az bir gün/.test(await p.innerText('#takvim-uyari')));
     await p.click('.takvim-gun label:nth-child(3)'); await p.click('.takvim-gun label:nth-child(6)'); await p.fill('#takvim-saat', '20:05');

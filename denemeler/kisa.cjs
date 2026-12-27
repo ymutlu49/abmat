@@ -21,7 +21,7 @@ const YARGI = /undefined|\bNaN\b|%|pratik gerek|harika|süper|mükemmel|hızlı|
       const m = await metin(); t(ad(`nokta ileti: ${m}`), dogru ? m.startsWith('Doğru: ' + n) : m === `Birlikte sayalım: ${n} nokta.`);
       t(ad('nokta bekler'), await p.evaluate(() => App._sub.current) === n); await sirada().click();
     }
-    let x = await p.innerText('#sub-dots-container'); t(ad('nokta bitiş ' + x), x.includes('Doğru: 4 / 8') && !YARGI.test(x)); await p.locator('#sub-reset-btn').click(); t(ad('nokta baştan'), (await p.innerText('#sub-dots-container')).includes('“Başla”'));
+    let x = await p.innerText('#sub-dots-container'); t(ad('nokta bitiş ' + x), x.includes('Doğru: 4 / 8') && !YARGI.test(x)); await p.locator('#sub-reset-btn').click(); t(ad('nokta baştan'), await p.isVisible('#sub-start-btn') && await p.locator('#sub-dots-container #sub-message').count() === 1 && await p.locator('#sub-options button').count() === 0);
     // Hangisi Büyük
     for(const kip of ['symbolic', 'dot']){ await p.evaluate((k) => { App._openMagnitude(); App._magReset(); App._magSetMode(k); }, kip); await p.locator('#mag-start-btn').click();
       for(let i = 0; i < 10; i++){ const [l, r, c] = await p.evaluate(() => [App._mag.current.left, App._mag.current.right, App._mag.current.correct]); t(ad(`büyük ${l},${r}`), l !== r && c === (l > r ? 'left' : 'right')); await p.locator('#mag-question button').nth((c === 'left') === (i < 9) ? 0 : 1).click(); const m = await metin(); t(ad('büyük ' + m), m.includes(kip === 'dot' ? `Çok olan: ${Math.max(l, r)} tane.` : `Büyük olan: ${Math.max(l, r)}.`) && Math.max(l, r) <= (kip === 'dot' ? 20 : { preschool:10, grade_1:20, grade_3:1000 }[y])); await sirada().click(); }
@@ -38,7 +38,7 @@ const YARGI = /undefined|\bNaN\b|%|pratik gerek|harika|süper|mükemmel|hızlı|
     await p.evaluate(() => App._openCorsi?.()); x = await p.innerText('.view.active'); t(ad('blok ' + (x.match(YARGI) || '')), !/"|—|%/.test(x));
     // Kitaplar
     await p.evaluate(() => App.show('books')); x = await p.innerText('#books-body'); t(ad('kitap'), x.includes('Zerrin ile okuyun') && x.includes('Sizin için') && x.indexOf('Zerrin ile okuyun') < x.indexOf('Sizin için') && !/undefined|"|—/.test(x));
-    const say = () => p.locator('#books-body .book-card').count(), az = await say(); await p.locator('#books-body button', { hasText:'Öbür yaşların' }).click(); t(ad(`hepsi ${az}→${await say()}`), await say() === 16 && az < 16); t(ad('başa döner'), await p.evaluate(() => document.getElementById('books-body').scrollTop) === 0); await p.locator('#books-body button', { hasText:'Yalnız yaşına' }).click(); t(ad('geri'), await say() === az);
+    const say = () => p.locator('#books-body .kitap').count(), az = await say(); await p.locator('#books-body button', { hasText:'Öbür yaşların' }).click(); t(ad(`hepsi ${az}→${await say()}`), await say() === 16 && az < 16); t(ad('başa döner'), await p.evaluate(() => document.getElementById('books-body').scrollTop) === 0); await p.locator('#books-body button', { hasText:'Yalnız yaşına' }).click(); t(ad('geri'), await say() === az);
     await p.waitForTimeout(400); await p.screenshot({ path:`/tmp/abmato-ekran/kitap-${y}.png` });
   }));
   console.log(`geçti ${gecti} kaldı`, kaldi.slice(0, 12), 'hata', hata.slice(0, 5)); await b.close(); process.exit(kaldi.length || hata.length ? 1 : 0);

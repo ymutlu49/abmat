@@ -3,6 +3,7 @@
    Açık plan: app._tatil ('yaz' | 'yariyil'). İçerik: js/data/tatil.js
    İşaretler çocuğun kaydında durur: c.yaz ve c.yariyil = { k:sınıf, g:o günkü yaş grubu, yap:{ '2':['1e','1o'] } } */
 import { BaseView } from './BaseView.js';
+import { sinifSec } from '../core/sade.js';
 import { ProgramView } from './ProgramView.js';
 import { BirinciView } from './BirinciView.js';
 import { YAZ_SINIF, YAZ_GUN, yazYas } from '../data/yaz.js';
@@ -29,7 +30,7 @@ export class YazView extends BaseView {
     if(!son) return 1;
     return YAZ_GUN.every(([g]) => Y.has(son + g)) ? Math.min(TATIL[p].L[k].length, son + 1) : son;
   }
-  static sec(app, k){ if(app._getChild()) this.#yaz(app, k); else app._yazSinif = k; app._yazHafta = null; this.render(app); document.querySelector('#yaz-body .rhb-sinif [aria-pressed="true"]')?.focus(); }
+  static sec(app, k){ if(app._getChild()) this.#yaz(app, k); else app._yazSinif = k; app._yazHafta = null; this.render(app); document.querySelector('#yaz-body .yas-sec summary')?.focus(); }
   static isaret(app, is){
     const k = this.sinif(app), Y = this.#yapilan(app, k);
     Y.has(is) ? Y.delete(is) : Y.add(is);
@@ -56,7 +57,7 @@ export class YazView extends BaseView {
   /** Ana sayfadaki ve haftalık plandaki satır */
   static kart(app, p){
     const P = TATIL[p], k = this.sinif(app, p), h = this.hafta(app, k, p), basladi = this.#yapilan(app, k, p).size;
-    return `<button class="satir yaz-kart" onclick="App._tatilAc('${p}')"><span aria-hidden="true">${P.ikon}</span><span><strong>${P.ad}</strong><small>${basladi ? `${h}. hafta: ${P.L[k][h - 1].ad}` : P.kart}</small></span></button>`;
+    return `<button class="satir yaz-kart" onclick="App._tatilAc('${p}')"><span aria-hidden="true">${P.ikon}</span><span><strong>${P.ad}</strong>${basladi ? `<small>${h}. hafta</small>` : ''}</span></button>`;
   }
   static render(app){
     const el = document.getElementById('yaz-body'); if(!el) return;
@@ -70,23 +71,18 @@ export class YazView extends BaseView {
       return `<details class="bolum yaz-hafta" name="yaz"${n === acik ? ' open' : ''}><summary><span class="yaz-no${yap === 3 ? ' tamam' : ''}" aria-hidden="true">${yap === 3 ? '✓' : n}</span><span>${app._esc(x.ad)}<small>${n}. hafta${yap ? ` · ${yap === 3 ? 'üçü de tamam' : yap + ' iş yapıldı'}` : ''}</small></span></summary><div>
         ${satir(n + 'e', a.emoji, `Elle · ${a.dur} dk`, a.title)}
         ${satir(n + 'o', OYUN[x.o].ikon, 'Oyunla · 3–5 dk', OYUN[x.o].ad)}
-        <section class="yaz-dis"><div class="yaz-is"><h3><span aria-hidden="true">${x.i}</span><span><small>${P.gun3}</small>${app._esc(x.d)}</span></h3>${tik(n + 'd', x.d)}</div>
-          <p>${app._esc(x.yap)}</p>
+        <div class="yaz-is"><details class="yaz-dis"><summary><span aria-hidden="true">${x.i}</span><span><small>${P.gun3}</small><strong>${app._esc(x.d)}</strong></span></summary><div><p>${app._esc(x.yap)}</p>
           <div class="aksam-s"><p>“${app._esc(x.sor)}”</p>${ses(x.sor)}</div>
+          ${x.dk ? `<p class="dikkat"><strong>Dikkat:</strong> ${app._esc(x.dk)}</p>` : ''}
           <details class="aksam-yanit"><summary>Nasıl düşünülür?</summary><p>${app._esc(x.y)}</p></details>
-          ${x.dk ? `<p class="yaz-dk"><strong>Dikkat:</strong> ${app._esc(x.dk)}</p>` : ''}
-          ${ProgramView.bag(app, x.prog, { hepsi:true })}</section></div></details>`;
+          ${ProgramView.bag(app, x.prog, { hepsi:true })}</div></details>${tik(n + 'd', x.d)}</div></div></details>`;
     };
     el.innerHTML = `<div class="rhb-ic">
-      <p class="rhb-giris">${P.giris}</p>
-      <p class="yaz-et" id="yaz-et">${P.et}</p>
-      <div class="rhb-sinif" role="group" aria-labelledby="yaz-et">${YAZ_SINIF.map((x) => `<button class="btn btn-sm ${x.k === k ? 'btn-primary' : 'btn-soft'}" aria-pressed="${x.k === k}" onclick="App._yazSec('${x.k}')">${x.ad}</button>`).join('')}</div>
-      ${k === 'oo' ? `<p class="aksam-not">${P.oo}</p>${p === 'yaz' ? BirinciView.satir('Ne beklemeli, hangi oyunla başlamalı?') : ''}` : ''}
-      ${c ? '<p class="aksam-not">Yaptıkça yanındaki <span aria-hidden="true">✓</span><span class="sr-only">onay</span> işaretine dokunun.</p>' : ''}
+      ${sinifSec(k, 'App._yazSec', { L:YAZ_SINIF.map((x) => [x.k, x.ad]), on:P.et, acik:!c && !app._yazSinif })}
+      ${k === 'oo' ? `<p class="aksam-not">${P.oo}</p>${p === 'yaz' ? BirinciView.satir() : ''}` : ''}
       <div class="etk-liste">${P.L[k].map(hafta).join('')}</div>
-      <p class="aksam-not" style="margin-top:1rem"><strong>Sıra sizin.</strong> Günleri istediğiniz gibi değiştirin. Kaçırdığınız günü telafi etmeyin, kaldığınız yerden sürdürün. ${P.son}</p>
-      ${c ? '' : '<p class="aksam-not">Yaptıklarınızı işaretlemek için önce çocuğunuzu ekleyin. <button class="baglanti" onclick="App.show(\'splash\')">Çocuk ekle →</button></p>'}
+      ${c ? '' : '<button class="baglanti" onclick="App.show(\'splash\')">İşaretlemek için çocuk ekleyin →</button>'}
       <div class="oy-iki"><a class="btn btn-soft" href="${P.adres}/${S.slug}.pdf" target="_blank" rel="noopener">🖨️ Yazdır</a>${c ? '<button class="btn btn-soft" onclick="App._takvimAc()">🗓️ Hatırlatma ekle</button>' : `<a class="btn btn-soft" href="${P.adres}${p === 'yaz' ? '/' : '#'}${S.slug}" target="_blank" rel="noopener">Sitede oku</a>`}</div>
-      <details class="prog-bag-ac" style="margin-top:1rem"><summary>Neden böyle bir plan?</summary><p>${P.dayanak}</p></details></div>`;
+      <details class="rhb-kanit"><summary>Neden böyle bir plan?</summary><p>${P.giris} ${P.son}</p><p>${P.dayanak}</p></details></div>`;
   }
 }

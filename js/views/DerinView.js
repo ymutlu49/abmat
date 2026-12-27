@@ -6,7 +6,8 @@
    “Konuştuk” işareti çocuğun kaydında durur: c.derin = { 'MAT.1.2.2:0':1 }; kaydı olmayan ailede yalnız açık ekranda. İçerik: js/data/derin.js */
 import { islemBag } from '../core/islem.js';
 import { BaseView } from './BaseView.js';
-import { DERIN, DERIN_SINIF, GIRIS, NEDEN, derinVar, derinHepsi, derinSoru, derinSes, derinKutu, derinNasil, derinKanit } from '../data/derin.js';
+import { acilir, katla, sinifSec } from '../core/sade.js';
+import { DERIN, DERIN_SINIF, derinVar, derinHepsi, derinSoru, derinSes, derinKutu, derinNasil, derinKanit } from '../data/derin.js';
 import { OYUN } from '../data/oyunlar.js';
 import { YolService } from '../services/YolService.js';
 import { unitsByGrade, veliDili } from '../core/tymm.js';
@@ -15,7 +16,7 @@ export class DerinView extends BaseView {
   static #isaret(app){ const c = app._getChild(); return (c ? c.derin : app._derinIz) || {}; }
   static #sinif(app){ return app._derin?.g || /^grade_([1-4])$/.exec(app._getChild()?.ageGroup || '')?.[1] || '1'; }
   static #ses(app, k){ return app._a11y?.ttsButton?.(derinSes(k), { label:'🔊' }) || ''; }
-  static satir(){ return `<button class="satir brn-kart" onclick="App._derinAc()"><span aria-hidden="true">🐳</span><span><strong>Derine inme</strong><small>1–4. sınıf için ${derinHepsi().length} düşündüren soru</small></span></button>`; }
+  static satir(){ return '<button class="satir brn-kart" onclick="App._derinAc()"><span aria-hidden="true">🐳</span><span><strong>Derine inme</strong></span></button>'; }
   static dugme(kod){ return derinVar(kod) ? `<button class="prog-etk" data-derin-ac="${kod}" onclick="App._closeModal();App._derinAc('${kod}')"><span aria-hidden="true">🐳</span><span>Derine inme soruları</span><span>${DERIN[kod].length} soru</span></button>` : ''; }
 
   /** Sıradaki soru: önce istenen konu, sonra rahat gelen konular, sonra sınıfın öbür soruları. Konuşulanlar en sona kalır. */
@@ -30,8 +31,8 @@ export class DerinView extends BaseView {
     app._derin = g ? { g } : {}; app._derin.k = this.#sec(app, this.#sinif(app), kod); app._derinKonu = kod;
   }
   static baska(app){ app._a11y?.stop?.(); app._derin.k = this.#sec(app, this.#sinif(app), null, app._derin.k); this.render(app); this.#odak('#derin-kart .rhb-drn-soru'); }
-  static sinif(app, g){ app._a11y?.stop?.(); app._derin = { g }; app._derin.k = this.#sec(app, g); app._derinKonu = null; this.render(app); this.#odak(`#derin-body [data-g="${g}"]`); }
-  static #odak(s){ const e = document.querySelector(s); if(e){ e.tabIndex = e.tagName === 'BUTTON' ? 0 : -1; e.focus({ preventScroll:true }); } }
+  static sinif(app, g){ app._a11y?.stop?.(); app._derin = { g }; app._derin.k = this.#sec(app, g); app._derinKonu = null; this.render(app); this.#odak('#derin-body .yas-sec summary'); }
+  static #odak(s){ const e = document.querySelector(s); if(e){ e.tabIndex = /BUTTON|SUMMARY/.test(e.tagName) ? 0 : -1; e.focus({ preventScroll:true }); } }
   static konustuk(app, k, b){
     const D = { ...this.#isaret(app) }, c = app._getChild();
     if(D[k]) delete D[k]; else D[k] = 1;
@@ -54,22 +55,21 @@ export class DerinView extends BaseView {
     if(!app._derin?.k) this.ac(app);
     const g = this.#sinif(app), k = app._derin.k, iz = this.#isaret(app), s = derinSoru(k);
     const oyun = (kod) => `<button class="btn btn-soft btn-sm" onclick="App._okulOyunu('${kod}')">🎮 ${OYUN[kod].ad}</button>`;
-    el.innerHTML = islemBag(`<div class="rhb-ic"><p class="rhb-giris">${GIRIS} ${NEDEN}</p>
-      <div class="rhb-sinif" role="group" aria-label="Sınıf seçin">${DERIN_SINIF.map(([x, ad]) => `<button class="btn btn-sm ${x === g ? 'btn-primary' : 'btn-soft'}" data-g="${x}" aria-pressed="${x === g}" onclick="App._derinSinif('${x}')">${ad}</button>`).join('')}</div>
+    el.innerHTML = islemBag(`<div class="rhb-ic">${sinifSec(g, 'App._derinSinif', { L:DERIN_SINIF, acik:!app._getChild() && !app._derin.g })}
       <div id="derin-kart">${derinKutu(k, { ses:this.#ses(app, k), konu:OYUN[s.kod].ad, alt:this.#dugmeler(app, k, `<button class="btn btn-primary btn-sm" onclick="App._derinBaska()">Başka soru →</button>`) })}</div>
-      ${derinNasil('h3')}
-      <h3>${g}. sınıfın bütün soruları</h3>
-      ${unitsByGrade(+g).map((u) => `<h4 class="yol-tema">${u.ad}</h4>${u.outcomes.map(({ code }) => `<details class="rhb" data-derin-konu="${code}"${code === app._derinKonu ? ' open' : ''}><summary><span>${OYUN[code].ikon} ${app._esc(veliDili(code))}</span><b data-iz="${code}">${this.#iz(iz, code)}</b></summary><div>
-        ${DERIN[code].map((_, i) => derinKutu(`${code}:${i}`, { ses:this.#ses(app, `${code}:${i}`), alt:this.#dugmeler(app, `${code}:${i}`) })).join('')}<div class="rhb-dug">${oyun(code)}</div></div></details>`).join('')}`).join('')}
+      ${acilir('📋', `${g}. sınıfın bütün soruları`, unitsByGrade(+g).map((u) => `<h4 class="yol-tema">${u.ad}</h4>${u.outcomes.map(({ code }) => `<details class="rhb" data-derin-konu="${code}"${code === app._derinKonu ? ' open' : ''}><summary><span>${OYUN[code].ikon} ${app._esc(veliDili(code))}</span><b data-iz="${code}">${this.#iz(iz, code)}</b></summary><div>
+        ${DERIN[code].map((_, i) => derinKutu(`${code}:${i}`, { ses:this.#ses(app, `${code}:${i}`), alt:this.#dugmeler(app, `${code}:${i}`) })).join('')}<div class="rhb-dug">${oyun(code)}</div></div></details>`).join('')}`).join(''), { acik:!!app._derinKonu })}
+      <div class="kat">${derinNasil('h3')}</div>
       ${derinKanit()}
       <div class="oy-iki"><a class="btn btn-soft" href="/derine-inme/${g}-sinif.pdf" target="_blank" rel="noopener">🖨️ Yazdır</a><a class="btn btn-soft" href="/derine-inme/${g}-sinif" target="_blank" rel="noopener">🌐 Sitede oku</a></div></div>`);
+    katla(el.querySelector('.kat'));
   }
 
   /** Bütün sorular ilk denemede bilindiyse: bir üst konudan önce aynı konuda bir soru */
   static oyunSonu(app, kod){
     if(!derinVar(kod) || app._kidsMode?.isOn()) return '';
     const k = this.#sec(app, kod[4], kod);
-    return `<div class="rhb-ic oy-derin"><h3>Aynı konuda derine inin</h3><p>Hepsi ilk denemede oldu. Yan yanaysanız bunu konuşun.</p>
+    return `<div class="rhb-ic oy-derin"><h3>Aynı konuda derine inin</h3>
       ${derinKutu(k, { ses:this.#ses(app, k), alt:this.#dugmeler(app, k, `<button class="btn btn-soft btn-sm" onclick="App._derinAc('${kod}')">Bu konunun soruları →</button>`) })}</div>`;
   }
 }

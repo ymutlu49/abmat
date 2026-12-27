@@ -22,7 +22,7 @@ export const AKADEMI = [
     dene:'Doğru yanıttan sonra da sorun: “Nasıl buldun?”',
     ac:['Ödevde takıldıysa', 'rehber:odev', '/takildiginizda#odev'],
     kaynak:[['Vasquez ve ark., 2016', '10.1007/s10648-015-9329-z', 'Çocuğun kendi yolunu seçmesine yer açan ebeveynlik ile okul başarısı arasında küçük, olumlu bir ilişki bulundu.']] },
-  { id:'lm2', bolum:0, emoji:'❤️', title:'Matematikten çekiniyorsanız', sub:'Çözümü bilmeniz gerekmez',
+  { id:'lm2', bolum:0, emoji:'❤️', title:'Matematikten çekiniyorsanız', kisa:'Kaygınız varsa', sub:'Çözümü bilmeniz gerekmez',
     text:'Matematikten çekinmek sizi kötü bir yardımcı yapmaz. Yanında oturup soru sormanız yeter.',
     madde:[['Şunu diyebilirsiniz', '“Ben de zorlanırdım. Gel, birlikte bakalım.”'], ['Şunu demeyin', '“Bizde matematik yok.”'], ['Gerilirseniz', 'Ara verin. Kaldığınız yeri işaretleyin, sonra dönün.']],
     dene:'Bir sonraki ödevde kalemi çocuğunuz tutsun. Siz yalnız sorun.',
@@ -54,7 +54,7 @@ export const AKADEMI = [
   { id:'lm14', bolum:1, emoji:'🌟', title:'Aile öyküleri', sub:'Kurgusal örnekler', isSpecial:'stories' },
 
   { id:'lm-tymm', bolum:2, emoji:'🎓', title:'Okulda ne öğreniliyor?', sub:'Okul öncesi ve ilkokul programı', isSpecial:'tymm' },
-  { id:'lm7', bolum:2, emoji:'🤝', title:'Öğretmenle nasıl konuşmalı?', sub:'Bir soru, bir gözlem',
+  { id:'lm7', bolum:2, emoji:'🤝', title:'Öğretmenle nasıl konuşmalı?', kisa:'Öğretmenle görüşme', sub:'Bir soru, bir gözlem',
     text:'Uzun görüşme gerekmez. Bir soru sorun, gördüğünüz bir şeyi anlatın.',
     madde:[['Sorun', '“Bu ay hangi konudayız? Evde neyi konuşalım?”'], ['Anlatın', '“Toplarken parmağını kullanıyor ve doğru buluyor.” Gördüğünüzü söyleyin, yorum katmayın.'], ['İsteyin', '“İki hafta sonra yeniden konuşabilir miyiz?”']],
     dene:'Bu hafta gördüğünüz bir şeyi not edin. Tek cümle yeter.',
@@ -63,13 +63,13 @@ export const AKADEMI = [
 
   { id:'lm5', bolum:3, emoji:'🔍', title:'Diskalkuli rehberi', sub:'Nedir, nasıl görünür, evde ne yapılır?', isSpecial:'dyscalculia' },
   { id:'lm-belirti', bolum:3, emoji:'📋', title:'Gözlem listesi', sub:'Son aylarda gördüklerinizi işaretleyin', isSpecial:'screener' },
-  { id:'lm-cra', bolum:3, emoji:'🧱', title:'Önce nesne, sonra çizim, sonra sayı', sub:'Yeni bir konuya nasıl başlanır?',
+  { id:'lm-cra', bolum:3, emoji:'🧱', title:'Önce nesne, sonra çizim, sonra sayı', kisa:'Nesne, çizim, sayı', sub:'Yeni bir konuya nasıl başlanır?',
     text:'Yeni bir konu elle başlar, çizimle sürer, sayıyla biter.',
     madde:[['1. Nesne', '5 fasulyenin yanına 3 fasulye koyun. Birlikte sayın.'], ['2. Çizim', 'Kâğıda 5 yuvarlak, yanına 3 yuvarlak çizsin.'], ['3. Sayı', '5 + 3 = 8 yazsın. Fasulyeler masada dursun.'], ['Takılırsa', 'Bir önceki adıma dönün. Yeniden kurmak işini kolaylaştırır.']],
     dene:'Ödevdeki bir soruyu önce fasulyeyle kurun.',
     ac:['Matematik Masası', 'masa', '/app/#masa'],
     kaynak:[['Bouck ve ark., 2018', '10.1177/0741932517721712', 'Öğrenme güçlüğü olan öğrencilerde toplama, çıkarma ve çarpma için kanıta dayalı bir yol sayılıyor.'], ['Gelişimsel Diskalkuli — Ebeveyn Rehber Kitabı', '', '']] },
-  { id:'lm-bellek', bolum:3, emoji:'🧠', title:'Adımları aklında tutamıyorsa', sub:'Yazmak, bölmek, beklemek',
+  { id:'lm-bellek', bolum:3, emoji:'🧠', title:'Adımları aklında tutamıyorsa', kisa:'Adımları unutuyorsa', sub:'Yazmak, bölmek, beklemek',
     text:'Bazı çocuklar soruyu bilir ama ortasında ne yaptığını unutur. Aklında tutacağı şeyi azaltın.',
     madde:[['Yazın', 'Ara sonucu kâğıda yazsın; aklında tutması gerekmesin.'], ['Bölün', '27 + 8 için: önce 27 + 3 = 30, sonra 30 + 5 = 35.'], ['Parmak serbest', 'Parmakla saymayı yasaklamayın.'], ['Bekleyin', '“Düşünmen için vaktin var” deyin.']],
     dene:'Bu akşamki işlemde ara sonucu kendisi yazsın.',
@@ -111,8 +111,9 @@ export function okumaHtml(m, dug = () => ''){
     ${m.dene ? `<div class="rhb-dene"><b>Şunu deneyin</b><p>${e(m.dene)}</p>${m.ac ? dug(m.ac) : ''}</div>` : ''}
     ${m.kaynak ? `<details class="rhb-kanit"><summary>Bu bilgi nereden geliyor?</summary><ul>${m.kaynak.map(([ad, doi, sinir]) => `<li>${doi ? `<a href="https://doi.org/${doi}" target="_blank" rel="noopener nofollow">${e(ad)}</a>` : e(ad)}${sinir ? `. ${e(sinir)}` : ''}</li>`).join('')}</ul></details>` : ''}</div>`;
 }
+/** h: başlık düzeyi; 0 ise başlık yazılmaz (uygulamada açılır bölümün adı zaten başlıktır) */
 export function oykuHtml(s, h = 3){
-  return `<article class="rhb-oyku"><h${h}><span aria-hidden="true">${e(s.emoji)}</span> ${e(s.label)}</h${h}><p class="yer">${e([s.yer || s.family, s.yas || s.age].filter(Boolean).join(' · '))}</p>
+  return `<article class="rhb-oyku">${h ? `<h${h}><span aria-hidden="true">${e(s.emoji)}</span> ${e(s.label)}</h${h}><p class="yer">${e([s.yer || s.family, s.yas || s.age].filter(Boolean).join(' · '))}</p>` : ''}
     <p>${e(s.story)}</p>${s.konus ? `<dl>${s.konus.map(([k, x]) => `<div><dt>${e(k)}</dt><dd>${e(x)}</dd></div>`).join('')}</dl>` : ''}
     ${s.lesson ? `<p class="son">${e(s.lesson)}</p>` : ''}</article>`;
 }

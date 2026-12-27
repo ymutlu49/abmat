@@ -114,17 +114,16 @@ addEventListener('error',function(e){var l=e.target,n=l&&l.rel==='stylesheet'?+(
 <div id="view-dashboard" class="view">
   <div class="navbar">
     <img src="./icons/acm-mark.svg" alt="ABMATO" title="ABMATO — HÇMÖ platformu" style="width:44px;height:44px;border-radius:11px;background:#fff;padding:3px;border:1.5px solid var(--teal-l);flex-shrink:0;margin-right:.6rem;box-shadow:0 2px 6px rgba(46,125,50,.18);object-fit:contain">
-    <span style="font-family:var(--ff-mono);font-size:1.05rem;font-weight:800;letter-spacing:.14em;color:var(--teal-d)">ABMATO</span>
-    <div class="spacer"></div>
+    <span class="marka"><b>ABMATO</b></span>
     <button class="nav-action-btn" onclick="App.toggleLargeText()" aria-label="Yazıyı büyüt veya küçült" title="Yazıyı büyüt"
       style="font-family:var(--ff-body);font-weight:900;letter-spacing:.02em;color:var(--teal-d)">
       <span style="font-size:.8125rem;line-height:1">A</span><span style="font-size:.95rem;line-height:1;margin-left:-1px">A</span>
     </button>
-    <button class="nav-action-btn" onclick="App.show('notifications')" id="notif-btn" aria-label="Bildirimler">
+    <button class="nav-action-btn" onclick="App.show('notifications')" id="notif-btn" aria-label="Yeni bildirim" hidden>
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
         <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/>
       </svg>
-      <span id="notif-dot" class="nav-dot" style="display:none"></span>
+      <span class="nav-dot"></span>
     </button>
     <button class="nav-action-btn" onclick="App.show('profile')" aria-label="Profil">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -392,6 +391,15 @@ addEventListener('error',function(e){var l=e.target,n=l&&l.rel==='stylesheet'?+(
   <div class="page" id="birinci-body"></div>
 </div>
 
+<!-- ═══════════════════ OKUSAY ÖYKÜLERİ ══════════════ -->
+<div id="view-okusay" class="view">
+  <div class="navbar">
+    <button class="nav-action-btn" aria-label="Geri" onclick="App.back()"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+    <span class="navbar-title">OkuSay Öyküleri</span>
+  </div>
+  <div class="page" id="okusay-body"></div>
+</div>
+
 <!-- ═══════════════════ KONU ARA ═════════════════════ -->
 <div id="view-ara" class="view">
   <div class="navbar">
@@ -464,7 +472,7 @@ addEventListener('error',function(e){var l=e.target,n=l&&l.rel==='stylesheet'?+(
 <div id="view-a11y" class="view">
   <div class="navbar">
     <button class="nav-action-btn" aria-label="Geri" onclick="App.back()"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
-    <span class="navbar-title">Erişilebilirlik</span>
+    <span class="navbar-title">Görünüm ve Ses</span>
   </div>
   <div class="page" id="a11y-body"></div>
 </div>

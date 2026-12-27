@@ -3,6 +3,7 @@
    Kaynak satırına yalnız doğrulanmış künye ya da “örnekler ABMATO’nundur” yazılır. */
 import { islemBag } from '../core/islem.js';
 import { BaseView } from './BaseView.js';
+import { acilir, izgara, kutu } from '../core/sade.js';
 import { ProgramView } from './ProgramView.js';
 import { ICERIK_PROG } from '../data/icerik-curriculum.js';
 import { KAYNAK } from '../data/birinci.js';
@@ -160,10 +161,8 @@ export class StrategyView extends BaseView {
     if(!el) return;
     const c = app._getChild(), y = { preschool:5, grade_1:6, grade_2:7, grade_3:8, grade_4:9 }[c?.ageGroup];
     const S = [...STRATEGIES].sort((a, b) => a.yas[0] - b.yas[0] || a.yas[1] - b.yas[1]), uyar = (s) => !!y && s.yas[0] <= y && y <= s.yas[1];
-    const kart = (s) => `<button class="satir" onclick="App._strategyOpen('${s.id}')"><span aria-hidden="true">${s.emoji}</span><span><strong>${s.title}</strong><small>${s.sub} · <span class="isl">${s.yas.join('–')} yaş</span></small></span></button>`;
-    const liste = (L) => `<div class="etk-liste">${L.map(kart).join('')}</div>`, bas = (ad) => `<div class="baslik-satir"><h2>${ad}</h2></div>`, U = S.filter(uyar), K = S.filter((s) => !uyar(s));
-    el.innerHTML = islemBag(`<p class="giris">Birkaç toplamı iyi bilen çocuk, öbürlerini onlardan bulabilir. Bir yol seçin, bir hafta onunla oynayın.</p>
-      ${U.length ? `${bas(`${app._esc(c.name || 'Çocuğunuz')} için`)}${liste(U)}${bas('Öbür yollar')}` : ''}${liste(K)}`);
+    const liste = (L) => izgara(L.map((s) => kutu(s.emoji, s.title, `App._strategyOpen('${s.id}')`))), U = S.filter(uyar), K = S.filter((s) => !uyar(s));
+    el.innerHTML = islemBag(U.length ? `${liste(U)}${acilir('', 'Öbür yollar', liste(K))}` : liste(K));
   }
 
   /** Tek bir yol */
@@ -171,43 +170,19 @@ export class StrategyView extends BaseView {
     const s = STRATEGIES.find(x => x.id === id);
     const el = document.getElementById('strategies-body');
     if(!s || !el) return;
-    const ttsBtn = app._a11y ? app._a11y.ttsButton(s.title + '. ' + s.why, { label:'🔊 Dinle' }) : '';
+    const ttsBtn = app._a11y ? app._a11y.ttsButton(s.title + '. ' + s.why, { label:'🔊' }) : '';
     el.innerHTML = islemBag(`
       <button class="btn btn-ghost btn-sm" onclick="App._strategyClose()" style="margin-bottom:.6rem">← Geri</button>
       <div class="card">
         <div class="card-body">
-          <div style="display:flex;align-items:center;gap:.85rem;margin-bottom:.6rem">
-            <span style="font-size:2.5rem">${s.emoji}</span>
-            <div style="flex:1"><h2 tabindex="-1" style="margin:0;font-size:var(--t-xl);outline:none">${s.title}</h2><p class="muted" style="font-size:var(--t-sm);margin:.1rem 0 0">${s.sub} · <span class="isl">${s.yas.join('–')} yaş</span></p></div>
-            ${ttsBtn}
-          </div>
-          <p style="font-size:var(--t-md);line-height:1.65;margin-bottom:.8rem">${s.why}</p>
+          <div class="str-bas"><span aria-hidden="true">${s.emoji}</span><h2 tabindex="-1">${s.title}</h2>${ttsBtn}</div>
+          <p>${s.why}</p>
           ${cizimKutu(YOL_CIZIM[s.id]?.())}
-          <h3 style="font-size:var(--t-lg);margin-bottom:.6rem">Adım adım</h3>
-          <ol style="padding-left:1.2rem;display:flex;flex-direction:column;gap:.6rem;margin-bottom:.9rem">
-            ${s.steps.map(st => `
-              <li style="line-height:1.55">
-                <strong>${st.eylem}</strong>
-                ${st.ipucu ? `<p class="muted" style="font-size:var(--t-sm);margin:.2rem 0 0">💡 ${st.ipucu}</p>` : ''}
-              </li>
-            `).join('')}
-          </ol>
-
-          ${s.practice ? `
-            <h3 style="font-size:var(--t-lg);margin-bottom:.4rem">Deneyin</h3>
-            <p class="muted" style="font-size:var(--t-sm);margin-bottom:.5rem">Bir oturuşta iki üç tanesi yeter.</p>
-            <div style="display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:.85rem">
-              ${s.practice.items.map((x) => `<span class="chip" style="font-size:var(--t-md);padding:.5rem .7rem;font-weight:800;font-feature-settings:'tnum'">${x}</span>`).join('')}
-            </div>
-          ` : ''}
-          ${MASADA[s.id] ? `<button class="btn btn-soft btn-block" style="margin-bottom:.85rem" onclick="App._masaKisa('${MASADA[s.id]}')">🧮 Masada göster</button>` : ''}
-
-          <div style="background:var(--amber-a);border-radius:var(--r-md);padding:.7rem .9rem;border:1px solid var(--border)">
-            <strong style="color:var(--orange-d);font-size:var(--t-md)">İpucu</strong>
-            <p style="font-size:var(--t-sm);line-height:1.55;margin-top:.3rem">${s.parentTip}</p>
-          </div>
-
-          ${/nohut|fasulye|düğme/i.test(s.steps.map((x) => x.eylem).join()) ? '<p class="muted" style="font-size:var(--t-sm);line-height:1.55;margin-top:.7rem"><strong>Dikkat:</strong> Küçük parçaları üç yaşından küçük kardeşten uzak tutun.</p>' : ''}
+          <ol class="adimlar">${s.steps.map(st => `<li>${st.eylem}</li>`).join('')}</ol>
+          ${s.practice ? `<h3>Deneyin</h3><div class="str-dene">${s.practice.items.map((x) => `<span class="chip">${x}</span>`).join('')}</div>` : ''}
+          ${/nohut|fasulye|düğme/i.test(s.steps.map((x) => x.eylem).join()) ? '<p class="dikkat"><strong>Dikkat:</strong> Küçük parçaları üç yaşından küçük kardeşten uzak tutun.</p>' : ''}
+          ${MASADA[s.id] ? `<button class="btn btn-soft btn-block" onclick="App._masaKisa('${MASADA[s.id]}')">🧮 Masada göster</button>` : ''}
+          ${acilir('💡', 'İpuçları', `<ol>${s.steps.map((st, i) => st.ipucu ? `<li value="${i + 1}">${st.ipucu}</li>` : '').join('')}</ol><p>${s.parentTip}</p>`)}
           ${ProgramView.bag(app, ICERIK_PROG['str-' + s.id])}
           <details class="rhb-kanit"><summary>Neye dayanıyor?</summary><p style="font-size:var(--t-sm);line-height:1.6">${KAYNAK.reduce((m, [ad, u]) => m.replace(ad, `<a href="${u}" rel="noopener" target="_blank">${ad}</a>`), s.evidence)}</p></details>
           <button class="btn btn-primary btn-block" style="margin-top:.85rem" onclick="App._strategyComplete('${s.id}')">Bu yolu denedik ✓</button>

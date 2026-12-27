@@ -38,6 +38,7 @@ import { yanitDenetimi } from './scripts/yanit-denetimi.mjs';
 import { renkDenetimi } from './scripts/renk-denetimi.mjs';
 import { esitlikDenetimi } from './scripts/esitlik-denetimi.mjs';
 import { basamakProgDenetimi, yabanciKodDenetimi } from './scripts/yalniz-maarif-denetimi.mjs';
+import { okusayDenetimi } from './scripts/okusay-denetimi.mjs';
 import { ACTIVITIES } from './js/data/activities.js';
 import { HOME_TRAJ } from './js/data/home-trajectory.js';
 
@@ -118,6 +119,8 @@ async function main() {
   const bp = basamakProgDenetimi();
   if (bp.hata.length) throw new Error('Basamakların program bağı:\n- ' + bp.hata.join('\n- '));
   log(`${bp.sayi} basamağın öğrenme çıktısı denetlendi`);
+  const okusay = okusayDenetimi();
+  if (okusay.length) throw new Error('OkuSay konuları:\n- ' + okusay.join('\n- '));
   const duzey = duzeyDenetimi();
   if (duzey.hata.length) throw new Error('Düzey denetimi:\n- ' + duzey.hata.join('\n- '));
   log(`${duzey.soru} akşam sorusu ve kolay/zor hâller denetlendi`);

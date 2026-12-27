@@ -185,12 +185,12 @@ export const PROBLEM = {
 };
 
 export const BOLUM = [
-  { id:'odev', ikon:'✏️', ad:'Ödevde takıldı', alt:'Cevabı vermeden beş basamakta yardım' },
-  { id:'problem', ikon:'📖', ad:'Problemi anlamıyor', alt:'Hikâyeyi kurmak için beş adım ve yanıltan sorular' },
-  { id:'okul', ikon:'🏫', ad:'Okulda nasıl öğretiliyor?', alt:'Toplamadan kesre, sınıf sınıf adımlar', sinifli:true },
-  { id:'yanlis', ikon:'🔍', ad:'Bu yanlış ne anlatıyor?', alt:'Sık görülen yanlışlar ve sorulacak soru', sinifli:true },
-  { id:'tablo', ikon:'✖️', ad:'Çarpım tablosu', alt:'Ezbersiz, günde 5 dakikalık yol' },
-  { id:'sevmiyor', ikon:'💬', ad:'“Matematiği sevmiyorum”', alt:'İlk cümle ve iki haftalık hafif plan' },
+  { id:'odev', ikon:'✏️', ad:'Ödevde takıldı', kisa:'Ödevde takıldı', alt:'Cevabı vermeden beş basamakta yardım' },
+  { id:'problem', ikon:'📖', ad:'Problemi anlamıyor', kisa:'Problemi anlamıyor', alt:'Hikâyeyi kurmak için beş adım ve yanıltan sorular' },
+  { id:'okul', ikon:'🏫', ad:'Okulda nasıl öğretiliyor?', kisa:'Nasıl anlatayım?', alt:'Toplamadan kesre, sınıf sınıf adımlar', sinifli:true },
+  { id:'yanlis', ikon:'🔍', ad:'Bu yanlış ne anlatıyor?', kisa:'Bu yanlış ne?', alt:'Sık görülen yanlışlar ve sorulacak soru', sinifli:true },
+  { id:'tablo', ikon:'✖️', ad:'Çarpım tablosu', kisa:'Çarpım tablosu', alt:'Ezbersiz, günde 5 dakikalık yol' },
+  { id:'sevmiyor', ikon:'💬', ad:'“Matematiği sevmiyorum”', kisa:'Sevmiyorum diyor', alt:'İlk cümle ve iki haftalık hafif plan' },
 ];
 export const REHBER_SINIF = [['oo', 'Okul öncesi'], ['1', '1. sınıf'], ['2', '2. sınıf'], ['3', '3. sınıf'], ['4', '4. sınıf']];
 
@@ -209,7 +209,7 @@ export function anlatKutu(kod, masa = masaDug){
   return L.length ? `<details class="rhb rhb-anlat"><summary><span>🏫 Evde nasıl anlatayım?</span></summary><div>${L.map((x) => `<h3>${x.ad}: ${x.soru}</h3>${kartIci(x, () => '', masa)}`).join('')}</div></details>` : '';
 }
 /** Bir bölümün HTML’i. `oyun(kod, yas)` o konunun oyununa, `hikaye` Hikâye Problemleri ekranına giden düğmeyi üretir. */
-export function rehberHtml(id, sinif, oyun = () => '', masa = () => '', hikaye = ''){
+export function rehberHtml(id, sinif, oyun = () => '', masa = () => '', hikaye = '', kopya = ''){
   if(id === 'problem') return `<p class="rhb-giris">${PROBLEM.giris}</p>
     <ol class="rhb-basamak">${PROBLEM.basamak.map(([a, b]) => `<li><b>${a}</b><span>“${b}”</span></li>`).join('')}</ol>
     <h3>Hangi soruda duruyor?</h3>${PROBLEM.tur.map(([ad, s, m, serit, san, soz, isl]) => `<details class="rhb"><summary><span>${ad}</span><b>${s}. sınıf</b></summary><div><p>${m}</p>${serit ? `<figure class="etk-cizim">${V.serit(serit)}</figure>` : ''}<p><b>Sık olan:</b> ${san}</p><p class="rhb-de"><b>Sorun:</b> “${soz}”</p><p><b>Çözümü:</b> ${isl}</p></div></details>`).join('')}
@@ -223,7 +223,7 @@ export function rehberHtml(id, sinif, oyun = () => '', masa = () => '', hikaye =
     <ol class="rhb-basamak">${ODEV.basamak.map(([a, b]) => `<li><b>${a}</b><span>“${b}”</span></li>`).join('')}</ol>
     <div class="rhb-kutu"><h3>Bir örnek</h3><p>Soru: ${ODEV.konusma.soru}. Çocuk ${ODEV.konusma.cevap} yazdı.</p><dl>${ODEV.konusma.satir.map(([k, m]) => `<div class="${k === 'siz' ? 'siz' : ''}"><dt>${k === 'siz' ? 'Siz' : 'Çocuk'}</dt><dd>${m}</dd></div>`).join('')}</dl></div>
     <h3>Yapmayın</h3><ul>${li(ODEV.yapmayin)}</ul><p><b>Ne zaman durmalı?</b> ${ODEV.dur}</p><p>${ODEV.kendin}</p>
-    <div class="rhb-kutu"><h3>Öğretmene not</h3><p data-kopya>${ODEV.not}</p></div>${kanit(ODEV.kanit)}`;
+    <div class="rhb-kutu"><h3>Öğretmene not</h3><p data-kopya>${ODEV.not}</p>${kopya}</div>${kanit(ODEV.kanit)}`;
   if(id === 'tablo') return `<p class="rhb-giris">${TABLO.giris} ${TABLO.sinir}</p>
     <ol class="rhb-basamak">${TABLO.yol.map(([a, b, c, s], i) => `<li><b>${a} <em>${s}. sınıf</em></b><span>${b}</span><span class="rhb-islem">${c}</span><div class="rhb-kucuk">${TABLO_CIZIM[i]()}</div></li>`).join('')}</ol>
     <h3>Günde 5 dakika</h3><ol>${li(TABLO.gunluk)}</ol><p><b>Süre:</b> ${TABLO.sure}</p>${oyun('MAT.2.2.5')}${oyun('MAT.3.2.3')}${kanit(TABLO.kanit)}`;

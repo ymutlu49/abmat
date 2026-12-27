@@ -51,7 +51,7 @@ const t = (ad, x) => x ? gecti++ : kaldi.push(ad);
     t(ad('iş türleri'), new Set(IS.map((x) => x.split('|')[0])).size >= 11);
     for(const is of IS){
       await p.evaluate(() => { App._closeModal(); App._ara = { q:'kesir' }; App.show('ara'); }); await p.evaluate((x) => App._araSec(x), is); await p.waitForTimeout(is.startsWith('okuma') ? 60 : 15);
-      const s = await p.evaluate(() => ({ v:App._activeView, m:!!document.querySelector('.modal-body, .modal-sheet, .modal'), acik:document.querySelectorAll('#view-rehber.active details[open]').length, bos:!document.querySelector('.view.active')?.innerText.trim() }));
+      const s = await p.evaluate(() => ({ v:App._activeView, m:!!document.querySelector('.modal-body, .modal-sheet, .modal'), acik:document.querySelectorAll('#view-rehber.active details.rhb[open]').length, bos:!document.querySelector('.view.active')?.innerText.trim() }));
       t(ad(`${is} açıldı (${s.v})`), !s.bos && (s.v !== 'ara' || s.m)); if(/^(okul|yanlis)\|/.test(is)) t(ad(`${is} kartı açık`), s.acik === 1);
     }
     await p.evaluate(() => { App._closeModal(); App.show('dashboard'); }); await p.click('#view-dashboard .ara-kutu'); await yaz('bölme'); const ilk = await p.locator('#ara-sonuc .satir').count();

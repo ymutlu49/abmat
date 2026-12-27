@@ -12,6 +12,8 @@
 
 import { BaseView } from './BaseView.js';
 
+const BOS = '<span class="oy-bos" aria-hidden="true">⚖️</span>';
+
 const UST = { preschool:10, grade_1:20, grade_2:100, grade_3:1000, grade_4:9999 };
 
 export class MagnitudeGameView extends BaseView {
@@ -19,13 +21,12 @@ export class MagnitudeGameView extends BaseView {
     const el = document.getElementById('magnitude-body');
     if(!el) return;
     el.innerHTML = `
-      ${this.giris(app, 'İki miktardan büyük olanı seçin. Sonra çocuğunuza “Nereden anladın?” diye sorun.', 'Hangisi daha büyük? Büyük olana dokun.')}
+      ${this.giris(app, 'Hangisi daha büyük? Büyük olana dokun.')}
 
       <div class="card">
         <div class="card-body" style="text-align:center;padding:var(--s-lg)">
-          <div id="mag-hud" style="font-size:var(--t-sm);color:var(--muted);margin-bottom:.6rem">
+          <div id="mag-hud" hidden style="font-size:var(--t-sm);color:var(--muted);margin-bottom:.6rem">
             Tur: <strong id="mag-turn">0</strong> · Doğru: <strong id="mag-correct">0</strong>
-            
           </div>
 
           <div style="display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin-bottom:.8rem">
@@ -35,16 +36,15 @@ export class MagnitudeGameView extends BaseView {
           </div>
 
           <div id="mag-question" style="display:flex;align-items:center;justify-content:center;gap:.6rem;min-height:140px;background:var(--raised);border-radius:var(--r-md);padding:1rem;margin-bottom:.8rem">
-            <p class="muted" style="font-size:var(--t-md)">“Başla” düğmesi oyunu açar.</p>
+            ${BOS}
           </div>
 
           <div id="mag-feedback" style="font-size:var(--t-md);font-weight:700;min-height:1.5rem;margin-bottom:.6rem"></div>
 
           <div style="display:flex;gap:.5rem;justify-content:center">
-            <button id="mag-start-btn" class="btn btn-primary btn-sm" onclick="App._magStart()">Başla →</button>
+            <button id="mag-start-btn" class="btn btn-primary btn-lg" onclick="App._magStart()">Başla</button>
             <button id="mag-reset-btn" class="btn btn-ghost btn-sm" onclick="App._magReset()" style="display:none">Baştan başla</button>
           </div>
-          ${this.yalnizBuyuk(app, '<p class="muted" style="font-size:var(--t-xs);margin-top:.6rem;line-height:1.5">Sayılar birbirine yaklaştıkça soru zorlaşır.</p>')}
         </div>
       </div>
     `;
@@ -61,7 +61,7 @@ export class MagnitudeGameView extends BaseView {
       startedAt: 0,
     };
     document.getElementById('mag-start-btn').style.display = 'none';
-    document.getElementById('mag-reset-btn').style.display = 'inline-flex';
+    document.getElementById('mag-reset-btn').style.display = 'inline-flex'; document.getElementById('mag-hud').hidden = false;
     MagnitudeGameView.next(app);
   }
 
@@ -156,8 +156,7 @@ export class MagnitudeGameView extends BaseView {
     document.querySelector('#magnitude-body .siradaki')?.remove();
     document.getElementById('mag-start-btn').style.display = 'inline-flex';
     document.getElementById('mag-reset-btn').style.display = 'none';
-    document.getElementById('mag-question').innerHTML =
-      '<p class="muted" style="font-size:var(--t-md)">“Başla” düğmesi oyunu açar.</p>';
+    document.getElementById('mag-question').innerHTML = BOS; document.getElementById('mag-hud').hidden = true;
     document.getElementById('mag-feedback').textContent = '';
     ['mag-turn','mag-correct'].forEach(id => {
       const el = document.getElementById(id);

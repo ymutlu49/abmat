@@ -19,8 +19,8 @@ const kontrast = (p, sec) => p.evaluate((sec) => {
     await p.evaluate((k) => localStorage.setItem('matevde_v2:parent', JSON.stringify(k)), kayit); await p.goto(HOST + '/app/?x'); await p.waitForFunction(() => window.App?._activeView);
     await p.evaluate((k) => { App._parent = k; App.show('dashboard'); if(App._activeView !== 'dashboard') throw Error('pano'); }, kayit);
     if(koyu) await p.evaluate(() => document.body.classList.add('a11y-contrast', 'a11y-dark'));
-    await p.locator('#dash-body .arac:has-text("Bu yanlış ne")').click();
-    t(ad('sınıf kendiliğinden'), (await p.innerText('.rhb-sinif [aria-pressed="true"]')) === '2. sınıf');
+    await p.evaluate(() => App.show('learn')); await p.locator('#learn-body .oyun-kutu:has-text("Bu yanlış ne")').click();
+    t(ad('sınıf kendiliğinden'), (await p.innerText('#rehber-body .yas-sec summary')).trim() === '2. sınıf');
     for(const id of ['odev', 'problem', 'okul', 'yanlis', 'tablo', 'sevmiyor']) for(const s of ['oo', '1', '2', '3', '4']){
       await p.evaluate(([id, s]) => { App._rehberSinif = s; App._rehberAc(id); document.querySelectorAll('#rehber-body details').forEach((d) => d.open = true); }, [id, s]);
       const m = await p.innerText('#rehber-body'), T = await tasma(p), K = await kontrast(p, '#rehber-body');
@@ -30,7 +30,7 @@ const kontrast = (p, sec) => p.evaluate((sec) => {
     }
     // “Evde nasıl anlatayım?” kutusu: program listesinde her konuda, haritada, zorlanılan oyunun sonunda; çocuk modunda ve rahat geçen oyunda yok
     for(const g of ['1', '2', '3', '4']){
-      const r = await p.evaluate((g) => { App._progSel = g; App._progAc(); App._progSec?.(g); const L = [...document.querySelectorAll('.prog-cikti')]; L.forEach((d) => { d.open = true; d.querySelectorAll('.rhb-anlat').forEach((x) => { x.open = true; }); }); return [L.length, L.filter((d) => d.querySelector('.rhb-anlat ol li')).length, document.querySelector('.prog-baslik').textContent[0]]; }, g);
+      const r = await p.evaluate((g) => { App._progSel = g; App._progAc(); App._progSec?.(g); const L = [...document.querySelectorAll('.prog-cikti')]; L.forEach((d) => { d.open = true; d.querySelectorAll('.rhb-anlat').forEach((x) => { x.open = true; }); }); return [L.length, L.filter((d) => d.querySelector('.rhb-anlat ol li')).length, document.querySelector('#tymm-body .yas-sec summary').textContent.trim()[0]]; }, g);
       t(ad(`program ${g} anlatım ${r}`), r[0] >= 19 && r[0] === r[1] && r[2] === g); const T = await tasma(p); t(ad(`program ${g} taşma ${T}`), !T.length);
     }
     const son = await p.evaluate(async () => {
@@ -49,13 +49,13 @@ const kontrast = (p, sec) => p.evaluate((sec) => {
           if(App._activeView !== (s === '🎮' ? 'oyun' : 'masa')) kotu.push(`${ad} ${s} ${App._activeView}`);
           if(s === '🎮' && !document.querySelector('#view-oyun.active').innerText.trim()) kotu.push(ad + ' boş oyun');
         }
-        ac(); const A = document.querySelectorAll('.rhb-atla button'); let ust = null; if(A.length){ A[A.length - 1].click(); await bekle(60); const h = [...document.querySelectorAll('.rhb-tema')].pop(); ust = document.activeElement === h && h.getBoundingClientRect().top > 60 && h.getBoundingClientRect().top < innerHeight; }
-        return { N, kotu, A:A.length, ust };
+        ac(); const A = [...document.querySelectorAll('#rehber-body .kat > details.bolum')], acik = A.filter((d) => d.open).length, icte = A.reduce((n, d) => n + d.querySelectorAll('details.rhb').length, 0);
+        return { N, kotu, A:A.length, acik, icte };
       }, [g]);
-      t(ad(`okul ${g} kart sayısı ${r.N}`), r.N === n); t(ad(`okul ${g} düğmeler ${r.kotu}`), !r.kotu.length); t(ad(`okul ${g} atlama ${r.A} ${r.ust}`), g === 'oo' ? r.A === 0 : r.A === 4 && r.ust);
+      t(ad(`okul ${g} kart sayısı ${r.N}`), r.N === n); t(ad(`okul ${g} düğmeler ${r.kotu}`), !r.kotu.length); t(ad(`okul ${g} temalar kapalı ${r.A} ${r.acik} ${r.icte}`), g === 'oo' ? r.A === 0 : r.A === 4 && !r.acik && r.icte === n);
     }
-    await p.evaluate(() => { App._rehberSinif = '2'; App._rehberAc('yanlis'); document.querySelector('#rehber-body details').open = true; });
-    await p.locator('#rehber-body details[open] .btn:has-text("🎮")').click(); t(ad('oyun açıldı'), await p.evaluate(() => App._activeView) === 'oyun');
+    await p.evaluate(() => { App._rehberSinif = '2'; App._rehberAc('yanlis'); document.querySelector('#rehber-body details.rhb').open = true; });
+    await p.locator('#rehber-body details.rhb[open] .btn:has-text("🎮")').click(); t(ad('oyun açıldı'), await p.evaluate(() => App._activeView) === 'oyun');
     await p.evaluate(() => App.show('strategies')); t(ad('11 yol'), await p.locator('#strategies-body [onclick*="_strategyOpen"]').count() === 11);
     for(const id of ['make10', 'think_add', 'add_up', 'shift', 'double_mul', 'known_mul', 'reverse_mul']){ await p.evaluate((id) => App._strategyOpen(id), id); const m = await p.innerText('#strategies-body'); t(ad(id), !/undefined|NaN/.test(m) && /= \?/.test(m)); }
     await p.goto(HOST + '/takildiginizda.html'); await p.waitForTimeout(200); await p.evaluate(() => document.querySelectorAll('details').forEach((d) => d.open = true));

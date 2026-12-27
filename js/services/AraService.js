@@ -8,6 +8,7 @@ import { KAGIT_OYUN } from '../data/kagit-oyun.js';
 import { MASA } from '../data/masa.js';
 import { OBEK, obekBilgi } from '../data/problem.js';
 import { OYUN } from '../data/oyunlar.js';
+import { OYKU } from '../data/okusay.js';
 import { BOLUM, OKUL, YANLIS } from '../data/rehber.js';
 import { getOutcomesByAge, getOutcomesByGrade, OO_YASLAR, veliDili } from '../core/tymm.js';
 
@@ -59,6 +60,8 @@ export function araDizin(etk = ACTIVITIES){
   for(const a of etk) ekle('yap', a.ageGroups.map((x) => SINIF[x]), a.emoji, a.title, a.desc, ['etkinlik', a.id], [...(a.tags || []), ...(a.materials || []), ...(a.tymm_ana || []).map((c) => veliDili(c))].join(' '));
   for(const k in BASAMAK) ekle('oku', [], BASAMAK[k][0], `${BASAMAK[k][1]}: hangi basamakta?`, BASAMAK[k][2], ['basamak', k]);
   for(const m of AKADEMI) ekle('oku', [], m.emoji, m.title, m.sub || '', ['okuma', m.id], [m.text, ...(m.madde || []).flat(), m.bolum === 3 ? 'diskalkuli zorlanan' : ''].join(' '));
+  for(const x of OYKU) ekle('oku', [x.s], '📖', `Öyküsü: ${x.ad}`, veliDili(x.kod, x.yas), ['oyku', x.kod, x.yas || ''], 'okusay hikâye kitap');
+  ekle('oku', [], '📖', 'OkuSay öyküleri', 'Önce okuyun, sonra evde yapın', ['ekran', 'okusay'], 'hikâye kitap okusay');
   ekle('oku', ['oo', '1'], '🎒', '1. sınıfa başlarken', 'Ne bilmesi gerekir, ne gerekmez?', ['ekran', 'birinci'], 'okula hazırlık anaokulu');
   ekle('oku', [], '☀️', 'Yaz planı', 'Sekiz hafta, günde kısa bir iş', ['plan', 'yaz'], 'tatil unutma'); ekle('oku', [], '❄️', 'Yarıyıl planı', 'İki hafta, hafif işler', ['plan', 'yariyil'], 'sömestr tatil');
   ekle('oku', [], '🔠', 'Yazı boyu ve renkler', 'Büyük yazı, koyu görünüm', ['ekran', 'a11y'], 'ayar göz okuyamıyorum büyütme'); ekle('oku', [], '⏰', 'Hatırlatma', 'Günün bir anına bağlayın', ['ekran', 'notifications'], 'bildirim takvim alarm');

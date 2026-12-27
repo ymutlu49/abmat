@@ -2,6 +2,7 @@
    Ekransız etkinlik: çocuk yere çizilen sayı doğrusunda yürür. Adımların eşit olması önemlidir (Dackermann ve ark., 2016). */
 import { islemBag } from '../core/islem.js';
 import { BaseView } from './BaseView.js';
+import { acilir } from '../core/sade.js';
 import { ProgramView } from './ProgramView.js';
 import { ICERIK_PROG } from '../data/icerik-curriculum.js';
 
@@ -36,14 +37,11 @@ export class EmbodiedNumberLineView extends BaseView {
   static render(app){
     const el = document.getElementById('embodied-body');
     if(!el) return;
-    const ses = app._a11y ? app._a11y.ttsButton('Yer sayı doğrusu. Yere bir çizgi çekin, eşit adımlarla 0’dan 10’a kadar işaretleyin. Çocuğunuz üstünde yürüsün.', { label:'🔊 Dinle' }) : '';
+    const ses = app._a11y ? app._a11y.ttsButton('Yer sayı doğrusu. Yere bir çizgi çekin, eşit adımlarla 0’dan 10’a kadar işaretleyin. Çocuğunuz üstünde yürüsün.', { label:'🔊' }) : '';
     el.innerHTML = islemBag(`<div class="rhb-ic">
-      <div class="kutu"><p>Çocuğunuz yere çizilen sayı doğrusunda yürür. Sayıların sırasını ve arasını adımıyla görür.</p>
-        <p style="margin-top:.4rem"><strong>5–9 yaş · 10 dakika · Tebeşir, ip ya da bant</strong></p>${ses}</div>
-      <p><strong>Dikkat:</strong> Merdivenden ve araç yolundan uzak bir yer seçin. İpi yere bantlayın; oyun bitince kaldırın.</p>
-      <p>Hepsini bir günde yapmayın. İlk gün yalnız ilk ikisi yeter.</p>
-      ${YER_ADIM.map(([ikon, ad, L], i) => `<div class="rhb-kutu"><h3>${i + 1}. <span aria-hidden="true">${ikon}</span> ${ad}</h3><ul>${L.map((x) => `<li>${x}</li>`).join('')}</ul></div>`).join('')}
-      <div class="kutu"><h3>Yanlış yere giderse</h3><p>“Yanlış” demeyin. “Sayarak bakalım mı?” deyin; yerini kendisi bulsun.</p></div></div>
+      <p class="gerekli"><strong>10 dakika · Tebeşir, ip ya da bant</strong> ${ses}</p>
+      <p class="dikkat"><strong>Dikkat:</strong> Merdivenden ve araç yolundan uzak bir yer seçin. İpi yere bantlayın; oyun bitince kaldırın.</p>
+      ${YER_ADIM.map(([ikon, ad, L], i) => acilir(ikon, `${i + 1}. ${ad}`, `<ul>${L.map((x) => `<li>${x}</li>`).join('')}</ul>`)).join('')}</div>
       ${ProgramView.bag(app, ICERIK_PROG['yer-dogrusu'])}
       <details class="rhb-kanit"><summary>Neye dayanıyor?</summary><p style="font-size:var(--t-sm);line-height:1.6">${KANIT}</p></details>
       <button class="btn btn-primary btn-block" onclick="App._embodiedComplete()">Bunu yaptık ✓</button>`);

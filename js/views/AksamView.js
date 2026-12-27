@@ -5,6 +5,7 @@
    İçerik: js/data/aksam-sorulari.js
 ══════════════════════════════════════════════════════════ */
 import { BaseView } from './BaseView.js';
+import { acilir } from '../core/sade.js';
 import { BugunView } from './BugunView.js';
 import { ProgramView } from './ProgramView.js';
 import { AKSAM_SORULARI as Q, aksamDuzeyAd } from '../data/aksam-sorulari.js';
@@ -47,10 +48,8 @@ export class AksamView extends BaseView {
         <h1 id="aksam-ad" tabindex="-1">${q.ad}</h1>
         <p>${app._esc(q.oyku)}</p>${ses(q.oyku)}</section>
       ${soru(sira[0])}
-      <p class="aksam-not"><strong>Sorun, bekleyin, dinleyin.</strong> Yanıtı açmadan önce “Nasıl buldun?” deyin. Yorgunsa yalnız öyküyü okuyun.</p>
       ${c ? this.dugme(app) : ''}
-      <h2 class="prog-baslik">Kardeşine ya da daha isteyene</h2>
-      ${soru(sira[1])}${soru(sira[2])}
+      ${acilir('🧒', 'Kardeşine ya da daha isteyene', soru(sira[1]) + soru(sira[2]))}
       <div class="oy-iki"><button class="btn btn-soft" onclick="App._aksamBaska()">Başka öykü</button><button class="btn btn-soft" onclick="App._aksamPaylas()">WhatsApp’ta paylaş</button></div>`;
   }
   /** Yalnız öyküyü okuyan aile de sayılır; işaret yanıta bağlı değildir. */

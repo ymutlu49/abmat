@@ -2,6 +2,7 @@
    Çocukla birlikte dokunarak kullanılan sekiz araç. Puan ve süre yoktur; “Sayıyı gizle” ile önce çocuk söyler.
    Araç listesi, sorular ve kısa adresler: js/data/masa.js */
 import { BaseView } from './BaseView.js';
+import { acilir, izgara, kutu } from '../core/sade.js';
 import { MASA, DOGRU_PAY, masaDurum, saatSoyle } from '../data/masa.js';
 import { kesirYazi } from '../data/oyun-gorsel.js';
 import { ProgramView } from './ProgramView.js';
@@ -164,9 +165,9 @@ export class MasaView extends BaseView {
     document.getElementById('masa-baslik').textContent = m.arac ? MASA[m.arac].ad : 'Matematik Masası';
     if(!m.arac){
       const L = Object.entries(MASA), uy = ([, x]) => g >= x.min && g <= x.max;
-      const kart = ([k, x]) => `<button class="arac" onclick="App._masaAc('${k}')"><span aria-hidden="true">${x.ikon}</span><strong>${x.ad}</strong>${this.yalnizBuyuk(app, `<small>${x.ne}</small>`)}</button>`;
-      el.innerHTML = `${this.giris(app, 'Dokunarak düşünmek için araçlar. Çocuğunuz anlatırken göstersin; siz sorun ve bekleyin.', 'Bir oyuncak seç. Dokun, dene, ne olduğuna bak.', 'rhb-giris')}<div class="araclar iki">${L.filter(uy).map(kart).join('')}</div>
-        ${L.every(uy) ? '' : `<div class="baslik-satir"><h2>Öteki araçlar</h2></div><div class="araclar iki">${L.filter((x) => !uy(x)).map(kart).join('')}</div>`}`;
+      const kart = ([k, x]) => kutu(x.ikon, x.ad, `App._masaAc('${k}')`);
+      el.innerHTML = `${this.giris(app, 'Bir oyuncak seç. Dokun, dene, ne olduğuna bak.')}${izgara(L.filter(uy).map(kart))}
+        ${L.every(uy) ? '' : acilir('', 'Öteki araçlar', izgara(L.filter((x) => !uy(x)).map(kart)))}`;
       return;
     }
     const x = MASA[m.arac], c = ARAC[m.arac].ciz(m.d[m.arac], m.gizli), S = this.#sorular(app, m.arac), s = S[m.soru];

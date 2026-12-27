@@ -6,6 +6,7 @@
 
 import { BaseView } from './BaseView.js';
 import { ProgramView } from './ProgramView.js';
+import { acilir } from '../core/sade.js';
 import { MATH_TALK_CONTEXTS, MATH_TALK_EXTENDED } from '../data/math-talk-extended.js';
 
 const YASLAR = [['3-5','3–5 yaş'], ['5-7','5–7 yaş'], ['7-10','7–10 yaş']];
@@ -40,17 +41,13 @@ export class MathTalkExtView extends BaseView {
     const d = (ad, secili, is) => `<button class="sec-dugme" aria-pressed="${secili}" onclick="${is}">${ad}</button>`;
     el.innerHTML = `
       <section class="gunun" aria-label="Bir soru">
-        <small>Bugün bunu sorabilirsiniz</small>
-        <p id="mt-random-q" style="font-size:var(--t-xl);font-weight:800;line-height:1.4;color:#fff;margin:.4rem 0 .9rem" aria-live="polite">${this.rastgele(app)}</p>
-        <button class="btn btn-block" onclick="App._mtRandom()">Başka soru</button>
+        <p id="mt-random-q" class="mt-soru" aria-live="polite">${this.rastgele(app)}</p>
+        <div class="oy-iki"><button class="btn" onclick="App._mtRandom()">Başka soru</button><button class="btn" onclick="App._markSayiSohbetiUsed()">✓ Sorduk</button></div>
       </section>
-      <p style="font-size:var(--t-md);line-height:1.6;color:var(--text2);margin-bottom:1.1rem"><strong>Sorun, bekleyin, dinleyin.</strong> Günde bir soru yeter. Yanlış cevapta da “Nasıl buldun?” deyin.</p>
-      <div class="secenek" aria-label="Yer">${d('Her an', !ctx, 'App._mtFilterCtx(null)')}${yerler.map(c => d(`${c.emoji} ${c.ad}`, ctx === c.id, `App._mtFilterCtx('${c.id}')`)).join('')}</div>
-      <div class="secenek sar" aria-label="Yaş">${d('Tüm yaşlar', !age, 'App._mtFilterAge(null)')}${YASLAR.map(([k, ad]) => d(ad, age === k, `App._mtFilterAge('${k}')`)).join('')}</div>
-      ${L.length ? yerler.map(c => [c, L.filter(t => t.ctx === c.id)]).filter(([, l]) => l.length).map(([c, l]) => `
-        <div class="baslik-satir"><h2>${c.emoji} ${c.ad}</h2></div>
-        <div class="etk-liste">${l.map(t => `<div class="soru"><p>${app._esc(t.soru)}<small>${age ? '' : t.age.replace('-', '–') + ' yaş · '}${app._esc(t.kategori)}</small></p>${app._a11y ? app._a11y.ttsButton(t.soru, { label:'🔊' }) : ''}${ProgramView.bag(app, t.prog, { hepsi:true })}</div>`).join('')}</div>`).join('')
-        : '<div class="kutu"><p>Bu seçimde soru yok. Başka bir yaş ya da yer seçin.</p></div>'}
-      <button class="btn btn-soft btn-block" style="margin-top:1.4rem" onclick="App._markSayiSohbetiUsed()">Bugün bir soru sorduk ✓</button>`;
+      <div class="secenek sar" role="group" aria-label="Yer">${d('Her an', !ctx, 'App._mtFilterCtx(null)')}${yerler.map(c => d(`${c.emoji} ${c.ad}`, ctx === c.id, `App._mtFilterCtx('${c.id}')`)).join('')}</div>
+      ${acilir('📋', 'Bütün sorular', `<div class="secenek sar" role="group" aria-label="Yaş">${d('Tüm yaşlar', !age, 'App._mtFilterAge(null)')}${YASLAR.map(([k, ad]) => d(ad, age === k, `App._mtFilterAge('${k}')`)).join('')}</div>
+        ${L.length ? yerler.map(c => [c, L.filter(t => t.ctx === c.id)]).filter(([, l]) => l.length).map(([c, l]) => `<h3>${c.emoji} ${c.ad}</h3>
+        <div class="etk-liste">${l.map(t => `<div class="soru"><p>${app._esc(t.soru)}</p>${app._a11y ? app._a11y.ttsButton(t.soru, { label:'🔊' }) : ''}${ProgramView.bag(app, t.prog, { hepsi:true })}</div>`).join('')}</div>`).join('')
+        : '<p>Bu seçimde soru yok. Başka bir yaş ya da yer seçin.</p>'}`, { sinif:'mt-hepsi', acik:!!app._mtAcik, oz:' ontoggle="App._mtAcik=this.open"' })}`;
   }
 }

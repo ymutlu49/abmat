@@ -20,14 +20,14 @@ const kayit = (y) => ({ id:'p', name:'Deneme', activeChildId:'c', anxietyLevel:'
     const koy = () => koyu && p.evaluate(() => document.body.classList.add('a11y-contrast', 'a11y-dark'));
     // Kaydı olmayan aile: adresten açılır, sınıf seçer, işaret düğmesi görmez
     await p.goto(HOST + '/app/#yaz-plani=3'); await p.waitForSelector('#yaz-body .yaz-hafta');
-    t(ad('adresten 3. sınıf'), (await p.innerText('#yaz-body .rhb-sinif [aria-pressed="true"]')) === '3. sınıf');
+    t(ad('adresten 3. sınıf'), (await p.textContent('#yaz-body .prog-sec[aria-pressed="true"]')) === '3. sınıf');
     t(ad('kayıtsız: işaret yok'), await p.locator('.yaz-tik').count() === 0);
-    await p.locator('#yaz-body .rhb-sinif .btn:has-text("1. sınıf")').click();
+    if(!await p.locator('#yaz-body .yas-sec[open]').count()) await p.click('#yaz-body .yas-sec summary'); await p.locator('#yaz-body .prog-sec:has-text("1. sınıf")').click();
     t(ad('kayıtsız: sınıf değişti'), /Önce tahmin et/.test(await p.innerText('#yaz-body')));
     await p.locator('details[open] .satir').nth(1).click(); t(ad('kayıtsız: oyun açıldı'), await p.evaluate(() => App._activeView) === 'oyun');
     for(const [k, slug] of S){
       await p.evaluate(([r]) => { App._parent = r; App._childId = 'c'; App._yazHafta = null; App._storage.set('parent', r); App.show('yaz'); }, [kayit(YAS[k])]); await koy(); await p.waitForTimeout(350); // renk geçişi bitsin
-      t(ad(`${k} sınıf kendiliğinden`), await p.evaluate(() => document.querySelector('#yaz-body .rhb-sinif [aria-pressed="true"]')?.getAttribute('onclick')) === `App._yazSec('${k}')`);
+      t(ad(`${k} sınıf kendiliğinden`), await p.evaluate(() => document.querySelector('#yaz-body .prog-sec[aria-pressed="true"]')?.getAttribute('onclick')) === `App._yazSec('${k}')`);
       t(ad(`${k} sekiz hafta`), await p.locator('.yaz-hafta').count() === 8 && await p.locator('.yaz-tik').count() === 24);
       await p.evaluate(() => document.querySelectorAll('#yaz-body details').forEach((d) => { d.removeAttribute('name'); d.open = true; }));
       const m = await p.innerText('#yaz-body'), T = await tasma(p), K = await kontrast(p, '#yaz-body');
@@ -51,7 +51,7 @@ const kayit = (y) => ({ id:'p', name:'Deneme', activeChildId:'c', anxietyLevel:'
     await p.evaluate(() => { document.querySelectorAll('.yaz-hafta')[3].open = true; }); await p.click('[data-is="4d"]'); await p.evaluate(() => { App._yazHafta = null; App.show('yaz'); });
     t(ad('atlanan haftaya dönmez'), await acik() === 4);
     await p.click('[data-is="4d"]'); t(ad('işaret geri alınır'), await p.getAttribute('[data-is="4d"]', 'aria-pressed') === 'false');
-    await p.evaluate(() => { App._childId = 'k'; App.show('yaz'); }); t(ad('kardeş ayrı'), await p.locator('.yaz-tik[aria-pressed="true"]').count() === 0 && (await p.innerText('#yaz-body .rhb-sinif [aria-pressed="true"]')) === '4. sınıf');
+    await p.evaluate(() => { App._childId = 'k'; App.show('yaz'); }); t(ad('kardeş ayrı'), await p.locator('.yaz-tik[aria-pressed="true"]').count() === 0 && (await p.textContent('#yaz-body .prog-sec[aria-pressed="true"]')) === '4. sınıf');
     const yedek = await p.evaluate(() => JSON.stringify(App._storage.exportAll?.() || localStorage)); t(ad('yedekte var'), /1e/.test(yedek) && /yaz/.test(yedek));
     await p.evaluate(() => { App._childId = 'c'; App.show('planner'); }); t(ad('haftalık planda kapı'), /Yaz planı/.test((await p.locator('#planner-body .yaz-kart').allInnerTexts()).join())); await koy(); await p.waitForTimeout(300); await p.screenshot({ path:`/tmp/abmato-ekran/yaz/plan-${w}.png` });
     // Ana sayfa kartı yalnız yazın
@@ -70,7 +70,7 @@ const kayit = (y) => ({ id:'p', name:'Deneme', activeChildId:'c', anxietyLevel:'
       const r = await p.request.get(`${HOST}/yaz-plani/${slug}.pdf`), g = await r.body(); t(ad(`pdf ${slug}`), r.status() === 200 && g.subarray(0, 4).toString() === '%PDF' && g.length > 2e4);
     }
     await p.goto(HOST + '/yaz-plani/2-sinif.html'); await p.screenshot({ path:`/tmp/abmato-ekran/yaz/site2-${w}.png` });
-    await p.click('a:has-text("Uygulamada aç")'); await p.waitForSelector('#yaz-body .yaz-hafta'); t(ad('siteden uygulamaya'), (await p.innerText('#yaz-body .rhb-sinif [aria-pressed="true"]')) === '2. sınıf');
+    await p.click('a:has-text("Uygulamada aç")'); await p.waitForSelector('#yaz-body .yaz-hafta'); t(ad('siteden uygulamaya'), (await p.textContent('#yaz-body .prog-sec[aria-pressed="true"]')) === '2. sınıf');
     await c.close();
   }));
   await b.close(); console.log('geçti', gecti, 'kaldı', kaldi, 'hata', hata); process.exit(kaldi.length || hata.length ? 1 : 0);
