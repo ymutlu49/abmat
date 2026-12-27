@@ -55,6 +55,7 @@ import { SayiDogrusuView } from './views/SayiDogrusuView.js';
 import { BugunView } from './views/BugunView.js';
 import { RehberView } from './views/RehberView.js';
 import { AraView } from './views/AraView.js';
+import { odakKoru } from './core/odak-koru.js';
 import { takvimKaydi, HAFTA } from './services/TakvimService.js';
 import { ETK_DUZEY, ETK_DIKKAT } from './data/etkinlik-duzey.js';
 import { ErrorReportView } from './views/ErrorReportView.js';
@@ -238,6 +239,7 @@ class MatEvdeApp {
     if(this._bekci) return; this._bekci = true;
     const gunDon = () => { if(document.visibilityState !== 'hidden' && this._activeView === 'dashboard' && this._dashGun && this._dashGun !== new Date().toDateString()) this._renderDash(); };
     document.addEventListener('visibilitychange', gunDon); window.addEventListener('pageshow', gunDon); // gece açık kalan telefonda sabah yeni günün kartı
+    odakKoru();
     window.addEventListener('popstate', () => {
       if(history.state?.abmato) return; // ileri tuşu
       if(location.hash.length > 1){ // uygulama açıkken takvim, karekod ya da site bağlantısına dokunuldu
@@ -1845,7 +1847,7 @@ class MatEvdeApp {
     const ek = YolService.ekOyun(c), gunce = (t) => { const g = t ? YolService.gun(t) : -1; return !t ? '' : g <= 0 ? 'bugün' : g === 1 ? 'dün' : g + ' gün önce'; };
     const satir = (t, ikon, ad, n, is) => ({ t:t || '', h:`<button class="satir" onclick="${is}"><span aria-hidden="true">${ikon}</span><span><strong>${ad}</strong><small>${[n > 1 && n + ' kez', gunce(t)].filter(Boolean).join(' · ')}</small></span></button>` });
     const oynanan = [...oyn.map(([k,d])=>{ const [kod,yas] = k.split('@'); return satir(d.son, OYUN[kod].ikon, OYUN[kod].ad, d.n, `App._yolKonu('${kod}'${yas ? `,'${yas}'` : ''})`); }),
-      ...ek.map((x) => x.tur === 'problem' ? OBEK[x.kod] && satir(x.t, OBEK[x.kod].ikon, `Hikâye Problemleri: ${OBEK[x.kod].ad}`, x.n, "App.show('problem')") : satir(x.t, '🔍', 'Beş soruyla çalış', x.n, "App._rehberAc('yanlis')"))].filter(Boolean).sort((a,b)=>b.t.localeCompare(a.t));
+      ...ek.map((x) => x.tur === 'problem' ? satir(x.t, OBEK[x.kod]?.ikon || '🔀', `Hikâye Problemleri: ${OBEK[x.kod]?.ad || 'Karışık'}`, x.n, "App.show('problem')") : satir(x.t, '🔍', 'Beş soruyla çalış', x.n, "App._rehberAc('yanlis')"))].filter(Boolean).sort((a,b)=>b.t.localeCompare(a.t));
     const anx = this._anxInfo();
     const say = {}; done.forEach(id=>{ const k=this._repo.byId(id).category; say[k]=(say[k]||0)+1; });
     const denenen = Object.keys(this._CatLabels).filter(k=>say[k]).sort((a,b)=>say[b]-say[a]);
@@ -2088,7 +2090,7 @@ class MatEvdeApp {
   _subFinish(){
     const { correct, maxTurns } = this._sub, opts = document.getElementById('sub-options');
     if(opts) opts.style.display = 'none';
-    this._kisaBitti(document.getElementById('sub-dots-container'), correct, maxTurns, correct >= 7 ? 'Noktaların çoğunu doğru söyledi.' : correct >= 4 ? 'Beşten çok nokta zordur. İki kümeye ayırıp bakmayı deneyin.' : 'Beşe kadar nesneyle, masada oynayın. Bir hafta sonra yeniden deneyin.');
+    this._kisaBitti(document.getElementById('sub-dots-container'), correct, maxTurns, correct >= 7 ? 'Noktaların çoğunu doğru söyledi.' : correct >= 4 ? `${this._getChild()?.ageGroup === 'preschool' ? 'Dört ve beş' : 'Beşten çok'} nokta zordur. İki kümeye ayırıp bakmayı deneyin.` : 'Beşe kadar nesneyle, masada oynayın. Bir hafta sonra yeniden deneyin.');
   }
   /** Kısa oyunların ortak bitişi: puan ya da yargı değil, sonraki küçük adım. */
   _kisaBitti(kap, dogru, toplam, metin){
@@ -2897,12 +2899,14 @@ ${this._canEdit()?`
   ══════════════════════════════════════════════ */
   /** Uygulama yeniden açılınca en son seçilen çocuk etkin kalır. */
   _sonCocuk(p){ return (p?.children?.find((c) => c.id === p.aktif) || p?.children?.[0])?.id || null; }
+  /** Etkin çocuk değişince önceki çocuk için seçilen sınıflar da bırakılır. */
+  _cocukSec(id){ this._childId = this._parent.aktif = id; for(const k of ['_prSinif', '_yolSel', '_progSel', '_oyunSinif', '_rehberSinif', '_sd', '_basamak', '_ara']) this[k] = null; }
   _setActiveChild(id){
     const p = this._parent; if(!p?.children?.length) return;
     const found = p.children.find(c => c.id === id);
     if(!found) return;
-    this._childId = id; this._prSinif = null; this._sd = null;
-    p.aktif = id; this._storage.set('parent', p);
+    this._cocukSec(id);
+    this._storage.set('parent', p);
     this._toast(`👶 Aktif: ${found.name}`, 'ok');
     this._closeModal();
     if(this._activeView === 'dashboard') this._renderDash();
@@ -2927,8 +2931,8 @@ ${this._canEdit()?`
     if(!ad || !sinif){ document.getElementById('cocuk-uyari').textContent = ad ? 'Bir yaş ya da sınıf seçin.' : 'Bir ad ya da takma ad yazın.'; return; }
     let c = p.children.find(x => x.id === id);
     if(c){ if(c.ageGroup !== sinif.ageGroup){ delete c.programYas; delete c.programUnite; } Object.assign(c, { name:ad, ...sinif }); }
-    else { c = { id:crypto.randomUUID(), name:ad, ...sinif, completedActivities:[], badges:[] }; p.children.push(c); this._childId = c.id; }
-    this._yolSel = null;
+    else { c = { id:crypto.randomUUID(), name:ad, ...sinif, completedActivities:[], badges:[] }; p.children.push(c); }
+    if(c.id === this._childId || !id) this._cocukSec(c.id);
     this._storage.set('parent', p);
     this._closeModal();
     this._toast(id ? 'Kaydedildi' : `${ad} eklendi`, 'ok');
@@ -3629,7 +3633,7 @@ ${this._canEdit()?`
   _openFact(){ this.show('fact'); }
 
   // ─── Hesap yolları ────────────────────────────────────────
-  _strategyOpen(id){ StrategyView.renderDetail(this, id); }
+  _strategyOpen(id){ StrategyView.renderDetail(this, id); const e = document.getElementById('strategies-body'); e?.scrollTo?.(0, 0); e?.querySelector('h2')?.focus({ preventScroll:true }); }
   _strategyClose(){ StrategyView.render(this); }
   _strategyComplete(id){
     const done = this._storage.get('strategies_done', []);

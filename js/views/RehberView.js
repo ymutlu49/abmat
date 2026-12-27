@@ -1,5 +1,6 @@
 /* ABMATO — RehberView (Takıldığınızda)
    Ödevde takılma, okulun yolu, sık yanlışlar, çarpım tablosu, “sevmiyorum”. İçerik: js/data/rehber.js */
+import { yerelGun } from '../core/gun.js';
 import { islemBag } from '../core/islem.js';
 import { BaseView } from './BaseView.js';
 import { BOLUM, REHBER_SINIF, YANLIS, rehberHtml } from '../data/rehber.js';
@@ -40,7 +41,7 @@ export class RehberView extends BaseView {
     return { atolye:'yanlis', yanlisId:id, kod:x.kod, yas:x.yas, L:YANLIS_TUR[id](), i:0, sonuc:[] };
   }
   static baslik(){ return 'Beş soruyla çalış'; }
-  static kaydet(app, o){ const c = app._getChild(); if(!c) return; const x = (c.calis ??= {})[o.yanlisId] ??= { n:0 }; x.n++; x.t = new Date().toISOString().slice(0, 10); app._storage.set('parent', app._parent); }
+  static kaydet(app, o){ const c = app._getChild(); if(!c) return; const x = (c.calis ??= {})[o.yanlisId] ??= { n:0 }; x.n++; x.t = yerelGun(); app._storage.set('parent', app._parent); }
   static son(app, el, o){
     const x = YANLIS.find((y) => y.id === o.yanlisId), cocuk = app._kidsMode?.isOn(), zor = o.sonuc.filter((s) => !s.ok).length;
     el.innerHTML = islemBag(`<div class="oy oy-son"><p class="oy-son-ikon" aria-hidden="true">🔎</p>

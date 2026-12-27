@@ -1,0 +1,63 @@
+/* Kayıt doğru çocuğa mı gidiyor, yanlış yanıta söylenen söz doğru mu, yedek dosyası güvenli mi, ekran yenilenince odak duruyor mu. (Bağımsız kod incelemesinin bulguları.) */
+const { chromium } = require('playwright');
+const HOST = process.argv[2] || 'http://localhost:8123';
+let gecti = 0; const kaldi = [], hata = [];
+const t = (ad, x) => x ? gecti++ : kaldi.push(ad);
+(async () => {
+  const { yanlisOku } = await import('../js/data/oyun-ipucu.js'), { yerelGun } = await import('../js/core/gun.js');
+  const oku = (a, op, b, y) => yanlisOku({ tip:'sayi', soru:`${a} ${op} ${b} kaç eder?`, cevap:op === '+' ? a + b : a - b }, y);
+  t('7007 − 3418: olmayan yüzlük bozdurulmaz', /onluk da yüzlük de yok.*binliği/.test(oku(7007, '−', 3418, 4411))); t('5000 − 2025', /binliği/.test(oku(5000, '−', 2025, 3025))); t('403 − 158: yüzlük var', /Önce bir yüzlüğü/.test(oku(403, '−', 158, 355)));
+  t('eksik sayma', /Sayarak bulduysan/.test(oku(8, '+', 3, 10)) && /Sayarak bulduysan/.test(oku(13, '−', 3, 11))); t('ters yönde söylenmez', oku(8, '+', 3, 12) === '' && oku(13, '−', 3, 9) === ''); t('verilen sayıyı yazan', !/Sayarak/.test(oku(5, '−', 3, 3)) && !/Sayarak/.test(oku(9, '+', 1, 9)));
+  t('10’a inme yalnız 11–19', oku(10, '−', 3, 13) === '' && !/10’a in/.test(oku(20, '−', 7, 27)) && /10’a in/.test(oku(13, '−', 5, 12))); t('10’a tamamlama yalnız 10’dan küçükte', !/10’a tamamla/.test(oku(12, '+', 8, 10)));
+  t('tam 10 olunca da doğru söz', /10 ya da daha çok/.test(oku(57, '+', 13, 60)) && !/geçti/.test(oku(424, '+', 296, 710)));
+  // Bütün üç basamaklı bozmalar: bozulacağı söylenen basamak gerçekten var mı?
+  let yanlis = 0, bakilan = 0; for(let i = 0; i < 40000; i++){ const a = 21 + Math.floor(Math.random() * 9979), b = 1 + Math.floor(Math.random() * (a - 1)), y = [0, 1, 2, 3].reduce((x, k) => x + Math.abs(Math.floor(a / 10 ** k) % 10 - Math.floor(b / 10 ** k) % 10) * 10 ** k, 0), s = oku(a, '−', b, y); if(!s) continue; bakilan++; const r = (k) => Math.floor(a / 10 ** k) % 10; if(/Bir onluğu/.test(s) && !r(1) || /bir yüzlüğü|Bir yüzlüğü/.test(s) && !r(2) || /binliği/.test(s) && !r(3)) yanlis++; }
+  t(`bozulacak basamak hep var (${yanlis}/${bakilan})`, bakilan > 5000 && !yanlis);
+  t('yerel gün', /^\d{4}-\d\d-\d\d$/.test(yerelGun()) && yerelGun(new Date(2026, 0, 5, 0, 30)) === '2026-01-05');
+
+  const b = await chromium.launch();
+  const kayit = (ek = {}, C = [{}]) => ({ id:'p', name:'Ela', role:'parent', onboardingComplete:true, badges:[], children:C.map((c, i) => ({ id:'c' + i, name:'Deneme ' + i, ageGroup:'grade_2', completedActivities:[], observations:[], ...c })), ...ek });
+  const ac = async (P, hash = '', ctx = {}) => { const c = await b.newContext({ viewport:{ width:390, height:780 }, serviceWorkers:'block', locale:'tr-TR', ...ctx }), p = await c.newPage(); p.on('pageerror', (e) => hata.push(e.message)); if(ctx.saat) await p.clock.install({ time:new Date(ctx.saat) }); await p.addInitScript((k) => { if(/^http/.test(location.protocol) && k && !localStorage.getItem('matevde_v2:parent')) localStorage.setItem('matevde_v2:parent', JSON.stringify(k)); }, P); await p.goto(HOST + '/app/' + hash); await p.waitForFunction(() => window.App?._activeView); await p.waitForTimeout(300); return p; };
+  const oku2 = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('matevde_v2:parent')));
+  await Promise.all([
+    async () => { // yeni çocuk etkin olur ve yeniden açılınca da etkin kalır
+      const p = await ac(kayit({ aktif:'c0' }, [{ ageGroup:'grade_4' }])); await p.evaluate(() => { App._yolSel = '3'; App._prSinif = 4; App._progSel = '4'; App.show('profile'); App._addChildPrompt(); });
+      await p.fill('#cocuk-ad', 'Yeni'); await p.locator('.kurulum label', { hasText:'1. sınıf' }).first().click(); await p.click('.kurulum .btn-primary'); await p.waitForTimeout(300);
+      let P = await oku2(p); const yeni = P.children[1]?.id; t('yeni çocuk eklendi', !!yeni); t('yeni çocuk etkin diye yazıldı', P.aktif === yeni);
+      t('eski sınıf seçimi kalmadı', await p.evaluate(() => !App._yolSel && !App._prSinif && !App._progSel)); await p.reload(); await p.waitForFunction(() => window.App?._activeView); await p.waitForTimeout(300); t('yeniden açılınca yeni çocuk', await p.evaluate(() => App._getChild()?.name) === 'Yeni');
+      await p.evaluate(() => { App.show('yol'); App._yolSec('3'); App._setActiveChild('c0'); }); t('çocuk değişince harita kendi sınıfında', await p.evaluate(() => { App.show('yol'); return document.querySelector('#view-yol .prog-sec[aria-pressed="true"]')?.textContent.trim(); }).then((x) => /^4/.test(x || '')));
+    },
+    async () => { // kayıtsız ziyaretçi Diskalkuli sayfasında: hesap isteyen düğme yok, kopyalama var
+      const p = await ac(null, '#diskalkuli'); await p.waitForSelector('#view-dyscalculia.active details'); const s = await p.evaluate(() => { document.querySelectorAll('#dysc-body details').forEach((d) => d.open = true); return [...document.querySelectorAll('#dysc-body button')].map((x) => x.textContent.trim()); });
+      t('kayıtsızda not düğmesi yok', !s.some((x) => /Görüşme notu|okudum/.test(x))); t('kopyala var', s.includes('Kopyala'));
+      const q = await ac(kayit()); const r = await q.evaluate(() => { App.show('dyscalculia'); document.querySelectorAll('#dysc-body details').forEach((d) => d.open = true); return document.getElementById('dysc-body').textContent; }); t('kayıtlıda var', /Görüşme notu hazırla/.test(r) && /okudum/.test(r));
+    },
+    async () => { // karışık hikâye oyunu Gelişim’de görünür
+      const g = yerelGun(); const p = await ac(kayit({}, [{ problem:{ 2:{ karisik:{ n:1, s:[4, 5], t:g } } } }])); await p.evaluate(() => App.show('progress')); const x = await p.innerText('#prog-body'); t('karışık satırı', /Hikâye Problemleri: Karışık/.test(x) && !/İlk etkinliğiniz/.test(x));
+    },
+    async () => { // yedekten gelen yazı kod olarak çalışmaz; sağlam yedek aynen geri gelir
+      const p = await ac(kayit({}, [{ ciktiOyun:{ 'MAT.2.1.1':{ n:2, b:{ a:[4, 3], 'ç':[2, 1] }, s:[[3, 5, '2026-12-20']], t:1, son:'2026-12-24' } }, basamak:{ add:5 }, problem:{ 2:{ artis:{ n:1, s:[4, 5], t:'2026-12-20' } } } }]));
+      const r = await p.evaluate(() => { const S = App._storage, y = S.exportAll(), once = JSON.stringify(y.data.parent); S.importAll(JSON.parse(JSON.stringify(y))); const ayni = JSON.stringify(S.get('parent')) === once;
+        const k = JSON.parse(JSON.stringify(y)), c = k.data.parent.children[0], X = '<img src=x onerror="window.__k=1">'; c.name = X; c.ciktiOyun['MAT.2.1.1'].n = X; c.ciktiOyun["MAT.2.1.2@');window.__k=1;('"] = { n:1, son:'2026-12-24' }; c.problem[2].artis.n = X; c.calis = { ters:{ n:X, t:X } }; k.data.obs_notes = [{ text:X }]; S.importAll(k); App._parent = S.get('parent'); App._childId = 'c0'; for(const v of ['dashboard', 'profile', 'progress', 'yol', 'teacher', 'planner', 'notifications']) App.show(v); const kotu = JSON.parse(JSON.stringify(y)); kotu.data.parent.children[0].id = "c0');alert(1);('"; let geri = false; try { S.importAll(kotu); } catch { geri = true; } return { ayni, geri, ad:S.get('parent').children[0].name }; });
+      await p.waitForTimeout(300); t('sağlam yedek değişmez', r.ayni); t('kötü kimlik geri çevrilir', r.geri); t('kod çalışmadı', !(await p.evaluate(() => window.__k)) && !/<img/.test(r.ad));
+    },
+    async () => { // Hesap yolları: ayrıntı baştan açılır
+      const p = await ac(kayit()); await p.evaluate(() => App.show('strategies')); const s = p.locator('#strategies-body .satir').last(); await s.scrollIntoViewIfNeeded(); await s.click(); await p.waitForTimeout(150); t('yol baştan', await p.evaluate(() => { const r = document.querySelector('#strategies-body h2').getBoundingClientRect(); return r.top > 40 && r.top < 400 && document.activeElement.tagName === 'H2'; }));
+    },
+    async () => { // Kaç Nokta: okul öncesine beşten çok nokta denmez
+      const f = async (g) => { const p = await ac(kayit({}, [{ ageGroup:g }])); return p.evaluate(() => { App.show('subitizing'); let y = ''; const eski = App._kisaBitti; App._kisaBitti = (k, d, n, m) => { y = m; }; App._sub = { correct:5, maxTurns:8 }; App._subFinish(); App._kisaBitti = eski; return y; }); };
+      const [o, i] = [await f('preschool'), await f('grade_2')]; t(`okul öncesi sözü (${o})`, /Dört ve beş/.test(o)); t('2. sınıf sözü', /Beşten çok/.test(i));
+    },
+    async () => { // yenilenen ekranda odak kaybolmaz
+      const p = await ac(kayit()); for(const [v, sec] of [['aksam', '#aksam-okuduk'], ['books', '#books-body .btn-ghost'], ['dyscalculia', '#dysc-body > .btn-ghost'], ['activities', '#act-body [onclick*="_setFilter"], #act-body .sec-dugme'], ['yol', '#view-yol .prog-sec:not([aria-pressed="true"])']]){
+        await p.evaluate((x) => App.show(x), v); await p.waitForTimeout(150); const d = p.locator(sec).first(); if(!await d.count()){ t(`${v}: düğme bulunamadı`, false); continue; } await d.focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(260); t(`${v}: odak duruyor`, await p.evaluate(() => document.activeElement !== document.body && document.querySelector('.view.active').contains(document.activeElement))); }
+    },
+    async () => { // gece yarısından sonra oynanan oyun aynı gün “bugün”
+      const p = await ac(kayit(), '', { timezoneId:'Europe/Istanbul', saat:'2026-12-26T22:30:00Z' }); await p.evaluate(() => { const c = App._getChild(); App._oyunKayit = 1; return c; });
+      const x = await p.evaluate(async () => { App._okulOyunu('MAT.2.1.1'); return App._activeView; }); t('oyun açıldı', x === 'oyun'); const g = await p.evaluate(() => { const o = App._oyun; return !!o; }); t('oyun var', g);
+      const gun = await p.evaluate(() => { const d = new Date(); return d.getHours() + ' ' + d.toISOString().slice(0, 10); }); t(`saat 01 iken UTC dünü gösteriyor (${gun})`, gun === '1 2026-12-26'); t('yerel gün 27', yerelGun(new Date(2026, 11, 27, 1, 30)) === '2026-12-27');
+    },
+  ].map((f) => f().catch((e) => hata.push(e.message.split('\n')[0]))));
+  await b.close();
+  console.log('geçti', gecti, 'kaldı', kaldi, 'hata', hata); process.exit(kaldi.length || hata.length ? 1 : 0);
+})();

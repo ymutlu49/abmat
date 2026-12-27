@@ -176,7 +176,7 @@ export class StrategyView extends BaseView {
         <div class="card-body">
           <div style="display:flex;align-items:center;gap:.85rem;margin-bottom:.6rem">
             <span style="font-size:2.5rem">${s.emoji}</span>
-            <div style="flex:1"><h2 style="margin:0;font-size:var(--t-xl)">${s.title}</h2><p class="muted" style="font-size:var(--t-sm);margin:.1rem 0 0">${s.sub} · <span class="isl">${s.yas.join('–')} yaş</span></p></div>
+            <div style="flex:1"><h2 tabindex="-1" style="margin:0;font-size:var(--t-xl);outline:none">${s.title}</h2><p class="muted" style="font-size:var(--t-sm);margin:.1rem 0 0">${s.sub} · <span class="isl">${s.yas.join('–')} yaş</span></p></div>
             ${ttsBtn}
           </div>
           <p style="font-size:var(--t-md);line-height:1.65;margin-bottom:.8rem">${s.why}</p>

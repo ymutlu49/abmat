@@ -26,17 +26,17 @@ export class DiskalkuliView extends BaseView {
         <h3>Sık görülür, endişelenmeyin</h3><ul>${olagan.map((x) => `<li>${x}</li>`).join('')}</ul>
         <h3>Aylardır sürüyorsa not alın</h3><p>${OLCU}</p>
         <div id="dk-liste">${not.map((x, i) => `<label class="dk-sec"><input type="checkbox" value="${i}" onchange="App._dkSec()"><span>${x}</span></label>`).join('')}</div>
-        <div class="rhb-kutu" id="dk-not" hidden><h3>Öğretmenine sorun</h3><p data-kopya></p><div class="rhb-dug"><button class="btn btn-soft btn-sm" onclick="App._dkEkle()">🤝 Görüşme notuma ekle</button><button class="btn btn-soft btn-sm" onclick="App._rehberKopya(this)">Kopyala</button></div></div>
+        <div class="rhb-kutu" id="dk-not" hidden><h3>Öğretmenine sorun</h3><p data-kopya></p><div class="rhb-dug">${app._getChild() ? '<button class="btn btn-soft btn-sm" onclick="App._dkEkle()">🤝 Görüşme notuma ekle</button>' : ''}<button class="btn btn-soft btn-sm" onclick="App._rehberKopya(this)">Kopyala</button></div></div>
         <p class="muted">${UYARI}</p>`)}
       ${bolum('🔎', 'Başka ne olabilir?', 'Benzer görünen beş durum', madde(NEDEN))}
       ${bolum('🧭', 'En çok nerede zorlanıyor?', 'Dört alan, her birine bir oyun', ALAN.map(([i, a, g, y, d]) => `<div class="rhb-kutu"><h3>${i} ${a}</h3><p>${g}</p><p class="rhb-de"><b>Ne yapın?</b> ${y}</p><div class="rhb-dug">${d.map(([is, t]) => `<button class="btn btn-soft btn-sm" onclick="${is}">${t}</button>`).join('')}</div></div>`).join(''))}
       ${bolum('🏠', 'Evde ne yapabilirim?', 'Altı küçük alışkanlık', `<ul class="dk-evde">${EVDE.map(([i, a, b]) => `<li><span aria-hidden="true">${i}</span><span><b>${a}.</b> ${b}</span></li>`).join('')}</ul><p>${EVDE_SINIR}</p>`)}
       ${bolum('🏛️', 'Kime başvurayım?', 'Öğretmen, okul rehberliği ve RAM', `<ol class="rhb-basamak">${KIME.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ol><p>${RAM}</p>
-        <button class="btn btn-soft btn-block" onclick="App.show('teacher')">🤝 Görüşme notu hazırla</button>`)}
+        ${app._getChild() ? '<button class="btn btn-soft btn-block" onclick="App.show(\'teacher\')">🤝 Görüşme notu hazırla</button>' : ''}`)}
       ${dkKanit()}
       <div class="baslik-satir"><h2>Elle yapılan etkinlikler</h2></div>
       <div class="etk-liste">${etk.slice(0, 4).map((a) => app._actCard(a)).join('')}</div>
       ${etk.length > 4 ? `<button class="btn btn-ghost btn-block" style="margin-top:.8rem" onclick="this.previousElementSibling.innerHTML=App._dkHepsi();this.remove()">Hepsini göster (${etk.length})</button>` : ''}
-      <button class="btn btn-soft btn-block" style="margin-top:1.4rem" onclick="App._completeDyscModule()">Rehberi okudum ✓</button>`;
+      ${app._getChild() ? '<button class="btn btn-soft btn-block" style="margin-top:1.4rem" onclick="App._completeDyscModule()">Rehberi okudum ✓</button>' : ''}`;
   }
 }

@@ -6,6 +6,7 @@
      baslangicSonu()  → başlangıç oyununun bitişi
    Hesaplar: js/services/YolService.js
 ══════════════════════════════════════════════════════════ */
+import { yerelGun } from '../core/gun.js';
 import { BaseView } from './BaseView.js';
 import { YolService, ALAN, anahtar } from '../services/YolService.js';
 import { OYUN } from '../data/oyunlar.js';
@@ -87,7 +88,7 @@ export class YolView extends BaseView {
   static kaydet(app, alan){
     const c = app._getChild();
     if(!c) return;
-    c.baslangic = { tarih:new Date().toISOString().slice(0, 10), alan };
+    c.baslangic = { tarih:yerelGun(), alan };
     app._storage.set('parent', app._parent);
   }
   static karisikSonu(app, el, o){

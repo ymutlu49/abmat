@@ -8,7 +8,6 @@ const ON = { 10:'Onluk', 100:'Yüzlük', 1000:'Binlik' };
 const sayi = (s) => +String(s).replace(/[\s.\u00A0]/g, '');
 /** Sayının sıfır olmayan basamak parçaları: 347 → [300, 40, 7] */
 const parca = (n) => String(n).split('').map((d, i, L) => d * 10 ** (L.length - 1 - i)).filter(Boolean);
-const top = (L) => L.reduce((a, b) => a + b, 0);
 const tek = (n) => parca(n).length < 2; // 7, 40, 300 gibi
 const yaz = (L, im = ' + ') => L.map(bs).join(im);
 

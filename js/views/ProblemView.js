@@ -4,6 +4,7 @@
    Sorular js/data/problem.js’ten gelir, oyun ekranında (OyunView) oynanır.
    Kayıt çocuğun `problem` alanında durur; öğrenme haritasına karışmaz.
 ══════════════════════════════════════════════════════════ */
+import { yerelGun } from '../core/gun.js';
 import { BaseView } from './BaseView.js';
 import { OBEK, obekTur, SINIF_TUR, atolyeKur } from '../data/problem.js';
 
@@ -42,7 +43,7 @@ export class ProblemView extends BaseView {
   static kaydet(app, o){
     const c = app._getChild(); if(!c) return;
     const d = ((c.problem ??= {})[o.g] ??= {}), x = d[o.atolye] ??= { n:0 };
-    x.n++; x.s = [o.sonuc.filter((y) => y.ilk).length, o.sonuc.length]; x.t = new Date().toISOString().slice(0, 10);
+    x.n++; x.s = [o.sonuc.filter((y) => y.ilk).length, o.sonuc.length]; x.t = yerelGun();
     app._storage.set('parent', app._parent);
   }
   static son(app, el, o){

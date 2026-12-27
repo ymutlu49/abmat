@@ -292,9 +292,9 @@ export const ipucu = (t, kod, yas) => {
 /* ————— Yazılan yanlış sayı ne anlatıyor? —————
    Tek işlemli bir soruda yanıt tanıdık bir hesap yanlışıyla aynıysa çocuğa o adım söylenir. Doğru yaptığı yer sorgulanmaz. */
 const BOZ = ['Birlikler yetmiyor. Bir onluğu boz, 10 birlik yap.', 'Onluklar yetmiyor. Bir yüzlüğü boz, 10 onluk yap.', 'Yüzlükler yetmiyor. Bir binliği boz, 10 yüzlük yap.'];
-const YOK = ['Birlikler yetmiyor, onluk da yok. Önce bir yüzlüğü boz.', 'Onluklar yetmiyor, yüzlük de yok. Önce bir binliği boz.'];
+const YOK = ['Birlikler yetmiyor, onluk da yok. Önce bir yüzlüğü boz.', 'Onluklar yetmiyor, yüzlük de yok. Önce bir binliği boz.'], HIC = 'Birlikler yetmiyor; onluk da yüzlük de yok. Önce bir binliği boz.';
 const AZAL = ['Bir onluğu bozunca onluklar bir azalır.', 'Bir yüzlüğü bozunca yüzlükler bir azalır.', 'Bir binliği bozunca binlikler bir azalır.'];
-const ELDE = ['Birlikler 10’u geçti. 10 birlik bir onluk eder; onu da ekle.', 'Onluklar 10’u geçti. 10 onluk bir yüzlük eder; onu da ekle.', 'Yüzlükler 10’u geçti. 10 yüzlük bir binlik eder; onu da ekle.'];
+const ELDE = ['Birlikleri topla: 10 ya da daha çok. 10 birlik bir onluk eder; onu da ekle.', 'Onlukları topla: 10 ya da daha çok. 10 onluk bir yüzlük eder; onu da ekle.', 'Yüzlükleri topla: 10 ya da daha çok. 10 yüzlük bir binlik eder; onu da ekle.'];
 const say = (x) => Number(String(x).replace(/\s/g, '')), rakam = (n, k) => Math.floor(n / 10 ** k) % 10, B = [0, 1, 2, 3];
 /** Sorudaki tek işlem: { a, op, b, c }; işlem yoksa ya da sorulan onun sonucu değilse null */
 export function islemOku(t){
@@ -309,14 +309,14 @@ export function yanlisOku(t, y){
   const { a, op, b, c } = i, topla = (f) => B.reduce((x, k) => x + f(rakam(a, k), rakam(b, k)) * 10 ** k, 0);
   if(op === '−'){
     const k = B.find((n) => rakam(a, n) < rakam(b, n));
-    if(k !== undefined && y === topla((x, z) => Math.abs(x - z))) return a <= 20 ? 'Önce 10’a in, sonra kalanı çıkar.' : !rakam(a, k + 1) && YOK[k] || BOZ[k];
+    if(k !== undefined && y === topla((x, z) => Math.abs(x - z))) return a <= 20 ? (a > 10 && a < 20 ? 'Önce 10’a in, sonra kalanı çıkar.' : '') : rakam(a, k + 1) ? BOZ[k] : k === 0 && !rakam(a, 2) ? HIC : YOK[k] || BOZ[k];
     if(k !== undefined && a > 20 && y === c + 10 ** (k + 1)) return AZAL[k];
   }
   if(op === '+'){
     const k = B.find((n) => rakam(a, n) + rakam(b, n) > 9), L = String(Math.max(a, b)).length;
-    if(k !== undefined && k < 3 && k + 1 < Math.max(L, 2) && (y === topla((x, z) => (x + z) % 10) || y === c - 10 ** (k + 1) || String(y) === B.slice(0, L).reverse().map((n) => rakam(a, n) + rakam(b, n)).join(''))) return c <= 20 ? 'Önce 10’a tamamla, sonra kalanı ekle.' : ELDE[k];
+    if(k !== undefined && k < 3 && k + 1 < Math.max(L, 2) && (y === topla((x, z) => (x + z) % 10) || y === c - 10 ** (k + 1) || String(y) === B.slice(0, L).reverse().map((n) => rakam(a, n) + rakam(b, n)).join(''))) return c <= 20 ? (Math.max(a, b) < 10 ? 'Önce 10’a tamamla, sonra kalanı ekle.' : '') : ELDE[k];
   }
   if(op === '×') return y === a * (b - 1) || y === a * (b + 1) || y === b * (a - 1) || y === b * (a + 1) ? 'Çok yaklaştın. Bir grup eksik ya da fazla saymış olabilirsin.' : '';
-  if(Math.abs(y - c) === 1 && Math.min(a, b) <= 10) return 'Çok yaklaştın. Sayarak bulduysan başladığın sayıyı sayma.';
+  if(y - c === (op === '+' ? -1 : 1) && Math.min(a, b) <= 10 && y !== a && y !== b) return 'Çok yaklaştın. Sayarak bulduysan başladığın sayıyı sayma.';
   return Math.abs(y - c) === 10 && Math.max(a, b) > 10 ? 'Birlikler doğru. Şimdi onluklara yeniden bak.' : '';
 }

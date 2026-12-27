@@ -2,6 +2,7 @@
    Kayıt: child.ciktiOyun[kod ya da kod@yaş] = { n:kaç kez, son:tarih, b:{harf:[soru, ilk denemede]}, s:[[ilk, soru, gün], …son 5 oyun], t:tekrar basamağı }
           child.baslangic = { tarih, alan:{ sayi:{ kod, yas }, … } }
    Kurallar ABMATO’nundur; ölçme aracı değildir, yalnız öneri sırası kurar. */
+import { yerelGun } from '../core/gun.js';
 import { OYUN, oyunKur } from '../data/oyunlar.js';
 import { kar } from '../data/oyun-cekirdek.js';
 import { oyunKomsu } from '../data/oyun-yollari.js';
@@ -92,7 +93,7 @@ export class YolService {
 
   /* ── Kayıt ve tekrar aralığı ────────────────────────────── */
   /** Bir oyunun sonucunu konunun kaydına işler. sonuc: [{ harf, ilk, atla, tahminli }] */
-  static isle(c, kod, yas, sonuc, bugun = new Date().toISOString().slice(0, 10)){
+  static isle(c, kod, yas, sonuc, bugun = yerelGun()){
     const K = (c.ciktiOyun ||= {}), k = anahtar(kod, yas), d = K[k] || { n:0, b:{} };
     const y = sonuc.filter((x) => !x.atla), p = y.filter((x) => !x.tahminli); // iki seçenekli sorular duruma katılmaz
     const ara = d.son ? this.gun(d.son, bugun) : null;
@@ -111,12 +112,12 @@ export class YolService {
   static gecikme(d){ const g = this.gun(d.son), a = this.takildi(d) ? 1 : ARALIK[d.t || 0]; return g >= a ? g / a : 0; }
   /** Son oyunda soruların yarısından azı ilk denemede mi oldu? Tek oyun “zor” demeye yetmez ama ertesi gün yeniden sorulur. */
   static takildi(d){ const s = d.s?.at(-1); return !!s && s[1] >= 3 && s[0] / s[1] < .5; }
-  static gun(tarih, bugun = new Date().toISOString().slice(0, 10)){ return Math.round((Date.parse(bugun) - Date.parse(tarih)) / 864e5); }
+  static gun(tarih, bugun = yerelGun()){ return Math.round((Date.parse(bugun) - Date.parse(tarih)) / 864e5); }
   static konular(sel){ return sel.includes('-') ? getOutcomesByAge(sel).map((o) => ({ kod:o.code, yas:sel })) : getOutcomesByGrade(+sel).map((o) => ({ kod:o.code })); }
   /* Kurulumdan önce (ör. öğretmenin gönderdiği bağlantıyla) oynanan oyun: aynı gün kurulum yapılırsa çocuğun kaydına geçer. */
-  static misafir(app, { kod, yas, sonuc }){ const gun = new Date().toISOString().slice(0, 10); app._storage.set('misafir', [...(app._storage.get('misafir') || []).filter((x) => x.gun === gun), { gun, kod, yas, sonuc }].slice(-6)); }
+  static misafir(app, { kod, yas, sonuc }){ const gun = yerelGun(); app._storage.set('misafir', [...(app._storage.get('misafir') || []).filter((x) => x.gun === gun), { gun, kod, yas, sonuc }].slice(-6)); }
   static misafirAl(app){
-    const gun = new Date().toISOString().slice(0, 10), L = (app._storage.get('misafir') || []).filter((x) => x.gun === gun && OYUN[x.kod]), c = app._getChild(); app._storage.remove('misafir');
+    const gun = yerelGun(), L = (app._storage.get('misafir') || []).filter((x) => x.gun === gun && OYUN[x.kod]), c = app._getChild(); app._storage.remove('misafir');
     if(!c || !L.length) return;
     for(const x of L) this.isle(c, x.kod, x.yas, x.sonuc);
     app._storage.set('parent', app._parent); app._bugunIsle('oyun', { tur:'yeni', kod:L.at(-1).kod, yas:L.at(-1).yas });

@@ -3,6 +3,16 @@
 // Yedeğe girmeyen ve yedekten geri yüklenmeyen anahtarlar: hesap/şifre özetleri ve çocuk kilidi
 const PRIVATE_KEYS = /^(auth:|kids_pin$|kids_mode$|yarim$)/; // yarim: içinde hazır HTML var, dosyadan alınmaz
 
+/** Yedek dosyası elden ele gezer: içindeki yazı ekranda kod olarak çalışamaz. Etiket açan “<” sökülür; oyun kayıtlarında yalnız sayı, tarih ve bilinen biçimde anahtar kalır. */
+const KIMLIK = /^[\p{L}\p{N}_.:@-]{1,80}$/u;
+const sok = (v) => typeof v === 'string' ? v.replace(/<(?=[a-z!?/])/gi, '‹') : Array.isArray(v) ? v.map(sok) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([k]) => !/[<>"'`\\]/.test(k) && k !== '__proto__').map(([k, x]) => [k, sok(x)])) : v;
+const kayit = (v) => typeof v === 'number' || typeof v === 'boolean' || v === null ? v : typeof v === 'string' ? (KIMLIK.test(v) ? v : '') : Array.isArray(v) ? v.map(kayit) : Object.fromEntries(Object.entries(v || {}).filter(([k]) => KIMLIK.test(k)).map(([k, x]) => [k, k === 'n' ? +x || 0 : kayit(x)]));
+const temizle = (data) => {
+  const d = sok(data);
+  for(const c of d.parent.children){ if(!KIMLIK.test(c.id)) throw new Error('dosyadaki çocuk kaydı tanınmadı'); for(const k of ['ciktiOyun', 'problem', 'calis', 'baslangic', 'completedActivities', 'basamak']) if(c[k] && typeof c[k] === 'object') c[k] = kayit(c[k]); }
+  return d;
+};
+
 class StorageService {
   constructor(ns='matevde_v2'){ this._ns=ns; this.hataOlunca=null }
   _k(k){ return `${this._ns}:${k}` }
@@ -55,7 +65,7 @@ class StorageService {
     const p = payload.data.parent;
     if(!p || typeof p !== 'object' || !p.onboardingComplete || !Array.isArray(p.children) || !p.children.length || p.children.some(c => !c || typeof c.id !== 'string'))
       throw new Error('dosyada aile kaydı bulunamadı');
-    const eski = Object.entries(localStorage).filter(([k]) => k.startsWith(this._ns + ':'));
+    const veri = temizle(payload.data), eski = Object.entries(localStorage).filter(([k]) => k.startsWith(this._ns + ':'));
     if(replace){
       const prefix = this._ns + ':';
       Object.keys(localStorage)
@@ -63,7 +73,7 @@ class StorageService {
         .forEach(k => localStorage.removeItem(k));
     }
     let written = 0;
-    for(const [k, v] of Object.entries(payload.data)){
+    for(const [k, v] of Object.entries(veri)){
       if(PRIVATE_KEYS.test(k)) continue;
       try{ localStorage.setItem(this._k(k), JSON.stringify(v)); written++; }
       catch{
