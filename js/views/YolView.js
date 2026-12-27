@@ -21,7 +21,7 @@ import { OO_YASLAR, unitsByGrade, activitiesForOutcome, bilesenListesi, getOutco
 
 const yasAd = (y) => YAS[y];
 const arg = (kod, yas) => `'${kod}'${yas ? `,'${yas}'` : ''}`;
-const HAL = {
+export const HAL = {
   rahat:['●', 'Rahat geliyor'], surer:['◐', 'Üzerinde çalışıyorsunuz'], zor:['○', 'Biraz zorladı'], bos:['', 'Henüz oynamadınız'],
 };
 

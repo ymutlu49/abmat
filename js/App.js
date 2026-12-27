@@ -67,10 +67,9 @@ import { AboutView } from './views/AboutView.js';
 import { KITAPLAR, HER_KITAP, kitapAlt } from './data/kitaplar.js';
 import { ICERIK_PROG } from './data/icerik-curriculum.js';
 import { OyunView } from './views/OyunView.js';
-import { OYUN } from './data/oyunlar.js';
-import { obekBilgi } from './data/problem.js';
 import { YolService } from './services/YolService.js';
 import { YolView } from './views/YolView.js';
+import { GelisimView } from './views/GelisimView.js';
 import { YazView } from './views/YazView.js';
 import { BirinciView } from './views/BirinciView.js';
 import { BasamakView } from './views/BasamakView.js';
@@ -1746,37 +1745,7 @@ class MatEvdeApp {
      PROGRESS (Faz 3)
   ══════════════════════════════════════════════ */
 
-  _renderProgress(){
-    if(!this._parent) return;
-    const c=this._getChild(); if(!c) return;
-    const done=(c.completedActivities||[]).filter(id=>this._repo.byId(id));
-    const oyn = Object.entries(c.ciktiOyun || {}).filter(([k,d])=>OYUN[k.split('@')[0]] && d.son).sort((a,b)=>b[1].son.localeCompare(a[1].son));
-    const ek = YolService.ekOyun(c), gunce = (t) => { const g = t ? YolService.gun(t) : -1; return !t ? '' : g <= 0 ? 'bugün' : g === 1 ? 'dün' : g + ' gün önce'; };
-    const satir = (t, ikon, ad, n, is, tur) => ({ t:t || '', h:kutu(ikon, ad, is, [tur, n > 1 && n + ' kez', gunce(t)].filter(Boolean).join(' · ')) });
-    const oynanan = [...oyn.map(([k,d])=>{ const [kod,yas] = k.split('@'); return satir(d.son, OYUN[kod].ikon, OYUN[kod].ad, d.n, `App._yolKonu('${kod}'${yas ? `,'${yas}'` : ''})`); }),
-      ...ek.map((x) => x.tur === 'problem' ? satir(x.t, obekBilgi(x.kod).ikon, 'Hikâye Problemleri', x.n, "App.show('problem')", obekBilgi(x.kod).ad) : satir(x.t, '🔍', 'Beş soruyla çalış', x.n, "App._rehberAc('yanlis')"))].filter(Boolean).sort((a,b)=>b.t.localeCompare(a.t));
-    const anx = this._anxInfo();
-    const say = {}; done.forEach(id=>{ const k=this._repo.byId(id).category; say[k]=(say[k]||0)+1; });
-    const denenen = Object.keys(this._CatLabels).filter(k=>say[k]).sort((a,b)=>say[b]-say[a]);
-    const enCok = Math.max(5, ...Object.values(say)); // tek etkinlik dolu çubuk görünmesin
-
-    document.getElementById('prog-body').innerHTML=`
-      ${this._renderWeeklyRhythmCard(this._streakSvc.getWeeklyProgress())}
-
-      ${izgara([kutu('🧭', 'Öğrenme haritası', 'App._yolAc()'), kutu('🪜', 'Hangi basamakta?', 'App._basamakAc()'), kutu(anx.assessed ? anx.emoji : '📝', 'Matematikle aranız', 'App._openAnxAssessment()', anx.assessed ? anx.label : '8 soru · 2 dk')], 'gelisim')}
-
-      <div class="baslik-satir"><h2>${done.length || oynanan.length ? `${this._esc(c.name)} ile: ${this._yapilan(c)}` : 'İlk etkinliğiniz sizi bekliyor'}</h2></div>
-      ${done.length ? '' : `<button class="btn btn-primary" onclick="App.show('activities')">Etkinlik seç</button>`}
-
-      ${oynanan.length ? `<div class="baslik-satir"><h2>Son oyunlar</h2><button class="baglanti" onclick="App._yolAc()">Harita →</button></div>${izgara(oynanan.slice(0,6).map((x)=>x.h))}` : ''}
-
-      ${BasamakView.gelisim(this)}
-
-      ${done.length ? `<div class="baslik-satir"><h2>Son etkinlikler</h2></div>
-        ${izgara(done.slice().reverse().slice(0,6).map(id=>{ const e=this._repo.byId(id); return kutu(e.emoji, e.title, `App._openActivity('${id}')`, this._getNote(id) ? '📝 not' : ''); }))}
-        ${acilir('📊', 'Konulara göre', denenen.map(k=>`<div class="konu"><span>${this._CatEmoji[k]} ${this._CatLabels[k]}</span><b>${say[k]}</b><i style="width:${Math.round(say[k]/enCok*100)}%"></i></div>`).join(''))}` : ''}
-    `;
-  }
+  _renderProgress(){ if(this._parent) GelisimView.render(this); }
 
 
 

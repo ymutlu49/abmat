@@ -128,6 +128,8 @@ const CORE_ASSETS = [
   './js/views/ProgramView.js',
   './js/views/OyunView.js',
   './js/views/YolView.js',
+  './js/views/GelisimView.js',
+  './js/data/konu-adi.js',
   './js/services/YolService.js',
   './js/services/YerService.js', './js/services/AraService.js',
   './js/data/etkinlik-cizim.js',

@@ -6,7 +6,7 @@ export const BILGI = {
   games:['Yan yana oynayın.', 'Süre tutmayın; sıkılınca bırakın.', 'Sıradaki adımlar, oynadıklarınıza göre gelir.'],
   activities:['Okuldaki konulara yakın olanlar önce gelir.', 'Süzgeçten konu, süre ve malzeme seçin.', 'Karar veremezseniz “Birini seç”e dokunun.'],
   learn:['Bir dakikalık okumalar ve rehberler. İstediğinizden başlayın.'],
-  progress:['Bu ekran birlikte yaptıklarınızı gösterir; çocuğunuzun düzeyini ölçmez.', 'Haftada iki üç gün yeter.'],
+  progress:['Bu ekran birlikte yaptıklarınızı gösterir; çocuğunuzun düzeyini ölçmez.', '“Rahat geliyor”: Ayrı günlerde soruların çoğu ilk denemede oldu.', 'Haftada iki üç gün yeter.'],
   yol:['Oynadığınız okul konuları burada renklenir.', 'Bir konuya dokunun: oyunu ve evde yapılacaklar açılır.', '“Rahat geliyor” ve “Biraz zorladı” en az iki oyundan sonra çıkar.', 'Harita çocuğunuzun düzeyini ölçmez. Kayıt bu cihazda kalır.'],
   oyun:['Okulda işlenen her konunun kısa bir oyunu var.', 'Yan yana oynayın; süre ve puan yok.', 'Okul öncesinde sorular kendiliğinden okunur.'],
   tymm:['Okulda ne öğreniliyor, evde ne yapabilirsiniz? Temaya, sonra konuya dokunun.', 'Okulda işlenen temayı işaretleyin; Bugün ekranındaki öneriler ona göre gelir.', 'Etkinliğin yanındaki harfler, çalıştığı süreç bileşenleridir. Bağı ABMATO ekibi kurmuştur; MEB onayı değildir.', 'Kaynak: MEB, Okul Öncesi Eğitim Programı (2026) ve İlkokul Matematik Dersi Öğretim Programı (2026), Türkiye Yüzyılı Maarif Modeli.', 'Her çocuk kendi hızında ilerler. Bunlar bir sınav listesi değildir.'],

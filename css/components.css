@@ -670,3 +670,16 @@ p+.adimlar{margin-top:.8rem}
 .kapi #kapi-not{color:var(--danger);font-weight:700;min-height:1.5rem;margin:0}
 .kapi .baglanti{align-self:flex-start}
 .btn.dogrusu:disabled{opacity:1;outline:3px solid var(--teal-d)}
+
+/* Gelişim: neyi rahat yapıyor, neyde zorlandı, şimdi ne yapalım? */
+.gel-ozet{display:grid;gap:.9rem;margin-bottom:1rem}
+.gel-ozet:empty{display:none}
+.gel-obek{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+.gel-obek h3{display:flex;align-items:center;gap:.55rem;padding:.75rem .9rem .5rem;font-size:var(--t-md)}
+.gel-obek button{display:flex;align-items:center;gap:.6rem;width:100%;min-height:48px;padding:.6rem .9rem;border:0;border-top:1px solid var(--border);background:none;color:var(--text);font:inherit;font-size:var(--t-md);line-height:1.4;text-align:left;cursor:pointer}
+.gel-obek button::after{content:'›';margin-left:auto;color:var(--muted);font-size:1.3rem;line-height:1}
+.gel-obek button:active{background:var(--raised)}
+.gel-obek small{display:block;color:var(--muted);font-size:var(--t-sm)}
+.gel-simdi h3{margin-bottom:.5rem}
+.gel-ilk{margin-bottom:1.1rem}
+@media(min-width:760px){.gel-ozet{grid-template-columns:1fr 1fr;align-items:start}}
