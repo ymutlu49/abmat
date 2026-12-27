@@ -20,7 +20,7 @@ export function okusayDenetimi(){
       else if(!a.ageGroups.includes(grup)) H.push(`${yer}: ${id} “${a.title}” bu sınıf için değil`);
       else if(!bagli.has(id)) H.push(`${yer}: ${id} “${a.title}” bu çıktıya bağlı değil`);
     }
-    if(oykuAdres(x) !== OKUSAY + (x.acik ? `#oyku-${x.acik}` : `#lib${x.s === 'oo' ? 0 : x.s}`)) H.push(`${yer}: bağlantı beklenen biçimde değil: ${oykuAdres(x)}`);
+    if(x.acik ? oykuAdres(x) !== `${OKUSAY}#oyku-${x.acik}` : !oykuAdres(x).startsWith(`${OKUSAY}#lib${x.s === 'oo' ? 0 : x.s}-`) || !/#lib[0-4](-[a-z0-9]+)+$/.test(oykuAdres(x))) H.push(`${yer}: bağlantı beklenen biçimde değil: ${oykuAdres(x)}`);
     if(oykuler(x.kod, x.yas || undefined)[0]?.kod !== x.kod) H.push(`${yer}: çıktısından öyküye ulaşılamıyor`);
   }
   for(const k in ACIK) if(OYKU.filter((x) => x.acik === k).length !== 1) H.push(`Açık öykü “${ACIK[k][1]}” tam bir konuya bağlı olmalı`);

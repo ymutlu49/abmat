@@ -31,7 +31,9 @@ const LISTE = {
 export const ACIK = { balkon:['🎊', 'Balkon Şenliği'], pati:['🐾', 'Sol Patinin Haritası'], kiyi:['🌊', 'İkişer İkişer Kıyıya'], posta:['📮', 'Kayıp Posta Kodu'] };
 /** Her öykü konusu: { s: sınıf ('oo' | '1'–'4'), yas, ad, kod, etk:[…], acik } */
 export const OYKU = Object.entries(LISTE).flatMap(([k, L]) => L.map(([ad, c, e, acik]) => { const oo = k.includes('-'); return { s:oo ? 'oo' : k, yas:oo ? k : null, ad, kod:oo ? c : `MAT.${k}.${c}`, etk:e.split(' '), acik:acik || null }; }));
-/** Açık öykü doğrudan açılır; öbürleri OkuSay’da o sınıfın konu listesini açar (#lib0 okul öncesi, #lib1–#lib4 sınıflar). Okumak hesap ister. */
-export const oykuAdres = (x) => OKUSAY + (x.acik ? '#oyku-' + x.acik : '#lib' + (x.s === 'oo' ? 0 : x.s));
+/** OkuSay’ın konu adresi: “Ardışık işlemler” → ardisik-islemler. Kural OkuSay’dakiyle aynı olmalıdır; tutmazsa orada yalnız sınıfın listesi açılır. */
+const parca = (s) => s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+/** Açık öykü doğrudan açılır; öbürleri OkuSay’da o sınıfın listesinde konuyu işaretler (#lib0 okul öncesi, #lib1–#lib4 sınıflar). Okumak hesap ister. */
+export const oykuAdres = (x) => OKUSAY + (x.acik ? '#oyku-' + x.acik : `#lib${x.s === 'oo' ? 0 : x.s}-${parca(x.ad)}`);
 /** Bir öğrenme çıktısının öyküleri; girişsiz açılan önce */
 export const oykuler = (kod, yas) => OYKU.filter((x) => x.kod === kod && (!yas || x.yas === yas)).sort((a, b) => !!b.acik - !!a.acik);
