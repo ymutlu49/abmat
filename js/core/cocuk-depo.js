@@ -1,7 +1,7 @@
 /* ABMATO — çocuk başına kayıt
-   Kartlar, yinelenen yanlışlar, “Nerede takılıyor?” notları ve etkinlik notları bir çocuğa aittir; kardeşinkiyle karışmaz.
+   Kartlar, yinelenen yanlışlar, “Nerede takılıyor?” notları, etkinlik ve öğretmen notları bir çocuğa aittir; kardeşinkiyle karışmaz.
    Anahtar: “error_log@<çocuk kimliği>”. Çocuk yoksa (kayıtsız ziyaretçi) eski, eksiz anahtar kullanılır. */
-export const COCUK_ANAHTAR = ['fact_practice', 'error_log', 'subtype_profile', 'corsi_best', 'activity_feedback', 'obs_notes'];
+export const COCUK_ANAHTAR = ['fact_practice', 'error_log', 'subtype_profile', 'corsi_best', 'activity_feedback', 'obs_notes', 'teacher_msgs', 'teacher_note'];
 
 export class CocukDepo {
   /** aile(): { id: etkin çocuk, ilk: ailenin ilk çocuğu } ya da null */

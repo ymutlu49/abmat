@@ -70,6 +70,7 @@ import { OyunView } from './views/OyunView.js';
 import { YolService } from './services/YolService.js';
 import { YolView } from './views/YolView.js';
 import { GelisimView } from './views/GelisimView.js';
+import { OzetView } from './views/OzetView.js';
 import { YazView } from './views/YazView.js';
 import { BirinciView } from './views/BirinciView.js';
 import { BasamakView } from './views/BasamakView.js';
@@ -107,7 +108,6 @@ class MatEvdeApp {
     this._repo      = new ActivityRepository();
     this._recEngine = new RecommendationEngine(this._repo);
     this._badgeEng  = new BadgeEngine();
-    this._teacherSvc= new TeacherMessageService(this._storage);
     this._plannerSvc= new PlannerService(this._storage, this._repo);
     this._notifSvc  = new NotificationService(this._storage);
     this._streakSvc = new StreakService(this._storage);
@@ -115,6 +115,7 @@ class MatEvdeApp {
     // Çocuğa ait kayıtlar: her çocuğun kendi anahtarında
     this._cocukDepo = new CocukDepo(this._storage, () => ({ id:this._getChild()?.id, ilk:this._parent?.children?.[0]?.id }));
     this._adaptEng  = new AdaptiveEngine(this._cocukDepo);
+    this._teacherSvc= new TeacherMessageService(this._cocukDepo);
     // ── Yeni servisler (v4 — diskalkuli derinleşme + a11y) ─
     this._a11y       = new A11yService(this._storage);
     this._subtype    = new SubtypeService(this._cocukDepo);
@@ -1635,7 +1636,7 @@ class MatEvdeApp {
       ${acilir('❓', 'Görüşmede sorabilirsiniz', `<ul class="sorular"><li>Çocuğum matematikte neyi rahat yapıyor, nerede takılıyor?</li><li>Bu konuyu sınıfta hangi yöntemle işliyorsunuz?</li><li>Evde ne yapmam, neyi size bırakmam iyi olur?</li></ul>`)}
 
       <div style="display:flex;gap:.6rem">
-        <button class="btn btn-soft" style="flex:1" onclick="App._shareTeacherNotes()">Notları paylaş</button>
+        <button class="btn btn-soft" style="flex:1" onclick="App._ozetAc(true)">Özet gönder</button>
         <button class="btn btn-soft" style="flex:1" onclick="App._exportSummary()">Özet yazdır</button>
       </div>
       <a class="satir" style="margin-top:1rem;text-decoration:none" href="https://abmato.com/ogretmenler" target="_blank" rel="noopener"><span aria-hidden="true">✉️</span><span><strong>Öğretmeninize önerin</strong></span><span aria-hidden="true">›</span></a>
@@ -1651,17 +1652,6 @@ class MatEvdeApp {
   _deleteTeacherNote(id){
     this._teacherSvc.removeNote(id);
     this._renderTeacher();
-  }
-
-  async _shareTeacherNotes(){
-    const note = this._teacherSvc.getWeeklyNote()?.text;
-    const notes = this._teacherSvc.getMyNotes();
-    if(!note && !notes.length){ this._toast('Önce bir not ekleyin','err'); return; }
-    const text = [note?`Bu hafta okulda: ${note}`:'', notes.length?'Paylaşmak istediklerim:':'', ...notes.map(n=>'• '+n.text)].filter(Boolean).join('\n');
-    try {
-      if(navigator.share) await navigator.share({ title:'Öğretmenle görüşme notlarım', text });
-      else { await navigator.clipboard.writeText(text); this._toast('Notlar kopyalandı ✓','ok'); }
-    } catch(e){ if(e?.name!=='AbortError') this._toast('Paylaşılamadı','err'); }
   }
 
   _sendMsg(){
@@ -1747,18 +1737,10 @@ class MatEvdeApp {
 
   _renderProgress(){ if(this._parent) GelisimView.render(this); }
 
-
-
-  async showShareProgress(){
-    const c=this._getChild(); if(!c) return;
-    const done=(c.completedActivities||[]).map(id=>this._repo.byId(id)).filter(Boolean);
-    if(!done.length){ this._toast('Paylaşmak için önce bir etkinlik yapın'); return; }
-    const text = `ABMATO ile evde ${done.length} matematik etkinliği yaptık. Son yaptıklarımız: ${done.slice(-3).reverse().map(a=>a.title).join(', ')}.\nhttps://abmato.com`;
-    try {
-      if(navigator.share) await navigator.share({ text });
-      else window.open('https://wa.me/?text='+encodeURIComponent(text), '_blank', 'noopener');
-    } catch(e) { /* kullanıcı vazgeçti */ }
-  }
+  _ozetAc(notlu){ OzetView.ac(this, notlu); }
+  _ozetYaz(){ OzetView.yaz(this); }
+  _ozetGonder(){ return OzetView.gonder(this); }
+  _ozetKopyala(){ return OzetView.kopyala(this); }
 
   /* ══════════════════════════════════════════════
      DYSCALCULIA MODULE (Faz 3)
