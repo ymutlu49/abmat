@@ -63,7 +63,7 @@ export class StructuredSubitizingView extends BaseView {
           <div id="ssub-feedback" style="font-size:var(--t-md);font-weight:700;min-height:1.5rem;margin-bottom:.6rem"></div>
           <div style="display:flex;gap:.5rem;justify-content:center">
             <button id="ssub-start" class="btn btn-primary btn-sm" onclick="App._ssubStart()">Başla →</button>
-            <button id="ssub-reset" class="btn btn-ghost btn-sm" onclick="App._ssubReset()" style="display:none">Sıfırla</button>
+            <button id="ssub-reset" class="btn btn-ghost btn-sm" onclick="App._ssubReset()" style="display:none">Baştan başla</button>
           </div>
         </div>
       </div>
@@ -194,18 +194,7 @@ export class StructuredSubitizingView extends BaseView {
     const c = document.getElementById('ssub-canvas');
     const opts = document.getElementById('ssub-options');
     if(opts) opts.style.display = 'none';
-    const pct = Math.round(g.correct * 100 / g.total);
-    let msg, emoji;
-    if(g.correct >= 7){ msg = 'Harika! Yapılandırılmış desenler artık tanıdık.'; emoji = '🌟'; }
-    else if(g.correct >= 5){ msg = 'İyi! Her desen tipi ayrı ayrı pratik edin.'; emoji = '👍'; }
-    else { msg = 'Pratik gerekli — günde bir desen tipi yeterli.'; emoji = '💪'; }
-    if(c) c.innerHTML = `
-      <div style="text-align:center;padding:.7rem">
-        <div style="font-size:2.5rem;margin-bottom:.3rem">${emoji}</div>
-        <p style="font-size:var(--t-md);font-weight:700">${msg}</p>
-        <p style="font-size:var(--t-sm);color:var(--muted)">Doğru: <strong>${g.correct}/${g.total}</strong> (%${pct})</p>
-      </div>
-    `;
+    app._kisaBitti(c, g.correct, g.total, g.correct >= 7 ? 'Bu düzenlerin çoğunu tanıyor.' : g.correct >= 4 ? 'Zorlandığı düzeni tek başına oynayın: zar, kart ya da parmak.' : 'Önce yalnız zarla oynayın. Günde bir düzen yeter.');
   }
 
   static reset(app){

@@ -6,8 +6,7 @@
      • WORKING_MEMORY (çalışma belleği) — Corsi blok + parçalama
      • SPATIAL_NUMERIC (uzamsal sayı temsili) — sayı doğrusu, embodied
 
-   Mini gözlem oyunu sonuçları + kontrol listesi cevapları
-   profile.subtype.scores'e yazılır. recommend() çağrısında
+   Kısa oyunların sonuçları profile.subtype.scores'e yazılır. recommend() çağrısında
    öneri motoru bu skorları ağırlık olarak kullanır.
    Kanıt: Butterworth (2019) heterogeneous dyscalculia model;
    Mutlu (2017) multiple-filter screening.
@@ -32,7 +31,7 @@ const SUBTYPE_META = Object.freeze({
   [SUBTYPES.FACT_RETRIEVAL]: {
     icon: '⚡', renk: 'var(--teal)', ad: 'Toplama ve çarpma bilgilerini hatırlama',
     aciklama: 'Küçük toplama ve çarpmaları saymadan bulma.',
-    yaklasim: '10\'a tamamlama, ikizler (4+4) ve kısa, aralıklı yineleme.',
+    yaklasim: '10’a tamamlama, iki katı (4 + 4) ve kısa, aralıklı yineleme.',
     onerilenEtkinlikler: ['fact-practice', 'strat-make10', 'a08', 'a09', 'a12'],
   },
   [SUBTYPES.WORKING_MEMORY]: {
@@ -58,25 +57,6 @@ class SubtypeService {
 
   _zero(){
     return Object.fromEntries(Object.values(SUBTYPES).map(k => [k, 0]));
-  }
-
-  /**
-   * Mini gözlem oyunu cevap dizisini al → alt-tip skorlarına çevir.
-   * Cevaplar: 'ok' | 'count' | 'slow' | 'wrong'
-   */
-  scoreFromMiniGame(answers){
-    const s = this._zero();
-    if(!Array.isArray(answers) || answers.length < 3) return s;
-    // 0: subitizing (3 nokta) → NUMBER_SENSE göstergesi
-    if(answers[0] === 'wrong') s[SUBTYPES.NUMBER_SENSE] += 3;
-    if(answers[0] === 'count') s[SUBTYPES.NUMBER_SENSE] += 1;
-    // 1: 6 vs 9 magnitude → NUMBER_SENSE + SPATIAL_NUMERIC
-    if(answers[1] === 'wrong'){ s[SUBTYPES.NUMBER_SENSE] += 2; s[SUBTYPES.SPATIAL_NUMERIC] += 2; }
-    if(answers[1] === 'slow') { s[SUBTYPES.NUMBER_SENSE] += 1; s[SUBTYPES.SPATIAL_NUMERIC] += 1; }
-    // 2: 3+2 → FACT_RETRIEVAL + WORKING_MEMORY
-    if(answers[2] === 'wrong'){ s[SUBTYPES.FACT_RETRIEVAL] += 3; s[SUBTYPES.WORKING_MEMORY] += 1; }
-    if(answers[2] === 'count'){ s[SUBTYPES.FACT_RETRIEVAL] += 1; }
-    return s;
   }
 
   /**

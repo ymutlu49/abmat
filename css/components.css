@@ -530,6 +530,11 @@
 .bolum[open]>summary{border-bottom:1px solid var(--border)}
 .bolum>div{padding:1rem}
 .bolum .card{box-shadow:none}
+.dk-sec{display:flex;align-items:flex-start;gap:.7rem;min-height:48px;padding:.65rem .8rem;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);cursor:pointer;margin-bottom:.45rem;font-size:var(--t-md);line-height:1.5}
+.dk-sec input{width:22px;height:22px;accent-color:var(--dolgu);flex-shrink:0;margin:.05rem 0 0}
+.dk-sec:has(input:checked){border-color:var(--teal-d);background:var(--teal-a)}
+.rhb-ic .dk-evde{list-style:none;padding:0}
+.dk-evde li{display:flex;gap:.7rem}
 .secenek{display:flex;gap:.4rem;overflow-x:auto;margin:0 -.875rem .75rem;padding:2px .875rem}
 .secenek.sar{flex-wrap:wrap;overflow:visible;margin-inline:0;padding-inline:0}
 .sec-dugme{flex:0 0 auto;min-height:44px;padding:.4rem .9rem;border-radius:var(--r-full);border:1px solid var(--border2);background:var(--surface);color:var(--text2);font:inherit;font-size:var(--t-sm);font-weight:700;white-space:nowrap;cursor:pointer}

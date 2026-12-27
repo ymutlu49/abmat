@@ -8,8 +8,8 @@ import { BaseView } from './BaseView.js';
 
 const GAMES = {
   number_sense:    [['App._openMagnitude()','⚖️ Hangisi Büyük?'], ['App._openStructSub()','🎲 Bir Bakışta Kaç?']],
-  fact_retrieval:  [['App._openFact()','🧩 Toplama Kartları'], ['App._openStrategies()','🛠️ Stratejiler']],
-  working_memory:  [['App._openCorsi()','🧠 Hafıza Blokları'], ['App._openStrategies()','🛠️ Stratejiler']],
+  fact_retrieval:  [['App._openFact()','🧩 Toplama Kartları'], ['App._openStrategies()','🛠️ Hesap yolları']],
+  working_memory:  [['App._openCorsi()','🧠 Hafıza Blokları'], ['App._openStrategies()','🛠️ Hesap yolları']],
   spatial_numeric: [["App.show('embodied')",'🚶 Yer Sayı Doğrusu']],
 };
 

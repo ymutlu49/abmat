@@ -23,7 +23,7 @@ class ChildModeService {
   hasPin(){ return !!this._s.get(PIN_KEY); }
   setPin(pin){
     if(!pin) { this._s.remove(PIN_KEY); return; }
-    if(!/^\d{4,6}$/.test(String(pin))) throw new Error('PIN 4-6 hane olmalı');
+    if(!/^\d{4,6}$/.test(String(pin))) throw new Error('PIN 4–6 hane olmalı');
     this._s.set(PIN_KEY, String(pin));
   }
   verifyPin(pin){

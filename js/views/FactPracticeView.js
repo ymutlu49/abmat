@@ -119,7 +119,7 @@ export class FactPracticeView extends BaseView {
     if(app._errPatterns){
       app._errPatterns.logAnswer({
         gameId: 'fact-' + sess.deckId, q: card.q,
-        expected: card.a, given: value, elapsedMs: elapsed, timedOut: false,
+        expected: card.a, given: value, elapsedMs: elapsed,
       });
     }
     if(!isCorrect && app._subtype){

@@ -19,7 +19,6 @@ const PATTERNS = Object.freeze({
   NEAR_MISS:           'near_miss',
   COMMUTATIVE:         'commutative_mismatch',
   CARRY_BORROW:        'carry_borrow_loss',
-  TIMEOUT:             'timeout',
 });
 
 const PATTERN_META = Object.freeze({
@@ -32,13 +31,13 @@ const PATTERN_META = Object.freeze({
   [PATTERNS.NEAR_MISS]: {
     ad: '1 eksik ya da 1 fazla',
     aciklama: 'Yanıtlar 1 farkla kayıyor. Sayarken bir nesneyi atlıyor ya da iki kez sayıyor olabilir.',
-    oneri: 'Sayarken nesneyi kenara çekmesini önerin. Bitince "Kaç tane?" diye sorun.',
+    oneri: 'Sayarken nesneyi kenara çekmesini önerin. Bitince “Kaç tane?” diye sorun.',
     icon: '👆',
   },
   [PATTERNS.COMMUTATIVE]: {
     ad: 'Sıra değişince zorlanma',
-    aciklama: '3+5’i buluyor ama 5+3’te takılıyor. İkisinin aynı olduğunu henüz fark etmemiş olabilir.',
-    oneri: 'Aynı nesneleri iki yönden sayın ve "Ne değişti, ne aynı kaldı?" diye sorun.',
+    aciklama: '3 + 5’i buluyor ama 5 + 3’te takılıyor. İkisinin aynı olduğunu henüz fark etmemiş olabilir.',
+    oneri: 'Aynı nesneleri iki yönden sayın ve “Ne değişti, ne aynı kaldı?” diye sorun.',
     icon: '↔️',
   },
   [PATTERNS.CARRY_BORROW]: {
@@ -46,12 +45,6 @@ const PATTERN_META = Object.freeze({
     aciklama: 'Yanıt tam 10 farkla kayıyor. Onluğu eklemeyi unutmuş olabilir.',
     oneri: 'Onluk çerçeve ya da onluk demetlerle birlikte yapın; onluğu ayrı yazın.',
     icon: '🏗️',
-  },
-  [PATTERNS.TIMEOUT]: {
-    ad: 'Süre dolması',
-    aciklama: 'Süre dolunca yanıt veremiyor.',
-    oneri: 'Profil → Erişilebilirlik → "Zaman baskısız mod" açın. Süreli oyunlardan kaçının.',
-    icon: '⏱️',
   },
 });
 
@@ -62,7 +55,7 @@ class ErrorPatternService {
   _save(arr){ this._s.set(KEY, arr.slice(-MAX_LOG)); }
 
   /**
-   * @param {Object} entry { gameId, q, expected, given, elapsedMs, timedOut }
+   * @param {Object} entry { gameId, q, expected, given, elapsedMs }
    */
   logAnswer(entry){
     const log = this._log();
@@ -80,7 +73,6 @@ class ErrorPatternService {
       totalErrors++;
       const exp = Number(e.expected);
       const giv = Number(e.given);
-      if(e.timedOut) counts[PATTERNS.TIMEOUT]++;
       if(!Number.isFinite(exp) || !Number.isFinite(giv)) return;
       const diff = Math.abs(exp - giv);
       if(diff === 1) counts[PATTERNS.NEAR_MISS]++;

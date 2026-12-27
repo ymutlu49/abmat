@@ -30,6 +30,7 @@ import { eskiCss } from './scripts/eski-css.mjs';
 import { denetleBasamak } from './scripts/basamak-denetimi.mjs';
 import { yazDenetimi } from './scripts/yaz-denetimi.mjs';
 import { birinciDenetimi } from './scripts/birinci-denetimi.mjs';
+import { diskalkuliDenetimi } from './scripts/diskalkuli-denetimi.mjs';
 import { derinDenetimi } from './scripts/derin-denetimi.mjs';
 import { anDenetimi } from './scripts/an-denetimi.mjs';
 import { ACTIVITIES } from './js/data/activities.js';
@@ -90,6 +91,8 @@ async function main() {
   if (problem.length) throw new Error('Problem denetimi:\n- ' + problem.slice(0, 20).join('\n- '));
   const yaz = yazDenetimi();
   if (yaz.length) throw new Error('Tatil planı denetimi:\n- ' + yaz.join('\n- '));
+  const dk = diskalkuliDenetimi();
+  if (dk.length) throw new Error('Diskalkuli rehberi denetimi:\n- ' + dk.join('\n- '));
   const birinci = birinciDenetimi();
   const an = anDenetimi();
   if (an.length) throw new Error('Günün anı denetimi:\n- ' + an.join('\n- '));

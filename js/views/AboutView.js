@@ -27,7 +27,7 @@ export class AboutView extends BaseView {
           <img src="./icons/acm-mark.svg" alt="ABMATO — Üçlü Kod işareti" width="96" height="96"
                style="width:96px;height:96px;border-radius:18px;background:#fff;padding:8px;margin-bottom:.7rem;box-shadow:0 4px 12px rgba(0,0,0,.18)">
           <h2 style="color:#fff;margin:0;font-size:1.35rem;letter-spacing:.02em">ABMATO</h2>
-          <p style="color:#fff;font-size:.9rem;margin:.35rem 0 0;font-style:italic">"Herkes Matematik Öğrenebilir"</p>
+          <p style="color:#fff;font-size:.9rem;margin:.35rem 0 0;font-style:italic">“Herkes Matematik Öğrenebilir”</p>
           <p style="color:#fff;font-size:var(--t-xs);margin:.4rem 0 0;letter-spacing:.06em">Her Çocuk Matematik Öğrenebilir erken matematik platformu</p>
         </div>
       </div>
@@ -100,7 +100,7 @@ export class AboutView extends BaseView {
 
       <p style="text-align:center;font-size:var(--t-xs);color:var(--muted);margin-top:1.4rem;line-height:1.6">
         © ${new Date().getFullYear()} ABMATO · HÇMÖ<br>
-        "Herkes Matematik Öğrenebilir"
+        “Herkes Matematik Öğrenebilir”
       </p>
       ${!app._canEdit() && app._auth?.needsFirstAdmin?.() ? '<button class="baglanti" style="display:block;margin:.6rem auto 0;font-size:var(--t-sm)" onclick="App._openAdminSetup()">İçerik ekibi: düzenleyici hesabı kur</button>' : ''}
     `;

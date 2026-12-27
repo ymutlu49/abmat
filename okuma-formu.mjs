@@ -11,6 +11,7 @@ import { MALZEME } from './js/data/malzeme.js';
 import { HOME_TRAJ } from './js/data/home-trajectory.js';
 import { BASAMAK, basamakDikkat } from './js/data/basamak.js';
 import { ETK_DUZEY, ETK_DIKKAT } from './js/data/etkinlik-duzey.js';
+import * as DK from './js/data/diskalkuli.js';
 
 export const OKUMA_SINIF = [['oo', 'Okul öncesi', 'okul-oncesi'], ['1', '1. sınıf', '1-sinif'], ['2', '2. sınıf', '2-sinif'], ['3', '3. sınıf', '3-sinif'], ['4', '4. sınıf', '4-sinif']];
 /* Evde Destek konularının yaşı geniş; sınıf yerine konuya göre bölünür. */
@@ -43,6 +44,9 @@ const TURLER = {
     bak:['Adımlar evde yapılabilir mi, güvenli mi?', 'Bu yaşa uygun mu?', 'Matematik doğru mu?'],
     al:(s) => ACTIVITIES.filter((a) => (a.ageGroups[0] === 'preschool' ? 'oo' : a.ageGroups[0].slice(6)) === s).map((a) => [`etkinlik ${a.id}`, e(a.title),
       dl([['Amaç', e(a.desc)], ['Malzeme', e(a.materials.join(', '))], ['Bunu sorun', a.sor && `“${e(a.sor)}”`], ['Adımlar', sirali(a.steps)], ['İpucu', e(a.tip)], ['Zor gelirse', e(ETK_DUZEY[a.id]?.[0])], ['Kolay gelirse', e(ETK_DUZEY[a.id]?.[1])], ['Dikkat', e(Array.isArray(ETK_DIKKAT[a.id]) ? ETK_DIKKAT[a.id].join(' ') : ETK_DIKKAT[a.id])], ['Program', e((a.tymm_ana?.length ? a.tymm_ana : [...(a.tymm_oo || []), ...(a.tymm_outcomes || [])]).join(', '))]])]) },
+  dk: { pay:.5, ad:'Bu yaşta olağan mı?', ne:'Diskalkuli rehberindeki yaş listeleri: sık görülenler ve öğretmene sorulacaklar.',
+    bak:['Olağan dediğimiz bu sınıfta gerçekten sık görülüyor mu?', 'Not alın dediğimiz, aileyi boş yere kaygılandırır mı?', 'Eksik ya da yanlış bir madde var mı?'],
+    al:(s) => { const g = s === 'oo' ? 'preschool' : 'grade_' + s; return DK.YAS[g] ? [2, 3].flatMap((i) => DK.YAS[g][i].map((x, n) => [`dk ${s} ${i}${n + 1}`, e(x), dl([['Yazıldığı yer', i === 2 ? 'Sık görülür, endişelenmeyin' : 'Aylardır sürüyorsa not alın']])])) : []; } },
   basamak: { pay:.5, ad:'Basamaklar', konu:(m) => m[0].split(' ')[1], konuAd:(k) => BASAMAK[k][1], konuSlug:(k) => HT_SLUG(k), ne:'Bir konunun basamakları ve her basamakta evde yapılacak üç kısa iş.',
     bak:['Basamakların sırası doğru mu?', 'Üç iş de o basamağı çalıştırıyor mu, evde yapılabilir mi?', '“Oldu mu?” satırı gözlenebilir bir şey mi?'],
     al:(s) => (s !== 'bsm' ? [] : Object.keys(BASAMAK).flatMap((k) => HOME_TRAJ.trajectories[k].levels.map((l) => [`basamak ${k} ${l.order}`, `${e(BASAMAK[k][1])}, ${l.order}. basamak`,

@@ -32,6 +32,7 @@ import * as DRN from './js/data/derin.js';
 import { ANLAR, AN_SURE } from './js/data/anlar.js';
 import { sorulacak, yanitRehberi } from './js/data/etk-sor.js';
 import { BAK, GIRIS, OYNA, NOT, YARDIMLA, birinciUst, birinciAlt } from './js/data/birinci.js';
+import * as DK from './js/data/diskalkuli.js';
 import { ACTIVITIES } from './js/data/activities.js';
 import { OYUN } from './js/data/oyunlar.js';
 import { mesajlar, HATIRLATMA, ATOLYE, SIRA } from './ogretmen-icerik.mjs';
@@ -885,6 +886,35 @@ function birinciSayfa() {
   });
 }
 
+/* ── DİSKALKULİ REHBERİ ─────────────────────────────────────── */
+function diskalkuliSayfa() {
+  const ul = (L) => `<ul>${L.map((x) => `<li>${x}</li>`).join('')}</ul>`, iki = (L) => ul(L.map(([a, b]) => `<b>${a}.</b> ${b}`));
+  const soru = (q, a) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } });
+  return page({
+    title: 'Diskalkuli Rehberi: Bu Yaşta Olağan mı, Kime Sorulur? | ABMATO',
+    desc: 'Çocuğunuz sayılarla zorlanıyorsa: sınıf sınıf olağan yanlışlar, not alınacak durumlar, evde yapılabilecekler, öğretmen ve RAM süreci. Tanı koymaz.',
+    canonical: SITE + '/diskalkuli',
+    jsonld: JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [soru('Diskalkuli nedir?', DK.NEDIR), soru('Parmakla saymak diskalkuli belirtisi midir?', DK.EVDE[1][2] + ' ' + DK.OLCU), soru('Diskalkuli için nereye başvurulur?', DK.KIME.slice(0, 3).map((x) => x[1]).join(' '))] }),
+    body: `
+  <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)"><div class="container container--narrow">
+    <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › Diskalkuli rehberi</nav>
+    <div class="section-head" style="margin:1rem 0 0"><h1>Diskalkuli rehberi</h1><p class="lead">${DK.DESTEK}</p></div>
+    <div class="note note--blue mt-3"><span class="ni" aria-hidden="true">ℹ️</span><div>${DK.UYARI}</div></div>
+    <div class="hero-cta mt-3"><a class="btn btn-primary btn-lg" href="/app/#diskalkuli">Uygulamada aç →</a><a class="btn btn-ghost btn-lg" href="#ram">Kime başvurayım?</a></div>
+  </div></section>
+  <section class="section rhb-ic" style="padding-block:1.2rem 2.4rem"><div class="container container--narrow">
+    <h2>Diskalkuli nedir?</h2><p>${DK.NEDIR}</p>
+    <h2 id="yas">Bu yaşta olağan mı?</h2><p>${DK.OLCU} Çocuğunuzun sınıfını açın.</p>
+    ${DK.YAS_SIRA.map((g) => { const [ad, gir, o, n] = DK.YAS[g]; return `<details class="rhb"><summary><span>${ad}</span></summary><div><p>${gir}</p><h3>Sık görülür, endişelenmeyin</h3>${ul(o)}<h3>Aylardır sürüyorsa not alın</h3>${ul(n)}<p>Notunuzu bir örnekle öğretmenine gösterin.</p></div></details>`; }).join('')}
+    <h2>Başka ne olabilir?</h2><p>Diskalkuliye benzeyen başka durumlar da vardır.</p>${iki(DK.NEDEN)}
+    <h2>En çok nerede zorlanıyor?</h2>${DK.ALAN.map(([i, a, g, y]) => `<div class="rhb-kutu"><h3>${i} ${a}</h3><p>${g}</p><p class="rhb-de"><b>Ne yapın?</b> ${y}</p></div>`).join('')}
+    <h2>Evde ne yapabilirim?</h2>${iki(DK.EVDE.map((x) => x.slice(1)))}<p>${DK.EVDE_SINIR}</p>
+    <h2 id="ram">Kime başvurayım?</h2><ol class="rhb-basamak">${DK.KIME.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ol><p>${DK.RAM}</p>
+    ${DK.dkKanit()}
+    <p class="mt-4"><a href="/kaynaklar.html">Ücretsiz rehber kitaplar</a> · <a href="/takildiginizda">Takıldığınızda ne diyeceksiniz?</a></p></div></section>`,
+  });
+}
+
 /* ── YAZ PLANI ──────────────────────────────────────────────── */
 const yazBaslik = (x) => x.k === 'oo' ? '1. sınıfa başlayacaklar' : `${x.ad}ı bitirenler`;
 const yazUst = (yer, h1, lead, ek = '') => `
@@ -1229,6 +1259,7 @@ export async function generateContent(DIST) {
   for (const [g, ad] of DRN.DERIN_SINIF) { await write(`derine-inme/${g}-sinif.html`, derinSinifSayfa(g, ad)); routes.push(`/derine-inme/${g}-sinif`); }
   await write('birinci-sinifa-baslarken.html', birinciSayfa());
   routes.push('/birinci-sinifa-baslarken');
+  await write('diskalkuli.html', diskalkuliSayfa()); // adresi site haritasının sabit listesinde
   await write('aksam-sorulari.html', aksamSorulari());
   routes.push('/aksam-sorulari');
   await mkdir(join(DIST, 'yaz-plani'), { recursive: true });

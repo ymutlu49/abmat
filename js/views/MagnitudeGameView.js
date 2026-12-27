@@ -33,17 +33,17 @@ export class MagnitudeGameView extends BaseView {
           </div>
 
           <div id="mag-question" style="display:flex;align-items:center;justify-content:center;gap:.6rem;min-height:140px;background:var(--raised);border-radius:var(--r-md);padding:1rem;margin-bottom:.8rem">
-            <p class="muted" style="font-size:var(--t-md)">Başlamak için "Başla" düğmesine basın.</p>
+            <p class="muted" style="font-size:var(--t-md)">Başlamak için “Başla”ya dokunun.</p>
           </div>
 
           <div id="mag-feedback" style="font-size:var(--t-md);font-weight:700;min-height:1.5rem;margin-bottom:.6rem"></div>
 
           <div style="display:flex;gap:.5rem;justify-content:center">
             <button id="mag-start-btn" class="btn btn-primary btn-sm" onclick="App._magStart()">Başla →</button>
-            <button id="mag-reset-btn" class="btn btn-ghost btn-sm" onclick="App._magReset()" style="display:none">Sıfırla</button>
+            <button id="mag-reset-btn" class="btn btn-ghost btn-sm" onclick="App._magReset()" style="display:none">Baştan başla</button>
           </div>
           <p class="muted" style="font-size:var(--t-xs);margin-top:.6rem;line-height:1.5">
-            Sayılar birbirine yaklaştıkça soru zorlaşır.
+            Sayılar birbirine yakınsa soru zorlaşır.
           </p>
         </div>
       </div>
@@ -128,7 +128,7 @@ export class MagnitudeGameView extends BaseView {
       const given = side === 'left' ? g.current.left : g.current.right;
       app._errPatterns.logAnswer({
         gameId: 'magnitude', q: `${g.current.left} vs ${g.current.right}`,
-        expected, given, elapsedMs: elapsed, timedOut: false,
+        expected, given, elapsedMs: elapsed,
       });
     }
     // Subtype skoru
@@ -146,17 +146,7 @@ export class MagnitudeGameView extends BaseView {
     const g = app._mag;
     const q = document.getElementById('mag-question');
     const fb = document.getElementById('mag-feedback');
-    const pct = Math.round(g.correct * 100 / g.total);
-    let msg, emoji;
-    if(g.correct >= 8){ msg = 'Harika! Sayı hissi güçlü.'; emoji = '🌟'; }
-    else if(g.correct >= 6){ msg = 'İyi! Düzenli oyun ile gelişir.'; emoji = '👍'; }
-    else { msg = 'Pratik gerekli — yakın sayıları karşılaştırma sayı hissinin temelidir.'; emoji = '💪'; }
-    if(q) q.innerHTML = `
-      <div style="text-align:center;padding:1rem">
-        <div style="font-size:3rem;margin-bottom:.4rem">${emoji}</div>
-        <p style="font-size:var(--t-lg);font-weight:800;margin-bottom:.3rem">${msg}</p>
-        <p style="color:var(--muted);font-size:var(--t-md)">Doğru: <strong>${g.correct}/${g.total}</strong> (%${pct})</p>
-      </div>`;
+    app._kisaBitti(q, g.correct, g.total, g.correct >= 8 ? 'Yakın sayılarda da büyüğü buluyor.' : g.correct >= 5 ? 'Birbirine yakın sayılar daha zordur. Yarın bir tur daha oynayın.' : 'Önce noktalarla oynayın. Evde iki avuç mandalı da karşılaştırabilirsiniz.');
     if(fb) fb.textContent = '';
   }
 
@@ -166,7 +156,7 @@ export class MagnitudeGameView extends BaseView {
     document.getElementById('mag-start-btn').style.display = 'inline-flex';
     document.getElementById('mag-reset-btn').style.display = 'none';
     document.getElementById('mag-question').innerHTML =
-      '<p class="muted" style="font-size:var(--t-md)">Başlamak için "Başla" düğmesine basın.</p>';
+      '<p class="muted" style="font-size:var(--t-md)">Başlamak için “Başla”ya dokunun.</p>';
     document.getElementById('mag-feedback').textContent = '';
     ['mag-turn','mag-correct'].forEach(id => {
       const el = document.getElementById(id);

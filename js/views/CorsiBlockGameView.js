@@ -22,10 +22,10 @@ export class CorsiBlockGameView extends BaseView {
             Uzunluk: <strong id="corsi-level">2</strong> · En iyi: <strong id="corsi-best">${app._s?.get('corsi_best',0) ?? 0}</strong>
           </div>
           <div id="corsi-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;max-width:280px;margin:0 auto;aspect-ratio:1;padding:.5rem"></div>
-          <div id="corsi-status" style="margin-top:.6rem;font-size:var(--t-md);font-weight:700;min-height:1.5rem">Başlamak için "Başla" düğmesine basın.</div>
+          <div id="corsi-status" style="margin-top:.6rem;font-size:var(--t-md);font-weight:700;min-height:1.5rem">Başlamak için “Başla”ya dokunun.</div>
           <div style="display:flex;gap:.5rem;justify-content:center;margin-top:.7rem">
             <button id="corsi-start" class="btn btn-primary btn-sm" onclick="App._corsiStart()">Başla →</button>
-            <button id="corsi-reset" class="btn btn-ghost btn-sm" onclick="App._corsiReset()" style="display:none">Sıfırla</button>
+            <button id="corsi-reset" class="btn btn-ghost btn-sm" onclick="App._corsiReset()" style="display:none">Baştan başla</button>
           </div>
           <p class="muted" style="font-size:var(--t-xs);margin-top:.6rem;line-height:1.5">
             İpucu: Yanan kutuları bir yol gibi düşünün.
@@ -134,10 +134,10 @@ export class CorsiBlockGameView extends BaseView {
           app._s?.set('corsi_best', g.level);
           document.getElementById('corsi-best').textContent = g.level;
         }
-        document.getElementById('corsi-status').innerHTML = `<span style="color:var(--success)">✓ Seviye ${g.level}!</span>`;
+        document.getElementById('corsi-status').innerHTML = `<span style="color:var(--success)">${g.level} kareyi buldun.</span>`;
         g.level++;
         if(g.level > 9){
-          document.getElementById('corsi-status').innerHTML = `<span style="color:var(--success)">🌟 Mükemmel! Maksimum seviyeye ulaştınız.</span>`;
+          document.getElementById('corsi-status').innerHTML = `<span style="color:var(--success)">Dokuz karelik sırayı buldunuz. Oyun bitti.</span>`;
           return;
         }
         g.isShowing = true;
@@ -175,7 +175,7 @@ export class CorsiBlockGameView extends BaseView {
     document.getElementById('corsi-start').style.display = 'inline-flex';
     document.getElementById('corsi-reset').style.display = 'none';
     document.getElementById('corsi-level').textContent = '2';
-    document.getElementById('corsi-status').textContent = 'Başlamak için "Başla" düğmesine basın.';
+    document.getElementById('corsi-status').textContent = 'Başlamak için “Başla”ya dokunun.';
     CorsiBlockGameView._renderGrid();
   }
 }
