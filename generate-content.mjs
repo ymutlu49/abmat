@@ -756,7 +756,7 @@ function aksamSorulari() {
 function rehberSayfa() {
   const sinifCip = (id) => `<div class="fchips rs-cip" role="group" aria-label="Sınıf seçin" hidden>${REHBER_SINIF.map(([k, ad]) => `<button type="button" class="fchip" data-rs-sec="${k}" aria-pressed="false">${ad}</button>`).join('')}</div>`;
   const bolum = (b) => `<section id="${b.id}" class="rhb-ic mt-4" style="scroll-margin-top:90px"><h2>${b.ikon} ${b.ad}</h2>${b.sinifli
-    ? REHBER_SINIF.map(([k, ad], i) => `${i ? '' : /<p class="rhb-giris">.*?<\/p>/s.exec(rehberHtml(b.id, '1'))[0] + sinifCip(b.id)}<div data-rs="${k}"><h3 class="mt-3" id="${b.id}-${k}">${ad}</h3>${rehberHtml(b.id, k, oyunLink, masaLink).replace(/<p class="rhb-giris">.*?<\/p>/s, (m) => b.id === 'okul' && k === 'oo' ? m : '')}</div>`).join('')
+    ? REHBER_SINIF.map(([k, ad], i) => `${i ? '' : /<p class="rhb-giris">.*?<\/p>/s.exec(rehberHtml(b.id, '1'))[0] + sinifCip(b.id)}<div data-rs="${k}"><h3 class="mt-3" id="${b.id}-${k}">${ad}</h3>${rehberHtml(b.id, k, oyunLink, masaLink).replace(/<p class="rhb-giris">.*?<\/p>/s, (m) => b.id === 'okul' && k === 'oo' ? m : '')}</div>`).join('') + (b.id === 'yanlis' ? `<p class="mt-3"><a class="btn btn-ghost" href="/app/#ara=${encodeURIComponent('52 − 27 = 35')}">🔎 Kendi örneğinizi yazın: 52 − 27 = 35</a></p>` : '')
     : rehberHtml(b.id, '1', oyunLink, masaLink, `<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="/app/#problem">📖 Hikâye Problemleri</a>`)}</section>`;
   return page({
     title: 'Matematikte Takıldığınızda: Ödev, Problem, Çarpım Tablosu | ABMATO',
@@ -767,7 +767,7 @@ function rehberSayfa() {
     <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Takıldığınızda</nav>
     <div class="section-head" style="margin:1rem 0 0"><h1>Takıldığınızda</h1><p class="lead">Evde en çok zorlayan altı an. Size uyanı açın.</p></div>
     <nav class="flex wrap gap mt-3" aria-label="Bölümler">${BOLUM.map((b) => `<a class="btn btn-ghost" href="#${b.id}">${b.ikon} ${b.ad}</a>`).join('')}</nav>
-    <form class="ara-form mt-3" onsubmit="location.href='/app/#ara='+encodeURIComponent(this.elements[0].value.trim().slice(0,60));return false"><label for="ara-s">Konuyu ya da ödevdeki işlemi yazın</label><div><input class="fsearch" type="search" id="ara-s" placeholder="kesir, saat, 52 − 27" autocomplete="off" required><button class="btn btn-primary" type="submit">Ara</button></div><small>Uygulamada açılır. Kayıt gerekmez.</small></form>
+    <form class="ara-form mt-3" onsubmit="location.href='/app/#ara='+encodeURIComponent(this.elements[0].value.trim().slice(0,60));return false"><label for="ara-s">Konuyu ya da ödevdeki işlemi yazın</label><div><input class="fsearch" type="search" id="ara-s" placeholder="kesir, saat, 52 − 27" autocomplete="off" required><button class="btn btn-primary" type="submit">Ara</button></div><small>Yanıtı yanlışsa onu da yazın: 52 − 27 = 35. Uygulamada açılır, kayıt gerekmez.</small></form>
   </div></section>
   <section class="section" style="padding-block:1.2rem 2.4rem"><div class="container container--narrow">${BOLUM.map(bolum).join('')}
     <p class="muted mt-4" style="font-size:.9rem">Sınırlar ve adımlar Maarif Modeli programına göre yazıldı; örnekler ve ev önerileri ABMATO ekibinindir, MEB onayı değildir. Çocuğunuzun öğretmeni başka bir yol kullanabilir.</p></div></section>

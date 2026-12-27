@@ -667,7 +667,7 @@ class MatEvdeApp {
   _sdDokun(ev){ SayiDogrusuView.dokun(this, ev); }
   _problemSinif(g){ this._prSinif = g; ProblemView.render(this); document.querySelector('.pr-sinif [aria-pressed="true"]')?.focus(); }
   _problemAc(o){ this._closeModal?.(); this._a11y?.stop?.(); this._oyunListeden = false; if(OyunView.acAtolye(this, o)) this.show('oyun'); }
-  _yanlisAc(id){ this._closeModal?.(); this._a11y?.stop?.(); this._oyunListeden = false; if(OyunView.acYanlis(this, id)) this.show('oyun'); }
+  _yanlisAc(id){ if(this._activeView !== 'oyun') this._yanlisten = this._activeView === 'ara' ? 'ara' : 'rehber'; this._closeModal?.(); this._a11y?.stop?.(); this._oyunListeden = false; if(OyunView.acYanlis(this, id)) this.show('oyun'); }
   _oy(is, v){ OyunView.hamle(this, is, v); }
   _oyunGeri(){
     this._a11y?.stop?.();
@@ -676,7 +676,7 @@ class MatEvdeApp {
     this._oyun = null;
     if(yan && !this._rehber) this._rehber = 'yanlis';
     if(yan || tur){ // geldiği ekrana döner; o ekran geçmişte ikinci kez durmasın
-      const e = yan ? 'rehber' : 'problem', G = this._navHistory || [];
+      const e = yan ? this._yanlisten || 'rehber' : 'problem', G = this._navHistory || [];
       if(G[G.length - 1] === e) G.pop();
       return this.show(e, { isBack:true });
     }
@@ -738,9 +738,10 @@ class MatEvdeApp {
   _tatilAc(p){ YazView.ac(this, p); }
   /* Konu ara */
   _araAc(q = ''){ this._closeModal(); this._ara = { q }; this.show('ara'); if(!q) document.getElementById('ara-q')?.focus(); }
-  _araYaz(q){ this._ara = { q }; clearTimeout(this._araBekle); this._araBekle = setTimeout(() => AraView.sonuc(this), 180); }
+  _araYaz(q){ this._ara = { q }; clearTimeout(this._araBekle); this._araBekle = setTimeout(() => AraView.sonuc(this), /=\s*\d/.test(q) ? 700 : 180); } // yanıt yazılırken yarım sayıya “yanlış” denmesin
   _araDoldur(q){ AraView.doldur(this, q); }
   _araAdim(){ AraView.adim(this); }
+  _araYanit(v){ AraView.yanit(this, v); }
   _araBenzer(){ AraView.benzer(this); }
   _araHepsi(k){ AraView.hepsi(this, k); }
   _araSec(is){ AraView.sec(this, is); }
@@ -2899,7 +2900,7 @@ ${this._canEdit()?`
   /** Uygulama yeniden açılınca en son seçilen çocuk etkin kalır. */
   _sonCocuk(p){ return (p?.children?.find((c) => c.id === p.aktif) || p?.children?.[0])?.id || null; }
   /** Etkin çocuk değişince önceki çocuk için seçilen sınıflar da bırakılır. */
-  _cocukSec(id){ this._childId = this._parent.aktif = id; for(const k of ['_prSinif', '_yolSel', '_progSel', '_oyunSinif', '_rehberSinif', '_sd', '_basamak', '_ara']) this[k] = null; }
+  _cocukSec(id){ this._childId = this._parent.aktif = id; for(const k of ['_prSinif', '_yolSel', '_progSel', '_oyunSinif', '_rehberSinif', '_sd', '_basamak', '_ara', '_araIz', '_araGor']) this[k] = null; }
   _setActiveChild(id){
     const p = this._parent; if(!p?.children?.length) return;
     const found = p.children.find(c => c.id === id);

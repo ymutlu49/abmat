@@ -34,6 +34,7 @@ import { diskalkuliDenetimi } from './scripts/diskalkuli-denetimi.mjs';
 import { derinDenetimi } from './scripts/derin-denetimi.mjs';
 import { anDenetimi } from './scripts/an-denetimi.mjs';
 import { islemDenetimi } from './scripts/islem-denetimi.mjs';
+import { yanitDenetimi } from './scripts/yanit-denetimi.mjs';
 import { renkDenetimi } from './scripts/renk-denetimi.mjs';
 import { esitlikDenetimi } from './scripts/esitlik-denetimi.mjs';
 import { ACTIVITIES } from './js/data/activities.js';
@@ -101,6 +102,8 @@ async function main() {
   if (an.length) throw new Error('Günün anı denetimi:\n- ' + an.join('\n- '));
   const islem = islemDenetimi();
   if (islem.hata.length) throw new Error('İşlem anlatımı denetimi:\n- ' + islem.hata.slice(0, 20).join('\n- '));
+  const yanit = yanitDenetimi(120);
+  if (yanit.hata.length) throw new Error('Yanlış yanıt denetimi:\n- ' + yanit.hata.slice(0, 20).join('\n- '));
   const renk = renkDenetimi();
   if (renk.length) throw new Error('Renk denetimi:\n- ' + renk.join('\n- '));
   const esit = await esitlikDenetimi(12);

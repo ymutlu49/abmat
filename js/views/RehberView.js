@@ -33,9 +33,10 @@ export class RehberView extends BaseView {
     const s = app._rehberSinif || SINIF[app._getChild()?.ageGroup] || '1';
     const oyun = (k, yas, id) => id ? `<button class="btn btn-soft btn-sm" onclick="App._yanlisAc('${id}')">🎮 Beş soruyla çalış</button>` : OYUN[k] ? `<button class="btn btn-soft btn-sm" onclick="App._okulOyunu('${k}'${yas ? `,'${yas}'` : ''})">🎮 ${OYUN[k].ad}</button>` : '';
     el.innerHTML = islemBag(`<div class="rhb-ic">${b.sinifli ? `<div class="rhb-sinif" role="group" aria-label="Sınıf seçin">${REHBER_SINIF.map(([k, ad]) => `<button class="btn btn-sm ${k === s ? 'btn-primary' : 'btn-soft'}" aria-pressed="${k === s}" onclick="App._rehberSinifSec('${k}')">${ad}</button>`).join('')}</div>` : ''}
+      ${b.id === 'yanlis' && s !== 'oo' ? AraView.kutu('İşlemi yanıtıyla yazın: 52 − 27 = 35') : ''}
       ${this.#atla(rehberHtml(b.id, s, oyun, masaDug, '<button class="btn btn-soft btn-sm" onclick="App.show(\'problem\')">📖 Hikâye Problemleri</button>'))}
       ${b.id === 'okul' && s === 'oo' ? BirinciView.satir('Yılın sırası ve sekiz küçük oyun') : ''}
-      ${b.id === 'odev' ? AraView.kutu() : ''}
+      ${b.id === 'odev' ? AraView.kutu('İşlemi yanıtıyla yazın: 52 − 27 = 35') : ''}
       ${b.id === 'odev' ? '<button class="btn btn-soft btn-block" onclick="App._rehberKopya(this)">Notu kopyala</button>' : ''}
       <button class="baglanti" onclick="App._rehberAc()">← Öteki konular</button></div>`);
   }

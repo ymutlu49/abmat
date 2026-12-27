@@ -12,6 +12,8 @@ const sigar = (T, ...L) => L.every((n) => n / T * 276 >= bs(n).length * 7.5 + 4)
 const parca = (T, a, b) => sigar(T, a, b) ? V.bolmeler([[T, bs(T)]], [[a, bs(a)], [b, bs(b)]]) : '';
 /** Alt alta basamak tablosu, en çok 9999 */
 const tablo = (n, S) => { const u = String(n).length; return u > 4 ? '' : V.tablo(['', ...['Binlik', 'Yüzlük', 'Onluk', 'Birlik'].slice(-u)], S.map(([im, m]) => [im, ...String(m).padStart(u, ' ').split('').map((d) => d.trim())])); };
+/** Onluk durağına uğrayan iki atlama: 5 → 10 → 12 */
+const durakli = (B, t) => { const on = Math.ceil(B / 10) * 10, e = on - B, r = t - on, Y = [[B, on, `+${e}`], [on, t, `+${r}`]]; return [V.sd(B - 1, t + 1, [[B], [on], [t]], null, e >= r ? Y : Y.reverse()), e, r]; };
 /** Üç kutudan uzun yol iki sıraya bölünür */
 const yol = (L) => L.length <= 7 ? V.akis(L) : ust(V.akis(L.slice(0, 5)), V.akis(L.slice(4)));
 
@@ -19,8 +21,8 @@ const CIZ = {
   'Büyükten başlama':({ a, b, t }) => { const B = Math.max(a, b), K = Math.min(a, b); return [V.sd(B - 1, t + 1, ilk(K + 1, B).map((n) => [n]), [B, 1, K]), `Büyük sayıdan ${K} adım ileri: ${t}.`]; },
   'Önce 10':(x) => CIZ['Önce onluğu doldurma'](x),
   'Önce onluğu doldurma':({ a, b, t }) => {
-    const B = Math.max(a, b), on = Math.ceil(B / 10) * 10, e = on - B, r = t - on, Y = [[B, on, `+${e}`], [on, t, `+${r}`]];
-    return [t < 100 ? V.sd(B - 1, t + 1, [[B], [on], [t]], null, e >= r ? Y : Y.reverse()) : V.akis([bs(B), `+${e}`, bs(on), `+${r}`, bs(t)]), 'Önce onluk dolar, sonra kalan eklenir.'];
+    const B = Math.max(a, b), [c, e, r] = durakli(B, t);
+    return [t < 100 ? c : V.akis([bs(B), `+${e}`, bs(t - r), `+${r}`, bs(t)]), 'Önce onluk dolar, sonra kalan eklenir.'];
   },
   'Aynı basamaktakileri toplama':({ a, b, t }) => [sigar(t, a, b) && V.bolmeler([[a, bs(a)], [b, bs(b)]], [[t, bs(t)]]), 'İki parça birleşince bütün olur.'],
   'Parçalayıp toplama':({ a, b, t }) => {
@@ -50,6 +52,13 @@ const CIZ = {
   '5 katından yararlanma':({ a, b }) => [V.izg(b, a, ilk(5 * b), { iki:ilk((a - 5) * b, 5 * b), ad:`${a} sıra, her sırada ${b} kare; ilk 5 sıra bir renkte` }), `Yeşil 5 sıra ${5 * b}, turuncu ${a - 5} sıra ${(a - 5) * b} eder.`],
   'Parçalayıp çarpma':({ y }) => [y.alan && V.alan(...y.alan), 'Parçaların içindekiler toplanınca sonuç çıkar. Resim ölçekli değildir.'],
   'Çarpmayı düşünme':({ a, b }) => { const q = Math.floor(a / b), k = a % b; return [b <= 12 && V.izg(b, q + (k ? 1 : 0), ilk(q * b), { iki:ilk(k, q * b), ad:`her sırada ${b} kare, ${q} dolu sıra${k ? `, artan ${k} kare` : ''}` }), `Her sırada ${b} tane: ${q} dolu sıra${k ? `, turuncu ${k} artan` : ''}.`]; },
+  // Boş kutulu sorular: v verilen, k kutudaki sayı, c sonuç
+  'Üstüne ekleme':({ v, k, c }) => k && v && (k <= 3 && c <= 20 ? [V.sd(Math.max(0, v - 1), c + 1, ilk(k + 1, v).map((n) => [n]), [v, 1, k]), `${v} sayısından ${c} sayısına ${k} adım var.`] : v < 10 && c > 10 && c < 20 ? (([g, e, r]) => [g, `Okların toplamı kutuya gelir: ${e} + ${r} = ${k}.`])(durakli(v, c)) : [parca(c, v, k) || CIZ['Araya ekleme']({ a:c, b:v })[0], `Bütün ${bs(c)}. Parçalardan biri ${bs(v)}, öbürü ${bs(k)}.`]),
+  'Gideni bulma':({ v, k, c }) => k && c && [parca(v, c, k), `Baştaki ${bs(v)}. Kalan ${bs(c)}, giden ${bs(k)}.`],
+  'Geri sarma':({ v, k, c }) => v && c && [parca(k, c, v), `Kalan ${bs(c)} ile giden ${bs(v)} birleşince baştaki ${bs(k)} olur.`],
+  'Çarpanı bulma':({ v, k, c, x }) => v <= 10 && k <= 10 && k && [x.bos === 'b' ? V.izg(k, v, ilk(c), { ad:`${v} sıra, her sırada ${k} kare` }) : V.izg(v, k, ilk(c), { ad:`${k} sıra, her sırada ${v} kare` }), x.bos === 'b' ? `${v} sıra, her sırada ${k} tane: hepsi ${c}.` : `${k} sıra, her sırada ${v} tane: hepsi ${c}.`],
+  'Paylaşılanı bulma':({ v, k, c }) => v <= 10 && c <= 10 && k && [V.izg(c, v, ilk(k), { ad:`${v} sıra, her sırada ${c} kare` }), `${v} kişinin her birine ${c} tane: hepsi ${k}.`],
+  'Kişi sayısını bulma':({ v, k, c }) => k <= 10 && c <= 10 && v && [V.izg(c, k, ilk(v), { ad:`${k} sıra, her sırada ${c} kare` }), `${v} tane, ${c} tane ${c} tane ayrılınca ${k} sıra olur.`],
   'Parça parça bölme':({ a, b, y }) => [y.alan && V.alan(...y.alan), `Üsttekiler toplanınca bölüm çıkar.${a % b ? ` Artan ${a % b} resimde yok.` : ''} Resim ölçekli değildir.`],
 };
 /** y yeşil, t turuncu parça; bütünü aşan parçalar sıradaki şeride geçer */
@@ -63,6 +72,7 @@ const kesir = ({ op, a, b, p }) => {
 export function islemCizim(x, y){
   if(!y?.yol) return null;
   if(x.p) return x.b && x.a ? kesir(x) : null;
+  if(x.bos){ const [v, k] = x.bos === 'a' ? [x.b, x.a] : [x.a, x.b], g = CIZ[y.yol]?.({ v, k, c:x.c, x }); return g?.[0] ? g : null; }
   const t = { '+':x.a + x.b, '−':x.a - x.b }[x.op], c = CIZ[y.yol]?.({ ...x, t, y });
   return c?.[0] ? c : null;
 }

@@ -11,13 +11,39 @@ const parca = (n) => String(n).split('').map((d, i, L) => d * 10 ** (L.length - 
 const tek = (n) => parca(n).length < 2; // 7, 40, 300 gibi
 const yaz = (L, im = ' + ') => L.map(bs).join(im);
 
-/** “52-27”, “24 x 3”, “12:4”, “2/8 + 3/8” → { op, a, b, p?, q? }; işlem değilse null */
+const S = '(\\d{1,3}(?:[ .\\u00A0]\\d{3})+|\\d+)', BOSK = '(?:\\?+|_+|[▢□☐◻]|…|\\.{2,}|\\(\\s*\\)|\\[\\s*\\])', OP = '([+\\-−–xX×*:÷/])';
+/** Söylendiği gibi yazılan işlem: “52 eksi 27 kaç eder?”, “8 kere 7 = 54”, “5 + kaç = 12” */
+const SOZ = { artı:'+', arti:'+', eksi:'−', çarpı:'×', carpi:'×', kere:'×', kez:'×', bölü:'÷', bolu:'÷', eşittir:'=', esittir:'=', kaç:'?', kac:'?' };
+const isaretle = (m) => String(m || '').toLocaleLowerCase('tr').replace(/·/g, '×').replace(/[\s=]*\ska[çc](\s+[a-zçğıöşü]+)?\s*[?.]*\s*$/, '').replace(/[a-zçğıöşü]+/g, (w) => SOZ[w] || w).trim();
+const opAd = (h) => ({ '+':'+', '-':'−', '−':'−', '–':'−', x:'×', X:'×', '×':'×', '*':'×' }[h] || '÷');
+const YALNIZ = new RegExp(`^${S}$`), IKILI = new RegExp(`^${S}\\s*${OP}\\s*${S}$`), KUTULU = new RegExp(`^(?:${S}|${BOSK})\\s*${OP}\\s*(?:${S}|${BOSK})$`), SONKUTU = new RegExp(`=\\s*${BOSK}?\\s*$`), BASKUTU = new RegExp(`^${BOSK}\\s*=\\s*`);
+const hesapla = { '+':(a, b) => a + b, '−':(a, b) => a - b, '×':(a, b) => a * b, '÷':(a, b) => a / b };
+/** “5 + ? = 12” → aranan sayı da hesaplanır; tam sayı değilse yok:1 */
+function kutulu(sol, c, karsi){
+  // “5 + x = 12” ve kutusu hiç yazılmamış “5 + = 12”, “+ 5 = 12”, “3 x = 12” de boş kutulu sorudur
+  const m = KUTULU.exec(sol.replace(/^x(?=\s*[+\-−–])|([+\-−–]\s*)x$/i, '$1?').replace(/^(?=[+\-−–×*:÷])/, '? ').replace(/([+\-−–×*:÷]|\d\s*x)$/i, '$1 ?')); if(!m || (m[1] === undefined) === (m[3] === undefined)) return null;
+  const op = opAd(m[2]), bos = m[1] === undefined ? 'a' : 'b', v = sayi(m[1] ?? m[3]);
+  const y = { '+':c - v, '−':bos === 'a' ? c + v : v - c, '×':v ? c / v : NaN, '÷':bos === 'a' ? c * v : c ? v / c : NaN }[op], x = { op, a:bos === 'a' ? y : v, b:bos === 'a' ? v : y, c, bos, ...(karsi && { karsi }) };
+  return y >= 0 && Number.isInteger(y) && (op !== '÷' || x.b) ? x : { ...x, [bos]:0, yok:1 };
+}
+/** “52-27”, “24 x 3”, “12:4”, “2/8 + 3/8” → { op, a, b, p?, q? }; işlem değilse null.
+    “52-27=35” → yanit:'35' da gelir. “5 + ? = 12”, “7 + 3 = ? + 5” → { op, a, b, c, bos:'a'|'b', karsi? } */
 export function islemCoz(metin){
-  const t = String(metin || '').replace(/=\s*\??\s*$/, '').trim(), S = '(\\d{1,3}(?:[ .\\u00A0]\\d{3})+|\\d+)';
+  const t = isaretle(metin).replace(SONKUTU, '').replace(BASKUTU, '').trim(), P = t.split('=').map((y) => y.trim());
+  if(P.length > 2) return null;
+  if(P.length === 2){
+    const [sol, sag] = YALNIZ.test(P[0]) ? [P[1], P[0]] : P; // “12 = 5 + ?” tersten yazılmıştır
+    if(YALNIZ.test(sag)){ const k = kutulu(sol, sayi(sag)); if(k) return k; }
+    for(const [bilinen, aranan] of [[sol, sag], [sag, sol]]){ const k = tekIslem(bilinen), c = k && !k.p && hesapla[k.op](k.a, k.b); if(Number.isInteger(c) && c >= 0){ const y = kutulu(aranan, c, { op:k.op, a:k.a, b:k.b, sag:bilinen === sag }); if(y) return y; } }
+    const x = tekIslem(sol); return x && !new RegExp(OP).test(sag.replace(/\d\s*\/\s*\d/g, '')) ? { ...x, yanit:sag } : null;
+  }
+  return tekIslem(t);
+}
+function tekIslem(t){
   const k = /^(\d+)\s*\/\s*(\d+)\s*([+\-−–])\s*(\d+)\s*\/\s*(\d+)$/.exec(t);
   if(k) return { op:k[3] === '+' ? '+' : '−', a:+k[1], p:+k[2], b:+k[4], q:+k[5] };
-  const m = new RegExp(`^${S}\\s*([+\\-−–xX×*:÷/])\\s*${S}$`).exec(t); if(!m) return null;
-  const a = sayi(m[1]), b = sayi(m[3]), op = { '+':'+', '-':'−', '−':'−', '–':'−', x:'×', X:'×', '×':'×', '*':'×' }[m[2]] || '÷';
+  const m = IKILI.exec(t); if(!m) return null;
+  const a = sayi(m[1]), b = sayi(m[3]), op = opAd(m[2]);
   if(m[2] === '/' && a < 10) return null; // 3/4: bir kesir, işlem değil
   return { op, a, b };
 }
@@ -51,11 +77,31 @@ function cikar(a, b){
   }
   if(a < 100){ const o = Math.floor(a / 10), u = a % 10, c = Math.floor(b / 10), v = b % 10;
     return { yol:'Onluk bozma', sor:`${u} birlik var, ${v} birlik gerekiyor. Yeter mi?`, adim:[`Bir onluğu boz: ${o - 1} onluk ${u + 10} birlik. Sayı hâlâ ${a}.`, `Birlikler: ${u + 10} − ${v} = ${u + 10 - v}.`, c ? `Onluklar: ${o - 1} − ${c} = ${o - 1 - c}.` : `Onluklar: ${o - 1} onluk kalır.`, `Sonuç ${f}.`], kon }; }
+  return { yol:'Araya ekleme', sor:`${bs(b)} sayısından ${bs(a)} sayısına nasıl gidersin?`, adim:araya(b, a, 'Eklediğin sayı farktır'), kon, not:'Alt alta yazınca da sonuç aynıdır.' };
+}
+/** Küçük sayıdan büyüğe, onluk ve yüzlük duraklarına uğrayarak: 28 + 2 = 30, 30 + 34 = 64 */
+function araya(b, a, tekSoz){
   const ek = []; let s = b;
   for(let y = 10; y <= a; y *= 10){ const n = Math.ceil(s / y) * y; if(n > a) break; if(n > s){ ek.push(n - s); s = n; } }
   if(a > s) ek.push(a - s);
   s = b;
-  return { yol:'Araya ekleme', sor:`${bs(b)} sayısından ${bs(a)} sayısına nasıl gidersin?`, adim:[...ek.map((e) => { const y = `${bs(s)} + ${bs(e)} = ${bs(s + e)}.`; s += e; return y; }), ...(ek.length > 1 ? [`Eklediklerini topla: ${yaz(ek)} = ${bs(f)}.`] : [`Eklediğin sayı farktır: ${bs(f)}.`])], kon, not:'Alt alta yazınca da sonuç aynıdır.' };
+  return [...ek.map((e) => { const y = `${bs(s)} + ${bs(e)} = ${bs(s + e)}.`; s += e; return y; }), ek.length > 1 ? `Eklediklerini topla: ${yaz(ek)} = ${bs(a - b)}.` : `${tekSoz}: ${bs(a - b)}.`];
+}
+/** Boş kutulu soru: 5 + ▢ = 12. Yol hep aynı: önce olayı anla, sonra tersini yap. */
+function kutuAnlat({ op, a, b, c, bos, karsi, yok }){
+  if(yok) return { uyari:`Kutuya gelecek bir ${op === '×' || op === '÷' ? 'tam sayı' : 'sayı'} yok. Soruyu yeniden okuyun.` };
+  if([a, b, c].some((n) => n > EN)) return { uyari:'Bu sayılar ilkokul için çok büyük. Soruyu yeniden okuyun.' };
+  const v = bos === 'a' ? b : a, y = bos === 'a' ? a : b, kon = `Kontrol: ${bs(a)} ${op} ${bs(b)} = ${bs(c)}.`, son = `Kutuya gelen sayı: ${bs(y)}.`;
+  const on = karsi ? [`Önce ${karsi.sag ? 'sağ' : 'sol'} yanı bul: ${bs(karsi.a)} ${karsi.op} ${bs(karsi.b)} = ${bs(c)}.`, `Öbür yan da ${bs(c)} etmeli.`] : [];
+  const cik = (yol, sor, adim, ek = {}) => ({ yol, sor:karsi ? `${bs(karsi.a)} ${karsi.op} ${bs(karsi.b)} kaç eder? Öbür yan kaç etmeli?` : sor, adim:[...on, ...adim], kon, ...ek });
+  const say = (k, B) => !k && B > 10 ? [`Hiç yoktu; hepsi eklenir: ${bs(B)}.`] : B === k ? [son] : B - k <= 3 && B <= 100 ? [`${k} sayısından başla.`, `${B} olana kadar say: ${Array.from({ length:B - k }, (_, i) => k + i + 1).join(', ')}. ${B - k} adım.`] : araya(k, B, 'Kutuya gelen sayı');
+  if(op === '+') return cik('Üstüne ekleme', `${bs(v)} var, ${bs(c)} olacak. Kaç tane daha gerek?`, say(v, c), { not:'Çıkarmayla da bulunur; bu ikisi birbirinin tersidir.' });
+  if(op === '−' && bos === 'b') return cik('Gideni bulma', `${bs(a)} vardı, ${bs(c)} kaldı. Kaç tane gitti?`, [`Kalandan baştaki sayıya çık.`, ...say(c, a)]);
+  if(op === '−') return cik('Geri sarma', `${bs(b)} gitti, ${bs(c)} kaldı. Başta daha mı çoktu, daha mı az?`, ['Olayı geri sar: gidenler geri gelsin.', `${bs(c)} + ${bs(b)} = ${bs(a)}.`]);
+  if(op === '×'){ const kac = y <= 10 && v <= 10 && y ? [`Atlayarak say: ${Array.from({ length:y }, (_, i) => (i + 1) * v).join(', ')}.`, `${y} adımda ulaştın. ${son}`] : [`Bölmeye çevir: ${bs(c)} ÷ ${bs(v)} = ${bs(y)}.`];
+    return cik('Çarpanı bulma', bos === 'b' ? `${bs(a)} tabakta ${bs(c)} zeytin var. Bir tabakta kaç tane?` : `Her tabakta ${bs(b)} zeytin var, hepsi ${bs(c)}. Kaç tabak?`, kac); }
+  if(bos === 'a') return cik('Paylaşılanı bulma', `${bs(b)} kişi var, herkese ${bs(c)} düştü. Başta kaç taneydi?`, ['Dağıtılanları geri topla.', `${bs(b)} × ${bs(c)} = ${bs(a)}.`]);
+  return cik('Kişi sayısını bulma', `${bs(a)} tane var, herkese ${bs(c)} düştü. Kaç kişi var?`, [`${bs(a)} içinde kaç tane ${bs(c)} var?`, `${bs(a)} ÷ ${bs(c)} = ${bs(b)}.`]);
 }
 function carp(a, b){
   const t = a * b, K = Math.min(a, b), B = Math.max(a, b), sor = `${bs(a)} × ${bs(b)}: kaç grup var, her grupta kaç tane?`;
@@ -95,11 +141,12 @@ const kesirle = ({ op, a, b, p, q }) => {
 /** İşlemin en çok hangi sınıfta görüldüğü: arama sonuçlarını sıralamak içindir, ekranda yazılmaz. */
 export const islemSinif = ({ op, a, b, p }) => p ? '4' : op === '+' || op === '−' ? (((n) => n <= 20 ? '1' : n <= 100 ? '2' : n <= 1000 ? '3' : '4')(op === '+' ? a + b : a)) : op === '×' ? (Math.max(a, b) <= 10 && Math.min(a, b) <= 5 ? '2' : Math.min(a, b) <= 10 && Math.max(a, b) < 100 ? '3' : '4') : a <= 20 && a % b === 0 ? '2' : a <= 100 ? '3' : '4';
 /** Aynı konunun rehberdeki adını bulmaya yarayan sözcükler */
-export const islemKonu = ({ op, a, b, p }) => p ? ['kesir', op === '+' ? 'toplama' : ''] : op === '+' ? ['toplama', eldeli(a, b) && a + b > 20 ? 'eldeli' : ''] : op === '−' ? ['çıkarma', bozmali(a, b) && a > 20 ? 'bozarak' : ''] : op === '×' ? ['çarpma', ''] : ['bölme', a % b ? 'kalanlı' : ''];
+export const islemKonu = ({ op, a, b, p, bos, karsi }) => karsi ? ['eşittir', 'işareti'] : bos ? (op === '+' || op === '−' ? ['toplama çıkarma', 'ile'] : ['çarpma', 'bölme']) : p ? ['kesir', op === '+' ? 'toplama' : ''] : op === '+' ? ['toplama', eldeli(a, b) && a + b > 20 ? 'eldeli' : ''] : op === '−' ? ['çıkarma', bozmali(a, b) && a > 20 ? 'bozarak' : ''] : op === '×' ? ['çarpma', ''] : ['bölme', a % b ? 'kalanlı' : ''];
 
 /** → { yol, sor, adim:[…], kon?, not?, masa?, alan? } ya da { uyari }; alan: çizim için [parçalar, öbür çarpan] */
 export function islemAnlat(x){
   if(x.p !== undefined) return kesirle(x);
+  if(x.bos){ const y = kutuAnlat(x); return y.uyari ? y : { ...y, masa:(x.op === '+' ? x.c : x.a) <= 20 && (x.op === '+' || x.op === '−') ? `dogru:20,${x.op === '+' ? (x.bos === 'a' ? x.b : x.a) : x.c}` : '' }; }
   const { op, a, b } = x;
   if(a > EN || b > EN || op === '×' && a * b > 9999999) return { uyari:'Bu sayılar ilkokul için çok büyük. Soruyu yeniden okuyun.' };
   if(op === '−' && b > a) return { uyari:'İkinci sayı birinciden büyük. İlkokulda böyle bir çıkarma yok; soruyu yeniden okuyun.' };
@@ -110,8 +157,9 @@ export function islemAnlat(x){
   return { ...y, masa };
 }
 /** Aynı türden başka bir soru: basamak sayısı ve anlatım yolu aynı kalır, sınıfı büyümez. */
-export function benzerIslem(x, r = Math.random){
+export function benzerIslem({ yanit, ...x }, r = Math.random){
   const yol = islemAnlat(x).yol; if(!yol) return x;
+  if(x.bos) return benzerKutu(x, r);
   const ara = (a, b) => a + Math.floor(r() * (b - a + 1)), S = +islemSinif(x);
   const say = (n) => { const u = 10 ** (String(n).length - 1); return n > 9 && tek(n) ? ara(1, 9) * u : n < 10 ? ara(Math.min(n, 2), 9) : ara(u, 10 * u - 1); };
   for(let i = 0; i < 3000; i++){
@@ -123,4 +171,23 @@ export function benzerIslem(x, r = Math.random){
   }
   return x;
 }
-export const islemYaz = ({ op, a, b, p, q }) => p !== undefined ? `${a}/${p} ${op} ${b}/${q ?? p}` : `${bs(a)} ${op} ${bs(b)}`;
+/** Boş kutulu sorunun benzeri: kutu aynı yerde, sayılar aynı büyüklükte */
+function benzerKutu(x, r){
+  const { karsi, bos, op } = x, saf = benzerCift({ op, a:x.a, b:x.b }, r), c = hesapla[op](saf.a, saf.b);
+  if(!karsi) return { ...saf, c, bos };
+  const T = c > 2 ? 1 + Math.floor(r() * (c - 1)) : 1; // öbür yan: aynı toplamın başka parçaları
+  return { ...saf, c, bos, karsi:karsi.op === '−' ? { ...karsi, a:c + T, b:T } : karsi.op === '+' ? { ...karsi, a:T, b:c - T } : { op:'+', sag:karsi.sag, a:T, b:c - T } };
+}
+function benzerCift(x, r){
+  const ara = (a, b) => a + Math.floor(r() * (b - a + 1)), top = x.op === '+' || x.op === '×' ? hesapla[x.op](x.a, x.b) : x.a, tavan = [10, 20, 100, 1000].find((n) => top <= n) || 1e6;
+  for(let i = 0; i < 400; i++){
+    const say = (n) => n < 10 ? ara(2, 9) : ara(10 ** (String(n).length - 1), 10 ** String(n).length - 1), p = say(x.b), t = x.op === '÷' ? say(x.a / x.b) : say(x.a), y = x.op === '÷' ? { op:'÷', a:p * t, b:p } : { op:x.op, a:t, b:p };
+    if(y.a === x.a && y.b === x.b || x.op === '−' && y.a - y.b < 1) continue;
+    const u = x.op === '+' || x.op === '×' ? hesapla[x.op](y.a, y.b) : y.a; if(u <= tavan && (tavan <= 10 || u > tavan / 10)) return y;
+  }
+  return x;
+}
+export const islemYaz = ({ op, a, b, p, q, c, bos, karsi }) => {
+  if(bos){ const k = `${bos === 'a' ? '▢' : bs(a)} ${op} ${bos === 'b' ? '▢' : bs(b)}`, o = karsi ? `${bs(karsi.a)} ${karsi.op} ${bs(karsi.b)}` : bs(c); return karsi && !karsi.sag ? `${o} = ${k}` : `${k} = ${o}`; }
+  return p !== undefined ? `${a}/${p} ${op} ${b}/${q ?? p}` : `${bs(a)} ${op} ${bs(b)}`;
+};
