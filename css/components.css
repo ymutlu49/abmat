@@ -627,3 +627,18 @@
   .nav-btn{flex-direction:row;gap:.4rem;min-height:44px;padding:0 .1rem}
   .page{padding-bottom:calc(4rem + env(safe-area-inset-bottom))}
 }
+
+/* ── Konu ara ── */
+.ara-kutu{display:flex;align-items:center;gap:.65rem;width:100%;min-height:48px;padding:.6rem .9rem;margin:.2rem 0 .7rem;text-align:left;font-size:var(--t-md);color:var(--text2);background:var(--surface);border:2px solid var(--border2,var(--border));border-radius:999px;cursor:pointer}
+.ara-kutu:hover{border-color:var(--teal)}
+.ara-ust label{display:block;font-weight:700;margin-bottom:.45rem}
+.ara-ust .input{font-size:1.1rem;min-height:52px}
+.ara-cip{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0 .4rem}
+.ara-not{font-size:var(--t-sm);color:var(--text2);margin:.5rem 0}
+.ara-islem{margin-top:1rem}
+.ara-islem h2{font-size:1.6rem;margin:0 0 .4rem}
+.ara-islem h3{margin:.9rem 0 .3rem}
+.ara-adim{margin:.3rem 0 .8rem;padding-left:1.4rem;display:grid;gap:.45rem;font-size:1.05rem}
+.ara-adim li:focus{outline:none}
+.ara-adim .son{font-weight:700}
+#ara-sonuc .satir strong{font-weight:700}

@@ -765,6 +765,7 @@ function rehberSayfa() {
     <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Takıldığınızda</nav>
     <div class="section-head" style="margin:1rem 0 0"><h1>Takıldığınızda</h1><p class="lead">Evde en çok zorlayan altı an. Size uyanı açın.</p></div>
     <nav class="flex wrap gap mt-3" aria-label="Bölümler">${BOLUM.map((b) => `<a class="btn btn-ghost" href="#${b.id}">${b.ikon} ${b.ad}</a>`).join('')}</nav>
+    <form class="ara-form mt-3" onsubmit="location.href='/app/#ara='+encodeURIComponent(this.elements[0].value.trim().slice(0,60));return false"><label for="ara-s">Konuyu ya da ödevdeki işlemi yazın</label><div><input class="fsearch" type="search" id="ara-s" placeholder="kesir, saat, 52 − 27" autocomplete="off" required><button class="btn btn-primary" type="submit">Ara</button></div><small>Uygulamada açılır. Kayıt gerekmez.</small></form>
   </div></section>
   <section class="section" style="padding-block:1.2rem 2.4rem"><div class="container container--narrow">${BOLUM.map(bolum).join('')}
     <p class="muted mt-4" style="font-size:.9rem">Sınırlar ve adımlar Maarif Modeli programına göre yazıldı; örnekler ve ev önerileri ABMATO ekibinindir, MEB onayı değildir. Çocuğunuzun öğretmeni başka bir yol kullanabilir.</p></div></section>

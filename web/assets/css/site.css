@@ -432,6 +432,10 @@ strong { font-weight: 800; color: var(--ink); }
 
 .filterbar { display:flex; flex-direction:column; gap:.8rem; padding:.4rem 0; }
 .fsearch { width:100%; max-width:520px; font:inherit; font-size:1rem; padding:.7rem 1rem; border:1.5px solid var(--line-2); border-radius:var(--r-pill); background:#fff; color:var(--ink); }
+.ara-form label { display:block; font-weight:700; margin-bottom:.4rem; }
+.ara-form > div { display:flex; gap:.6rem; flex-wrap:wrap; }
+.ara-form .fsearch { flex:1 1 14rem; min-height:48px; }
+.ara-form small { display:block; margin-top:.4rem; color:var(--muted); }
 .fsearch:focus { outline:none; border-color:var(--green-l); box-shadow:0 0 0 3px var(--green-50); }
 .fchips { display:flex; flex-wrap:wrap; gap:.4rem; }
 .fchips[hidden], [data-rs][hidden] { display:none; }

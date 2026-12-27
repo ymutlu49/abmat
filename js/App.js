@@ -54,6 +54,7 @@ import { programLink } from './core/tymm.js';
 import { SayiDogrusuView } from './views/SayiDogrusuView.js';
 import { BugunView } from './views/BugunView.js';
 import { RehberView } from './views/RehberView.js';
+import { AraView } from './views/AraView.js';
 import { takvimKaydi, HAFTA } from './services/TakvimService.js';
 import { ETK_DUZEY, ETK_DIKKAT } from './data/etkinlik-duzey.js';
 import { ErrorReportView } from './views/ErrorReportView.js';
@@ -320,7 +321,7 @@ class MatEvdeApp {
       // PWA install banner — sadece splash/dashboard'da görünmesi gerekir
       this._maybeShowInstallBanner?.();
       // Sayfa başlığını güncelle
-      const titles = {'basamak': 'ABMATO — Hangi Basamakta?', 'dashboard': 'ABMATO — Bugün', 'activities': 'ABMATO — Etkinlikler', 'learn': 'ABMATO — Akademi', 'progress': 'ABMATO — Gelişim', 'planner': 'ABMATO — Planlayıcı', 'teacher': 'ABMATO — Öğretmen Köprüsü', 'skill': 'ABMATO — Beceri Köprüsü', 'books': 'ABMATO — Kitap & Sayı Sohbeti', 'mathtalk': 'ABMATO — Sayı Sohbeti', 'dyscalculia': 'ABMATO — Diskalkuli Bilgi', 'tymm': 'ABMATO — Okulda Ne Öğreniliyor?', 'games': 'ABMATO — Oyna', 'oyun': 'ABMATO — Okul Oyunları', 'spatial': 'ABMATO — Uzamsal Düşünme', 'breathing': 'ABMATO — Nefes Egzersizi', 'profile': 'ABMATO — Profil', 'sms': 'ABMATO — Haftalık Görev', 'stories': 'ABMATO — Başarı Hikâyeleri', 'notifications': 'ABMATO — Bildirimler', 'magnitude': 'ABMATO — Hangisi Büyük?', 'struct-sub': 'ABMATO — Yapılı Sayma', 'corsi': 'ABMATO — Hafıza Blokları', 'fact': 'ABMATO — Aralıklı Tekrar', 'yol': 'ABMATO — Öğrenme Haritası', 'strategies': 'ABMATO — Hesap Yolları', 'subtype': 'ABMATO — Alt-Tip Profili', 'embodied': 'ABMATO — Yer Sayı Doğrusu', 'mtext': 'ABMATO — Sayı Sohbeti', 'aksam': 'ABMATO — Akşam Sorusu', 'rehber': 'ABMATO — Takıldığınızda', 'birinci': 'ABMATO — 1. Sınıfa Başlarken', 'derin': 'ABMATO — Derine İnme', 'an': 'ABMATO — Günün Anı', 'yaz': 'ABMATO — Tatil Planı', 'masa': 'ABMATO — Matematik Masası', 'sayiyolu': 'ABMATO — Sayı Yolu', 'problem': 'ABMATO — Hikâye Problemleri', 'sayidogrusu': 'ABMATO — Sayı Doğrusu', 'errreport': 'ABMATO — Hata Deseni', 'a11y': 'ABMATO — Erişilebilirlik', 'kids': 'ABMATO — Çocuk Modu', 'admin': 'ABMATO — Yönetici Paneli', 'about': 'ABMATO — Hakkında'};
+      const titles = {'ara': 'ABMATO — Konu Ara', 'basamak': 'ABMATO — Hangi Basamakta?', 'dashboard': 'ABMATO — Bugün', 'activities': 'ABMATO — Etkinlikler', 'learn': 'ABMATO — Akademi', 'progress': 'ABMATO — Gelişim', 'planner': 'ABMATO — Planlayıcı', 'teacher': 'ABMATO — Öğretmen Köprüsü', 'skill': 'ABMATO — Beceri Köprüsü', 'books': 'ABMATO — Kitap & Sayı Sohbeti', 'mathtalk': 'ABMATO — Sayı Sohbeti', 'dyscalculia': 'ABMATO — Diskalkuli Bilgi', 'tymm': 'ABMATO — Okulda Ne Öğreniliyor?', 'games': 'ABMATO — Oyna', 'oyun': 'ABMATO — Okul Oyunları', 'spatial': 'ABMATO — Uzamsal Düşünme', 'breathing': 'ABMATO — Nefes Egzersizi', 'profile': 'ABMATO — Profil', 'sms': 'ABMATO — Haftalık Görev', 'stories': 'ABMATO — Başarı Hikâyeleri', 'notifications': 'ABMATO — Bildirimler', 'magnitude': 'ABMATO — Hangisi Büyük?', 'struct-sub': 'ABMATO — Yapılı Sayma', 'corsi': 'ABMATO — Hafıza Blokları', 'fact': 'ABMATO — Aralıklı Tekrar', 'yol': 'ABMATO — Öğrenme Haritası', 'strategies': 'ABMATO — Hesap Yolları', 'subtype': 'ABMATO — Alt-Tip Profili', 'embodied': 'ABMATO — Yer Sayı Doğrusu', 'mtext': 'ABMATO — Sayı Sohbeti', 'aksam': 'ABMATO — Akşam Sorusu', 'rehber': 'ABMATO — Takıldığınızda', 'birinci': 'ABMATO — 1. Sınıfa Başlarken', 'derin': 'ABMATO — Derine İnme', 'an': 'ABMATO — Günün Anı', 'yaz': 'ABMATO — Tatil Planı', 'masa': 'ABMATO — Matematik Masası', 'sayiyolu': 'ABMATO — Sayı Yolu', 'problem': 'ABMATO — Hikâye Problemleri', 'sayidogrusu': 'ABMATO — Sayı Doğrusu', 'errreport': 'ABMATO — Hata Deseni', 'a11y': 'ABMATO — Erişilebilirlik', 'kids': 'ABMATO — Çocuk Modu', 'admin': 'ABMATO — Yönetici Paneli', 'about': 'ABMATO — Hakkında'};
       if(titles[name]) document.title = titles[name];
     }
     const renders = {
@@ -353,6 +354,7 @@ class MatEvdeApp {
       mtext:()=>MathTalkExtView.render(this),
       aksam:()=>AksamView.render(this),
       rehber:()=>RehberView.render(this),
+      ara:()=>AraView.render(this),
       yaz:()=>YazView.render(this),
       birinci:()=>BirinciView.render(this),
       basamak:()=>BasamakView.render(this),
@@ -703,6 +705,8 @@ class MatEvdeApp {
     if(bs){ history.replaceState(history.state, '', location.pathname + location.search); this._basamakAc(bs[1]); return; }
     if(location.hash === '#diskalkuli'){ history.replaceState(history.state, '', location.pathname + location.search); this.show('dyscalculia'); return; }
     if(location.hash === '#birinci-sinif'){ history.replaceState(history.state, '', location.pathname + location.search); this.show('birinci'); return; }
+    const ar = /^#ara(?:=(.{1,60}))?$/.exec(location.hash);
+    if(ar){ history.replaceState(history.state, '', location.pathname + location.search); let q = ''; try { q = decodeURIComponent(ar[1] || ''); } catch {} this._araAc(q); return; }
     const r = /^#rehber(?:=([a-z]+))?$/.exec(location.hash);
     if(r){ history.replaceState(history.state, '', location.pathname + location.search); this._rehberAc(r[1] || null); return; }
     const ys = /^#yanlis=([a-z]+)$/.exec(location.hash); // siteden “Beş soruyla çalış”
@@ -727,6 +731,14 @@ class MatEvdeApp {
   _bugunIsle(tur, ne){ if(this._getChild()){ BugunView.isle(this, tur, ne); YazView.isle(this, tur, ne); } }
   // ─── Yaz ve yarıyıl planı — bkz. js/views/YazView.js ─
   _tatilAc(p){ YazView.ac(this, p); }
+  /* Konu ara */
+  _araAc(q = ''){ this._closeModal(); this._ara = { q }; this.show('ara'); if(!q) document.getElementById('ara-q')?.focus(); }
+  _araYaz(q){ this._ara = { q }; clearTimeout(this._araBekle); this._araBekle = setTimeout(() => AraView.sonuc(this), 180); }
+  _araDoldur(q){ AraView.doldur(this, q); }
+  _araAdim(){ AraView.adim(this); }
+  _araBenzer(){ AraView.benzer(this); }
+  _araHepsi(k){ AraView.hepsi(this, k); }
+  _araSec(is){ AraView.sec(this, is); }
   _yazSec(k){ YazView.sec(this, k); }
   _anAc(k){ AnView.ac(this, k); this.show('an'); }
   _anIlk(){ this._anAc(AnView.simdi()); } // açılış ekranı: kurulumdan önce bir soru
@@ -1099,7 +1111,7 @@ class MatEvdeApp {
         ${ek.length||f.category||f.kardesAc||t ? `<button class="baglanti" onclick="App._clearFilters()">Temizle</button>` : ''}
       </div>
       ${liste.length ? `<div class="etk-liste">${liste.slice(0,this._actN).map(a=>this._actCard(a, done.has(a.id))).join('')}</div>`
-        : `<div class="kutu" style="text-align:center"><h3>Uygun etkinlik bulunamadı</h3><p>Aramayı kısaltın ya da süzgeçleri temizleyin.</p></div>`}
+        : `<div class="kutu" style="text-align:center"><h3>Uygun etkinlik bulunamadı</h3><p>Aramayı kısaltın ya da süzgeçleri temizleyin.</p>${t ? `<button class="btn btn-soft btn-sm" onclick="App._araAc(App._filter.searchTerm)">Oyunlarda ve rehberde ara</button>` : ''}</div>`}
       ${liste.length > this._actN ? `<button class="btn btn-ghost btn-block" style="margin-top:.9rem" onclick="App._actMore()">Daha fazla göster (${liste.length-this._actN})</button>` : ''}
     `;
     const secili = document.querySelector('#act-kat [aria-pressed="true"]');
@@ -2130,6 +2142,7 @@ class MatEvdeApp {
     if(eklenen.length) G.push(['Diğer', eklenen]);
     document.getElementById('learn-body').innerHTML=`
       <p style="font-size:var(--t-md);color:var(--text2);line-height:1.6">Bir dakikalık okumalar ve rehberler. İstediğinizden başlayın.</p>
+      ${AraView.kutu()}
       <div class="etk-liste" style="margin-top:.9rem">${BasamakView.kart()}</div>
       <div class="baslik-satir"><h2>Takıldığınızda</h2></div>${RehberView.liste()}
       <div class="baslik-satir"><h2>Okula geçiş</h2></div>${BirinciView.satir()}
@@ -2416,7 +2429,7 @@ ${this._canEdit()?`
     // Sub-view'lar için aktif nav item tespiti
     const navMap = {
       'tymm':'learn','stories':'learn',
-      'books':'learn','mtext':'learn','aksam':'dashboard','rehber':'learn','yaz':'activities','birinci':'learn','basamak':'progress','derin':'learn','an':'dashboard','dyscalculia':'learn',
+      'books':'learn','mtext':'learn','aksam':'dashboard','rehber':'learn','ara':'learn','yaz':'activities','birinci':'learn','basamak':'progress','derin':'learn','an':'dashboard','dyscalculia':'learn',
       'spatial':'learn','breathing':'learn','skill':'learn','oyun':'games','masa':'games','sayiyolu':'games','problem':'games','sayidogrusu':'games',
       'strategies':'games','embodied':'games','magnitude':'games','struct-sub':'games','corsi':'games','fact':'games',
       'errreport':'games','subtype':'games',
