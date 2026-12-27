@@ -90,6 +90,8 @@ Sayılarla zorlanan çocuk için yardım vardır, ama **tanı konmaz**. Uzmana y
 
 **Yayım geçişi.** `main`e gönderilen sürüm bütün sunuculara birkaç dakikada yayılır. O arada bir dosya “bulunamadı” dönebilir. `web/_headers` bu yanıtı en çok bir saat saklatır (`immutable` yazılmaz); `index.html` içindeki `_yeniden` eksik dosyaları önbelleği atlayarak ister. Denemesi: `denemeler/gecis.cjs`. Canlı denetime iki üç dakika sonra başlayın.
 
+**Adresler.** Karekod basılır, bağlantı paylaşılır; yayımlanmış bir adres kaybolmaz. `docs/adresler.txt` yayımlanan sayfa ve dosyaların listesidir. Biri yok olursa derleme durur; `web/_redirects` içine karşılığı yazılır. Yeni adresler derlemeden sonra `node scripts/adres-denetimi.mjs yaz` ile eklenir. Sayfa içindeki bölüm adları (`id`) da korunur.
+
 **Komutlar.** `npm run build` (denetimlerle derler), `npm test` (tarayıcı denemeleri), `npm test -- yol rehber` (seçilenler).
 
 ## 6. Kalite ölçütleri

@@ -45,6 +45,11 @@ const kayit = (sinif) => JSON.stringify({ id:'p', name:'Ela', role:'parent', onb
       const E = [...new Set(j.konular.flatMap((x) => x.etkinlikler.map((e) => e.url.replace('https://abmato.com', ''))))]; await Promise.all(Array.from({ length:4 }, async () => { while(E.length){ const u = E.pop(), q = await p.request.get(sf(u)); t('etkinlik sayfası ' + u, q.status() === 200); } }));
       for(const [u, m] of Object.entries(sayfa)){ const n = (m.match(/öyküsü:/g) || []).length, k = new Set(j.konular.filter((x) => x.sayfa.includes(u + '#')).map((x) => x.sayfa)).size; t(`${u}: ${n} öykü satırı, ${k} konu`, n === k); }
       await p._c.close(); },
+    async () => { // OkuSay’dan ya da öğretmen iletisinden gelen aile konunun bölümünü açık ve ekranda bulur
+      const p = await ac(null), j = await (await p.request.get(HOST + '/data/konu-baglari.json')).json(), G = {}; for(const x of j.konular){ const a = x.sayfa.replace('https://abmato.com', ''); (G[a.split('#')[0]] ??= new Set()).add(a); }
+      for(const A of Object.values(G)){ const L = [...A]; for(const a of [L[0], L[L.length >> 1], L[L.length - 1]]){ await p.goto('about:blank'); await p.goto(sf(a)); await p.waitForTimeout(700);
+        t(`${a}: bölüm açık ve ekranda`, await p.evaluate(() => { const e = document.getElementById(decodeURIComponent(location.hash.slice(1))); for(let d = e; d; d = d.parentElement) if(d.tagName === 'DETAILS' && !d.open) return false; const y = (e.querySelector('summary') || e).getBoundingClientRect(); return y.height > 0 && y.top >= document.querySelector('.site-header').getBoundingClientRect().bottom - 4 && y.top < 600; })); } }
+      await p._c.close(); },
   ].map((f) => f()));
   await b.close(); console.log('okusay: geçti', gecti, 'kaldı', kaldi, 'hata', hata); process.exit(kaldi.length || hata.length ? 1 : 0);
 })().catch((e) => { console.log('ÇÖKTÜ', e.message.slice(0, 600)); process.exit(1); });

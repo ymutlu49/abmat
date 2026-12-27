@@ -39,6 +39,7 @@ import { renkDenetimi } from './scripts/renk-denetimi.mjs';
 import { esitlikDenetimi } from './scripts/esitlik-denetimi.mjs';
 import { basamakProgDenetimi, yabanciKodDenetimi } from './scripts/yalniz-maarif-denetimi.mjs';
 import { okusayDenetimi } from './scripts/okusay-denetimi.mjs';
+import { adresDenetimi, formAdresleri } from './scripts/adres-denetimi.mjs';
 import { ACTIVITIES } from './js/data/activities.js';
 import { HOME_TRAJ } from './js/data/home-trajectory.js';
 
@@ -275,6 +276,12 @@ async function main() {
     '\n</urlset>\n';
   await writeFile(join(DIST, 'sitemap.xml'), sm, 'utf8');
   log(allRoutes.length + ' URL ile sitemap.xml güncellendi');
+
+  // 6) Daha önce yayımlanmış bütün adresler hâlâ bir yere varıyor mu?
+  formAdresleri(DIST);
+  const adres = adresDenetimi(DIST);
+  if (adres.hata.length) throw new Error('Yayımlanmış adresler:\n- ' + adres.hata.slice(0, 25).join('\n- '));
+  log(`yayımlanmış ${adres.sayi} adres açılıyor` + (adres.yeni.length ? ` · listeye eklenecek ${adres.yeni.length} yeni adres: node scripts/adres-denetimi.mjs yaz` : ''));
 
   const size = (await dirSize(DIST)) / (1024 * 1024);
   process.stdout.write(
