@@ -57,7 +57,7 @@ export class BasamakView extends BaseView {
   }
   static #is(l){
     return IS.filter(([t]) => l[t]).map(([t, ikon, ad], i) => { const x = l[t], dk = basamakDikkat(x); return `<details class="rhb bsm-is" name="bsm-is"${i ? '' : ' open'}><summary><span>${ikon} ${ad}</span></summary><div data-oku-kap>
-      <div class="kg-ust"><h4 data-oku="">${x.t}</h4>${window.App?._a11y?.dinleButton?.('', true) || ''}</div>
+      <div class="kg-ust"><h3 data-oku="">${x.t}</h3>${window.App?._a11y?.dinleButton?.('', true) || ''}</div>
       <ol class="kg-adim">${x.adim.map((a) => `<li data-oku="">${a}</li>`).join('')}</ol>
       <p data-oku=""><b>Söyleyin:</b> ${x.soyle}</p><p class="prog-not" data-oku=""><b>Oldu mu?</b> ${buyuk(x.isaret.replace(/^Çocuk /, ''))}</p>${dk ? `<p class="dikkat" data-oku=""><strong>Dikkat:</strong> ${dk}</p>` : ''}</div></details>`; }).join('');
   }
