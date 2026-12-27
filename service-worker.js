@@ -122,6 +122,7 @@ const CORE_ASSETS = [
   './js/views/OyunView.js',
   './js/views/YolView.js',
   './js/services/YolService.js',
+  './js/services/YerService.js',
   './js/data/etkinlik-cizim.js',
   './js/data/malzeme.js',
   './js/data/kagit-oyun.js',

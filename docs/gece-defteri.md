@@ -124,3 +124,9 @@ Dayanak: `reports/gece-arastirmasi/2-konu-ogretimi.md`.
 - Otomatik tarama (axe): oyun soruları üç görünümde 1.900’ü aşkın ekran, uygulamanın öbür ekranları dört görünümde, sitenin 97 sayfası. Kalan kusur yok. Tarayıcı, bilerek konan yanlışla sınandı. Otomatik tarama gerçek ekran okuyucu denemesinin yerine geçmez.
 - **Sürüm geçişi provası:** bugünkü canlı sürüm kuruldu, içinde iki çocuk, iki oyun, yarım oyun, bir etkinlik ve yedek dosyası oluşturuldu; aynı cihaz gece sürümüne geçirildi. Kayıp yok, hata yok, çevrimdışı açılıyor, eski yedek yeni sürüme yükleniyor. Tersi de (geri dönüş) denendi: kayıp yok.
 - Bugün ekranında, basamak seçmiş aileye tek satır: “Kaldığınız basamak”. Hiç seçmemiş aile görmez; konu bitince kalkar.
+
+### 17. tur (03.27–03.38) — Kaldığınız yer
+- **Sorun:** Telefon arka plandaki sayfayı boşaltınca (etkinlik açıkken başka uygulamaya geçmek) ya da sayfa yenilenince aile hep Bugün’e düşüyordu. Açık etkinlik, süzgeç, okunan öykü, masadaki bloklar, Sayı Yolu oyunu kayboluyordu.
+- **Şimdi** aynı ekran, aynı pencere, aynı soru ve aynı satır açılıyor (`YerService`). Yalnız o sekmede, aynı çocukta, en çok iki saat; ad yazılmıyor. Uygulamayı yeniden açan yine Bugün’ü görür. Üst üste iki yenileme ana ekrana döner. Çocuk modu kilidi sürer.
+- Yeni deneme: `yer` (56 denetim, 20 ekran). **Gerçek telefonda arka planda boşaltma denenmedi;** yalnız yenilemeyle sınandı.
+- Bütün denemeler koşturuldu. İki deneme (`aksam`, `guven`) kendi eksikleri yüzünden düşüyordu; uygulama doğruydu, denemeler düzeldi. Gizlilik sayfasına basamak ve okuma formu kayıtları eklendi.

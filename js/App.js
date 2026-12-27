@@ -29,6 +29,7 @@ import { ChildModeService }      from './services/ChildModeService.js';
 import { ExportService }         from './services/ExportService.js';
 import { ContentService }        from './services/ContentService.js';
 import { AuthService }           from './services/AuthService.js';
+import { YerService }            from './services/YerService.js';
 
 // ── Alt uygulama: Beceri Köprüsü ──────────────────────────
 import { createSkillBridge } from './skill-bridge/index.js';
@@ -566,6 +567,7 @@ class MatEvdeApp {
        yoksa splash’a (Hemen Başla) yönlendir. */
     this._storage.hataOlunca = () => this._kayitHatasi();
     this._bekciBasla();
+    (this._yer ||= new YerService(this)).basla();
     const bozuk = this._storage.bozukMu('parent');
     const saved = this._storage.get('parent');
     if (saved?.onboardingComplete) {
@@ -578,7 +580,7 @@ class MatEvdeApp {
       <p style="margin:.6rem 0 1rem;line-height:1.55">Bu cihazdaki kayıt bozulmuş. Yedeğiniz varsa geri yükleyebilirsiniz. Bozuk kaydın bir kopyasını sakladık; yeniden başlarsanız silinmez.</p>
       <button class="btn btn-primary btn-block" onclick="App._closeModal();App._promptImportData()">Yedekten geri yükle</button>
       <button class="btn btn-ghost btn-block" style="margin-top:.5rem" onclick="App._closeModal()">Baştan başla</button>`);
-    this._oyunAdresten();
+    if(location.hash.length > 1 || bozuk || !this._yer.ac()) this._oyunAdresten();
   }
 
   /**
@@ -913,7 +915,7 @@ class MatEvdeApp {
       <ol class="kg-adim">${x.adim.map((a) => `<li data-oku="">${a}</li>`).join('')}</ol>
       ${x.dikkat ? `<p class="prog-not" data-oku="">${x.dikkat}</p>` : ''}
       <h3>Ne gerekir?</h3><p>${m.ad}${x.adim.some((a) => / zar at/.test(a)) ? ' ve bir zar (yoksa altı kâğıda 1’den 6’ya kadar yazıp çekin)' : ''}. Yazıcınız varsa <a href="${MALZEME_YOL}${x.mlz}.pdf" target="_blank" rel="noopener">hazırını yazdırın (PDF)</a>.</p><p><strong>Yazıcı yoksa:</strong> ${m.elle}</p></div>`,
-    `<div class="modal-footer-row"><button class="btn btn-ghost" onclick="${kod ? 'App._closeModal()' : 'App._kagitListe()'}">${kod ? 'Telefonda sürdürelim' : 'Başka oyun'}</button><button class="btn btn-primary" onclick="App._kagitBitti('${id}','${kod}','${yas}')">✓ Oynadık</button></div>`);
+    `<div class="modal-footer-row"><button class="btn btn-ghost" onclick="${kod ? 'App._closeModal()' : 'App._kagitListe()'}">${kod ? 'Telefonda sürdürelim' : 'Başka oyun'}</button><button class="btn btn-primary" onclick="App._kagitBitti('${id}','${kod}','${yas}')">✓ Oynadık</button></div>`); this._pencere = ['_kagitAc', id, kod, yas];
   }
   _kagitBitti(id, kod, yas){
     this._bugunIsle('oyun', { tur:'kagit', id, kod:kod || KAGIT_OYUN[id].prog[0], ...(yas ? { yas } : {}) }); this._closeModal();
@@ -1779,7 +1781,7 @@ class MatEvdeApp {
       </div>
     `;
 
-    this._openModal(body, footer);
+    this._openModal(body, footer); this._pencere = ['_openActivity', id];
   }
 
   /* ══════════════════════════════════════════════
@@ -3100,6 +3102,7 @@ ${this._canEdit()?`
   ══════════════════════════════════════════════ */
 
   _openModal(html, footer=''){
+    this._pencere = null; // yenilenince yeniden açılacak pencere (YerService)
     // html  : kayan gövde içeriği
     // footer: (opsiyonel) scroll alanı dışında sabit alt şerit
     // A11y: role=dialog, aria-modal, escape-to-close, focus trap, prev focus restore
@@ -3170,6 +3173,7 @@ ${this._canEdit()?`
   _bdClick(e){ if(e.target.classList.contains('backdrop')) this._closeModal(); }
   _closeModal(){
     if(this._a11y?._dinleBtn) this._a11y.stop();
+    this._pencere = null;
     document.getElementById('modals').innerHTML='';
     if(this._modalKeyHandler){
       document.removeEventListener('keydown', this._modalKeyHandler);

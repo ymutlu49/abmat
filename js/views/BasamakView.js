@@ -87,7 +87,7 @@ export class BasamakView extends BaseView {
       <button class="baglanti" style="margin-top:1rem" onclick="App._basamakAc()">← Öteki konular</button>`);
   }
   static #yaz(app, k, n){
-    const c = app._getChild(), D = { ...this.#durum(app), [k]:n }, son = n < VERI.yol[k].levels.length ? k : null; // konu bittiyse Bugün’de anılmaz
+    const c = app._getChild(), D = { ...this.#durum(app), [k]:n }, son = n < (VERI?.yol[k].levels.length ?? 99) ? k : null; // konu bittiyse Bugün’de anılmaz
     if(c){
       app._parent = { ...app._parent, children:app._parent.children.map((x) => x.id === c.id ? { ...x, basamak:D, basamakSon:son } : x) };
       app._storage.set('parent', app._parent);
