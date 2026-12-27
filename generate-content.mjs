@@ -39,11 +39,11 @@ import { mesajlar, HATIRLATMA, ATOLYE, SIRA } from './ogretmen-icerik.mjs';
 import { okumaPaketleri, okumaHub, okumaSayfa } from './okuma-formu.mjs';
 import { SINIF_TUR } from './js/data/problem.js';
 import { SB_MODULLER, SB_BOLUM_META } from './js/skill-bridge/data.js';
-import { MATH_TALK_CONTEXTS, MATH_TALK_EXTENDED, ROUTINE_TRIGGERS } from './js/data/math-talk-extended.js';
+import { MATH_TALK_CONTEXTS, MATH_TALK_EXTENDED } from './js/data/math-talk-extended.js';
 import { HOME_TRAJ } from './js/data/home-trajectory.js';
 import { ACT_TRAJ } from './js/data/activity-trajectory.js';
 import {
-  OO_YASLAR, OO_HARF, unitsByGrade, getOutcomesByAge, getOutcomesByGrade, getOutcomeByCode, activitiesForOutcome,
+  OO_YASLAR, unitsByGrade, getOutcomesByAge, getOutcomesByGrade, getOutcomeByCode, activitiesForOutcome,
   ooBilesen, veliDili, programLink, TRAJ_PROG, programKodlari, ICERIK_PROG, bagCoz, bilesenListesi, etkinlikHarfleri,
 } from './js/core/tymm.js';
 import { yasaGore } from './js/core/yasa-gore.js';
@@ -72,7 +72,6 @@ const CAT = {
   nature:        { ad: 'Doğa & Açık Hava',    emoji: '🌿' },
 };
 const AGE = { preschool: 'Okul Öncesi', grade_1: '1. Sınıf', grade_2: '2. Sınıf', grade_3: '3. Sınıf', grade_4: '4. Sınıf' };
-const AGE_SHORT = { preschool: 'OÖ', grade_1: '1', grade_2: '2', grade_3: '3', grade_4: '4' };
 const DIFF = { easy: 'Kolay', medium: 'Orta', hard: 'Zor' };
 
 const escH = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -101,8 +100,6 @@ ${body}
 </body>
 </html>`);
 }
-
-const ageChips = (ageGroups) => ageGroups.map((g) => `<span class="pill">${AGE[g] || g}</span>`).join(' ');
 
 /** ['grade_1','grade_2'] → "1–2. sınıf"; ardışık olmayanlar tek tek yazılır */
 const yasOzet = (gs) => {
@@ -1156,7 +1153,6 @@ const gorulen = (l, k) => { const x = (l.gunluk?.isaret || l.oyun?.isaret || '')
 
 function evdeDestekTrajectory(key) {
   const t = HOME_TRAJ.trajectories[key];
-  const st = HT_STRAND[t.strand] || { ad: t.strand, emoji: '🎯' };
   const accs = t.levels.map((l) => `<details class="acc">
         <summary><span><span class="muted" style="font-weight:600">${l.order}. basamak</span> · ${escH(l.kazanim)}<small>${escH(gorulen(l, key))}</small></span></summary>
         <div class="acc-body">${['gunluk', 'oyun', 'yaprak'].map((c) => htActBlock(c, l[c])).join('')}${key === 'add' ? `<p class="note note--green mt-1"><b>Aynı basamak, çıkarmayla:</b> ${escH(CIKARMA[l.order - 1])}</p>` : ''}</div>

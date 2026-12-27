@@ -8,7 +8,7 @@
 import { islemBag } from './core/islem.js';
 import { ETK_KAYNAK } from './data/etkinlik-kaynak.js';
 import { suzer, ararBulur, malzemeDuzeyi } from './core/etkinlik-suz.js';
-import { AgeGroup, AnxietyLevel, ParentingStyle, Category } from './core/constants.js';
+import { AgeGroup, AnxietyLevel, Category } from './core/constants.js';
 
 // ── Servisler ─────────────────────────────────────────────
 import { StorageService }        from './services/StorageService.js';
@@ -84,7 +84,7 @@ import { KAGIT_OYUN, kagitListesi } from './data/kagit-oyun.js';
 import { ProgramView } from './views/ProgramView.js';
 
 // ── Aile rutin tetikleyicileri (Math Talk extended) ──────
-import { ROUTINE_TRIGGERS, pickRandomTalk } from './data/math-talk-extended.js';
+import { ROUTINE_TRIGGERS } from './data/math-talk-extended.js';
 
 // Çocuk modunda açılabilen ekranlar
 /** Çocuk bilgisi olmadan boş kalan ekranlar */
@@ -3558,7 +3558,7 @@ ${this._canEdit()?`
         this._storage.set('parent_' + u.id, this._parent);
       }
       // Otomatik oturum
-      const sess = this._auth._createSession(u.id, true);
+      this._auth._createSession(u.id, true);
       this._closeModal();
       this._toast('Yönetici hesabınız hazır 👑','ok');
       this.show('profile');

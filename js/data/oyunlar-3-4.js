@@ -1,5 +1,5 @@
 /* ABMATO — 3. ve 4. sınıf çıktı oyunları. Her harf bir süreç bileşenidir; '-' bileşeni olmayan çıktılar içindir. */
-import { V, r, bir, kar, al, aralik, yk, S, C, Sr, E, A, D, Dk, N, B, Y, T, Yap, isim, nesne, bs, oku, kesir, tam,
+import { V, r, bir, kar, al, aralik, S, C, Sr, E, A, Dk, N, B, T, Yap, isim, bs, kesir, tam,
   cokluk, temsil, basamak, ritmik, oruntu, islem, esit, carpma, sirala, sivi, veri, algoritma, carpbol, yonerge, yargi, robot,
   yarimDesen, aynaD, aynaY } from './oyun-cekirdek.js';
 import { problem, kurma } from './problem.js';

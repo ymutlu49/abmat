@@ -5,7 +5,7 @@ import { MALZEME } from './js/data/malzeme.js';
 import { KESIR, yildiz } from './js/data/masa.js';
 
 export const EN = 595, BOY = 842, UST = 92, ML = 40, W = EN - 2 * ML;
-const KOYU = '#37433C', YES = '#2E7D32', TUR = '#C4682F', SAR = '#E3B04B', MAV = '#5BA7C7', ACIK = '#E8F5E9';
+const KOYU = '#37433C', YES = '#2E7D32', TUR = '#C4682F', SAR = '#E3B04B', ACIK = '#E8F5E9';
 const RENK = [ACIK, '#FBEBDD', '#FBF1DD', '#E4F1F6'];
 
 /* ilkeller */

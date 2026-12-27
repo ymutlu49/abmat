@@ -6,7 +6,7 @@
    “Konuştuk” işareti çocuğun kaydında durur: c.derin = { 'MAT.1.2.2:0':1 }; kaydı olmayan ailede yalnız açık ekranda. İçerik: js/data/derin.js */
 import { islemBag } from '../core/islem.js';
 import { BaseView } from './BaseView.js';
-import { DERIN, DERIN_SINIF, TUR, GIRIS, NEDEN, derinVar, derinHepsi, derinSoru, derinSes, derinKutu, derinNasil, derinKanit } from '../data/derin.js';
+import { DERIN, DERIN_SINIF, GIRIS, NEDEN, derinVar, derinHepsi, derinSoru, derinSes, derinKutu, derinNasil, derinKanit } from '../data/derin.js';
 import { OYUN } from '../data/oyunlar.js';
 import { YolService } from '../services/YolService.js';
 import { unitsByGrade, veliDili } from '../core/tymm.js';

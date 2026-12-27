@@ -1,5 +1,5 @@
 /* ABMATO — 1. ve 2. sınıf çıktı oyunları. Her harf bir süreç bileşenidir; '-' bileşeni olmayan çıktılar içindir. */
-import { V, r, bir, kar, al, aralik, yk, S, C, Sr, E, A, D, N, B, Yap, T, isim, nesne, bs, oku, kesir,
+import { V, r, bir, kar, al, aralik, yk, S, C, Sr, E, A, D, N, Yap, T, isim, oku,
   cokluk, temsil, basamak, ritmik, oruntu, islem, ters, esit, carpma, sivi, veri, yargi, robot, yarimDesen, aynaD, USTE } from './oyun-cekirdek.js';
 import { problem, hikaye1 } from './problem.js';
 
@@ -132,7 +132,7 @@ export const OYUN_1_2 = {
 'MAT.2.3.6':{ ad:'En Uygun Yol', ikon:'🛣️', t:{
   a:() => { const L = bir([['Okula geç kalmak üzereyiz. Yolu neye göre seçelim?', 'En kısa olmasına', ['Vitrinlerinin güzelliğine', 'Adının uzunluğuna']], ['Küçük kardeşimiz de bizimle yürüyor. Yolu neye göre seçelim?', 'Işıklı geçidinin olmasına', ['En yokuşlu olmasına', 'En kalabalık olmasına']], ['Hava çok sıcak. Yolu neye göre seçelim?', 'Gölgeli olmasına', ['Adının uzunluğuna', 'En uzun olmasına']]]); return S(L[0], L[1], L[2], 'Karar vermeden önce neyin önemli olduğunu, yani ölçütü söyleriz.'); },
   b:() => { const [o, d, y, a] = bir([['kısa', 'Her yolun kaç adım olduğunu', ['Yollardaki evlerin rengini', 'Yolların adını'], 'Ölçütümüz kısalık; öyleyse mesafeyi ölçeriz.'], ['güvenli', 'Hangi yolda ışıklı geçit olduğunu', ['Hangi yolda pastane olduğunu', 'Yolların adını'], 'Ölçütümüz güvenlik; öyleyse geçitlere bakarız.'], ['gölgeli', 'Hangi yolda ağaç olduğunu', ['Hangi yolun taşlı olduğunu', 'Yolların adını'], 'Ölçütümüz gölge; öyleyse ağaçlara bakarız.']]); return S(`“En <b>${o}</b> yolu seçelim” dedik. Hangi bilgiyi toplamalıyız?`, d, y, a); },
-  c:() => { const { I, t, kisa } = YOL(), s = kisa[1][1]; return C(`Yolumuz <b>${s} adımdan uzun olmasın</b>. Hangi yollar uygun? Hepsini seç.`, kisa.slice(0, 2).map((x) => x[0]), [kisa[2][0]], `${kisa[2][0]} ${kisa[2][1]} adım; çok uzun.`, t); },
+  c:() => { const { t, kisa } = YOL(), s = kisa[1][1]; return C(`Yolumuz <b>${s} adımdan uzun olmasın</b>. Hangi yollar uygun? Hepsini seç.`, kisa.slice(0, 2).map((x) => x[0]), [kisa[2][0]], `${kisa[2][0]} ${kisa[2][1]} adım; çok uzun.`, t); },
   ç:() => { const { I, t } = YOL(); return S('Ölçütümüz: <b>ışıklı geçit olmalı</b>. Hangi yolu eleriz?', I.find((x) => x[2] === 'yok')[0], I.map((x) => x[0]), `${I.find((x) => x[2] === 'yok')[0]} üzerinde ışıklı geçit yok; ölçüte uymuyor.`, t); },
   d:() => { const { I, t, kisa } = YOL(), u = kisa.filter((x) => x[2] === 'var')[0]; return S('Yol <b>hem ışıklı geçitli hem de olabildiğince kısa</b> olsun. Hangisini seçeriz?', u[0], I.map((x) => x[0]), `Önce ışıklı olanları ayır, sonra kısa olanı seç: ${u[0]}, ${u[1]} adım.`, t); },
   e:() => { const { I, t, kisa } = YOL(); return S(`Önce en kısa yolu, <b>${kisa[0][0]}</b> diye seçtik. Şimdi ölçüt değişti: bol bol <b>yürümek</b>, en çok adımı atmak istiyoruz. Hangisini seçeriz?`, kisa[2][0], I.map((x) => x[0]), 'Ölçüt değişince uygun seçenek de değişir.', t); } } },

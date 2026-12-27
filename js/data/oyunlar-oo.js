@@ -1,6 +1,6 @@
 /* ABMATO — Okul öncesi çıktı oyunları. Bileşenler yaşa göre değişir: yas:{ '36-48':{ a:… }, … }
    Küçük çocuk okumaz: sorular kısa tutulur, uygulama sesli okuyabilir. “Birlikte” görevleri ekransızdır. */
-import { V, r, bir, kar, al, aralik, S, C, Sr, E, A, D, N, B, Yap, T, yk } from './oyun-cekirdek.js';
+import { V, r, bir, kar, al, aralik, S, Sr, E, A, Yap, T, yk } from './oyun-cekirdek.js';
 
 const farkli = (n, a, b) => al(aralik(b - a + 1, (i) => a + i), n);
 const HAY = ['🐰', '🐢', '🐱', '🐶', '🦊', '🐸', '🐻', '🐥'], MEY = ['🍎', '🍌', '🍓', '🍐', '🍇'];
