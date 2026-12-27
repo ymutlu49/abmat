@@ -268,3 +268,14 @@ Gece değişen kodu, benim görüşümü bilmeyen bir inceleme okudu ve denedi. 
 - Telefonda yer yokken: “PIN kaydedildi” denmiyor artık; eski kayıtlar da gözden kaybolmuyor. “15.681” diye noktalı yazılan sayı kabul ediliyor. Hafıza Blokları’nda yarım kalan sıra yeni oyuna karışmıyor. Silinen çocuğun günlük kaydı da siliniyor.
 - **Denetim:** Derleme artık bütünü aşan kesirleri, iki eldeyi ve × 10’u da sayıyor. Eski çizimle 336 hata veriyor, yenisiyle hiç. Yeni denemeler eski kodda düşüyor, yenisinde geçiyor.
 - “Geri deyince kart yerinde mi?” denemesi yoğun yükte bir geçip bir kalıyordu. Uygulama doğru yere dönüyormuş; deneme kendi kaydırmasını ölçüyormuş. Artık dokunulan andaki yeri ölçüyor.
+
+### 37. tur (06.52–07.05) — Yanıt anahtarları ve bütün eşitlikler
+- İnceleme, oyunların yanıt anahtarına bakmadığını yazmıştı. Baktım: 272.800 soru üretildi, içlerindeki ve bütün yazılardaki 84.852 eşitlik yeniden hesaplandı. Ayrıca 1.035 sıralama ile 1.646 eşleştirme ve “en büyük hangisi?” sorusu denetlendi. **Yanlış çıkmadı.**
+- Uymayan eşitliklerin hepsi bilerek yanlış verilmiş örnekler (“Umut 36 + 19 = 45 buldu”).
+- Bu denetim artık derlemenin parçası (`esitlik-denetimi.mjs`). Bir karttaki “12 − 7 = 5” bilerek “4” yapıldı; derleme iki yerde yakaladı.
+- **Bakmadığı şey:** resimden okunan yanıtlar (kaç nokta, hangi şekil). Onlara gece gözle bakıldı.
+- Yavaş bağlantı yeniden ölçüldü: yavaş 3G 11,5 sn, hızlı 3G 3,4 sn, 4G 0,8 sn. Gece eklenen içerik yavaş 3G’de yaklaşık 1 saniyeye mal oldu; canlıdaki sürüm 16,8 sn. Veriyi ekran ekran bölmek yine bırakıldı: kazanç 1 saniye kadar, yayım öncesi bozma olasılığı yüksek.
+
+### Son hâlin denenmesi (06.44–06.52)
+42 denemenin 42’si temiz. Erişilebilirlik taraması açık, koyu ve yüksek karşıtlıkta, site sayfalarında temiz. Eski Chrome (80) açıyor. Canlıdaki sürümden buna geçiş ve geri dönüş provasında kayıt kaybı yok. Depo sıfırdan indirilip kuruldu.
+**Denenmeyen:** gerçek telefon ve tablet, gerçek iPhone, çocuk, aile, öğretmen.
