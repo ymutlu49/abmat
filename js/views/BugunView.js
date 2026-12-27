@@ -9,7 +9,7 @@ import { OyunView } from './OyunView.js';
 import { ProgramView } from './ProgramView.js';
 import { YolService } from '../services/YolService.js';
 import { OYUN } from '../data/oyunlar.js';
-import { OBEK } from '../data/problem.js';
+import { obekBilgi } from '../data/problem.js';
 import { getOutcomesByGrade, getOutcomesByAge, unitsByGrade, veliDili } from '../core/tymm.js';
 
 const gunAd = () => new Date().toDateString();
@@ -65,7 +65,7 @@ export class BugunView extends BaseView {
       oyun:o.tur === 'basla' ? { ust:'Oyun · 5 dk', ikon:'🧭', ad:'Nereden başlayalım?', alt:'8 kısa soruyla çocuğunuza uygun ilk konuları bulun.', is:'App._baslangic()', dug:'Birlikte oynayalım' }
         : o.tur === 'yol' ? { ust:'Birlikte oyun', ikon:'🎲', ad:'Sayı Yolu', alt:'', is:"App.show('sayiyolu')", dug:'Birlikte oynayalım' }
         : o.tur === 'kagit' && KAGIT_OYUN[o.id] ? { ust:'Kâğıt oyunu', ikon:'✏️', ad:KAGIT_OYUN[o.id].ad, alt:'', is:`App._kagitAc('${o.id}')`, dug:'Birlikte oynayalım' }
-        : o.tur === 'problem' ? { ust:'Oyun · 5 dk', ikon:'📖', ad:`Hikâye Problemleri: ${OBEK[o.kod]?.ad || 'Karışık'}`, alt:'', is:"App.show('problem')", dug:'Birlikte oynayalım' }
+        : o.tur === 'problem' ? { ust:'Oyun · 5 dk', ikon:'📖', ad:`Hikâye Problemleri: ${obekBilgi(o.kod).ad}`, alt:'', is:"App.show('problem')", dug:'Birlikte oynayalım' }
         : o.tur === 'yanlis' ? { ust:'Oyun · 3 dk', ikon:'🔍', ad:'Beş soruyla çalış', alt:'', is:"App._rehberAc('yanlis')", dug:'Birlikte oynayalım' }
         : o.tur === 'karisik' ? { ust:'Oyun · 3–5 dk', ikon:'🔀', ad:'Karışık tekrar', alt:o.neden || '', is:'App._bugunKarisik()', dug:'Birlikte oynayalım' }
         : { ust:`Oyun · 3–5 dk${{ tekrar:' · kısa tekrar', ileri:' · bir adım ilerisi', bas:' · ilk konu' }[o.tur] || ''}`, ikon:oy.ikon, ad:oy.ad, alt:o.neden || veliDili(o.kod, o.yas), is:`App._okulOyunu(${arg})`, dug:'Birlikte oynayalım' },

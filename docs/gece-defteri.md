@@ -252,3 +252,9 @@ Kodu yazmayan bir inceleyici gecenin değişikliklerini denedi. On üç bulgunun
 - Kalkmış ya da yanlış yazılmış bir ekran adı boş sayfa açıyordu; artık Bugün açılıyor.
 - “Yinelenen Yanlışlar” hiç oyun oynanmamışken “Son 0 cevaptan 0 yanlışa bakıldı” diyor ve silme düğmesi gösteriyordu. Artık yalnız “Oyunlara git” var. Silme sorusu, hangi çocuğun kaydının silineceğini söylüyor.
 - 320 piksel ve en büyük yazıda bütün kartlar açılıp ölçüldü: 1.027 öğeden yalnız iki basamak tablosu taşıyordu; düzeldi. Aynı satıra bir yerde “Taşınan”, başka yerde “Elde” deniyordu; ikisi de “Elde” oldu.
+
+### 35. tur (06.50–07.05) — Aynı sayılar, iki hikâye
+- Hikâye Problemleri’ne yeni bir alıştırma: iki hikâyede de aynı iki sayı var (45 ile 18), biri toplanıyor, öbürü çıkarılıyor. “Hangi hikâye 45 + 18 ile çözülür?” Bazen yanıt “İkisi de”. 2. sınıftan başlıyor; 1. sınıfta iki metni akılda tutmak ağır gelir (bizim kararımız).
+- **Dayanak (hepsi özet düzeyinde okundu):** Problemi yapısına göre öğretmek işe yarıyor (Peltier ve Vannest, 2017). Yalnız anahtar sözcüğe bakmak çoğu kez yanlış işleme götürüyor (Powell ve ark., 2022). **Bu biçimin kendisi sınanmadı;** aynı sayılarla iki hikâye kurmak bizim çıkarımımız.
+- Denetim: her derlemede yüzlerce çift üretilir; iki metindeki sayıların aynı olduğu, işlemin ve yanıtın tuttuğu yeniden hesaplanır.
+- **Bilmediğimiz:** Çocuk iki metni sonuna kadar okuyor mu, yoksa “İkisi de” deyip geçiyor mu?

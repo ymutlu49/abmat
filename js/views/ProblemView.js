@@ -6,11 +6,9 @@
 ══════════════════════════════════════════════════════════ */
 import { yerelGun } from '../core/gun.js';
 import { BaseView } from './BaseView.js';
-import { OBEK, obekTur, SINIF_TUR, atolyeKur } from '../data/problem.js';
+import { OBEK, obekBilgi as obek, obekTur, ozelVar, SINIF_TUR, atolyeKur } from '../data/problem.js';
 
 const GRADE = { grade_1:1, grade_2:2, grade_3:3, grade_4:4 };
-const KARISIK = { ad:'Karışık', ikon:'🔀', ornek:'Her türden bir hikâye', soz:'Türler karışınca önce ne olduğunu anlamak gerekir. Biraz zor gelmesi olağan.', siz:'Bugün evde olan bir şeyi soruya çevirin. Sırayla sorun.' };
-const obek = (o) => OBEK[o] || KARISIK;
 
 export class ProblemView extends BaseView {
   static sinif(app){ return app._prSinif || GRADE[app._getChild()?.ageGroup] || 1; }
@@ -24,7 +22,7 @@ export class ProblemView extends BaseView {
     el.innerHTML = `
       <p class="rhb-giris">${cocuk ? 'Bir hikâye türü seç.' : 'Her hikâyede başka bir şey aranır: gelen, giden, baştaki, aradaki fark. Birini seçin, beş soru gelsin.'}</p>
       <div class="prog-secim pr-sinif" role="group" aria-label="Sınıf">${[1, 2, 3, 4].map((x) => `<button class="prog-sec" aria-pressed="${x === g}" onclick="App._problemSinif(${x})">${x}. sınıf</button>`).join('')}</div>
-      <div class="etk-liste">${Object.keys(OBEK).filter((o) => obekTur(o, g).length).map(kart).join('')}${kart('karisik')}</div>
+      <div class="etk-liste">${Object.keys(OBEK).filter((o) => obekTur(o, g).length).map(kart).join('')}${kart('karisik')}${ozelVar('ikiz', g) ? kart('ikiz') : ''}</div>
       ${cocuk ? '' : `<div class="kutu" style="margin-top:1rem"><h2 style="font-size:var(--t-lg)">Yan yana çözerken</h2>
         <ol class="pr-adim"><li>Hikâyeyi birlikte okuyun. Sonra çocuğunuz <b>sayıları söylemeden</b> anlatsın.</li><li>“Ne biliyoruz, ne arıyoruz?” diye sorun.</li><li>Oynasın ya da çizsin: nohut, düğme, parmak, <b>şerit resmi</b>.</li><li>Sonucu hikâyeye geri koyun: “Olabilir mi?”</li></ol>
         <button class="baglanti" onclick="App._rehberAc('problem')">Problemi anlamıyorsa →</button></div>
@@ -36,7 +34,7 @@ export class ProblemView extends BaseView {
     return L.find((o) => !d[o]) || L.sort((a, b) => d[a].s[0] / d[a].s[1] - d[b].s[0] / d[b].s[1])[0];
   }
   static ac(app, o){
-    const g = this.sinif(app); if(!SINIF_TUR[g] || (o !== 'karisik' && !OBEK[o])) return null;
+    const g = this.sinif(app); if(!SINIF_TUR[g] || (!OBEK[o] && !ozelVar(o, g))) return null;
     return { atolye:o, g, L:atolyeKur(o, g), i:0, sonuc:[] };
   }
   static baslik(o){ return `${obek(o.atolye).ad} · ${o.g}. sınıf`; }

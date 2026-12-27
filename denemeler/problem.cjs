@@ -5,7 +5,7 @@ const { chromium } = require('playwright'); const HOST = process.argv[2] || 'htt
   const b = await chromium.launch(), R = [], hata = [], t = (ad, x) => R.push([ad, !!x]);
   // Veri: her sınıfta karşılaştırma, parça–bütün, değişen ve (2’den başlayarak) başlangıç bilinmeyen türler var
   for(const g of [1, 2, 3, 4]){ const S = SINIF_TUR[g]; t(`${g}. sınıf tür dengesi`, S.includes('ek-gel') && S.includes('az-git') && S.includes('fark') && S.includes('par') && (g < 2 || (S.includes('ek-bas') && S.includes('az-bas'))) && Object.keys(OBEK).filter((o) => obekTur(o, g).length).length >= [0, 4, 6, 7, 7][g]); }
-  t('tur beş ayrı soru', [1, 2, 3, 4].every((g) => ['karisik', ...Object.keys(OBEK)].filter((o) => o === 'karisik' || obekTur(o, g).length).every((o) => { for(let i = 0; i < 40; i++){ const L = atolyeKur(o, g); if(L.length !== 5 || new Set(L.map((x) => x.soru)).size !== 5) return false; } return true; })));
+  t('tur beş ayrı soru', [1, 2, 3, 4].every((g) => ['karisik', ...(g > 1 ? ['ikiz'] : []), ...Object.keys(OBEK)].filter((o) => !OBEK[o] || obekTur(o, g).length).every((o) => { for(let i = 0; i < 40; i++){ const L = atolyeKur(o, g); if(L.length !== 5 || new Set(L.map((x) => x.soru)).size !== 5) return false; } return true; })));
   const { ACTIVITIES:ET } = await import('../js/data/activities.js'); t('her tür ve sınıfta en az iki etkinlik', [1, 2, 3, 4].every((g) => Object.keys(OBEK).filter((o) => obekTur(o, g).length).every((o) => OBEK[o].etk.map((i) => ET.find((a) => a.id === i)).filter((a) => a.ageGroups.includes('grade_' + g)).length >= 2)));
   t('resimdeki ad şıkkı ele vermez', Array.from({ length:200 }, () => resimdenHikaye(3)).every((x) => !/Elif|Can|Zeynep|Baran|Defne|Mert|Rojin|Ali|Ece|Umut|parkur|Portakal/.test(x.gorsel)));
   t('sayısız anlatımda sayı yok', [1, 2, 3, 4].every((g) => SINIF_TUR[g].every((x) => !/\d/.test(problemUret(x, g).oz))));
@@ -17,7 +17,7 @@ const { chromium } = require('playwright'); const HOST = process.argv[2] || 'htt
     await p.evaluate((g) => { App._parent = { name:'Deneme', onboardingComplete:true, parentingStyle:'mixed', badges:[], children:[{ id:'c1', name:'Deniz', ageGroup:'grade_' + g, completedActivities:[], badges:[] }], activeChildId:'c1' }; App._storage.set('parent', App._parent); App.show('games'); }, g);
     if(koyu) await p.evaluate(() => { App._a11ySet('contrast', true); App._a11ySet('dark', true); });
     await p.click('.pr-ac'); await p.screenshot({ path:`${E}liste-${W}.png`, fullPage:true }); t(ad('liste taşma ' + await tas()), !(await tas()));
-    t(ad('çocuğun sınıfı seçili'), await p.getAttribute(`.pr-sinif button:nth-child(${g})`, 'aria-pressed') === 'true'); t(ad('öbek sayısı'), await p.locator('[data-obek]').count() === Object.keys(OBEK).filter((o) => obekTur(o, g).length).length + 1);
+    t(ad('çocuğun sınıfı seçili'), await p.getAttribute(`.pr-sinif button:nth-child(${g})`, 'aria-pressed') === 'true'); t(ad('öbek sayısı'), await p.locator('[data-obek]').count() === Object.keys(OBEK).filter((o) => obekTur(o, g).length).length + 2);
     for(const o of Object.keys(OBEK).filter((x) => obekTur(x, g).length)){
       await p.click(`[data-obek="${o}"]`);
       for(let i = 0; i < 5; i++){
@@ -33,6 +33,10 @@ const { chromium } = require('playwright'); const HOST = process.argv[2] || 'htt
       await p.click('.oy-son .btn-soft'); t(ad(`${o} kayıt`), /5 sorudan 4 tanesi/.test(await p.innerText(`[data-obek="${o}"]`)));
     }
     const k = await p.evaluate(() => JSON.parse(localStorage.getItem('matevde_v2:parent')).children[0]); t(ad('kayıt haritaya karışmaz'), Object.keys(k.problem[g]).length >= 6 && !k.ciktiOyun);
+    // Aynı sayılar, iki hikâye: bir yanlış, sonra doğru; açıklamada iki işlem de yazar
+    await p.click('[data-obek="ikiz"]'); for(let i = 0; i < 5; i++){ const { d, bak } = await p.evaluate(() => { const x = App._oyun.L[App._oyun.i]; return { d:x.dogru, bak:x.bak }; }); if(!i){ await p.screenshot({ path:`${E}ikiz-${W}.png`, fullPage:true }); await p.click(`.oy-sec [data-i="${(d + 1) % 3}"]`); t(ad('iki hikâye ipucu'), (await p.innerText('.oy-geri')).includes(bak)); }
+      await p.click(`.oy-sec [data-i="${d}"]`); t(ad(`iki hikâye ${i}`), /yol (başka|aynı)/.test(await p.innerText('.oy-geri'))); t(ad(`iki hikâye ${i} taşma ${await tas()}`), !(await tas())); if(!i) await p.screenshot({ path:`${E}ikiz-son-${W}.png`, fullPage:true }); await p.click('.oy-devam'); }
+    t(ad('iki hikâye biter'), /Hikâyeler bitti/.test(await p.innerText('.oy-son'))); await p.click('.oy-son .btn-soft'); t(ad('iki hikâye kaydı'), /5 sorudan 4 tanesi/.test(await p.innerText('[data-obek="ikiz"]')));
     await p.evaluate(() => App._problemSinif(1)); t(ad('1. sınıfta dört öbek'), await p.locator('[data-obek]').count() === 5);
     await p.click('[data-obek="karisik"]'); await p.evaluate(() => { const o = App._oyun; while(o.i < 4 || !o.bitti){ if(o.bitti) App._oy('ileri'); else { o.s.y = String(o.L[o.i].cevap); App._oy('kontrol'); } } App._oy('ileri'); }); t(ad('karışık biter'), /Başka bir tür/.test(await p.innerText('.oy-son')) || /BAŞKA BİR TÜR/.test(await p.innerText('.oy-son')));
     await p.click('#view-oyun .nav-action-btn'); t(ad('geri türlere'), await p.isVisible('#problem-body'));

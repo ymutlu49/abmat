@@ -17,6 +17,14 @@ export const OBEK = {
   kat:{ ad:'Kaç katı?', ikon:'🗼', ornek:'Ece 6 ceviz topladı, Ali 3 katını. Ali kaç?', soz:'“3 fazlası” ile “3 katı” karışır. İkisini de blokla kurup yan yana koyun.', siz:'Bir kaşık un ile üç katını yan yana dökün.', etk:['w06', 'w05', 'v16'], tur:['kat', 'katbir', 'katkac'] },
   adim:{ ad:'Birkaç adımlı', ikon:'👣', ornek:'Aldıklarımın tutarı kaç, para üstü ne kadar?', soz:'“Önce neyi bulmamız gerek?” diye sorun. Cevabı söylemeyin, ilk adımı o bulsun.', siz:'Alışveriş fişini verin: “100 lira verdik, ne kadar geri almalıydık?”', etk:['w08', 'u08', 'q07', 'u07'], tur:['artgit', 'ikisi', 'uctopla', 'carpcik', 'toplabol', 'paraustu', 'uc'] },
 };
+/** Öbek olmayan iki alıştırma: her türden hikâye; aynı iki sayıyla kurulmuş iki hikâye */
+const OZEL = {
+  karisik:{ ad:'Karışık', ikon:'🔀', ornek:'Her türden bir hikâye', soz:'Türler karışınca önce ne olduğunu anlamak gerekir. Biraz zor gelmesi olağan.', siz:'Bugün evde olan bir şeyi soruya çevirin. Sırayla sorun.' },
+  ikiz:{ ad:'Aynı sayılar, iki hikâye', ikon:'👯', ornek:'İkisinde de 45 ile 18 var. Hangisi toplanır?', soz:'Hangi işlemin yapılacağını sayılar değil, hikâyede olan belirler. “Fazla” ya da “geldi” sözü tek başına yetmez; “Ne aranıyor?” diye sorun.', siz:'Aynı iki sayıyla iki soru kurun. Biri toplansın, öbürü çıkarılsın.' },
+};
+export const obekBilgi = (o) => OBEK[o] || OZEL[o] || OZEL.karisik;
+/** “İki hikâye” 2. sınıftan başlar: 1. sınıfta iki metni birden akılda tutmak ağır gelir. */
+export const ozelVar = (o, g) => o === 'karisik' || (o === 'ikiz' && g > 1);
 /** Sınıfta çalışılan türler */
 export const SINIF_TUR = {
   1:['ek-son', 'az-son', 'but', 'ek-gel', 'az-git', 'par', 'fark', 'esit'],
@@ -210,12 +218,33 @@ export const problemSoru = (p, soru = '') => ({ ...N(`${hikaye(p)}${soru}`, p.s,
 /* ————— Atölye: seçilen öbekten beş soru ————— */
 export const ATOLYE_SORU = 5;
 export function atolyeKur(obek, g){
+  if(obek === 'ikiz') return ikizKur(g);
   const T = obek === 'karisik' ? Object.keys(OBEK).map((o) => obekTur(o, g)).filter((L) => L.length).map(bir) : obekTur(obek, g), L = [], gor = new Set();
   const sirali = obek === 'karisik' ? al(T, T.length) : T; // öbek içinde kolaydan zora
   for(let i = 0; L.length < ATOLYE_SORU && i < 60; i++){
     const p = problemUret(sirali[obek === 'karisik' ? i % sirali.length : Math.min(sirali.length - 1, Math.floor(L.length * sirali.length / ATOLYE_SORU))], g);
     if(!gor.has(p.m) && !(p.s === p.yanlis)) { gor.add(p.m); L.push({ ...problemSoru(p), harf:'-' }); }
   }
+  return L;
+}
+
+/* ————— Aynı sayılar, iki hikâye —————
+   Hikâyelerde verilen iki sayı aynıdır; yapı, dolayısıyla işlem değişir. u > v; her tür için üretecin beklediği sayılar. */
+const TOPLANAN = { 'ek-son':(u, v) => [u, v], 'az-bas':(u, v) => [u, v], but:(u, v) => [u, v], cok:(u, v) => [u + v, u, v] };
+const CIKARILAN = { 'az-son':(u, v) => [u - v, v], 'ek-gel':(u, v) => [v, u - v], 'ek-bas':(u, v) => [u - v, v], 'az-git':(u, v) => [v, u - v], par:(u, v) => [v, u - v], fark:(u, v) => [u, v, u - v], az:(u, v) => [u, u - v, v] };
+export function ikizSoru(g, ayni = Math.random() < .3){
+  let u, v; do [u, v] = iki(g).sort((a, b) => b - a); while(u - v < 3 || u === 2 * v);
+  const art = Math.random() < .5, ilk = art ? TOPLANAN : CIKARILAN, son = ayni ? ilk : art ? CIKARILAN : TOPLANAN, tur = (T) => bir(Object.keys(T).filter((t) => SINIF_TUR[g].includes(t)));
+  const kurul = (T, t) => URET[t](g, T[t](u, v)); let p, q;
+  do { p = kurul(ilk, tur(ilk)); q = kurul(son, tur(son)); } while(p.tur === q.tur || p.e === q.e);
+  const sor = ayni || Math.random() < .5 ? p.isl : q.isl, dogru = ayni ? 2 : sor === p.isl ? 0 : 1, sonuc = (x) => `${x.isl} = ${bs(x.s)}`;
+  return { tip:'sec', soru:`<span class="og-hikaye"><b>Birinci:</b> ${p.e} ${p.m}</span><span class="og-hikaye"><b>İkinci:</b> ${q.e} ${q.m}</span>Hangi hikâye <b>${sor}</b> ile çözülür?`, gorsel:'', secenek:['Birinci', 'İkinci', 'İkisi de'], dogru,
+    acik:ayni ? `İkisinde de ${p.isl} yapılır; sonuç ${bs(p.s)}. Hikâyeler başka, yol aynı.` : `Birincide ${sonuc(p)}. İkincide ${sonuc(q)}. Sayılar aynı, yol başka.`, bak:'Her hikâyede ne aranıyor? Hepsi mi, kalan mı, aradaki fark mı, baştaki mi?', cift:[p, q] };
+}
+/** Beş soru: biri ya da ikisi “İkisi de”; doğru yanıt üst üste üç kez aynı yerde olmasın */
+function ikizKur(g){
+  const say = r(1, 2), T = al([0, 1, 2, 3, 4], 5).map((i) => i < say); let L;
+  do L = T.map((a) => { const { cift, ...s } = ikizSoru(g, a); return cift && { ...s, harf:'-' }; }); while(new Set(L.map((x) => x.soru)).size < ATOLYE_SORU || L.some((x, i) => i > 1 && x.dogru === L[i - 1].dogru && x.dogru === L[i - 2].dogru));
   return L;
 }
 

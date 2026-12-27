@@ -6,7 +6,7 @@ import { AKADEMI } from '../data/akademi.js';
 import { BASAMAK } from '../data/basamak.js';
 import { KAGIT_OYUN } from '../data/kagit-oyun.js';
 import { MASA } from '../data/masa.js';
-import { OBEK } from '../data/problem.js';
+import { OBEK, obekBilgi } from '../data/problem.js';
 import { OYUN } from '../data/oyunlar.js';
 import { BOLUM, OKUL, YANLIS } from '../data/rehber.js';
 import { getOutcomesByAge, getOutcomesByGrade, OO_YASLAR, veliDili } from '../core/tymm.js';
@@ -53,6 +53,7 @@ export function araDizin(etk = ACTIVITIES){
   const gor = new Set(); for(const y of [...OO_YASLAR].reverse()) for(const o of getOutcomesByAge(y)) if(OYUN[o.code] && !gor.has(o.code)){ gor.add(o.code); ekle('oyna', ['oo'], OYUN[o.code].ikon, OYUN[o.code].ad, veliDili(o.code, y), ['oyun', o.code, y], ''); }
   for(const k in MASA) ekle('oyna', ['oo', '1', '2', '3', '4'].slice(MASA[k].min, MASA[k].max + 1), MASA[k].ikon, `Masada: ${MASA[k].ad}`, MASA[k].ne, ['masa', k], { onluk:'toplama çıkarma on', dogru:'toplama çıkarma', bloklar:'toplama çıkarma basamak elde', terazi:'eşitlik eşittir', alan:'çarpma bölme alan', kesir:'kesir yarım çeyrek denk', saat:'saat dakika', para:'para lira' }[k]);
   for(const k in OBEK) ekle('oyna', k === 'grup' || k === 'kat' ? ['2', '3', '4'] : k === 'adim' ? ['3', '4'] : ['1', '2', '3', '4'], OBEK[k].ikon, `Hikâye Problemleri: ${OBEK[k].ad}`, OBEK[k].ornek, ['ekran', 'problem'], 'problem sözel ' + { cogal:'toplama çıkarma', azal:'çıkarma toplama', parca:'toplama çıkarma', kiyas:'fark fazla eksik', grup:'çarpma bölme kalan', kat:'kat çarpma', adim:'para dört işlem' }[k]);
+  ekle('oyna', ['2', '3', '4'], obekBilgi('ikiz').ikon, `Hikâye Problemleri: ${obekBilgi('ikiz').ad}`, obekBilgi('ikiz').ornek, ['ekran', 'problem'], 'problem sözel toplama çıkarma hangi işlem fazla eksik');
   ekle('oyna', ['oo', '1', '2', '3', '4'], '🎲', 'Sayı Yolu', 'Zar atıp birlikte ilerleyin', ['ekran', 'sayiyolu'], 'kutu oyunu sayma sayı doğrusu kardeş');
   for(const k in KAGIT_OYUN) ekle('oyna', [...new Set((KAGIT_OYUN[k].prog || []).map((c) => c.startsWith('MAB') ? 'oo' : c[4]))], '✏️', KAGIT_OYUN[k].ad, `Kâğıtta oyun · ${KAGIT_OYUN[k].dk} dakika`, ['kagit', k], [(KAGIT_OYUN[k].prog || []).map((c) => veliDili(c, '60-72')).join(' ')].join(' '));
   for(const a of etk) ekle('yap', a.ageGroups.map((x) => SINIF[x]), a.emoji, a.title, a.desc, ['etkinlik', a.id], [...(a.tags || []), ...(a.materials || []), ...(a.tymm_ana || []).map((c) => veliDili(c))].join(' '));

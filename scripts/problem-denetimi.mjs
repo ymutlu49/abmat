@@ -1,7 +1,7 @@
 /* Hikâye problemlerinin denetimi — build sırasında çalışır; hata varsa derleme durur.
    Her tür her sınıfta çok kez üretilir: işlem sonucu, program sınırı, şerit resmi ve dil denetlenir.
    Tek başına: node scripts/problem-denetimi.mjs [kaç kez] */
-import { OBEK, SINIF_TUR, problemUret, resimdenHikaye } from '../js/data/problem.js';
+import { OBEK, SINIF_TUR, atolyeKur, ikizSoru, problemUret, resimdenHikaye } from '../js/data/problem.js';
 import { fileURLToPath } from 'node:url';
 
 const hesap = (s) => Function(`return ${s.replace(/(\d) (?=\d)/g, '$1').replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/')}`)();
@@ -32,6 +32,15 @@ export function problemDenetimi(n = 60){
     if(s && t !== 'ikisi'){ const a = { parca:{ b:s.b, p:s.p, q:s.q }, kiyas:{ x:s.X?.[1], y:s.Y?.[1], f:s.f }, es:{ t:s.t, k:s.k, n:s.n }, kat:{ x:s.X?.[1], y:s.Y?.[1], c:s.c } }[s.tur][s.x]; if(a !== p.s) de(`şeritte aranan ${a}, cevap ${p.s}`); }
   }
   for(const g of [3, 4]) for(let i = 0; i < n; i++){ const x = resimdenHikaye(g); if(new Set(x.secenek).size !== 3 || /undefined|NaN/.test(JSON.stringify(x))) hata.add(`${g}. sınıf resimden hikâye: seçenek`); }
+  // Aynı sayılar, iki hikâye: iki metinde de aynı iki sayı geçer, işlem yalnız sayıların toplamı ya da farkıdır, sorulan işlem yanıtı tutar
+  for(const g of [2, 3, 4]) for(let i = 0; i < n * 4; i++){
+    const x = ikizSoru(g), [p, q] = x.cift, de = (m) => hata.add(`${g}. sınıf iki hikâye: ${m} — ${p.m} / ${q.m}`), S = (y) => sayilar(y).sort((a, b) => a - b).join(), sor = x.soru.match(/Hangi hikâye <b>(.+?)<\/b>/)?.[1];
+    if(S(p.m) !== S(q.m) || S(p.isl) !== S(p.m) || S(q.isl) !== S(q.m) || sayilar(p.m).length !== 2) de('sayılar aynı değil');
+    if([p, q].some((y) => hesap(y.isl) !== y.s || y.s < 1 || y.s > SINIR[g][0] || !/^\d+ [+−] \d+$/.test(y.isl)) || p.s < 1) de('işlem');
+    const uyan = [p.isl === sor, q.isl === sor]; if(x.dogru !== (uyan[0] && uyan[1] ? 2 : uyan[0] ? 0 : uyan[1] ? 1 : -1)) de(`yanıt ${x.secenek[x.dogru]}, sorulan ${sor}`);
+    if(p.tur === q.tur || p.e === q.e || /undefined|NaN/.test(x.soru + x.acik)) de('hikâyeler ayrışmıyor');
+  }
+  for(const g of [2, 3, 4]) for(let i = 0; i < n; i++){ const L = atolyeKur('ikiz', g), ik = L.filter((x) => x.dogru === 2).length; if(L.length !== 5 || ik < 1 || ik > 2 || L.some((x, j) => j > 1 && x.dogru === L[j - 1].dogru && x.dogru === L[j - 2].dogru)) hata.add(`${g}. sınıf iki hikâye: beşli dengesiz`); }
   return [...hata];
 }
 const COK = new Set(OBEK.adim.tur);
