@@ -52,6 +52,14 @@ export const YANLIS_TUR = {
       sor(ust ? 1 : 0, ust ? V.cubuklar([s2, d], [0, c]) : V.cubuklar([0, c], [s2, d]), 'Kısa olan ileride mi duruyor? Başlarına da bak.', 'Ucu ileride duran, uzun olan değildir.'),
       sor(ust ? 0 : 1, ust ? V.cubuklar([0, c], [s2, d]) : V.cubuklar([s2, d], [0, c]), 'İkisinin de başını aynı yere getirdiğini düşün.', 'Başlarını denk getirince belli olur.')];
   },
+  ters(){
+    const u = (d) => V.sekil('ucgen', { don:d }), k = V.sekil('kare', { don:45 });
+    return [ip('Köşelerine tek tek dokun. Kaç tane?', S('Hangisi üçgen?', u(180), [V.sekil('kare'), V.sekil('daire')], 'Ucu aşağı baksa da üç köşesi var.')),
+      ip('Çevirince köşesi eksildi mi?', S('Kâğıt üçgeni çevirdik. Şimdi hangi şekil?', 'Yine üçgen', ['Kare', 'Daire'], 'Çevirince duruşu değişir, şekli değişmez.', u(bir([80, 155, 205])))),
+      ip('Üç köşesi olanı ara. Boyu önemli değil.', S('Hangisi üçgen?', V.sekil('uzunucgen'), [V.sekil('dortgen'), V.sekil('dikdortgen', { don:35 })], 'İnce ve uzun üçgen de üçgendir.')),
+      ip('Köşelere parmağınla dokunarak say.', N('Kareyi çevirdik. Kaç köşesi var?', 4, 'Çevirince köşeleri eksilmez.', k)),
+      ip('Dört kenarı da aynı boyda olanı ara.', S('Hangisi kare?', k, [V.sekil('dikdortgen', { don:45 }), u(180)], 'Köşesinin üstünde dursa da karedir.'))];
+  },
 
   /* ── 1. sınıf ── */
   ustune(){
@@ -61,6 +69,14 @@ export const YANLIS_TUR = {
       ip('Kaç adım ileri gideceksin? Her adımda bir sayı söyle.', N(`${a} + ${b} kaç eder?`, a + b, `${a + 1}, ${a + 2}, ${a + 3}: sonuç ${a + b}.`, V.sd(0, 20, [[0], [a], [10], [20]].filter(([v], i, L) => L.findIndex(([w]) => w === v) === i)))),
       ip('Say: sayma hangi sayıdan başlamış?', S(`Can ${c} + ${d} = ${c + d - 1} buldu. Nerede şaşırmış?`, 'İlk sayıyı da saymış', ['Bir tane fazla eklemiş', 'Toplamak yerine çıkarmış'], `${c} cepteydi; sayma ${c + 1} ile başlar. Doğrusu ${c + d}.`)),
       ip('Büyük sayıyı cebine koy, küçüğü ekle.', N(`${d} + ${c} kaç eder?`, c + d, `Büyük sayıdan başlamak kolaydır: ${c}, sonra ${d} adım.`))];
+  },
+  geri(){
+    const a = r(7, 10), c = r(6, 10), d = r(2, 4), e = r(15, 19), f = r(2, 4);
+    return [ip('Bir tane gitti. Bir önceki sayıyı söyle.', N(`${a} cevizin var. Birini verdin. Kaç kaldı?`, a - 1, 'Geri saymaya bir önceki sayıdan başlanır.')),
+      ip('Elindeki sayıyı yeniden sayma.', S(`${a} − 3 için hangi sayma doğru?`, `${a - 1}, ${a - 2}, ${a - 3}`, [`${a}, ${a - 1}, ${a - 2}`, `${a + 1}, ${a + 2}, ${a + 3}`], `İlk geri adım ${a - 1} olur.`)),
+      ip('Üç adım geri git. Her adımda bir sayı söyle.', N(`${a} − 3 kaç eder?`, a - 3, `${a - 1}, ${a - 2}, ${a - 3}: sonuç ${a - 3}.`, V.sd(0, 20, [[0], [a], [10], [20]].filter(([v], i, L) => L.findIndex(([w]) => w === v) === i)))),
+      ip('Geri say: sayma hangi sayıdan başlamış?', S(`Elif ${c} − ${d} = ${c - d + 1} buldu. Nerede şaşırmış?`, 'İlk sayıyı da saymış', ['Bir tane fazla geri gitmiş', 'Çıkarmak yerine toplamış'], `İlk geri adım ${c - 1} olur. Doğrusu ${c - d}.`)),
+      ip('Büyük sayıyı cebine koy, geri say.', N(`${e} − ${f} kaç eder?`, e - f, `Kontrol: ${e - f} + ${f} = ${e}.`))];
   },
   eksiktop(){
     const a = r(2, 4), c = r(7, 10), x = c - a, a2 = r(4, 7), c2 = r(11, 14);
@@ -96,6 +112,15 @@ export const YANLIS_TUR = {
       ip('Önce bir onluk boz. Sonra birlikleri çıkar.', N(`${a} − ${b} kaç eder?`, a - b, `${k + 10} − ${b % 10} = ${(a - b) % 10} birlik; ${o - 1} − ${Math.floor(b / 10)} = ${Math.floor((a - b) / 10)} onluk.`)),
       ip('Birlikleri topla, onluğa geçir.', N(`Umut, ${c} − ${d} = ${y} buldu. Kontrol et: ${y} + ${d} kaç eder?`, y + d, `${c} olmalıydı. Umut birliklerde küçük rakamı büyükten çıkarmış; doğrusu ${c - d}.`)),
       ip('Birlikler yetmiyor. Bir onluk boz.', N(`${c} − ${d} kaç eder?`, c - d, `Kontrol: ${c - d} + ${d} = ${c}.`))];
+  },
+  elde(){
+    const yeni = () => { const x = r(5, 8); return [r(2, 4) * 10 + x, r(1, 3) * 10 + r(12 - x, 9)]; }, [[a, b], [c, d], [e, f]] = farkli(3, yeni, (y) => y[0] + y[1]);
+    const t = a % 10 + b % 10, on = (x, y) => (Math.floor(x / 10) + Math.floor(y / 10)) * 10;
+    return [ip('On tanesini ayır. Geriye kaç birlik kalır?', S(`${a % 10} birlik ile ${b % 10} birlik, ${t} birlik eder. İçinde ne var?`, `1 onluk ${t - 10} birlik`, [`${t - 10} onluk 1 birlik`, `${t} onluk`], `On birlik bir onluk eder; ${t - 10} birlik kalır.`)),
+      ip('İki parçayı birleştir.', N(`${a} + ${b} işleminde onluklar ${on(a, b)}, birlikler ${t} etti. Hepsi kaç eder?`, a + b, `${on(a, b)} + ${t} = ${a + b}.`)),
+      ip('Birlikleri topla. Ondan fazla mı?', S(`Umut ${c} + ${d} = ${c + d - 10} buldu. Nerede şaşırmış?`, 'Yeni onluğu eklememiş', ['Onlukları iki kez saymış', 'Toplamak yerine çıkarmış'], `Birlikler ${c % 10 + d % 10} etti; bir onluk daha çıktı. Doğrusu ${c + d}.`)),
+      ip('Önce onlukları, sonra birlikleri topla.', N(`${c} + ${d} kaç eder?`, c + d, `${on(c, d)} + ${c % 10 + d % 10} = ${c + d}.`)),
+      ip('Birliklerden yeni bir onluk çıkıyor mu?', N(`${e} + ${f} kaç eder?`, e + f, `${on(e, f)} + ${e % 10 + f % 10} = ${e + f}.`))];
   },
   duydugu(){
     const yeni = () => { let n; do n = r(21, 98); while(n % 10 === 0 || n % 11 === 0); return n; }, [a, b, c, d] = farkli(4, yeni), ters = (n) => n % 10 * 10 + Math.floor(n / 10);
@@ -141,6 +166,14 @@ export const YANLIS_TUR = {
       ip('Kimin sayısı aranıyor: çok olanın mı, az olanın mı?', N(`📖 ${x[0]} ${c} sayfa okudu. ${y[0]}, ${x[2]} <b>${h} fazla</b> okudu. ${y[0]} kaç sayfa okudu?`, c + h, `Bu kez aranan çok olan: ${c} + ${h} = ${c + h}.`)),
       ip('Aynı sözcük iki hikâyede başka işe yaradı.', S('Hikâyede “fazla” yazıyor. İlk ne yaparsın?', 'Kimde çok olduğunu bulurum', ['Hemen toplarım', 'Hemen çıkarırım'], 'İşlemi sözcük değil, olay belirler.'))];
   },
+  kalan(){
+    const d = r(4, 6), q = r(2, 3), k = r(1, d - 1), n = d * q + k; let g, h, m; do { g = r(3, 5); h = r(4, 6); m = r(1, g - 1); } while(m === h || g === d);
+    return [ip(`Çocukları ${d} kişilik gruplara ayır.`, N(`${n} çocuk var. Bir masaya ${d} çocuk oturuyor. Kaç masa tam dolar?`, q, `${q} × ${d} = ${q * d}.`, V.emoji('🧒', n))),
+      ip('Dolan masalarda kaç çocuk oturuyor?', N(`${q} masa doldu. ${n} çocuktan kaçı ayakta kaldı?`, k, `${n} − ${q * d} = ${k}. Bölmede buna kalan deriz.`)),
+      ip('Ayakta kalanlar da oturacak. Bir masa daha gerekir mi?', N(`${n} çocuğun hepsi oturacak. Masalar ${d} kişilik. Kaç masa gerekir?`, q + 1, `${q} masa dolar. Kalan ${k} çocuğa da bir masa açılır.`)),
+      ip('Eksik paket sayılmaz. Yalnız tam paketleri say.', S(`Bir pakete ${g} kalem konuyor. ${g * h + m} kalemden kaç tam paket olur?`, h, [h + 1, m], `${h} paket dolar, ${m} kalem artar. Artan kalemler paketi doldurmaz.`)),
+      ip('Masaları ve paketleri düşün. İkisinde de aynı mı yaptık?', S('Bölmede kalan varsa sonucu her zaman bir artırır mıyız?', 'Hayır; soruda ne istendiğine bakarız', ['Evet; kalan her zaman bir ekler', 'Hayır; kalan hiç işe yaramaz'], 'Masada kalanlara da yer gerekti. Pakette artan dışarıda kaldı.'))];
+  },
   esparca(){
     const n = bir([3, 4]), ad = { 3:'üçte bir', 4:'dörtte bir' };
     return [ip('Parçaları üst üste koyduğunu düşün. Tam örtüşür mü?', S('Hangisi eş parçalara ayrılmış?', V.kd(4, 0), [V.kdEsitsiz(4), V.kdEsitsiz(3)], 'Eş parçalar üst üste tam örtüşür.')),
@@ -165,6 +198,14 @@ export const YANLIS_TUR = {
       ip('Akrep o sayıya vardı mı?', S(`Duru bu saate “${c + 1}.50” dedi. Nerede şaşırmış?`, 'Akrebin henüz varmadığı sayıyı söylemiş', ['Akrep ile yelkovanı karıştırmış', 'Dakikayı yanlış okumuş'], `Doğrusu ${c}.50. On dakika sonra ${c + 1}.00 olacak.`, V.saat(c, 50))),
       ip('Saat dolmak üzereyken akrep nereye yaklaşır?', S(`Saat ${d}.55. Akrep nerede durur?`, `${d + 1} sayısına çok yakın`, [`Tam ${d} sayısının üstünde`, `${d} sayısını az geçmiş`], `Beş dakika sonra saat ${d + 1}.00 olacak.`)),
       ip('Önce akrebin geçtiği sayıyı bul, sonra dakikayı oku.', S('Saat kaç?', `${d}.${m}`, [`${d + 1}.${m}`, `${d}.0${m / 5}`], `Yelkovan ${m / 5} üstünde: ${m} dakika.`, V.saat(d, m)))];
+  },
+  altmis(){
+    const h = r(7, 10), [x, y] = al([10, 15, 20, 25, 30, 40], 2), z = bir([45, 50]);
+    return [ip('Dakikalar 60 olunca ne olur?', S(`Saat ${h}.50. On dakika sonra saat kaç olur?`, `${h + 1}.00`, [`${h}.60`, `${h + 1}.10`], '60 dakika dolunca yeni bir saat başlar.', V.saat(h, 50))),
+      ip('Bir saat 60 dakika. Kalan dakikaları üstüne ekle.', N(`1 saat ${x} dakika kaç dakikadır?`, 60 + x, `60 + ${x} = ${60 + x}.`)),
+      ip('Bir saat kaç dakika? Can kaç saymış?', S(`Can “1 saat ${y} dakika, ${100 + y} dakikadır” dedi. Nerede şaşırmış?`, 'Bir saati 100 dakika saymış', ['Bir saati 60 dakika saymış', `${y} dakikayı eklememiş`], `Doğrusu 60 + ${y} = ${60 + y} dakika.`)),
+      ip('İçinden 60 dakika ayır. Geriye kaç dakika kalır?', S(`Film ${60 + z} dakika sürdü. Bu ne kadar eder?`, `1 saat ${z} dakika`, [`1 saat ${z - 40} dakika`, `2 saat ${z - 40} dakika`], `${60 + z} − 60 = ${z}.`)),
+      ip('Bir saat 60 dakika. İki tane düşün.', N('2 saat kaç dakikadır?', 120, '60 + 60 = 120.'))];
   },
   zincir(){
     const a = r(21, 45), b = r(12, 30), c = r(4, 9), t = a + b, x = r(3, 6), y = r(4, 8), z = r(4, 10), p = x * y;
@@ -208,6 +249,14 @@ export const YANLIS_TUR = {
       ip('Onluk ve birliği ayrı ayrı çarp.', N(`Baran ${n} ÷ ${d} = ${y} buldu. Kontrol et: ${y} × ${d} kaç eder?`, y * d, `${n} çıkmadı. Doğrusu ${q}.`)),
       ip('Önce bölümün kaç basamaklı olduğunu söyle.', N(`${m} ÷ ${e} kaç eder?`, s, `Kontrol: ${s} × ${e} = ${m}.`))];
   },
+  sifirsay(){
+    const b = bir([2, 4, 6, 8]), c = bir([3, 7]), d = bir([4, 6]);
+    return [ip(`${b * 10}, ${b} sayısının kaç katı?`, S(`50 × ${b} ile 50 × ${b * 10} aynı sonucu verir mi?`, 'Vermez; ikincisi 10 katı', ['Verir; sıfır bir şey değiştirmez', 'Vermez; ikincisi 10 fazla'], `Çarpanlardan biri 10 katına çıkınca sonuç da 10 katına çıkar.`)),
+      ip(`5 onluk, ${b} kez.`, N(`50 × ${b} kaç eder?`, 50 * b, `5 × ${b} = ${5 * b} onluk: ${50 * b}.`)),
+      ip('Bir önceki sonucun 10 katını al.', N(`50 × ${b * 10} kaç eder?`, 500 * b, `${50 * b} × 10 = ${bs(500 * b)}.`)),
+      ip(`5 × ${b} kaç eder? Sonra kaç sıfır daha gelir?`, S(`Umut 50 × ${b * 10} = ${50 * b} buldu. Nerede şaşırmış?`, 'Bir sıfır eksik yazmış', ['Bir sıfır fazla yazmış', 'Çarpmak yerine toplamış'], `5 × ${b} = ${5 * b}. Bu sayının sıfırı ayrı; ardından iki sıfır daha gelir.`)),
+      ip('Önce sıfırsız çarp. Sonra kaç kez 10 katı alacaksın?', N(`${c * 10} × ${d * 100} kaç eder?`, c * d * 1000, `${c} × ${d} = ${c * d}. Üç kez 10 katı: ${bs(c * d * 1000)}.`))];
+  },
   kesirbuyuk(){
     const [a, b, c] = kar([3, 4, 5, 6, 8]).slice(0, 3).sort((x, y) => x - y), [d, e, f] = kar([2, 4, 6, 8, 10]).slice(0, 3).sort((x, y) => x - y);
     return [ip('Az kişiye bölününce dilim nasıl olur?', S(`Aynı pizza bir masada ${a}, öbür masada ${c} kişiye eşit bölündü. Hangi masada dilim büyük?`, `${a} kişilik masada`, [`${c} kişilik masada`, 'İkisinde de aynı'], 'Az parçaya bölünen bütünün parçası büyük olur.')),
@@ -215,6 +264,14 @@ export const YANLIS_TUR = {
       ip('En çok parçaya bölünen hangisi?', Sr('Küçükten büyüğe sırala.', [kesir(1, f), kesir(1, e), kesir(1, d)], 'Payda büyüdükçe birim kesir küçülür.', ['küçük', 'büyük'])),
       ip('Payda neyi söyler?', S(`Zeynep “${f}, ${d} sayısından büyük; ${kesir(1, f)} de ${kesir(1, d)} kesrinden büyüktür” dedi. Doğru mu?`, 'Değil; payda parça sayısını söyler', ['Doğru; büyük sayı büyük kesirdir', 'Değil; iki kesir eşittir'], `${f} parçaya bölününce her parça küçülür.`)),
       ip('Kaç eş parçaya bölündü?', S('En küçük kesir hangisi?', kesir(1, f), [kesir(1, e), kesir(1, d)], 'En çok parçaya bölünen en küçüktür.'))];
+  },
+  denk(){
+    const [a, p] = bir([[1, 2], [1, 3], [2, 3], [3, 4]]), m = p === 2 ? r(2, 4) : 2, n = p === 4 ? 3 : 5 - m > 1 ? 5 - m : 3, q = bir([6, 8, 10, 12]);
+    return [ip('Boyalı yerlerin bittiği uca bak.', S('Üstteki ve alttaki şeritte boyalı yerler nasıl?', 'Aynı büyüklükte', ['Üstteki daha büyük', 'Alttaki daha büyük'], `Parça sayısı değişti, boyalı yer değişmedi: ${kesir(a, p)} = ${kesir(a * m, p * m)}.`, `<div class="og-ust">${V.ks(p, a, 240)}${V.ks(p * m, a * m, 240)}</div>`)),
+      ip(`Boyalı her parçadan ${m} küçük parça çıkar.`, N(`Şeritte ${p} eş parça var, ${a} tanesi boyalı. Her parçayı ${m} eş parçaya ayırdık. Şimdi kaç parça boyalı?`, a * m, `${a} × ${m} = ${a * m}. Boyalı yer aynı kaldı.`)),
+      ip('Parçalar çoğalınca her birinin boyu ne oldu?', S(`Ece “${kesir(a * m, p * m)}, ${kesir(a, p)} kesrinden büyüktür; sayıları büyük” dedi. Doğru mu?`, 'Değil; iki kesir eşit', ['Doğru; parça sayısı çok', 'Değil; daha küçük'], 'Parça sayısı arttı ama her parça küçüldü.')),
+      ip('Şeritteki her parçayı eş parçalara ayırdığını düşün.', S(`${kesir(a, p)} kesrine denk olan hangisi?`, kesir(a * n, p * n), [kesir(a + n, p + n), kesir(a, p * n)], `Her parçayı ${n} eş parçaya ayır: ${kesir(a * n, p * n)}.`)),
+      ip('Yarım, iki eş payın biridir.', N(`Kâğıtta ${q} eş parça var. Yarısını boyayacaksın. Kaç parça boyarsın?`, q / 2, `${kesir(q / 2, q)} = ${kesir(1, 2)}.`))];
   },
   kesirtop(){
     const p = bir([7, 8, 9]), a = r(1, 2), b = 3, q = bir([6, 8, 10]), c = r(4, 5), d = r(1, 2), sd = { 6:'altıda bir', 7:'yedide bir', 8:'sekizde bir', 9:'dokuzda bir', 10:'onda bir' };
