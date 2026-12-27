@@ -605,3 +605,20 @@
 .soru small{display:block;font-size:var(--t-sm);font-weight:600;color:var(--muted);margin-top:.15rem}
 @media (max-width:340px){.navbar{gap:.3rem;padding-inline:.65rem}.araclar{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .bottom-nav[hidden]{display:none}
+
+/* ── Tablet ve bilgisayar: daha geniş sütun ──────────────── */
+@media (min-width:700px) and (min-height:600px){
+  #app-root{max-width:720px}
+  .page,.navbar{padding-left:1.5rem;padding-right:1.5rem}
+  .nav-btn{font-size:15px;min-height:56px}
+  #app-root .oyun-izgara:not(.cocuk){grid-template-columns:repeat(4,minmax(0,1fr))}
+  #app-root .ms-onluk{max-width:460px}
+}
+/* ── Yan çevrilmiş telefon: ekranın eni kullanılır, çubuklar incelir ── */
+@media (max-height:480px) and (min-width:560px){
+  #app-root{max-width:820px;max-width:min(820px,calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right)))}
+  .navbar{padding-top:.15rem;padding-bottom:.15rem}
+  .bottom-nav{padding:0 0 env(safe-area-inset-bottom)}
+  .nav-btn{flex-direction:row;gap:.4rem;min-height:44px;padding:0 .1rem}
+  .page{padding-bottom:calc(4rem + env(safe-area-inset-bottom))}
+}

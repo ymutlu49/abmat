@@ -48,7 +48,7 @@ const veli = (yas) => ({ id:'p', name:'Deneme', onboardingComplete:true, badges:
     await p.evaluate(() => App._masaKisa('dogru:1,1/2')); await bas('ikile-'); t(ad('ikiye böl'), await oku() === '2/4' && /1\/2 = 2\/4/.test(await alt())); await bas('ikile-'); t(ad('dörtten sekize'), await oku() === '4/8'); await bas('birles-'); t(ad('birleştir'), await oku() === '2/4');
     await p.evaluate(() => App._masaKisa('dogru:1,1/3')); for(let i = 0; i < 3; i++) await bas('cok-p'); t(ad('1/3 → 6 parça'), /^6 eş parça$/.test((await p.innerText('.ms-say span')).trim()));
     await p.evaluate(() => App._masaKisa('dogru:2,5/4')); t(ad('1’i geçen'), await oku() === '5/4 = 1 tam 1/4'); const say = () => p.locator('.ms-dogru .kc').count(), acik = await say(); await bas('gizle-'); t(ad('gizliyken kesir yazmaz'), acik > 5 && await say() === 0); await bas('gizle-');
-    { const k = await p.locator('.ms-dogru').boundingBox(); await p.mouse.click(k.x + k.width * (16 + 328 * .75) / 360, k.y + k.height * .6); t(ad('dokununca 6/4'), await oku() === '6/4 = 1 tam 2/4'); } await denetle('kesir-2');
+    { await p.locator('.ms-dogru').scrollIntoViewIfNeeded(); const k = await p.locator('.ms-dogru').boundingBox(); await p.mouse.click(k.x + k.width * (16 + 328 * .75) / 360, k.y + k.height * .6); t(ad('dokununca 6/4'), await oku() === '6/4 = 1 tam 2/4'); } await denetle('kesir-2');
     await bas('aralik-1'); t(ad('0–2’den 0–1’e'), await oku() === '4/4 = 1'); await bas('aralik-20'); t(ad('tam sayıya dönüş'), await oku() === '0' && await p.locator('.ms-dogru rect').count() === 0);
     /* Sayı Yolu */
     for(const y of ['10', '20', '100', 'kesir']){

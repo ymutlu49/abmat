@@ -7,7 +7,7 @@
 *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 html{height:100%;height:-webkit-fill-available;-webkit-text-size-adjust:100%}
 body{
-  margin:0;font-family:var(--ff-body);background:#1A1A1A;color:var(--text);
+  margin:0;font-family:var(--ff-body);background:var(--raised);color:var(--text);
   height:100%;height:-webkit-fill-available;overflow:hidden;
   -webkit-font-smoothing:antialiased;
 }
@@ -22,7 +22,7 @@ button{cursor:pointer;border:none;background:none}
   position:relative;width:100%;max-width:430px;margin:0 auto;
   height:100vh;height:100dvh;height:-webkit-fill-available;
   background:var(--bg);overflow:hidden;
-  box-shadow:0 0 0 1px rgba(0,0,0,.15),0 40px 100px rgba(0,0,0,.5);
+  box-shadow:0 0 0 1px var(--border),0 0 60px rgba(0,0,0,.08);
 }
 
 /* ── Views ───────────────────────────────────────────────── */

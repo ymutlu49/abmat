@@ -96,6 +96,12 @@ body.a11y-large.a11y-xlarge {
 /* rem ile yazılmış boylar da büyür */
 html.yazi-buyuk { font-size: 106.25%; }
 html.yazi-dev { font-size: 112.5%; }
+/* Tablet: çocuk uzaktan ve parmakla kullanır; her şey biraz büyür */
+@media (min-width:700px) and (min-height:600px) {
+  html { font-size: 118%; }
+  html.yazi-buyuk { font-size: 124%; }
+  html.yazi-dev { font-size: 130%; }
+}
 
 body.a11y-large .btn { padding: .9rem 1.2rem; min-height: 48px; }
 body.a11y-large input,

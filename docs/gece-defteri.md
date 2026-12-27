@@ -130,3 +130,8 @@ Dayanak: `reports/gece-arastirmasi/2-konu-ogretimi.md`.
 - **Şimdi** aynı ekran, aynı pencere, aynı soru ve aynı satır açılıyor (`YerService`). Yalnız o sekmede, aynı çocukta, en çok iki saat; ad yazılmıyor. Uygulamayı yeniden açan yine Bugün’ü görür. Üst üste iki yenileme ana ekrana döner. Çocuk modu kilidi sürer.
 - Yeni deneme: `yer` (56 denetim, 20 ekran). **Gerçek telefonda arka planda boşaltma denenmedi;** yalnız yenilemeyle sınandı.
 - Bütün denemeler koşturuldu. İki deneme (`aksam`, `guven`) kendi eksikleri yüzünden düşüyordu; uygulama doğruydu, denemeler düzeldi. Gizlilik sayfasına basamak ve okuma formu kayıtları eklendi.
+
+### 18. tur (03.35–03.42) — Tablet ve yan çevrilmiş telefon
+- Uygulama her ekranda telefon genişliğindeydi: tablette ve bilgisayarda iki yan siyah kalıyordu; yan çevrilmiş telefonda üst ve alt çubuk ekranın beşte ikisini kaplıyordu.
+- Tablette sütun genişledi, yazı ve düğmeler büyüdü; Sayı Yolu kareleri ve masa araçları parmağa uygun. Yan telefonda ekranın eni kullanılıyor, çubuklar inceldi. Kenarlar artık açık renk.
+- Yeni deneme: `genis` (237 denetim; 5 ekran boyu, 45 ekran, bütün oyun soruları). **Gerçek tablette denenmedi.**
