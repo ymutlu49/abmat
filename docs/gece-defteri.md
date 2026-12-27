@@ -114,5 +114,13 @@ Dayanak: `reports/gece-arastirmasi/2-konu-ogretimi.md`.
 - Yeni denetim `scripts/basamak-denetimi.mjs` derlemede çalışıyor.
 - **Karar bekliyor:** Basamak adları (örneğin “Hiyerarşik Sınıflayan”) çerçeveden geldiği için değiştirilmedi; aileye ağır gelebilir.
 
-### 15. tur (03.01– ) — Öğretmen formu, ikinci okuma
-- Okuma formuna Evde Destek eklendi: konu konu 23 bölüm. Form şimdi 69 bölüm, toplam yaklaşık 15 saat. Süre kestirimdir.
+### 15. tur (03.01–03.18) — Öğretmen formu, ikinci okuma
+- Okuma formuna Evde Destek konu konu eklendi; etkinliklerin “zor gelirse / kolay gelirse” satırları da artık formda. Form 71 bölüm, toplam yaklaşık 16 saat. Süre kestirimdir.
+- Yeni yazılan metinleri, yazmayan iki okuyucu baştan okudu: basamaklarda 285, etkinliklerde 105 bulgu uygulandı. **Bir bulgu geri çevrildi:** “dikdörtgenler prizması” önerilmişti; programda ad “dikdörtgen prizma”. Bizdeki 9 yer programa uyduruldu.
+- **Kendi yanlışımız:** bulguları uygulayan araç 14 etkinlikte “zor geldiyse” ile “kolay geldiyse” satırlarını karıştırdı. PDF’lere gözle bakarken görüldü, düzeldi. Derleme denetimi artık aynı başlayan iki hâli yakalıyor. Önceki turların 61 değişik, 49 yeni etkinliği de karşılaştırıldı: başka karışma yok.
+
+### 16. tur (02.50–03.24) — Eski telefon, erişilebilirlik, sürüm geçişi
+- **Canlı sürümde de olan hata:** 2021’den eski tarayıcılarda (Chrome 92 ve iOS 15.4 öncesi) kurulum bitmiyordu; `crypto.randomUUID` yoktu. Chrome 80 indirilip denendi: önce iki hata, sonra hatasız kurulum, 142 oyunun 855 sorusu açılıyor. Yeni deneme: `eski`. **Gerçek eski telefonda denenmedi.**
+- Otomatik tarama (axe): oyun soruları üç görünümde 1.900’ü aşkın ekran, uygulamanın öbür ekranları dört görünümde, sitenin 97 sayfası. Kalan kusur yok. Tarayıcı, bilerek konan yanlışla sınandı. Otomatik tarama gerçek ekran okuyucu denemesinin yerine geçmez.
+- **Sürüm geçişi provası:** bugünkü canlı sürüm kuruldu, içinde iki çocuk, iki oyun, yarım oyun, bir etkinlik ve yedek dosyası oluşturuldu; aynı cihaz gece sürümüne geçirildi. Kayıp yok, hata yok, çevrimdışı açılıyor, eski yedek yeni sürüme yükleniyor. Tersi de (geri dönüş) denendi: kayıp yok.
+- Bugün ekranında, basamak seçmiş aileye tek satır: “Kaldığınız basamak”. Hiç seçmemiş aile görmez; konu bitince kalkar.
