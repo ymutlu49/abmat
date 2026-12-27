@@ -35,7 +35,7 @@ export class MagnitudeGameView extends BaseView {
           </div>
 
           <div id="mag-question" style="display:flex;align-items:center;justify-content:center;gap:.6rem;min-height:140px;background:var(--raised);border-radius:var(--r-md);padding:1rem;margin-bottom:.8rem">
-            <p class="muted" style="font-size:var(--t-md)">Başlamak için “Başla”ya dokunun.</p>
+            <p class="muted" style="font-size:var(--t-md)">“Başla” düğmesi oyunu açar.</p>
           </div>
 
           <div id="mag-feedback" style="font-size:var(--t-md);font-weight:700;min-height:1.5rem;margin-bottom:.6rem"></div>
@@ -158,7 +158,7 @@ export class MagnitudeGameView extends BaseView {
     document.getElementById('mag-start-btn').style.display = 'inline-flex';
     document.getElementById('mag-reset-btn').style.display = 'none';
     document.getElementById('mag-question').innerHTML =
-      '<p class="muted" style="font-size:var(--t-md)">Başlamak için “Başla”ya dokunun.</p>';
+      '<p class="muted" style="font-size:var(--t-md)">“Başla” düğmesi oyunu açar.</p>';
     document.getElementById('mag-feedback').textContent = '';
     ['mag-turn','mag-correct'].forEach(id => {
       const el = document.getElementById(id);

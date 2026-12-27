@@ -18,3 +18,5 @@ export const ararBulur = (a, soz) => { const m = aramaMetni(a); return sade(soz)
 /** f: { sure, malzeme, kardes } — kardes ikinci çocuğun yaş grubudur. */
 export const suzer = (a, { sure, malzeme, kardes } = {}) =>
   (!sure || a.dur <= sure) && (malzeme == null || malzemeDuzeyi(a) <= malzeme) && (!kardes || a.ageGroups.includes(kardes));
+/** Gerekenler tek cümle gibi okunsun: “Karton, makas, kalem” */
+export const malzemeYaz = (L) => L.map((m, i) => i && /^[A-ZÇĞİÖŞÜ](?=[a-zçğıöşü])/.test(m) ? m[0].toLocaleLowerCase('tr-TR') + m.slice(1) : m).join(', ');

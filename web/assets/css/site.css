@@ -397,7 +397,7 @@ strong { font-weight: 800; color: var(--ink); }
 .footer-bottom a { color: #bdd4bf; }
 .site-footer strong { color: inherit; }
 
-/* ── Skip link & reveal ───────────────────────────────── */
+/* ── Skip link ───────────────────────────────── */
 .skip-link {
   position: absolute; left: 50%; top: -60px; transform: translateX(-50%);
   background: var(--green-d); color: #fff; padding: .7rem 1.2rem; border-radius: 0 0 12px 12px;
@@ -405,9 +405,6 @@ strong { font-weight: 800; color: var(--ink); }
 }
 .skip-link:focus { top: 0; text-decoration: none; }
 
-.reveal { opacity: 0; transform: translateY(22px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
-.reveal.in { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } }
 
 /* ── İçerik sayfaları: etiket, etkinlik kartı, filtre, sohbet ── */
 .tag { display:inline-flex; align-items:center; gap:.3rem; font-size:.88rem; font-weight:700; color:var(--ink-2); background:var(--green-100); border:1px solid var(--line); border-radius:var(--r-pill); padding:.22rem .55rem; }
@@ -571,3 +568,14 @@ main p a:not(.btn):not(.pill):not(.card) { text-decoration: underline; text-unde
 @media (max-width: 760px) { .ok-form:has(textarea:focus) .ok-serit { position: static; } } /* klavye açıkken yazı alanını örtmesin */
 
 .note a { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ── Yazdırma: yalnız içerik. Menü, düğme ve alt bilgi çıkmaz; kart ortadan bölünmez. ── */
+@media print {
+  @page { margin: 14mm; }
+  body { background: #fff; font-size: 11pt; }
+  .site-header, .site-footer, .skip-link, .crumb, .btn, .hero-cta, .cta-band, .fchips, .fsearch, .ara-form, .prevnext, .rhb-dug, .rhb-kanit:not([open]), .talk-card details:not([open]) { display: none !important; }
+  .section, .page-hero, main { padding-top: 0 !important; padding-bottom: 6mm !important; background: none !important; }
+  .card { box-shadow: none !important; }
+  .note, .talk-card, .bunu-sor, .rhb-kutu, .step, .etk-cizim, .steps li, details { break-inside: avoid; box-shadow: none !important; }
+  h1, h2, h3 { break-after: avoid; }
+}

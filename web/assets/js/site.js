@@ -45,19 +45,6 @@
     }
   });
 
-  /* Scroll ile beliren bölümler */
-  var reveals = document.querySelectorAll('.reveal');
-  if (reveals.length && 'IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-    reveals.forEach(function (el) { io.observe(el); });
-  } else {
-    reveals.forEach(function (el) { el.classList.add('in'); });
-  }
-
   /* “← Tüm etkinlikler”: listeden gelindiyse aynı süzgeçle döner. */
   var liste = document.querySelector('[data-liste]');
   if (liste && document.referrer.indexOf(location.origin + '/etkinlikler?') === 0) liste.href = document.referrer;

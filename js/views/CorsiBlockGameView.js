@@ -22,7 +22,7 @@ export class CorsiBlockGameView extends BaseView {
             Kutu sayısı: <strong id="corsi-level">2</strong> · En uzun sıra: <strong id="corsi-best">${app._cocukDepo.get('corsi_best', 0)}</strong>
           </div>
           <div id="corsi-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;max-width:280px;margin:0 auto;aspect-ratio:1;padding:.5rem"></div>
-          <div id="corsi-status" style="margin-top:.6rem;font-size:var(--t-md);font-weight:700;min-height:1.5rem">Başlamak için “Başla”ya dokunun.</div>
+          <div id="corsi-status" style="margin-top:.6rem;font-size:var(--t-md);font-weight:700;min-height:1.5rem">“Başla” düğmesi oyunu açar.</div>
           <div style="display:flex;gap:.5rem;justify-content:center;margin-top:.7rem">
             <button id="corsi-start" class="btn btn-primary btn-sm" onclick="App._corsiStart()">Başla →</button>
             <button id="corsi-reset" class="btn btn-ghost btn-sm" onclick="App._corsiReset()" style="display:none">Baştan başla</button>
@@ -174,7 +174,7 @@ export class CorsiBlockGameView extends BaseView {
     document.getElementById('corsi-start').style.display = 'inline-flex';
     document.getElementById('corsi-reset').style.display = 'none';
     document.getElementById('corsi-level').textContent = '2';
-    document.getElementById('corsi-status').textContent = 'Başlamak için “Başla”ya dokunun.';
+    document.getElementById('corsi-status').textContent = '“Başla” düğmesi oyunu açar.';
     CorsiBlockGameView._renderGrid();
   }
 }

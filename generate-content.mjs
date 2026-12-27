@@ -17,7 +17,7 @@ import { ETK_KAYNAK } from './js/data/etkinlik-kaynak.js';
 import { malzemeDuzeyi, aramaMetni } from './js/core/etkinlik-suz.js';
 import { writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { ETK_CIZIM } from './js/data/etkinlik-cizim.js';
+import { ETK_CIZIM, altYazi } from './js/data/etkinlik-cizim.js';
 import { AKADEMI, AKADEMI_BOLUM, OYKULER, okumaHtml, oykuHtml } from './js/data/akademi.js';
 import { MALZEME, malzemeler } from './js/data/malzeme.js';
 import { KAGIT_OYUN } from './js/data/kagit-oyun.js';
@@ -432,7 +432,7 @@ function activityDetail(a, prev, next) {
         </div>
         <div class="card">
           <h2 class="h3">Nasıl yapılır?</h2>
-          ${ETK_CIZIM[a.id] ? (([c, y]) => `<figure class="etk-cizim">${c}<figcaption>${escH(y)}</figcaption></figure>`)(ETK_CIZIM[a.id]()) : ''}
+          ${ETK_CIZIM[a.id] ? (([c, y]) => `<figure class="etk-cizim">${c}<figcaption>${escH(altYazi(y))}</figcaption></figure>`)(ETK_CIZIM[a.id]()) : ''}
           <div class="steps mt-2">${steps}</div>
         </div>
       </div>
@@ -568,7 +568,7 @@ function mathTalk() {
         <h1>Sayı Sohbeti</h1>
         <p class="lead">Mutfakta, yolda, markette sorabileceğiniz ${MATH_TALK_EXTENDED.length} soru. Günde bir tanesi yeter.</p>
       </div>
-      <div class="note note--green reveal" style="max-width:820px"><span class="ni" aria-hidden="true">🧭</span><div><strong>Sorun, bekleyin, dinleyin.</strong> En az üç saniye bekleyin, sonra söylediğini genişletin. Cevabı siz vermeyin.</div></div>
+      <div class="note note--green" style="max-width:820px"><span class="ni" aria-hidden="true">🧭</span><div><strong>Sorun, bekleyin, dinleyin.</strong> En az üç saniye bekleyin, sonra söylediğini genişletin. Cevabı siz vermeyin.</div></div>
     </div>
   </section>
   ${sections}
@@ -1100,7 +1100,7 @@ function storiesPage() {
         <h1>Aile öyküleri</h1>
         <p class="lead">Sofrada, durakta, bahçede bir soru nasıl sorulur, nasıl beklenir? Sekiz kısa konuşma.</p>
       </div>
-      <div class="note note--amber reveal" style="max-width:820px"><span class="ni" aria-hidden="true">📌</span><div>Bu öyküler <strong>kurgusaldır</strong>; gerçek kişileri anlatmaz.</div></div>
+      <div class="note note--amber" style="max-width:820px"><span class="ni" aria-hidden="true">📌</span><div>Bu öyküler <strong>kurgusaldır</strong>; gerçek kişileri anlatmaz.</div></div>
     </div>
   </section>
   <section class="section">

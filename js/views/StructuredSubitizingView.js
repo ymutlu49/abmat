@@ -53,7 +53,7 @@ export class StructuredSubitizingView extends BaseView {
           </div>
 
           <div id="ssub-canvas" style="min-height:160px;background:var(--raised);border-radius:var(--r-md);padding:1rem;display:flex;align-items:center;justify-content:center;margin-bottom:.7rem">
-            <p class="muted" style="font-size:var(--t-md)">Başlamak için “Başla”ya dokunun.</p>
+            <p class="muted" style="font-size:var(--t-md)">“Başla” düğmesi oyunu açar.</p>
           </div>
 
           <div id="ssub-options" style="display:none;flex-wrap:wrap;gap:.35rem;justify-content:center;margin-bottom:.5rem"></div>
@@ -197,7 +197,7 @@ export class StructuredSubitizingView extends BaseView {
     document.querySelector('#struct-sub-body .siradaki')?.remove();
     document.getElementById('ssub-start').style.display = 'inline-flex';
     document.getElementById('ssub-reset').style.display = 'none';
-    document.getElementById('ssub-canvas').innerHTML = '<p class="muted" style="font-size:var(--t-md)">Başlamak için “Başla”ya dokunun.</p>';
+    document.getElementById('ssub-canvas').innerHTML = '<p class="muted" style="font-size:var(--t-md)">“Başla” düğmesi oyunu açar.</p>';
     document.getElementById('ssub-options').style.display = 'none';
     document.getElementById('ssub-feedback').textContent = '';
     ['ssub-turn','ssub-correct'].forEach(id => {

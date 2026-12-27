@@ -7,7 +7,7 @@
 // ── Çekirdek sabitler ─────────────────────────────────────
 import { islemBag } from './core/islem.js';
 import { ETK_KAYNAK } from './data/etkinlik-kaynak.js';
-import { suzer, ararBulur, malzemeDuzeyi } from './core/etkinlik-suz.js';
+import { suzer, ararBulur, malzemeDuzeyi, malzemeYaz } from './core/etkinlik-suz.js';
 import { AgeGroup, AnxietyLevel, Category } from './core/constants.js';
 
 // ── Servisler ─────────────────────────────────────────────
@@ -81,7 +81,7 @@ import { sorulacak, yanitRehberi } from './data/etk-sor.js';
 import { AKADEMI, AKADEMI_BOLUM, OYKULER, okumaHtml, oykuHtml } from './data/akademi.js';
 import { DerinView } from './views/DerinView.js';
 import { tatilSimdi, tatilSira } from './data/tatil.js';
-import { ETK_CIZIM } from './data/etkinlik-cizim.js';
+import { ETK_CIZIM, altYazi } from './data/etkinlik-cizim.js';
 import { MALZEME, MALZEME_YOL, malzemeler } from './data/malzeme.js';
 import { KAGIT_OYUN, kagitListesi } from './data/kagit-oyun.js';
 import { ProgramView } from './views/ProgramView.js';
@@ -1460,7 +1460,7 @@ class MatEvdeApp {
       <div class="bunu-sor"><div><small>Bunu sorun</small>${this._a11y?.dinleButton?.() || ''}</div><p data-oku="Bunu sorun:">${sorulacak(a, c?.ageGroup)}</p></div>
       ${done ? `<div class="kutu" style="background:var(--teal-a)"><h3>✓ Yaptınız</h3><p>${this._growthFor(a)}</p></div>` : ''}
 
-      ${a.materials.length?`<div class="kutu"><h3>Gerekenler</h3><p data-oku="Gerekenler:">${a.materials.join(', ')}</p>
+      ${a.materials.length?`<div class="kutu"><h3>Gerekenler</h3><p data-oku="Gerekenler:">${malzemeYaz(a.materials)}</p>
         ${a.sesAlt?`<p style="font-size:var(--t-sm);margin-top:.4rem"><strong>Şöyle de olur:</strong> ${a.sesAlt}</p>`:''}</div>`
         : a.sesAlt?`<div class="kutu"><h3>Şöyle de olur</h3><p>${a.sesAlt}</p></div>`:''}
       ${malzemeler(id).length ? `<div class="mlz-satir"><span>🖨️ Yazdırıp kullanın:</span>${malzemeler(id).map(k=>`<a href="${MALZEME_YOL}${k}.pdf" target="_blank" rel="noopener">${MALZEME[k].ad}</a>`).join('')}</div>` : ''}
@@ -1468,7 +1468,7 @@ class MatEvdeApp {
 
       ${this._yasaGore(id)}
       <h3 style="font-size:var(--t-lg);margin:0 0 .6rem">Nasıl yapılır?</h3>
-      ${ETK_CIZIM[id] ? (([c, y])=>`<figure class="etk-cizim">${c}<figcaption>${y}</figcaption></figure>`)(ETK_CIZIM[id]()) : ''}
+      ${ETK_CIZIM[id] ? (([c, y])=>`<figure class="etk-cizim">${c}<figcaption>${altYazi(y)}</figcaption></figure>`)(ETK_CIZIM[id]()) : ''}
       <ol class="adimlar">${a.steps.map((s,i)=>`<li data-oku="${i+1}. adım.">${s}</li>`).join('')}</ol>
 
       <div class="kutu" style="background:var(--amber-a)"><h3>💡 İpucu</h3><p>${a.tip}</p></div>
@@ -1555,7 +1555,7 @@ class MatEvdeApp {
       a.desc,
       '',
       `⏱ ${a.dur} dk · ${catLabel}`,
-      `🧺 Gerekenler: ${a.materials.join(', ')}`,
+      `🧺 Gerekenler: ${malzemeYaz(a.materials)}`,
       ...(ETK_DIKKAT[id] ? [`⚠️ Dikkat: ${ETK_DIKKAT[id]}`] : []),
       '',
       '📝 *Nasıl yapılır?*',
@@ -1977,7 +1977,7 @@ class MatEvdeApp {
           <div class="card-body" style="text-align:center">
             <div id="sub-score" style="font-size:var(--t-sm);color:var(--muted);margin-bottom:.4rem">Tur: <strong id="sub-turn">0</strong> · Doğru: <strong id="sub-correct">0</strong></div>
             <div id="sub-dots-container" style="min-height:120px;background:var(--raised);border-radius:var(--r-md);padding:1rem;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden">
-              <div id="sub-message" style="font-size:var(--t-md);color:var(--muted);line-height:1.5">Başlamak için “Başla”ya dokunun.</div>
+              <div id="sub-message" style="font-size:var(--t-md);color:var(--muted);line-height:1.5">“Başla” düğmesi oyunu açar.</div>
             </div>
             <div id="sub-options" style="display:none;flex-wrap:wrap;gap:.35rem;justify-content:center;margin-top:.7rem"></div>
             <div style="display:flex;gap:.45rem;justify-content:center;margin-top:.75rem">
@@ -2102,7 +2102,7 @@ class MatEvdeApp {
     const container = document.getElementById('sub-dots-container');
     if(container){
       container.innerHTML = `
-        <div id="sub-message" style="font-size:var(--t-md);color:var(--muted);line-height:1.5">Başlamak için “Başla”ya dokunun.</div>
+        <div id="sub-message" style="font-size:var(--t-md);color:var(--muted);line-height:1.5">“Başla” düğmesi oyunu açar.</div>
       `;
     }
     const opts = document.getElementById('sub-options');

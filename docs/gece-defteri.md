@@ -209,3 +209,11 @@ Kodu yazmayan bir inceleyici gecenin değişikliklerini denedi. On üç bulgunun
 - **Sınıf sınırı:** 2. sınıfta 100’ü, 3. sınıfta 1000’i aşan yanlış seçenekler sınırın içine çekildi.
 - Derleme artık iki şeyi de denetliyor: doğru seçenek renginden belli olmasın, sayılar sınıfın sınırını aşmasın.
 - Yeni deneme `maymun`: altı ayrı ailede görünen herhangi bir düğmeye rastgele dokunur. Toplam 45 bin dokunuşta çökme yok. Kutlama kâğıtlarının sayfayı yana kaydırdığı görüldü, düzeltildi.
+
+### 29. tur (05.45–06.05) — Çizimler, “Bu yanlış ne?” ve sitenin yazdırılması
+- İki bağımsız denetçi 121 etkinlik çizimine ve “Bu yanlış ne?” bölümünün 160 sorusuna baktı. Yanıt anahtarında yanlış yok; 45 çizim ve 40 soru düzeltildi.
+- **Miktarı yanlış gösteren beş çizim vardı:** yarım ile çeyrek aynı boydaydı; 250 mL’lik bardak yarım doluydu; artan 2 kişi, 6 kişilik gruptan büyük duruyordu; kesilen kare, parçalarından küçüktü; her zeytin iki zeytin gibi görünüyordu.
+- “Uzun sıra çok sayılır” yanlışını çalışan soruda seyrek sıra aslında uzun durmuyordu; yanlış düşünen çocuk da doğru yapıyordu. “5/14” yanlışını çalışan soruda resim iki ayrı şeritti ve yanlışı doğruluyordu. Basamak değeri sorusunda sayıda bazen aynı rakamdan iki tane vardı.
+- Yedi yanlışa eksik olan “yanlışı bul” sorusu eklendi. Bir sonraki sorunun yanıtını söyleyen açıklamalar değişti.
+- **Site:** Bazı bölümler betik yüklenene kadar görünmüyordu; yazdırınca boş çıkıyordu. Geçiş kaldırıldı. Yazdırma düzeni eklendi: menü, düğme ve alt bilgi çıkmıyor.
+- Ölçüm: işlemci altı kat yavaşken en geç dokunma yanıtı 80 ms, ekran geçişi en çok 180 ms. Burada iş yok.

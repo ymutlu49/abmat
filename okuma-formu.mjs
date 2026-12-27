@@ -6,6 +6,7 @@ import { OKUL, YANLIS } from './js/data/rehber.js';
 import { derinHepsi, derinSoru, derinYazi, TUR } from './js/data/derin.js';
 import { AKSAM_SORULARI } from './js/data/aksam-sorulari.js';
 import { ACTIVITIES } from './js/data/activities.js';
+import { malzemeYaz } from './js/core/etkinlik-suz.js';
 import { KAGIT_OYUN, kagitListesi } from './js/data/kagit-oyun.js';
 import { MALZEME } from './js/data/malzeme.js';
 import { HOME_TRAJ } from './js/data/home-trajectory.js';
@@ -43,7 +44,7 @@ const TURLER = {
   etkinlik: { pay:.35, ad:'Ev etkinlikleri', ne:'Ailenin evde adım adım yapacağı etkinlikler.',
     bak:['Adımlar evde yapılabilir mi, güvenli mi?', 'Bu yaşa uygun mu?', 'Matematik doğru mu?'],
     al:(s) => ACTIVITIES.filter((a) => (a.ageGroups[0] === 'preschool' ? 'oo' : a.ageGroups[0].slice(6)) === s).map((a) => [`etkinlik ${a.id}`, e(a.title),
-      dl([['Amaç', e(a.desc)], ['Malzeme', e(a.materials.join(', '))], ['Bunu sorun', a.sor && `“${e(a.sor)}”`], ['Adımlar', sirali(a.steps)], ['İpucu', e(a.tip)], ['Zor gelirse', e(ETK_DUZEY[a.id]?.[0])], ['Kolay gelirse', e(ETK_DUZEY[a.id]?.[1])], ['Dikkat', e(Array.isArray(ETK_DIKKAT[a.id]) ? ETK_DIKKAT[a.id].join(' ') : ETK_DIKKAT[a.id])], ['Program', e((a.tymm_ana?.length ? a.tymm_ana : [...(a.tymm_oo || []), ...(a.tymm_outcomes || [])]).join(', '))]])]) },
+      dl([['Amaç', e(a.desc)], ['Malzeme', e(malzemeYaz(a.materials))], ['Bunu sorun', a.sor && `“${e(a.sor)}”`], ['Adımlar', sirali(a.steps)], ['İpucu', e(a.tip)], ['Zor gelirse', e(ETK_DUZEY[a.id]?.[0])], ['Kolay gelirse', e(ETK_DUZEY[a.id]?.[1])], ['Dikkat', e(Array.isArray(ETK_DIKKAT[a.id]) ? ETK_DIKKAT[a.id].join(' ') : ETK_DIKKAT[a.id])], ['Program', e((a.tymm_ana?.length ? a.tymm_ana : [...(a.tymm_oo || []), ...(a.tymm_outcomes || [])]).join(', '))]])]) },
   dk: { pay:.5, ad:'Bu yaşta olağan mı?', ne:'Diskalkuli rehberindeki yaş listeleri: sık görülenler ve öğretmene sorulacaklar.',
     bak:['Olağan dediğimiz bu sınıfta gerçekten sık görülüyor mu?', 'Not alın dediğimiz, aileyi boş yere kaygılandırır mı?', 'Eksik ya da yanlış bir madde var mı?'],
     al:(s) => { const g = s === 'oo' ? 'preschool' : 'grade_' + s; return DK.YAS[g] ? [2, 3].flatMap((i) => DK.YAS[g][i].map((x, n) => [`dk ${s} ${i}${n + 1}`, e(x), dl([['Yazıldığı yer', i === 2 ? 'Sık görülür, endişelenmeyin' : 'Aylardır sürüyorsa not alın']])])) : []; } },
