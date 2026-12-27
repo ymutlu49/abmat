@@ -186,7 +186,7 @@ Kodu yazmayan bir inceleyici gecenin değişikliklerini denedi. On üç bulgunun
 - Kart artık ailenin bulunduğu yerde: programdaki çıktının altında, sınıf haritasında, zorlanılan oyunun sonunda ve sitede. Kapalı durur; isteyen açar.
 - Küçük parça isteyen kartlarda boğulma uyarısı kendiliğinden çıkıyor.
 
-### 26. tur (05.00–05.12) — Üçüncü taze göz: 25 bulgu
+### 26. tur (04.55–05.11) — Üçüncü taze göz: 25 bulgu
 Çocuk ve öğretmen gözüyle yapılan gezintinin 25 bulgusu tek tek doğrulandı ve düzeldi. Zarara göre:
 - **Canlıda da var:** 4 yaş oyunu, uyarısız kürdan öneriyordu. Görev artık yalnız pipetle; her görevin kendi sorusu var.
 - **Canlıda da var:** çocuk modundan tek dokunuşla çıkılıyordu. Artık yazıyla verilen bir sayıyı rakamla yazmak gerekiyor; PIN kuran PIN’iyle çıkıyor. PIN’ini unutan için ayrı bir yol var. Bu bir kilit değil, okuyamayan çocuk için bir kapıdır.
@@ -198,19 +198,19 @@ Kodu yazmayan bir inceleyici gecenin değişikliklerini denedi. On üç bulgunun
 - Okuma formunun sonunda gönderilecek adres yazıyor (gizlilik sayfasındaki adres). **Hoca bu adresin formda görünmesini istemezse tek satırdır, çıkarılır.**
 - Yeni deneme: `cocuk` (57); `kisa` 392 denetime çıktı.
 
-### 27. tur (05.12–05.25) — Yazdırılan sayfalar
+### 27. tur (05.11–05.17) — Yazdırılan sayfalar
 - 167 PDF sayfası ve 35 etkinlik kâğıdı gözle gezildi. Taşan, kesilen yazı yok.
 - **Toplu setler yaşa uymuyordu:** okul öncesi setinde kesirli yol, kesir doğrusu ve kuruş vardı. Artık her sınıfın kendi seti var, yalnız uygun sayfalarla: okul öncesi 14’ten 10 sayfaya indi; 31 sayfalık 1–2. sınıf seti 18 ve 22 sayfalık iki sete ayrıldı. Eski adresler malzeme sayfasına gider.
 - **Etkinlik kâğıdında yazı küçüktü,** sayfanın altı boştu. Yazı, tek sayfaya sığdığı kadar büyüyor (en çok 1,4 kat); 262 kâğıdın hepsi tek sayfa.
 
-### 28. tur (05.25–05.45) — Bütün oyun sorularına gözle bakış
+### 28. tur (05.17–05.32) — Bütün oyun sorularına gözle bakış
 - 1.136 farklı soru kalıbının telefondaki resmi çıkarıldı. Üç bağımsız denetçi 76 yaprağın hepsine baktı: **yanlış yanıt anahtarı yok.** Her bulgu kaynağında doğrulandı; 38 yer düzeltildi.
 - Öne çıkanlar: okul öncesinde doğru şekil hep yeşil, yanlışlar hep turuncuydu (renk yanıtı veriyordu). “Hangi pizza dilimi büyük?” sorusunda düğmeler resimlerle ters sıradaydı. “Bu çizgi simetri doğrusu mu?” sorusunda çizgi yoktu. Vapura 25 kişi binmişken 29 kişi iniyordu. Yarım daireler ters duruyordu. İki sınıfın grafikleri aynı hizadan başlamıyordu.
 - **Sınıf sınırı:** 2. sınıfta 100’ü, 3. sınıfta 1000’i aşan yanlış seçenekler sınırın içine çekildi.
 - Derleme artık iki şeyi de denetliyor: doğru seçenek renginden belli olmasın, sayılar sınıfın sınırını aşmasın.
 - Yeni deneme `maymun`: altı ayrı ailede görünen herhangi bir düğmeye rastgele dokunur. Toplam 45 bin dokunuşta çökme yok. Kutlama kâğıtlarının sayfayı yana kaydırdığı görüldü, düzeltildi.
 
-### 29. tur (05.45–06.05) — Çizimler, “Bu yanlış ne?” ve sitenin yazdırılması
+### 29. tur (05.32–05.49) — Çizimler, “Bu yanlış ne?” ve sitenin yazdırılması
 - İki bağımsız denetçi 121 etkinlik çizimine ve “Bu yanlış ne?” bölümünün 160 sorusuna baktı. Yanıt anahtarında yanlış yok; 45 çizim ve 40 soru düzeltildi.
 - **Miktarı yanlış gösteren beş çizim vardı:** yarım ile çeyrek aynı boydaydı; 250 mL’lik bardak yarım doluydu; artan 2 kişi, 6 kişilik gruptan büyük duruyordu; kesilen kare, parçalarından küçüktü; her zeytin iki zeytin gibi görünüyordu.
 - “Uzun sıra çok sayılır” yanlışını çalışan soruda seyrek sıra aslında uzun durmuyordu; yanlış düşünen çocuk da doğru yapıyordu. “5/14” yanlışını çalışan soruda resim iki ayrı şeritti ve yanlışı doğruluyordu. Basamak değeri sorusunda sayıda bazen aynı rakamdan iki tane vardı.
@@ -218,26 +218,26 @@ Kodu yazmayan bir inceleyici gecenin değişikliklerini denedi. On üç bulgunun
 - **Site:** Bazı bölümler betik yüklenene kadar görünmüyordu; yazdırınca boş çıkıyordu. Geçiş kaldırıldı. Yazdırma düzeni eklendi: menü, düğme ve alt bilgi çıkmıyor.
 - Ölçüm: işlemci altı kat yavaşken en geç dokunma yanıtı 80 ms, ekran geçişi en çok 180 ms. Burada iş yok.
 
-### 30. tur (05.50–06.00) — “Okulda nasıl öğretiliyor?” kartlarına resim
+### 30. tur (05.49–05.55) — “Okulda nasıl öğretiliyor?” kartlarına resim
 - Kartların 63’ünün hiçbirinde, sonradan eklenen kartlarda da resim yoktu; yöntem yalnız yazıyla anlatılıyordu. 123 karttan 110’una yöntemin resmi kondu: 52 − 27 için bozulan onluk, 38 + 25 için sayı doğrusunda iki sıçrama, 24 × 3 için iki renkli kareler, 403 − 158 için iki aşamalı bozma.
 - Kalan 13 kart (tahmin, süre, problem yazma gibi) resimle anlatılmıyor; süs olsun diye resim konmadı.
 - Hepsi 360 piksel genişlikte tek tek görüldü; 9’u düzeltildi. Yeni denetim: her resim tam bir karta uymalı, alt yazıdaki eşitlikler doğru olmalı.
 - **Dayanak:** Üretken çizim yerine hazır ve sade gösterim seçildi; amaç aileye yöntemi göstermek. Ailelerde sınanmadı.
 - “Bir Bakışta Kaç” denemesindeki ara sıra düşen madde uygulamanın değil, denemenin yanlışıydı (karışık kipte domino sorusu 6 olabilir).
 
-### 31. tur (06.05–06.20) — Ödevdeki işlemin resmi
+### 31. tur (05.55–05.59) — Ödevdeki işlemin resmi
 - “Konu ara” ekranına yazılan işlemin adımları bitince, aynı sayılarla yolun resmi de çıkıyor: 52 − 27 için bozulan onluk, 7 × 8 için 5 sıra ile 2 sıra, 24 × 3 için parçalara ayrılmış alan, 347 + 285 için elde satırı. Oyundaki “Adım adım bak” bölümünde de var.
 - Resim, sonucu gösterdiği için ancak son adımdan sonra görünüyor; önce çocuk düşünüyor.
 - Yaklaşık 7.700 işlemin 4.800’üne resim çiziliyor. Kalanlar (0 ile işlem, çok büyük sayı, sıfırları sona bırakma) resimsiz; süs yok.
 - Denetim, boyalı kareleri sayıp işlemle karşılaştırıyor ve elde satırını yeniden hesaplıyor. İlk çalışmasında bir yanlış yakaladı: 96 + 478 işleminin blokları telefona sığmıyordu.
 - **Bilmediğimiz:** Aile resmi kullanıyor mu, yoksa yalnız sonuca mı bakıyor? Sahada görülecek.
 
-### 32. tur (06.05–06.10) — Üç yere daha resim
+### 32. tur (05.59–06.05) — Üç yere daha resim
 - “Sık görülen yanlışlar” bölümünde 32 karttan 27’sine, “Birlikte yapın” adımının altına resim kondu. “Hesap yolları” ekranında 10 yol, “Çarpım tablosu” bölümünde 6 yol artık resimli.
 - Hepsi 360 pikselde tek tek görüldü. Derleme, eksik ya da fazla resmi ve alt yazıdaki yanlış eşitliği yakalıyor.
 - **Bilmediğimiz:** Bu resimler ailelerde denenmedi.
 
-### 33. tur (06.10–06.30) — Renk körlüğü
+### 33. tur (06.05–06.23) — Renk körlüğü
 - **Sorun:** Alt yazılar “yeşil 5 sıra, turuncu 2 sıra” diyor. Kırmızıyı göremeyen birinin gözünde bu iki renk neredeyse aynıydı (fark 2; ayırt etmek için en az 17 istedik). Koyu görünümde de durum buydu.
 - **Karar:** Yeşil koyulaştı, turuncu ve sarı açıldı; artık açıklıkları da farklı (fark 19 ve üstü). Uygulama, site ve yazdırılan malzeme aynı renkleri kullanıyor. Kareler arasındaki çizgi de belirginleşti.
 - Yeni denetim `scripts/renk-denetimi.mjs`: iki yaygın renk körlüğü türünü hesapla canlandırıyor, renkler yaklaşırsa derlemeyi durduruyor. Eski renklerle çalıştırınca hata verdi.
@@ -247,13 +247,13 @@ Kodu yazmayan bir inceleyici gecenin değişikliklerini denedi. On üç bulgunun
 - İki deneme düştü, ikisinde de uygulama doğruydu: `taze` ekranın açılış hareketi bitmeden, `yer` bölüm yüklenmeden ölçüyordu. Eşikler değişmedi, bekleme koşulu eklendi.
 - **Bilmediğimiz:** Hesap, gerçek bir renk körü çocuğun yerini tutmaz.
 
-### 34. tur (06.30–06.50) — Baştan sona gezinti (360 piksel, 38 ekran)
+### 34. tur (06.23–06.29) — Baştan sona gezinti (360 piksel, 38 ekran)
 - “Aile Öyküleri” ekranında kart başlıkları üç ayrı boydaydı: kartın sırası, yanlışlıkla başlık düzeyi olarak kullanılıyordu. **Bu gece eklenen bir hataydı;** düzeldi. `genis` denemesi artık her ekranda bozuk öğe, ikinci ana başlık ve eş kartlarda farklı başlık arıyor; eski sürümde hatayı yakaladığı görüldü.
 - Kalkmış ya da yanlış yazılmış bir ekran adı boş sayfa açıyordu; artık Bugün açılıyor.
 - “Yinelenen Yanlışlar” hiç oyun oynanmamışken “Son 0 cevaptan 0 yanlışa bakıldı” diyor ve silme düğmesi gösteriyordu. Artık yalnız “Oyunlara git” var. Silme sorusu, hangi çocuğun kaydının silineceğini söylüyor.
 - 320 piksel ve en büyük yazıda bütün kartlar açılıp ölçüldü: 1.027 öğeden yalnız iki basamak tablosu taşıyordu; düzeldi. Aynı satıra bir yerde “Taşınan”, başka yerde “Elde” deniyordu; ikisi de “Elde” oldu.
 
-### 35. tur (06.50–07.05) — Aynı sayılar, iki hikâye
+### 35. tur (06.29–06.32) — Aynı sayılar, iki hikâye
 - Hikâye Problemleri’ne yeni bir alıştırma: iki hikâyede de aynı iki sayı var (45 ile 18), biri toplanıyor, öbürü çıkarılıyor. “Hangi hikâye 45 + 18 ile çözülür?” Bazen yanıt “İkisi de”. 2. sınıftan başlıyor; 1. sınıfta iki metni akılda tutmak ağır gelir (bizim kararımız).
 - **Dayanak (hepsi özet düzeyinde okundu):** Problemi yapısına göre öğretmek işe yarıyor (Peltier ve Vannest, 2017). Yalnız anahtar sözcüğe bakmak çoğu kez yanlış işleme götürüyor (Powell ve ark., 2022). **Bu biçimin kendisi sınanmadı;** aynı sayılarla iki hikâye kurmak bizim çıkarımımız.
 - Denetim: her derlemede yüzlerce çift üretilir; iki metindeki sayıların aynı olduğu, işlemin ve yanıtın tuttuğu yeniden hesaplanır.
