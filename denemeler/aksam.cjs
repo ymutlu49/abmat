@@ -40,7 +40,7 @@ const HOST = process.argv[2] || 'http://localhost:8123';
     const src = await p.evaluate(() => { App._okulOyunu('MAT.1.1.4'); const s = App._oyun; const x = s.L[0]; return x.tip; });
     await p.evaluate(() => { App._getChild().ageGroup = 'grade_3'; App._aksamAc('q-pizza'); }); await p.waitForTimeout(250);
     t(ad('4. sınıf sorusu 3. sınıfa açıkça yazılıyor'), /^4\. sınıf\s+Deneme için bir adım ilerisi/.test(await p.innerText('.aksam-soru.benim h2')));
-    await p.goto(HOST + '/app/#aksam=q-ay'); await p.reload(); await p.waitForTimeout(700); t(ad('adresten'), (await p.innerText('#aksam-ad')) === 'Ay Her Gece Değişir');
+    await p.goto('about:blank'); await p.goto(HOST + '/app/#aksam=q-ay'); await p.waitForFunction(() => document.querySelector('#aksam-ad')?.offsetParent); // adres açılınca temizlenir t(ad('adresten'), (await p.innerText('#aksam-ad')) === 'Ay Her Gece Değişir');
     await S.close();
   }
   for(const w of [390, 1280]){ const p = await b.newPage({ viewport:{ width:w, height:900 } }); p.on('pageerror', (e) => hata.push(e.message)); await p.goto(HOST + '/aksam-sorulari' + (HOST.includes('localhost') ? '.html' : '')); t('site ' + w, await p.locator('article.card').count() === 48 && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await p.screenshot({ path:`/tmp/abmato-ekran/site-aks-${w}.png` }); await p.goto(HOST + '/etkinlikler/a05' + (HOST.includes('localhost') ? '.html' : '')); t('site etkinlik ' + w, /Zor geldiyse/.test(await p.innerText('main, body'))); await p.close(); }
