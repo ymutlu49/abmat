@@ -86,7 +86,7 @@ import { MALZEME, MALZEME_YOL, malzemeler } from './data/malzeme.js';
 import { KAGIT_OYUN, kagitListesi } from './data/kagit-oyun.js';
 import { ProgramView } from './views/ProgramView.js';
 import { OykuView } from './views/OykuView.js';
-import { acilir, izgara, kutu, simge } from './core/sade.js';
+import { YAS, acilir, izgara, kutu, simge } from './core/sade.js';
 import { BILGI, bilgiHtml } from './data/bilgi.js';
 
 // ── Aile rutin tetikleyicileri (Math Talk extended) ──────
@@ -141,7 +141,7 @@ class MatEvdeApp {
     this._activeView = 'splash';
 
     // Onboarding state
-    this._ob = { name:'', childName:'', sinif:'' };
+    this._ob = { childName:'', sinif:'' };
 
     // Filter state
     this._filter = SUZ_BOS();
@@ -512,15 +512,14 @@ class MatEvdeApp {
      ONBOARDING
   ══════════════════════════════════════════════ */
 
-  /* Kurulum tek ekrandır: yalnız yaş ya da sınıf sorulur, adlar isteğe bağlıdır. */
+  /* Kurulum tek ekrandır: yaş ya da sınıf sorulur, çocuğun adı isteğe bağlıdır. Büyüğün adı istenirse Profil’den eklenir. */
   _renderOb(){
     const o = this._ob, el = document.getElementById('ob-body');
     el.innerHTML = `<div class="kurulum">
       <h1>Çocuğunuz kaç yaşında?</h1>
-      ${this._sinifSecici(o.sinif, 'Yaşı ya da sınıfı')}
+      ${this._sinifSecici(o.sinif, '')}
       <p class="takvim-uyari" id="ob-uyari" role="alert"></p>
       <div class="field"><label for="ob-cname">Çocuğunuzun adı <small>(isteğe bağlı)</small></label><input class="input" id="ob-cname" autocomplete="off" maxlength="40" placeholder="Örn: Ali" value="${this._esc(o.childName)}"></div>
-      <div class="field"><label for="ob-name">Sizin adınız <small>(isteğe bağlı)</small></label><input class="input" id="ob-name" autocomplete="given-name" maxlength="40" placeholder="Örn: Zeynep" value="${this._esc(o.name)}"></div>
       <button class="btn btn-primary btn-block" onclick="App._obFinish()">Başlayalım</button>
       <p class="kurulum-not"><span aria-hidden="true">🔒</span> Kayıtlar yalnız bu cihazda saklanır. <a href="https://abmato.com/gizlilik" target="_blank" rel="noopener">Gizlilik</a></p>
     </div>`;
@@ -530,8 +529,8 @@ class MatEvdeApp {
   /** Yaş ve sınıf düğmeleri: kurulumda, çocuk eklerken ve düzenlerken aynıdır. Değer: '36-48' … 'grade_4' */
   _sinifSecici(secili = '', baslik = 'Kaç yaşında ya da kaçıncı sınıfta?'){
     const d = ([k, ad]) => `<label><input type="radio" name="sinif" value="${k}"${k === secili ? ' checked' : ''}><span>${ad}</span></label>`;
-    return `<fieldset class="sinif-sec" onchange="document.querySelectorAll('.kurulum .takvim-uyari').forEach(e=>e.textContent='')"><legend>${baslik}</legend>
-      <div class="uc">${[['36-48','3 yaş'],['48-60','4 yaş'],['60-72','5 yaş']].map(d).join('')}</div>
+    return `<fieldset class="sinif-sec" onchange="document.querySelectorAll('.kurulum .takvim-uyari').forEach(e=>e.textContent='')"><legend${baslik ? '' : ' class="sr-only"'}>${baslik || 'Yaşı ya da sınıfı'}</legend>
+      <div class="uc">${Object.entries(YAS).map(d).join('')}</div>
       <div>${[1,2,3,4].map(g=>[`grade_${g}`, `${g}. sınıf`]).map(d).join('')}</div></fieldset>`;
   }
   /** Seçilen yaş ya da sınıf, çocuk kaydındaki alanlarıyla; seçilmediyse null. */
@@ -542,7 +541,7 @@ class MatEvdeApp {
 
   _obSakla(){
     const v = (id) => document.getElementById(id)?.value; if(v('ob-cname') === undefined) return;
-    this._ob = { name:v('ob-name'), childName:v('ob-cname'), sinif:document.querySelector('#ob-body [name="sinif"]:checked')?.value || '' };
+    this._ob = { childName:v('ob-cname'), sinif:document.querySelector('#ob-body [name="sinif"]:checked')?.value || '' };
   }
   _obFinish(){
     const sinif = this._sinifOku();
@@ -554,7 +553,7 @@ class MatEvdeApp {
     const cid = crypto.randomUUID();
     this._parent = {
       id: crypto.randomUUID(),
-      name: document.getElementById('ob-name').value.trim(),
+      name: '',
       onboardingComplete: true,
       children:[{ id:cid, name:document.getElementById('ob-cname').value.trim() || 'Çocuğum', ...sinif, completedActivities:[], badges:[] }],
       anxietyProfile: { level:null, score:null, assessedAt:null, assessed:false },
@@ -581,7 +580,7 @@ class MatEvdeApp {
     this._dashGun = new Date().toDateString();
     const hour=new Date().getHours();
     const greet = hour<5?'İyi geceler':hour<12?'Günaydın':hour<18?'İyi günler':'İyi akşamlar';
-    const cocuk = `${this._esc(c.name)} · ${this._AGLabels[c.ageGroup]}`;
+    const cocuk = `${this._esc(c.name)} · ${this._sinifAd(c)}`;
     const plan = BugunView.plan(this), hafta = ProgramView.weeklyCard(this, new Set([plan?.e])), git = (v) => `App.show('${v}')`;
 
     document.getElementById('dash-body').innerHTML=`
@@ -633,7 +632,7 @@ class MatEvdeApp {
     b?.scrollTo?.(0,0);
     b?.querySelector('#oy-soru')?.focus({ preventScroll:true });
   }
-  _oyunSinifAdi(k){ return k.includes('-') ? k.replace('-', '–') + ' ay' : k + '. sınıf'; }
+  _oyunSinifAdi(k){ return k.includes('-') ? YAS[k] : k + '. sınıf'; }
   // ─── Öğrenme haritası — bkz. js/views/YolView.js ──────────
   _yolAc(){ this._oyun = null; this._yolSel = null; this.show('yol'); }
   _yolSec(k){ this._yolSel = k; YolView.render(this); }
@@ -647,6 +646,7 @@ class MatEvdeApp {
   _sdAc(k){ this._closeModal?.(); if(k) SayiDogrusuView.ac(this, k); this.show('sayidogrusu'); }
   _sdOyna(c, a){ SayiDogrusuView.hamle(this, c, a); }
   _oyDokun(ev){ OyunView.dokun(this, ev); }
+  _oySay(ev){ OyunView.say(this, ev); }
   _sdDokun(ev){ SayiDogrusuView.dokun(this, ev); }
   _problemSinif(g){ this._prSinif = +g; ProblemView.render(this); document.querySelector('#problem-body .yas-sec summary')?.focus(); }
   _problemAc(o){ this._closeModal?.(); this._a11y?.stop?.(); this._oyunListeden = false; if(OyunView.acAtolye(this, o)) this.show('oyun'); }
@@ -1377,7 +1377,7 @@ class MatEvdeApp {
   /** “Yaşa göre” notu: çocuğun satırı adımlardan önce, öbürleri “Zor ya da kolay” düğmesinin altında. */
   _yasaGore(id, benim){
     const c = this._getChild(), L = yasaGore(programLink(id)?.uyarla, c?.ageGroup, c?.programYas).filter((x) => !!x.benim === benim);
-    return L.length ? `<div class="yasa-gore">${benim ? '' : '<h3>Yaşa göre</h3>'}${L.map((x) => `<p${x.benim ? ' class="benim" data-oku=""' : ''}>${x.et ? `<b>${this._esc(x.et)}:</b> ` : ''}${this._esc(x.metin)}</p>`).join('')}</div>` : '';
+    return L.length ? `<div class="yasa-gore">${benim ? '' : '<h3>Yaşa göre</h3>'}${L.map((x) => `<p${x.benim ? ' class="benim" data-oku=""' : ''}>${x.et ? `<b>${this._esc(x.benim && x.et.includes(' ay') ? this._sinifAd(c) : x.et)}:</b> ` : ''}${this._esc(x.metin)}</p>`).join('')}</div>` : '';
   }
   /** Adımların altındaki küçük düğmeler: açıklama isteyene açılır, aynı anda biri. */
   _etkEk(k){
@@ -2576,7 +2576,7 @@ ${this._canEdit()?`
     if(!found) return;
     this._cocukSec(id);
     this._storage.set('parent', p);
-    this._toast(`👶 Aktif: ${found.name}`, 'ok');
+    this._toast(`Şimdi: ${found.name}`, 'ok');
     this._closeModal();
     if(this._activeView === 'dashboard') this._renderDash();
     else if(this._activeView === 'profile') this._renderProfile();
@@ -2617,7 +2617,7 @@ ${this._canEdit()?`
     this._storage.set('parent', this._parent); this._closeModal(); this._renderProfile();
   }
   /** “4 yaş” ya da “2. sınıf” */
-  _sinifAd(c){ const s = YolService.sinif(c); return { '36-48':'3 yaş', '48-60':'4 yaş', '60-72':'5 yaş' }[s] || s + '. sınıf'; }
+  _sinifAd(c){ const s = YolService.sinif(c); return YAS[s] || s + '. sınıf'; }
   /** “3 etkinlik, 5 oyun”: çocuğun yaptıkları tek ifadeyle */
   _yapilan(c){
     const e = (c.completedActivities || []).length, o = YolService.oyunSay(c);

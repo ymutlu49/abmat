@@ -10,7 +10,7 @@ import { kagitOyunu } from '../data/kagit-oyun.js';
 import { sese } from '../core/ses.js';
 import { islemBag } from '../core/islem.js';
 import { BaseView } from './BaseView.js';
-import { acilir, izgara, kutu, simge, sinifSec } from '../core/sade.js';
+import { YAS, acilir, izgara, kutu, simge, sinifSec } from '../core/sade.js';
 import { OYUN, oyunKur } from '../data/oyunlar.js';
 import { anlatKutu, cizimKutu } from '../data/rehber.js';
 import { islemCizim } from '../data/islem-cizim.js';
@@ -32,7 +32,7 @@ import {
 const GRADE = { grade_1:1, grade_2:2, grade_3:3, grade_4:4 };
 /** Beş soruluk alıştırmanın sahibi: hikâye problemleri ya da “Bu yanlış ne?” */
 const sahip = (o) => o.yanlisId ? RehberView : ProblemView;
-const yasAd = (y) => y.replace('-', '–') + ' ay';
+const yasAd = (y) => YAS[y];
 export const oyunAnahtar = (kod, yas) => yas ? `${kod}@${yas}` : kod;
 const YON = { u:[0, -1, '⬆️', 'yukarı'], d:[0, 1, '⬇️', 'aşağı'], l:[-1, 0, '⬅️', 'sola'], r:[1, 0, '➡️', 'sağa'] };
 
@@ -145,7 +145,7 @@ export class OyunView extends BaseView {
       <div class="oy-ilerleme" role="img" aria-label="${kac} sorudan ${o.i + 1}. soru">${Array.from({ length:kac }, (_, i) => `<i class="${i < o.i ? 'gecti' : i === o.i ? 'simdi' : ''}"></i>`).join('')}</div>
       ${o.surdu ? `<p class="oy-yarim">Kaldığınız yerden sürüyor. <button class="baglanti" onclick="App._okulOyunu('${o.kod}',${o.yas ? `'${o.yas}'` : 'undefined'},true)">Baştan başla</button></p>` : ''}
       <div class="oy-soru"><p id="oy-soru" tabindex="-1">${t.soru}</p>${ses}</div>
-      ${t.gorsel ? `<div class="oy-gorsel">${t.gorsel}</div>` : ''}
+      ${t.gorsel ? `<div class="oy-gorsel${/dokun/i.test(t.soru) ? ' dokun' : ''}" onclick="App._oySay(event)">${t.gorsel}</div>` : ''}
       ${t.serit ? this.#serit(t, o) : ''}
       ${ustte ? geri : ''}<div class="oy-alan">${this.#alan(t, o)}</div>${ustte ? '' : geri}
       ${this.#adimlar(t, o)}
@@ -233,6 +233,10 @@ export class OyunView extends BaseView {
       ${isaret.map((v) => `<line class="og-c" x1="${x(v)}" y1="27" x2="${x(v)}" y2="41"/><text class="og-y" x="${x(v)}" y="54" font-size="12" text-anchor="middle">${bs(v)}</text>`).join('')}
       ${bitti ? `<path class="oy-hedef" d="M${x(t.hedef)} 32l-6-11h12z"/><text class="og-y" x="${Math.min(280, Math.max(20, x(t.hedef)))}" y="15" font-size="13" text-anchor="middle">${bs(t.hedef)}</text>` : ''}
       <circle id="oy-top" class="og-b og-k1" cx="${x(s.v)}" cy="34" r="8"/></svg>`;
+  }
+  /** Resimdeki nesneye dokununca “sayıldı” işareti konur, yeniden dokununca kalkar. Kaç tane olduğu söylenmez; saymak çocuğun işidir. */
+  static say(app, ev){
+    const e = ev.target.closest?.('.og-emoji>span'); if(e && !app._oyun?.bitti) e.classList.toggle('sayildi');
   }
   /** Doğruya dokununca top oraya gider; kaydırıcı da aynı yere gelir. */
   static dokun(app, ev){

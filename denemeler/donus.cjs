@@ -53,7 +53,7 @@ const uyg = (p, v) => p.waitForFunction((v) => window.App?._activeView === v, v)
     (async () => { // etkinlikte yaşa göre, büyük yazı
       const p = await yeni(b, 640, 400, kayit('preschool', '48-60')); await p.goto(HOST + '/app/'); await uyg(p, 'dashboard');
       await p.evaluate(() => { App._a11y.set('xlarge', true); App.show('activities'); App._openActivity('u29'); }); await p.waitForTimeout(300);
-      t('yaş satırı öne çıkar', /^48–60 ay/.test(await p.innerText('.yasa-gore .benim')));
+      t('yaş satırı öne çıkar', /^4 yaş/.test(await p.innerText('.yasa-gore .benim')));
       t('adımlardan önce', await p.evaluate(() => document.querySelector('.yasa-gore').compareDocumentPosition(document.querySelector('.adimlar')) & 4) === 4);
       t('düğmeler içerikle kayar', await p.evaluate(() => document.querySelector('.modal').scrollHeight > document.querySelector('.modal').clientHeight + 200 && document.querySelector('.modal-footer').getBoundingClientRect().top > innerHeight));
       await p.screenshot({ path:'/tmp/abmato-ekran/donus-buyuk.png' });

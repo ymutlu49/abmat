@@ -8,7 +8,7 @@
 ══════════════════════════════════════════════════════════ */
 import { yerelGun } from '../core/gun.js';
 import { BaseView } from './BaseView.js';
-import { izgara, kutu, simge, sinifSec } from '../core/sade.js';
+import { YAS, izgara, kutu, simge, sinifSec } from '../core/sade.js';
 import { YolService, ALAN, anahtar } from '../services/YolService.js';
 import { OYUN } from '../data/oyunlar.js';
 import { anlatKutu } from '../data/rehber.js';
@@ -19,7 +19,7 @@ import { OykuView } from './OykuView.js';
 import { BasamakView } from './BasamakView.js';
 import { OO_YASLAR, unitsByGrade, activitiesForOutcome, bilesenListesi, getOutcomeByCode, veliDili } from '../core/tymm.js';
 
-const yasAd = (y) => y.replace('-', '–') + ' ay';
+const yasAd = (y) => YAS[y];
 const arg = (kod, yas) => `'${kod}'${yas ? `,'${yas}'` : ''}`;
 const HAL = {
   rahat:['●', 'Rahat geliyor'], surer:['◐', 'Üzerinde çalışıyorsunuz'], zor:['○', 'Biraz zorladı'], bos:['', 'Henüz oynamadınız'],

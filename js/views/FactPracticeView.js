@@ -57,7 +57,7 @@ export class FactPracticeView extends BaseView {
       if(cand !== card.a) opts.add(cand);
     }
     const shuffled = [...opts].sort(() => Math.random() - .5);
-    const ttsBtn = app._a11y ? app._a11y.ttsButton(`${card.q} kaç eder?`, { cls:'tts-btn' }) : '';
+    const ttsBtn = app._a11y ? app._a11y.ttsButton(`${card.q} kaç eder?`, { label:'🔊' }) : '';
     el.innerHTML = `
       <button class="btn btn-ghost btn-sm" onclick="App._factHome()" style="margin-bottom:.6rem">← Desteler</button>
       <div class="card">

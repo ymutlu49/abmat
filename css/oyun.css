@@ -26,6 +26,10 @@ body.a11y-contrast.a11y-dark{--og-a:#3F9A4C;--og-b:#FFB48A;--og-m:#FFF8D6;--og-s
 
 .og-dizi{display:inline-grid;gap:.1rem .35rem;font-size:clamp(.95rem,4.6vw,1.35rem);line-height:1.25}
 .og-emoji{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.2rem .35rem;font-size:1.6rem;line-height:1.25}
+.og-emoji>span{border-radius:50%}
+.og-emoji>span.sayildi{background:var(--teal-a);box-shadow:inset 0 0 0 2.5px var(--teal)} /* çocuk saydığını işaretler */
+.oy-gorsel.dokun .og-emoji{gap:.3rem;font-size:2rem}
+.oy-gorsel.dokun .og-emoji>span{display:grid;place-items:center;width:46px;height:46px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .og-emoji small{font-size:var(--t-sm);font-weight:700;color:var(--muted)}
 .og-yapi{display:flex;flex-direction:column;align-items:center}
 .og-yapi .og{width:86px}

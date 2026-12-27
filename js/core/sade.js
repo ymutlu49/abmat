@@ -1,8 +1,9 @@
 /* ABMATO — Sade ekran parçaları
    Kural: ekranda simge ve kısa ad durur. Açıklama isteyene, dokununca açılır (üstteki “i” düğmesi: js/data/bilgi.js).
    denemeler/sade.cjs her ekrandaki sözcüğü sayar; sınırı aşan ekran denemeden geçmez. */
-const YAS = ['36-48', '48-60', '60-72'];
-export const yasSinif = (k) => YAS.includes(k) ? k.replace('-', '–') + ' ay' : k + '. sınıf';
+/** Okul öncesi yaşlarının ailedeki adı; ay aralığı yalnız program ekranlarında yazar. */
+export const YAS = { '36-48':'3 yaş', '48-60':'4 yaş', '60-72':'5 yaş' };
+export const yasSinif = (k) => YAS[k] ? k.replace('-', '–') + ' ay' : k + '. sınıf';
 
 /** Süs simgesi. ➕ ➖ ✖️ ➗ 🟰 telefonlarda koyu gri çizilir; koyu ekranda açılmaları için işaretlenir (.isaret). */
 export const simge = (ikon) => `<span aria-hidden="true"${/^[➕➖✖➗🟰]/u.test(ikon) ? ' class="isaret"' : ''}>${ikon}</span>`;
@@ -15,7 +16,9 @@ export const acilir = (ikon, ad, ic, { acik = false, sinif = '', oz = '' } = {})
 
 /** Yaş / sınıf seçimi: çocuğunki seçili durur, öbürleri dokununca açılır. is: “App._oyunSinifSec” gibi; say: düğmedeki küçük sayı;
     L: [[değer, ad], …] verilmezse yedi yaş ve sınıf; on: seçilenin önündeki söz */
-const HEPSI = [...YAS, '1', '2', '3', '4'].map((k) => [k, yasSinif(k)]);
+const SIRA = [...Object.keys(YAS), '1', '2', '3', '4'];
+const HEPSI = SIRA.map((k) => [k, YAS[k] || yasSinif(k)]);
+export const PROG_YAS = SIRA.map((k) => [k, yasSinif(k)]); // program ekranı: “36–48 ay”
 export const sinifSec = (sel, is, { acik = false, say = () => 0, sinif = '', L = HEPSI, on = '' } = {}) => `<details class="yas-sec"${acik ? ' open' : ''}><summary><span>${on ? `<small>${on}</small> ` : ''}${(L.find(([k]) => k === sel) || L[0])[1]}</span></summary><div class="prog-secim${sinif ? ' ' + sinif : ''}" role="group" aria-label="${on || 'Yaş ya da sınıf seçin'}">${L.map(([k, ad]) => { const n = say(k); return `<button class="prog-sec" aria-pressed="${sel === k}" onclick="${is}('${k}')">${ad}${n ? ` <small class="yol-say" aria-label="${n} konu oynandı">${n}</small>` : ''}</button>`; }).join('')}</div></details>`;
 
 /** Uzun rehberler uygulamada başlık başlık kapalı durur; sitede aynı metin açık yazılır.

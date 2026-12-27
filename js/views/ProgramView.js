@@ -7,7 +7,7 @@
    Çocuğun seçimleri profilinde durur: child.programYas, child.programUnite
 ══════════════════════════════════════════════════════════ */
 import { BaseView } from './BaseView.js';
-import { acilir, simge, sinifSec } from '../core/sade.js';
+import { PROG_YAS, acilir, simge, sinifSec } from '../core/sade.js';
 import { OykuView } from './OykuView.js';
 import {
   OO_YASLAR, unitsByGrade, getOutcomesByAge, getOutcomesByGrade, getOutcomeByCode,
@@ -35,7 +35,7 @@ export class ProgramView extends BaseView {
     const sel = app._progSel || (GRADE[c?.ageGroup] ? String(GRADE[c.ageGroup]) : (c?.programYas || '48-60'));
     app._progSel = sel;
     const oo = OO_YASLAR.includes(sel);
-    el.innerHTML = `${sinifSec(sel, 'App._progSec', { acik:!c })}${oo ? this.#okulOncesi(app, sel) : this.#sinif(app, +sel, c)}`;
+    el.innerHTML = `${sinifSec(sel, 'App._progSec', { L:PROG_YAS, acik:!c })}${oo ? this.#okulOncesi(app, sel) : this.#sinif(app, +sel, c)}`;
   }
 
   static #okulOncesi(app, yas){
