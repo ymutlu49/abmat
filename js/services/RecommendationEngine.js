@@ -5,8 +5,7 @@ import { AnxietyLevel, Category } from '../core/constants.js';
 class RecommendationEngine {
   constructor(repo){ this._repo = repo }
 
-  recommend(parent, child, count=3, adaptiveEngine=null, yakinlik=()=>3){
-    const pool = this._repo.byAgeGroup(child.ageGroup);
+  recommend(parent, child, count=3, adaptiveEngine=null, yakinlik=()=>3, pool=this._repo.byAgeGroup(child.ageGroup)){
     const done  = new Set(child.completedActivities||[]);
     const fresh = pool.filter(a=>!done.has(a.id));
     const src   = fresh.length >= count ? fresh : pool;

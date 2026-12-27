@@ -3,7 +3,7 @@
 import { yerelGun } from '../core/gun.js';
 import { islemBag } from '../core/islem.js';
 import { BaseView } from './BaseView.js';
-import { izgara, katla, kutu, sinifSec } from '../core/sade.js';
+import { acilir, izgara, katla, kutu, sinifSec } from '../core/sade.js';
 import { BOLUM, REHBER_SINIF, YANLIS, masaDug, rehberHtml } from '../data/rehber.js';
 import { YANLIS_TUR } from '../data/yanlis-tur.js';
 import { OYUN } from '../data/oyunlar.js';
@@ -13,13 +13,17 @@ import { BirinciView } from './BirinciView.js';
 const SINIF = { preschool:'oo', grade_1:'1', grade_2:'2', grade_3:'3', grade_4:'4' };
 
 export class RehberView extends BaseView {
-  /** Altı an, simge ve ad */
-  static liste(){ return izgara(BOLUM.map((b) => kutu(b.ikon, b.kisa, `App._rehberAc('${b.id}')`))); }
+  /** Altı an, simge ve ad. Okul öncesinde ödev, çarpım tablosu gibi okul çağı başlıkları kapalı durur. */
+  static liste(app){
+    const iz = (L) => izgara(L.map((b) => kutu(b.ikon, b.kisa, `App._rehberAc('${b.id}')`)));
+    if(app._getChild()?.ageGroup !== 'preschool') return iz(BOLUM);
+    const oo = (b) => b.oo; return iz(BOLUM.filter(oo)) + acilir('🎒', 'Okula başlayınca', iz(BOLUM.filter((b) => !oo(b))));
+  }
   static render(app){
     const el = document.getElementById('rehber-body'); if(!el) return;
     const b = BOLUM.find((x) => x.id === app._rehber);
     document.getElementById('rehber-baslik').textContent = b ? b.ad : 'Takıldığınızda';
-    if(!b){ el.innerHTML = `${AraView.kutu()}${this.liste()}`; return; }
+    if(!b){ el.innerHTML = `${AraView.kutu()}${this.liste(app)}`; return; }
     const s = app._rehberSinif || SINIF[app._getChild()?.ageGroup] || '1';
     const oyun = (k, yas, id) => id ? `<button class="btn btn-soft btn-sm" onclick="App._yanlisAc('${id}')">🎮 Beş soruyla çalış</button>` : OYUN[k] ? `<button class="btn btn-soft btn-sm" onclick="App._okulOyunu('${k}'${yas ? `,'${yas}'` : ''})">🎮 ${OYUN[k].ad}</button>` : '';
     el.innerHTML = islemBag(`<div class="rhb-ic">${b.sinifli ? sinifSec(s, 'App._rehberSinifSec', { L:REHBER_SINIF, acik:!app._getChild() && !app._rehberSinif }) : ''}

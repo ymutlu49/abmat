@@ -28,7 +28,7 @@ const uyg = (p, v) => p.waitForFunction((v) => window.App?._activeView === v, v)
       await p.locator('.ac-card-wrap a:visible').first().click(); await p.waitForSelector('[data-liste]');
       if(!U){ await p.click('[data-liste]'); await p.waitForSelector('#ac-count'); t('bağlantıyla dönüş', await p.innerText('#ac-count') === n); await p.goBack(); await p.waitForSelector('[data-liste]'); }
       await p.goBack(); await p.waitForSelector('#ac-count'); t('geri tuşuyla dönüş', await p.innerText('#ac-count') === n && await p.getAttribute('[data-hizli="mlz0"]', 'aria-pressed') === 'true');
-      await p.goto(HOST + '/etkinlikler' + U + '?yas=yok&konu=%3Cb%3E&yol=yok&n=x'); t('bozuk adres', /262/.test(await p.innerText('#ac-count')));
+      await p.goto(HOST + '/etkinlikler' + U + '?yas=yok&konu=%3Cb%3E&yol=yok&n=x'); t('bozuk adres', /268/.test(await p.innerText('#ac-count')));
     })(),
     (async () => { // rehber → masa → geri
       const p = await yeni(b, 360, 740); await p.goto(HOST + '/takildiginizda' + U); t('altı başlık kapalı durur', await p.locator('details.acc.rhb-ic').count() === 6 && await p.locator('details.acc[open]').count() === 0); await p.click('#okul > summary'); await p.click('#yanlis > summary');
@@ -72,6 +72,22 @@ const uyg = (p, v) => p.waitForFunction((v) => window.App?._activeView === v, v)
       t('başka sınıfın adımı görünmez', !/yedişer/.test(await adim('grade_2', 'y10')) && /Altışar ya da yedişer/.test(await adim('grade_3', 'y10')));
       const u = await adim('grade_4', 'y16'); t('iki sınıflı adımda yalnız kendi satırı', /mililitre/.test(u) && !/sınıf|Yarım litreden/.test(u));
       t('5 yaş satırı 3 yaşta çıkmaz', /geriye sayın/.test(await adim('preschool', 'y22', '60-72')) && !/geriye sayın|sınıf/.test(await adim('preschool', 'y22', '36-48'))); await p.context().close();
+    })(),
+    (async () => { // 3 yaş ailesi: okul çağı başlıkları ve büyük yaşın etkinlikleri öne çıkmaz
+      const p = await (await b.newContext({ viewport:{ width:390, height:844 }, serviceWorkers:'block' })).newPage(); p.on('pageerror', (e) => hata.push(e.message)); await p.clock.install({ time:new Date('2027-01-04T10:10:00') }); await p.goto(HOST + '/app/'); await p.waitForFunction(() => window.App);
+      await p.evaluate(() => { App._parent = { id:'p', name:'', onboardingComplete:true, badges:[], children:[{ id:'c', name:'Can', ageGroup:'preschool', programYas:'36-48', completedActivities:[], observations:[] }] }; App._childId = 'c'; App._storage.set('parent', App._parent); });
+      const BUYUK = ['y07', 'y26', 'y27', 'y23', 'y06', 'y33', 'y36', 'v45', 'u29', 'k07', 'a11']; // etiketinde yalnız 4 yaş ve üstü olanlar
+      const L = []; for(let i = 0; i < 12; i++){ await p.clock.setSystemTime(new Date(2027, 0, 4 + i, 10, 10)); L.push(...await p.evaluate(() => { App.show('dashboard'); App.autoplan(); return [App._storage.get('bugun').c.e, ...Object.values(App._storage.get('week_plan'))]; })); }
+      t('3 yaşa büyük yaşın etkinliği önerilmez ' + L.filter((x) => BUYUK.includes(x)), !L.some((x) => BUYUK.includes(x)));
+      t('haftada üç ayrı konu', await p.evaluate(() => { App.autoplan(); const K = Object.values(App._storage.get('week_plan')).map((id) => App._repo.byId(id).category); return K.length === 3 && new Set(K).size === 3; }));
+      await p.evaluate(() => App.show('dashboard')); t('okul öncesinde ödev sorulmaz', !/Ödev/.test(await p.innerText('#dash-body')));
+      await p.evaluate(() => App.show('games')); t('okul öncesinde işlem ve problem yok', !/İşlem Kartları|Hikâye Problemleri/.test(await p.innerText('#games-body')) && /Akşam Sorusu/.test(await p.innerText('#games-body')));
+      t('uzun başlık kapatma düğmesine girmez', await p.evaluate(() => App._repo.all().filter((a) => { App._openActivity(a.id); const r = document.createRange(); r.selectNodeContents(document.querySelector('.modal .etk-bas h2')); const k = document.querySelector('.modal-close, .modal [aria-label="Kapat"]').getBoundingClientRect(), kesen = [...r.getClientRects()].some((x) => x.right > k.left && x.bottom > k.top && x.top < k.bottom); App._closeModal(); return kesen; }).map((a) => a.id).join()) === '');
+      t('3 yaşa her anda en az iki iş', await p.evaluate(() => ['meal', 'commute', 'market', 'waiting', 'bath', 'bedtime'].every((k) => { App._anAc(k); return App._an.L.length > 1; })));
+      await p.evaluate(() => App.show('learn')); t('çarpım tablosu kapalı durur', !await p.getByText('Çarpım tablosu').first().isVisible() && await p.getByText('Nasıl anlatayım?').first().isVisible());
+      const n = await p.evaluate(() => { App.show('activities'); return App._actListe.length; }); await p.evaluate(() => { while(/Daha fazla/.test(document.getElementById('act-body').innerText)) App._actMore(); }); await p.getByText('Daha büyük yaşlar da').click();
+      t('büyük yaşlar istenince gelir', n > 30 && await p.evaluate((n) => App._actListe.length > n + 20, n));
+      await p.context().close();
     })(),
   ]);
   await b.close(); console.log('geçti', gecti, 'kaldı', kaldi, 'hata', hata); process.exit(kaldi.length || hata.length ? 1 : 0);

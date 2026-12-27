@@ -28,7 +28,7 @@ export class AraView extends BaseView {
     const el = document.getElementById('ara-body'); if(!el) return;
     const o = app._ara ||= { q:'' };
     el.innerHTML = `<div class="ara-ust"><label for="ara-q" class="sr-only">Konuyu ya da işlemi yazın</label>
-      <input class="input" type="search" id="ara-q" value="${app._esc(o.q)}" placeholder="kesir, saat, 52 − 27" autocomplete="off" enterkeyhint="search" oninput="App._araYaz(this.value)" onkeydown="if(event.key==='Enter')this.blur()"></div>
+      <input class="input" type="search" id="ara-q" value="${app._esc(o.q)}" placeholder="${this.#sinif(app) === 'oo' ? 'sayma, örüntü, şekil' : 'kesir, saat, 52 − 27'}" autocomplete="off" enterkeyhint="search" oninput="App._araYaz(this.value)" onkeydown="if(event.key==='Enter')this.blur()"></div>
       <div id="ara-sonuc"></div>`;
     this.sonuc(app);
   }

@@ -187,10 +187,10 @@ export const PROBLEM = {
 export const BOLUM = [
   { id:'odev', ikon:'✏️', ad:'Ödevde takıldı', kisa:'Ödevde takıldı', alt:'Cevabı vermeden beş basamakta yardım' },
   { id:'problem', ikon:'📖', ad:'Problemi anlamıyor', kisa:'Problemi anlamıyor', alt:'Hikâyeyi kurmak için beş adım ve yanıltan sorular' },
-  { id:'okul', ikon:'🏫', ad:'Okulda nasıl öğretiliyor?', kisa:'Nasıl anlatayım?', alt:'Toplamadan kesre, sınıf sınıf adımlar', sinifli:true },
-  { id:'yanlis', ikon:'🔍', ad:'Bu yanlış ne anlatıyor?', kisa:'Bu yanlış ne?', alt:'Sık görülen yanlışlar ve sorulacak soru', sinifli:true },
+  { id:'okul', ikon:'🏫', ad:'Okulda nasıl öğretiliyor?', kisa:'Nasıl anlatayım?', alt:'Toplamadan kesre, sınıf sınıf adımlar', sinifli:true, oo:1 },
+  { id:'yanlis', ikon:'🔍', ad:'Bu yanlış ne anlatıyor?', kisa:'Bu yanlış ne?', alt:'Sık görülen yanlışlar ve sorulacak soru', sinifli:true, oo:1 },
   { id:'tablo', ikon:'✖️', ad:'Çarpım tablosu', kisa:'Çarpım tablosu', alt:'Ezbersiz, günde 5 dakikalık yol' },
-  { id:'sevmiyor', ikon:'💬', ad:'“Matematiği sevmiyorum”', kisa:'Sevmiyorum diyor', alt:'İlk cümle ve iki haftalık hafif plan' },
+  { id:'sevmiyor', ikon:'💬', ad:'“Matematiği sevmiyorum”', kisa:'Sevmiyorum diyor', alt:'İlk cümle ve iki haftalık hafif plan', oo:1 },
 ];
 export const REHBER_SINIF = [['oo', 'Okul öncesi'], ['1', '1. sınıf'], ['2', '2. sınıf'], ['3', '3. sınıf'], ['4', '4. sınıf']];
 

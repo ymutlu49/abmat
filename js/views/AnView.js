@@ -1,6 +1,7 @@
 /* ABMATO — AnView (Günün anı)
    Aile “sofradayız” der, malzemesiz ve en çok 5 dakikalık tek iş görür: sorulacak soru ve birkaç kısa adım.
    app._an = { k: an, g: yaş grubu (kaydı olmayan ailede), i: kaçıncı soru, son: yapılan etkinlik } */
+import { ProgramView } from './ProgramView.js';
 import { adimlar } from '../core/yasa-gore.js';
 import { islemBag } from '../core/islem.js';
 import { BaseView } from './BaseView.js';
@@ -13,7 +14,7 @@ export class AnView extends BaseView {
   static #grup(app){ return app._getChild()?.ageGroup || app._an.g || 'preschool'; }
   /** Yapılmayanlar önde; sıra her gün bir kayar ki aynı soru hep başta durmasın. */
   static #liste(app){
-    const L = anListe(app._repo.all(), app._an.k, this.#grup(app)), yap = new Set(app._getChild()?.completedActivities || []);
+    const L = ProgramView.yasindan(app._getChild(), anListe(app._repo.all(), app._an.k, this.#grup(app))), yap = new Set(app._getChild()?.completedActivities || []);
     const gun = Math.floor(Date.now() / 864e5), K = L.map((_, i) => L[(i + gun) % L.length]);
     return [...K.filter((a) => !yap.has(a.id)), ...K.filter((a) => yap.has(a.id))];
   }

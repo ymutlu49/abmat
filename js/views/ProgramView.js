@@ -14,6 +14,7 @@ import {
   activitiesForOutcome, etkinlikHarfleri, bilesenListesi, ooBilesen, programLink, veliDili,
 } from '../core/tymm.js';
 import { OYUN } from '../data/oyunlar.js';
+import { yasaGore } from '../core/yasa-gore.js';
 import { anlatKutu } from '../data/rehber.js';
 import { islemBag } from '../core/islem.js';
 import { DerinView } from './DerinView.js';
@@ -76,10 +77,15 @@ export class ProgramView extends BaseView {
 
   /* ── Yakınlık: listeler çocuğun sınıfına göre sıralansın ── */
   /** 0 okulda işlenen tema · 1 sınıfının ana konusu · 2 destekler · 3 ötekiler */
+  /** Okul öncesinde yaşına göre yazılmış etkinlikler; daha büyük yaşın etkinliği önerilmez. Okul çağında liste olduğu gibi kalır. */
+  static yasindan(c, L){
+    if(c?.ageGroup !== 'preschool' || !c.programYas) return L;
+    const U = L.filter((a) => this.yakinlik(c, a) === 1); return U.length ? U : L;
+  }
   static yakinlik(c, a){
     const l = c && programLink(a.id), g = GRADE[c?.ageGroup];
     if(!l) return 3;
-    if(!g) return c.programYas && l.oo[c.programYas]?.length ? 1 : Object.keys(l.oo).length ? 2 : 3;
+    if(!g) return c.programYas && (l.oo[c.programYas]?.length || yasaGore(l.uyarla, c.ageGroup, c.programYas).some((x) => x.benim)) ? 1 : Object.keys(l.oo).length ? 2 : 3;
     const benim = (L) => L.some((k) => k.startsWith(`MAT.${g}.`));
     const u = c.programUnite && unitsByGrade(g).find((x) => x.id === c.programUnite);
     if(u && u.outcomes.some((o) => l.ana.includes(o.code))) return 0;

@@ -99,7 +99,7 @@ const KONUMSUZ = new Set(['dashboard','splash','oyun','kids','onboarding']); // 
 const KIDS_VIEWS = new Set(['kids','oyun','masa','sayiyolu','problem','sayidogrusu','magnitude','struct-sub','corsi','fact','splash','onboarding']);
 
 /* Etkinlikler ekranının süzgeçleri */
-const SUZ_BOS = () => ({ category:null, anxOnly:false, favOnly:false, yeniOnly:false, context:null, difficulty:null, searchTerm:'', sure:null, malzeme:null, kardesAc:false, kardes:null });
+const SUZ_BOS = () => ({ category:null, anxOnly:false, favOnly:false, yeniOnly:false, context:null, difficulty:null, searchTerm:'', sure:null, malzeme:null, kardesAc:false, kardes:null, buyuk:false });
 const MLZ_AD = ['Malzemesiz', 'Kâğıt kalem yeter'];
 
 class MatEvdeApp {
@@ -597,7 +597,7 @@ class MatEvdeApp {
       ${BugunView.kart(this)}
       ${tatilSimdi() ? YazView.kart(this, tatilSimdi()) : ''}${birinciMi(c) ? BirinciView.satir() : ''}
       <section class="anlar" aria-labelledby="anlar-ad"><h2 id="anlar-ad">Şu an ne yapıyorsunuz?</h2>${AnView.kutular()}</section>
-      ${AraView.kutu('Ödevde takıldınız mı?')}
+      ${AraView.kutu(c.ageGroup === AgeGroup.PRESCHOOL ? 'Konu arayın' : 'Ödevde takıldınız mı?')}
       ${acilir('🎒', 'Bu hafta okulda', hafta, { acik:this._okulAcik, sinif:'okul-hafta', oz:' ontoggle="App._okulAcik=this.open"' })}
       ${acilir('🧰', 'Araçlar', izgara([
         kutu('🎲', 'Sayı Yolu', git('sayiyolu')), kutu('🧮', 'Matematik Masası', 'App._masaAc()'), kutu('📖', 'Öyküler', git('okusay')),
@@ -836,7 +836,7 @@ class MatEvdeApp {
   // Aynı ebeveyn aynı günde hep aynı etkinliği görür.
   _getDailyProblem(){
     const c = this._getChild(); if(!c) return null;
-    const pool = this._repo.byAgeGroup(c.ageGroup);
+    const pool = ProgramView.yasindan(c, this._repo.byAgeGroup(c.ageGroup));
     if(!pool.length) return null;
     // Günün indeksi: Unix-epoch gün sayısı mod havuz uzunluğu
     const dayIndex = Math.floor(Date.now() / 86400000);
@@ -1044,7 +1044,8 @@ class MatEvdeApp {
 
   _renderActs(){
     const c = this._getChild(), f = this._filter;
-    const all = c ? this._repo.byAgeGroup(c.ageGroup) : this._repo.all();
+    const hepsi = c ? this._repo.byAgeGroup(c.ageGroup) : this._repo.all(), genis = f.buyuk || f.kardesAc || f.favOnly || !!(f.searchTerm||'').trim();
+    const all = genis ? hepsi : ProgramView.yasindan(c, hepsi); // 3 yaşın listesine 5 yaşın etkinliği karışmaz; arama hepsine bakar
     const done = new Set(c?.completedActivities||[]);
     const favs = this._getFavorites();
     const t = (f.searchTerm||'').trim(), kar = this._kardesler(), kim = kar.find(k=>k.k===f.kardes);
@@ -1087,7 +1088,7 @@ class MatEvdeApp {
       </div>
       ${liste.length ? `<div class="etk-izgara">${liste.slice(0,this._actN).map(a=>this._actCard(a, done.has(a.id))).join('')}</div>`
         : `<div class="kutu" style="text-align:center"><h3>Uygun etkinlik bulunamadı</h3><p>Aramayı kısaltın ya da süzgeçleri temizleyin.</p>${t ? `<button class="btn btn-soft btn-sm" onclick="App._araAc(App._filter.searchTerm)">Oyunlarda ve rehberde ara</button>` : ''}</div>`}
-      ${liste.length > this._actN ? `<button class="btn btn-ghost btn-block" style="margin-top:.9rem" onclick="App._actMore()">Daha fazla</button>` : ''}
+      ${liste.length > this._actN ? `<button class="btn btn-ghost btn-block" style="margin-top:.9rem" onclick="App._actMore()">Daha fazla</button>` : hepsi.length > all.length ? `<button class="btn btn-ghost btn-block" style="margin-top:.9rem" onclick="App._suz('buyuk',true)">Daha büyük yaşlar da</button>` : ''}
     `;
     document.getElementById('act-filter-panel').innerHTML=`
       <p class="suz-ad">Konu</p>
@@ -1715,7 +1716,7 @@ class MatEvdeApp {
 
   _planDayClick(dayIdx){
     const c=this._getChild(); if(!c) return;
-    const yapti=new Set(c.completedActivities||[]), L=this._repo.byAgeGroup(c.ageGroup), yeni=L.filter(a=>!yapti.has(a.id));
+    const yapti=new Set(c.completedActivities||[]), L=ProgramView.yasindan(c, this._repo.byAgeGroup(c.ageGroup)), yeni=L.filter(a=>!yapti.has(a.id));
     const oner=[...(yeni.length>=6?yeni:L)].sort(()=>Math.random()-.5).slice(0,6), ekle=(a)=>`App._assignToPlan(${dayIdx},'${a.id}')`;
     const gun=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'][dayIdx];
     this._openModal(`<h2>${gun}</h2>${izgara(oner.map(a=>kutu(a.emoji,a.title,ekle(a),a.dur+' dk')))}
@@ -1736,7 +1737,7 @@ class MatEvdeApp {
 
   autoplan(){
     const c=this._getChild(); if(!c) return;
-    this._plannerSvc.autoGenerate(c);
+    this._plannerSvc.autoGenerate(c, (a)=>ProgramView.yakinlik(c, a), ProgramView.yasindan(c, this._repo.byAgeGroup(c.ageGroup)));
     this._toast('Haftanız hazır','ok');
     this._renderPlanner();
   }
@@ -1809,16 +1810,16 @@ class MatEvdeApp {
 
   _renderOyunlar(){
     const el = document.getElementById('games-body'); if(!el) return;
-    const sinif = OyunView.varsayilan(this), git = (v) => `App.show('${v}')`;
+    const sinif = OyunView.varsayilan(this), kucuk = this._getChild()?.ageGroup === AgeGroup.PRESCHOOL, git = (v) => `App.show('${v}')`;
     const bolum = (ad, L) => `<div class="baslik-satir"><h2>${ad}</h2></div>${izgara(L)}`;
     el.innerHTML = `
       ${this._getChild() ? YolView.oneriler(this) : ''}
       <div class="baslik-satir"><h2>${this._oyunSinifAdi(sinif)} oyunları</h2><button class="baglanti" onclick="App._okulOyunlari('${sinif}')">Hepsi →</button></div>
       ${izgara(BugunView.siradakiOyunlar(this, 9).map((x)=>OyunView.kutu(this, x.kod, x.yas)))}
-      ${bolum('Birlikte', [kutu('🎲', 'Sayı Yolu', git('sayiyolu')), kutu('🧮', 'Matematik Masası', 'App._masaAc()'), kutu('📖', 'Hikâye Problemleri', git('problem'))])}
+      ${bolum('Birlikte', [kutu('🎲', 'Sayı Yolu', git('sayiyolu')), kutu('🧮', 'Matematik Masası', 'App._masaAc()'), kucuk ? kutu('🌙', 'Akşam Sorusu', 'App._aksamAc()') : kutu('📖', 'Hikâye Problemleri', git('problem'))])}
       ${bolum('Sayı duygusu', [kutu('⚖️', 'Hangisi Büyük?', git('magnitude')), kutu('👀', 'Bir Bakışta Kaç?', git('struct-sub')), kutu('🎯', 'Kaç Nokta?', "App._oyunAc('sub')"),
-        kutu('📏', 'Sayı Doğrusu', 'App._sdAc()'), kutu('🧩', 'İşlem Kartları', git('fact')), kutu('🧠', 'Hafıza Blokları', git('corsi'))])}
-      ${bolum('Ekransız', [kutu('✏️', 'Kâğıt oyunları', 'App._kagitListe()'), kutu('🚶', 'Yer Sayı Doğrusu', git('embodied')), kutu('🛠️', 'Hesap yolları', git('strategies'))])}
+        kutu('📏', 'Sayı Doğrusu', 'App._sdAc()'), ...(kucuk ? [] : [kutu('🧩', 'İşlem Kartları', git('fact'))]), kutu('🧠', 'Hafıza Blokları', git('corsi'))])}
+      ${bolum('Ekransız', [kutu('✏️', 'Kâğıt oyunları', 'App._kagitListe()'), kutu('🚶', 'Yer Sayı Doğrusu', git('embodied')), ...(kucuk ? [] : [kutu('🛠️', 'Hesap yolları', git('strategies'))])])}
       ${acilir('🧭', 'Oyunlardan notlar', izgara([kutu('🧭', 'Nerede takılıyor?', git('subtype')), kutu('🔍', 'Yinelenen yanlışlar', git('errreport'))]))}
       ${acilir('🎓', 'Okuldaki karşılığı', `${[['Hikâye Problemleri','oyun-problem'],['Hangisi Büyük?','oyun-magnitude'],['Bir Bakışta Kaç?','oyun-struct'],['Kaç Nokta?','oyun-sub'],['Sayı Doğrusu','oyun-nl'],['İşlem Kartları','oyun-fact'],['Yer Sayı Doğrusu','yer-dogrusu']].map(([ad,k]) => `<h3 class="bag-ad">${ad}</h3>${ProgramView.bagListe(this, ICERIK_PROG[k])}`).join('')}
         <p class="prog-not">Hafıza Blokları’nın programda doğrudan bir karşılığı yoktur.</p>`)}`;
@@ -2009,7 +2010,7 @@ class MatEvdeApp {
     if(eklenen.length) G.push(['📎', 'Diğer', eklenen, []]);
     document.getElementById('learn-body').innerHTML=`
       ${AraView.kutu()}
-      <div class="baslik-satir"><h2>Takıldığınızda</h2></div>${RehberView.liste()}
+      <div class="baslik-satir"><h2>Takıldığınızda</h2></div>${RehberView.liste(this)}
       <div class="baslik-satir"><h2>Okuyun, bakın</h2></div>
       ${G.map(([ikon, ad, L, ek], i) => acilir(ikon, ad, izgara([...ek, ...L.map((m) => `<div data-lm-id="${m.id}">${kutu(this._esc(m.emoji), this._esc(m.kisa || m.title), `App._openLearn('${m.id}')`)}${this._editBar(m.id,'lm')}</div>`)]), { acik:(this._akademiAcik ??= new Set([0])).has(i), sinif:'akademi', oz:` data-bolum="${i}" ontoggle="App._akademiAcik[this.open?'add':'delete'](${i})"` })).join('')}
       <button class="baglanti" style="margin-top:1.2rem" onclick="App.show('about')">ABMATO hakkında →</button>`;

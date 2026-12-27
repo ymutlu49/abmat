@@ -26,7 +26,7 @@ export class BugunView extends BaseView {
     Object.keys(pas).slice(0, -12).forEach((k) => delete pas[k]); // eskiler yeniden önerilebilir
     const L = YolService.oneriler(app, 8).filter((x) => x.etkinlik ? !(pas[x.etkinlik] > 1) : !(pas[this.#ad(x)] > 2)), done = new Set(c.completedActivities || []);
     const e = L.find((x) => x.etkinlik)?.etkinlik
-      || app._recEngine.recommend(app._parent, c, 24, app._adaptEng, (a) => ProgramView.yakinlik(c, a)).find((a) => !done.has(a.id) && !(pas[a.id] > 1))?.id || app._getDailyProblem()?.id;
+      || app._recEngine.recommend(app._parent, c, 24, app._adaptEng, (a) => ProgramView.yakinlik(c, a), ProgramView.yasindan(c, app._repo.byAgeGroup(c.ageGroup))).find((a) => !done.has(a.id) && !(pas[a.id] > 1))?.id || app._getDailyProblem()?.id;
     d = { gun:gunAd(), yas:c.ageGroup, e, o:this.#oyun(app, c, L, pas), yap:[], pas };
     app._storage.set('bugun', { ...K, [c.id]:d });
     return d;
@@ -52,7 +52,7 @@ export class BugunView extends BaseView {
   /** Bugünün etkinliğini (henüz yapılmadıysa) kısa ve malzemesi az bir etkinlikle değiştirir. */
   static kolaylastir(app){
     const d = this.plan(app), c = app._getChild(); if(!d || d.yap.includes('etkinlik')) return null;
-    const done = new Set(c.completedActivities || []), L = app._repo.byAgeGroup(c.ageGroup).filter((a) => a.dur <= 5 && a.anxFriendly && !done.has(a.id));
+    const done = new Set(c.completedActivities || []), L = ProgramView.yasindan(c, app._repo.byAgeGroup(c.ageGroup)).filter((a) => a.dur <= 5 && a.anxFriendly && !done.has(a.id));
     const a = L.sort((x, y) => ProgramView.yakinlik(c, x) - ProgramView.yakinlik(c, y) || x.dur - y.dur)[0]; if(!a) return null;
     d.e = a.id; app._storage.set('bugun', { ...app._storage.get('bugun'), [c.id]:d });
     return a;

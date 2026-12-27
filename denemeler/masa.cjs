@@ -72,7 +72,7 @@ const veli = (yas) => ({ id:'p', name:'Deneme', onboardingComplete:true, badges:
     await p.click('.aksam-kart .btn'); await p.locator('.aksam-yanit summary').first().click(); await p.locator('#aksam-okuduk').click(); await p.evaluate(() => App.show('dashboard')); t(ad('akşam işaretli'), await p.locator('.satir.tamam[data-bugun=aksam]').count() === 1);
     /* Çocuk modu */
     await p.evaluate(() => { App._kidsMode.setOn(true); App.show('kids'); }); t(ad('çocukta menü yok'), await p.locator('#bnav').isHidden());
-    t(ad('çocuk kutuları'), await p.locator('#kids-body .oyun-kutu').count() === 12); await denetle('cocuk'); await p.click('#kids-body .cocuk-iki button >> nth=1'); t(ad('çocukta masa'), await p.evaluate(() => App._activeView) === 'masa' && await p.locator('#bnav').isHidden()); await p.click('#view-masa .nav-action-btn'); t(ad('masadan çocuğa dönüş'), await p.evaluate(() => App._activeView) === 'kids');
+    t(ad('çocuk kutuları'), await p.locator('#kids-body .oyun-kutu').count() === (/preschool/.test(ad('')) ? 11 : 12)); await denetle('cocuk'); await p.click('#kids-body .cocuk-iki button >> nth=1'); t(ad('çocukta masa'), await p.evaluate(() => App._activeView) === 'masa' && await p.locator('#bnav').isHidden()); await p.click('#view-masa .nav-action-btn'); t(ad('masadan çocuğa dönüş'), await p.evaluate(() => App._activeView) === 'kids');
     await c.close();
     if(w !== 360) return; /* profilsiz ziyaretçi: siteden doğrudan gelir */
     const m = await b.newContext({ viewport:{ width:w, height:800 }, serviceWorkers:'block' }), q = await m.newPage(); q.on('pageerror', (e) => hata.push('profilsiz ' + e.message));

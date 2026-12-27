@@ -20,31 +20,35 @@ const SAYI = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi',
 const kelime = (s) => (s.toLocaleLowerCase('tr').match(/[a-zçğıöşü\d]+/g) || []).map((w) => SAYI.includes(w) ? '' + SAYI.indexOf(w) : w);
 const yineler = (x) => { const A = new Set(kelime((x.adim.join(' ').match(/“[^”]+”/g) || []).join(' '))), S = kelime(x.soyle); return S.filter((w) => A.has(w)).length >= S.length * .7; };
 
+const OO_AD = { multdiv:'Eşit paylaştırma', frac:'Bütün, yarım, çeyrek', add:'Ekleme, eksiltme' };
+
 export class BasamakView extends BaseView {
+  /** Okul öncesinde konunun o yaştaki adı söylenir */
+  static ad(app, k){ return (this.#sinif(app) === 'oo' && OO_AD[k]) || BASAMAK[k][1]; }
   static #durum(app){ const c = app._getChild(); return (c ? c.basamak : app._basamakSecim) || {}; }
   static #sinif(app){ return SINIF[app._getChild()?.ageGroup] || ''; }
   static ac(app, k){ app._basamak = BASAMAK[k] ? k : null; app._basamakDegis = false; app._basamakSoz = ''; app._basamakAra = null; }
 
   static satir(app, k, ek){
-    const n = this.#durum(app)[k], [ikon, ad] = BASAMAK[k], alt = ek ?? (n ? `${n}. basamak` : '');
+    const n = this.#durum(app)[k], ikon = BASAMAK[k][0], ad = this.ad(app, k), alt = ek ?? (n ? `${n}. basamak` : '');
     return `<button class="satir" data-konu="${k}" onclick="App._basamakAc('${k}')">${simge(ikon)}<span><strong>${ad}</strong>${alt ? `<small>${alt}</small>` : ''}</span></button>`;
   }
   /** Bir öğrenme çıktısından basamak listesine geçiş (oyun bitişi, konu ayrıntısı). */
   static bag(app, kod, ek = 'Basamak basamak'){ const k = basamakKonusu(kod); return k ? `<div class="etk-liste" style="margin-top:.6rem">${this.satir(app, k, ek)}</div>` : ''; }
   /** Bugün: en son bakılan konunun sıradaki işi. Hiç basamak seçmemiş ailede görünmez. */
-  static bugun(app){ const k = app._getChild()?.basamakSon; return BASAMAK[k] ? `<button class="satir" data-bugun="basamak" onclick="App._basamakAc('${k}')">${simge(BASAMAK[k][0])}<span><strong>${BASAMAK[k][1]}</strong><small>Sıradaki basamak</small></span></button>` : ''; }
+  static bugun(app){ const k = app._getChild()?.basamakSon; return BASAMAK[k] ? `<button class="satir" data-bugun="basamak" onclick="App._basamakAc('${k}')">${simge(BASAMAK[k][0])}<span><strong>${this.ad(app, k)}</strong><small>Sıradaki basamak</small></span></button>` : ''; }
   /** Gelişim ekranı: işaretlenen konular */
   static gelisim(app){
     const L = Object.keys(this.#durum(app)).filter((k) => BASAMAK[k]);
     return L.length ? `<div class="baslik-satir"><h2>Basamaklar</h2><button class="baglanti" onclick="App._basamakAc()">Bütün konular →</button></div>${this.#kare(app, L)}` : '';
   }
 
-  static #kare(app, L){ const D = this.#durum(app); return izgara(L.map((k) => kutu(BASAMAK[k][0], BASAMAK[k][1], `App._basamakAc('${k}')`, D[k] ? `${D[k]}. basamak` : '', ` data-konu="${k}"`))); }
+  static #kare(app, L){ const D = this.#durum(app); return izgara(L.map((k) => kutu(BASAMAK[k][0], this.ad(app, k), `App._basamakAc('${k}')`, D[k] ? `${D[k]}. basamak` : '', ` data-konu="${k}"`))); }
 
   static async render(app){
     const el = document.getElementById('basamak-body'); if(!el) return;
     const k = app._basamak;
-    document.getElementById('basamak-baslik').textContent = k ? BASAMAK[k][1] : 'Hangi Basamakta?';
+    document.getElementById('basamak-baslik').textContent = k ? this.ad(app, k) : 'Hangi Basamakta?';
     if(!k) return this.#liste(app, el);
     if(!VERI){
       el.innerHTML = '<p class="prog-giris" role="status">Basamaklar açılıyor…</p>';
