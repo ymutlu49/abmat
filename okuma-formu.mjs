@@ -11,6 +11,8 @@ import { KAGIT_OYUN, kagitListesi } from './js/data/kagit-oyun.js';
 import { MALZEME } from './js/data/malzeme.js';
 import { HOME_TRAJ } from './js/data/home-trajectory.js';
 import { BASAMAK, basamakDikkat } from './js/data/basamak.js';
+import { BASAMAK_PROG } from './js/data/basamak-program.js';
+import { veliDili, kodBilesen } from './js/core/tymm.js';
 import { ETK_DUZEY, ETK_DIKKAT } from './js/data/etkinlik-duzey.js';
 import * as DK from './js/data/diskalkuli.js';
 
@@ -49,9 +51,9 @@ const TURLER = {
     bak:['Olağan dediğimiz bu sınıfta gerçekten sık görülüyor mu?', 'Not alın dediğimiz, aileyi boş yere kaygılandırır mı?', 'Eksik ya da yanlış bir madde var mı?'],
     al:(s) => { const g = s === 'oo' ? 'preschool' : 'grade_' + s; return DK.YAS[g] ? [2, 3].flatMap((i) => DK.YAS[g][i].map((x, n) => [`dk ${s} ${i}${n + 1}`, e(x), dl([['Yazıldığı yer', i === 2 ? 'Sık görülür, endişelenmeyin' : 'Aylardır sürüyorsa not alın']])])) : []; } },
   basamak: { pay:.5, ad:'Basamaklar', konu:(m) => m[0].split(' ')[1], konuAd:(k) => BASAMAK[k][1], konuSlug:(k) => HT_SLUG(k), ne:'Bir konunun basamakları ve her basamakta evde yapılacak üç kısa iş.',
-    bak:['Basamakların sırası doğru mu?', 'Üç iş de o basamağı çalıştırıyor mu, evde yapılabilir mi?', '“Oldu mu?” satırı gözlenebilir bir şey mi?'],
+    bak:['Basamakların sırası doğru mu?', 'Okuldaki karşılığı doğru seçilmiş mi?', 'Üç iş de o basamağı çalıştırıyor mu, evde yapılabilir mi?', '“Oldu mu?” satırı gözlenebilir bir şey mi?'],
     al:(s) => (s !== 'bsm' ? [] : Object.keys(BASAMAK).flatMap((k) => HOME_TRAJ.trajectories[k].levels.map((l) => [`basamak ${k} ${l.order}`, `${e(BASAMAK[k][1])}, ${l.order}. basamak`,
-      dl([['Basamak', e(l.kazanim)], ...IS.map(([t, ad]) => [ad, `<b>${e(l[t].t)}</b>${sirali(l[t].adim)}<p><b>Söyleyin:</b> ${e(l[t].soyle)}</p><p><b>Oldu mu?</b> ${e(l[t].isaret)}</p>${basamakDikkat(l[t]) ? `<p><b>Dikkat:</b> ${e(basamakDikkat(l[t]))}</p>` : ''}`])])]))) },
+      dl([['Okuldaki karşılığı', ((x) => `${e(veliDili(x.kod, x.yas))}${x.yas ? ` (${x.yas.replace('-', '–')} ay)` : ''}<br>${e(kodBilesen(x))}`)(BASAMAK_PROG[k][l.order - 1])], ...IS.map(([t, ad]) => [ad, `<b>${e(l[t].t)}</b>${sirali(l[t].adim)}<p><b>Söyleyin:</b> ${e(l[t].soyle)}</p><p><b>Oldu mu?</b> ${e(l[t].isaret)}</p>${basamakDikkat(l[t]) ? `<p><b>Dikkat:</b> ${e(basamakDikkat(l[t]))}</p>` : ''}`])])]))) },
 };
 const kelime = (h) => h.replace(/<[^>]+>/g, ' ').trim().split(/\s+/).length;
 const sure = (m, T) => kelime(m[1] + ' ' + m[2]) / 150 + T.pay;

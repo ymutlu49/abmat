@@ -7,7 +7,7 @@
      /maarif-modeli          → program: yaş/sınıf → öğrenme çıktısı → etkinlik
      /etkinlikler            → etkinlik kütüphanesi (filtreli)
      /etkinlikler/<id>       → her etkinliğe geniş detay sayfası
-     /beceri-koprusu         → 20 CRA modülü
+     /beceri-koprusu         → 20 küçük adım
      /sayi-sohbeti           → sohbet kartları (6 bağlam)
      /icerik                 → içerik merkezi (hub)
    ═══════════════════════════════════════════════════════════════ */
@@ -23,7 +23,7 @@ import { MALZEME, malzemeler } from './js/data/malzeme.js';
 import { KAGIT_OYUN } from './js/data/kagit-oyun.js';
 import { MALZEME_SET, SAYFA } from './malzeme-cizim.mjs';
 import { ETK_DUZEY, ETK_DIKKAT } from './js/data/etkinlik-duzey.js';
-import { basamakDikkat, CIKARMA, ORNEK } from './js/data/basamak.js';
+import { BASAMAK, BASAMAK_TEMA, basamakDikkat, CIKARMA, ORNEK } from './js/data/basamak.js';
 import { BOLUM, REHBER_SINIF, anlatKutu, rehberHtml } from './js/data/rehber.js';
 import { AKSAM_SORULARI, aksamDuzeyAd } from './js/data/aksam-sorulari.js';
 import { YAZ, YAZ_SINIF, YAZ_DAYANAK, yazYas } from './js/data/yaz.js';
@@ -42,16 +42,16 @@ import { SB_MODULLER, SB_BOLUM_META } from './js/skill-bridge/data.js';
 import { MATH_TALK_CONTEXTS, MATH_TALK_EXTENDED } from './js/data/math-talk-extended.js';
 import { HOME_TRAJ } from './js/data/home-trajectory.js';
 import { ACT_TRAJ } from './js/data/activity-trajectory.js';
+import { BASAMAK_PROG } from './js/data/basamak-program.js';
 import {
   OO_YASLAR, unitsByGrade, getOutcomesByAge, getOutcomesByGrade, getOutcomeByCode, activitiesForOutcome,
-  ooBilesen, veliDili, programLink, TRAJ_PROG, programKodlari, ICERIK_PROG, bagCoz, bilesenListesi, etkinlikHarfleri,
+  ooBilesen, veliDili, programLink, temaAdi, TRAJ_PROG, programKodlari, ICERIK_PROG, bagCoz, bilesenListesi, kodBilesen, etkinlikHarfleri,
 } from './js/core/tymm.js';
 import { yasaGore } from './js/core/yasa-gore.js';
 
 const SITE = 'https://abmato.com';
 
-// Etkinlik ↔ öğrenme yörüngesi (ACT_TRAJ) yardımcıları
-const TRAJ_BY_KEY = HOME_TRAJ.trajectories;
+// Etkinlik ↔ basamak (ACT_TRAJ) yardımcıları
 const activitiesForTraj = (key) => ACTIVITIES
   .filter((a) => ACT_TRAJ[a.id] && ACT_TRAJ[a.id].traj.some((t) => t.traj === key))
   .sort((a, b) => ((ACT_TRAJ[a.id].primary === key ? 0 : 1) - (ACT_TRAJ[b.id].primary === key ? 0 : 1)));
@@ -130,11 +130,8 @@ function activitiesIndex() {
 
   const catButtons = Object.entries(CAT).map(([k, v]) =>
     `<button type="button" class="fchip" data-filter-cat="${k}">${v.emoji} ${escH(v.ad)}</button>`).join('');
-  const trajOptions = Object.entries(HT_STRAND).map(([sk, sm]) => {
-    const keys = Object.keys(TRAJ_BY_KEY).filter((k) => TRAJ_BY_KEY[k].strand === sk);
-    if (!keys.length) return '';
-    return `<optgroup label="${sm.emoji} ${escH(sm.ad)}">` + keys.map((k) => `<option value="${k}">${escH(TRAJ_BY_KEY[k].name)}</option>`).join('') + '</optgroup>';
-  }).join('');
+  // Konular, Maarif Modeli’nin dört temasına göre gruplanır
+  const trajOptions = BASAMAK_TEMA.map(([tema, konular]) => `<optgroup label="${escA(temaAdi(`MAT.1.${tema}`))}">${konular.map((k) => `<option value="${k}">${escH(BASAMAK[k][1])}</option>`).join('')}</optgroup>`).join('');
 
   const body = `
   <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)">
@@ -172,13 +169,13 @@ function activitiesIndex() {
           ${[['preschool', 'Okul Öncesi'], ['grade_1', '1. Sınıf'], ['grade_2', '2. Sınıf'], ['grade_3', '3. Sınıf'], ['grade_4', '4. Sınıf']].map(([k, ad]) => `<button type="button" class="fchip" data-filter-kardes="${k}">${ad}</button>`).join('')}
         </div>
         <details class="suz"><summary>Konuya göre daralt</summary><div>
-        <div class="fchips" role="group" aria-label="Konu">
-          <span class="fchips-label">Konu</span>
+        <div class="fchips" role="group" aria-label="Tür">
+          <span class="fchips-label">Tür</span>
           <button type="button" class="fchip is-active" data-filter-cat="all">Tümü</button>
           ${catButtons}
         </div>
         <div class="fchips">
-          <label class="fchips-label" for="ac-traj">Konu</label>
+          <label class="fchips-label" for="ac-traj">Matematik konusu</label>
           <select id="ac-traj">
             <option value="all">Bütün konular</option>
             ${trajOptions}
@@ -267,7 +264,7 @@ ${cards}
 
   return page({
     title: 'Etkinlik Kütüphanesi — Evde Matematik Etkinlikleri | ABMATO',
-    desc: 'Okul öncesi ve ilkokul için Maarif Modeli programlarıyla ilişkilendirilmiş evde matematik etkinlikleri. Kategori ve yaşa göre filtreleyin; malzeme, adımlar ve ipuçlarıyla.',
+    desc: 'Okul öncesi ve ilkokul için Maarif Modeli programlarıyla ilişkilendirilmiş evde matematik etkinlikleri. Yaşa ve konuya göre süzün; malzeme, adımlar ve ipuçlarıyla.',
     canonical: SITE + '/etkinlikler',
     body,
   });
@@ -398,7 +395,7 @@ function activityDetail(a, prev, next) {
   const steps = a.steps.map((s, i) => `<div class="step"><div class="step__n">${i + 1}</div><div><p>${escH(s)}</p></div></div>`).join('\n');
   const materials = (a.materials || []).map((m) => `<li>${escH(m)}</li>`).join('');
   const at = ACT_TRAJ[a.id];
-  const trajSection = at ? `<div class="note mt-3"><span class="ni" aria-hidden="true">🎯</span><div><strong>Hangi konuda işe yarar?</strong> ${at.traj.map((t) => { const tt = TRAJ_BY_KEY[t.traj]; return tt ? `<a href="/evde-destek/${t.traj}" style="font-weight:600;">${escH(tt.name)}, ${lvlLabel(t.levels)}</a>` : ''; }).filter(Boolean).join(' · ')}. Kolay ya da zor gelirse <a href="/evde-destek/${at.primary}">bir önceki, bir sonraki basamağa bakın →</a></div></div>` : '';
+  const trajSection = at ? `<div class="note mt-3"><span class="ni" aria-hidden="true">🎯</span><div><strong>Hangi konuda işe yarar?</strong> ${at.traj.map((t) => `<a href="/evde-destek/${t.traj}" style="font-weight:600;">${escH(BASAMAK[t.traj][1])}, ${lvlLabel(t.levels)}</a>`).join(' · ')}. Kolay ya da zor gelirse <a href="/evde-destek/${at.primary}">bir önceki, bir sonraki basamağa bakın →</a></div></div>` : '';
 
   const jsonld = JSON.stringify({
     '@context': 'https://schema.org',
@@ -506,7 +503,7 @@ function skillBridge() {
     return `<section class="section" style="padding-block:1rem">
       <div class="container container--narrow">
         <div class="sb-sec">
-          <h2>${escH(meta.ad.replace(/^Y\d+ · /, ''))}</h2>
+          <h2>${escH(meta.ad)}</h2>
         </div>
         <div class="mt-3">${cards}</div>
       </div>
@@ -533,8 +530,8 @@ function skillBridge() {
   </section>`;
 
   return page({
-    title: 'Beceri Köprüsü — 20 Adımlı Matematik Modülü (CRA) | ABMATO',
-    desc: 'Diskalkuli dostu, somuttan soyuta (CRA) 20 modüllü matematik destek programı: sayı hissi, beşlik/onluk kart, basamak değeri, sayı olguları. Ev yapımı malzemelerle.',
+    title: 'Beceri Köprüsü — 20 küçük adım, somuttan soyuta | ABMATO',
+    desc: 'Sayılarda zorlanan çocuk için 20 küçük adım: önce nesne, sonra resim, en son işlem. Her adımın Maarif Modeli’ndeki karşılığı yanında.',
     canonical: SITE + '/beceri-koprusu',
     body,
   });
@@ -1122,16 +1119,7 @@ function storiesPage() {
   });
 }
 
-/* ── EVDE DESTEK: yörünge/kazanım-bağlı ev etkinlikleri (ADIM Adım 6 kaynağı) ── */
-const HT_STRAND = {
-  sayi:     { ad: 'Sayı',             emoji: '🔢' },
-  islemler: { ad: 'İşlemler',         emoji: '➕' },
-  cebir:    { ad: 'Cebir & Örüntü',   emoji: '🔄' },
-  geometri: { ad: 'Geometri',         emoji: '🔺' },
-  uzamsal:  { ad: 'Uzamsal Düşünme',  emoji: '🧩' },
-  olcme:    { ad: 'Ölçme',            emoji: '📏' },
-  veri:     { ad: 'Veri',             emoji: '📊' },
-};
+/* ── EVDE DESTEK: konu konu basamaklar; her basamak bir öğrenme çıktısına bağlıdır (js/data/basamak-program.js) ── */
 const HT_CAT = {
   gunluk: { ad: 'Günlük hayatta',       emoji: '🏠', pill: 'pill--amber' },
   oyun:   { ad: 'Oyunla',               emoji: '🎲', pill: 'pill--blue' },
@@ -1154,18 +1142,22 @@ function htActBlock(cat, a) {
 /** Basamağın kapalıyken de okunan satırı: çocuk o basamağı yapınca ne görülür? */
 const gorulen = (l, k) => { const x = (l.gunluk?.isaret || l.oyun?.isaret || '').replace(/^Çocuk /, ''); return x.charAt(0).toLocaleUpperCase('tr') + x.slice(1) + (ORNEK[k]?.[l.order] ? ' ' + ORNEK[k][l.order] : ''); };
 
+/** Basamağın Maarif Modeli’ndeki karşılığı: aile diliyle anlatımı ve programdaki yeri */
+const basamakProg = (key, i) => { const x = BASAMAK_PROG[key][i]; return `<p class="note mt-1"><span><b>Okuldaki karşılığı:</b> ${escH(veliDili(x.kod, x.yas))} <a href="${x.yas ? ciktiHref(x.kod, x.yas) : ciktiHref(x.kod)}" style="white-space:nowrap">${x.yas ? yasAd(x.yas) : x.kod[4] + '. sınıf'}</a><br><span class="muted" style="font-size:.88rem">${escH(kodBilesen(x))}</span></span></p>`; };
+
 function evdeDestekTrajectory(key) {
-  const t = HOME_TRAJ.trajectories[key];
-  const accs = t.levels.map((l) => `<details class="acc">
-        <summary><span><span class="muted" style="font-weight:600">${l.order}. basamak</span> · ${escH(l.kazanim)}<small>${escH(gorulen(l, key))}</small></span></summary>
-        <div class="acc-body">${['gunluk', 'oyun', 'yaprak'].map((c) => htActBlock(c, l[c])).join('')}${key === 'add' ? `<p class="note note--green mt-1"><b>Aynı basamak, çıkarmayla:</b> ${escH(CIKARMA[l.order - 1])}</p>` : ''}</div>
+  const t = HOME_TRAJ.trajectories[key], [ikon, ad, ne] = BASAMAK[key];
+  const accs = t.levels.map((l, i) => `<details class="acc">
+        <summary><span><span class="muted" style="font-weight:600">${l.order}. basamak</span> · ${escH(gorulen(l, key))}</span></summary>
+        <div class="acc-body">${['gunluk', 'oyun', 'yaprak'].map((c) => htActBlock(c, l[c])).join('')}${key === 'add' ? `<p class="note note--green mt-1"><b>Aynı basamak, çıkarmayla:</b> ${escH(CIKARMA[l.order - 1])}</p>` : ''}${basamakProg(key, i)}</div>
       </details>`).join('\n');
   const acts = activitiesForTraj(key);
-  const pk = programKodlari(TRAJ_PROG[key]);
+  const pk = programKodlari(TRAJ_PROG[key]), no = (k) => k.replace(/\d+/g, (n) => n.padStart(2, '0'));
+  const kodlar = [...new Set([...pk.oo, ...pk.il, ...BASAMAK_PROG[key].map((x) => x.kod)])].sort((a, b) => (no(a) < no(b) ? -1 : 1));
   const progSection = `<section class="section" style="padding-block:1rem"><div class="container container--narrow">
       <h2>Okuldaki karşılığı</h2>
-      <p class="muted mt-2">Basamaklar çocuğun gelişimini, program o yaşta ya da sınıfta beklenen öğrenmeyi anlatır. Aşağıdakiler aynı konunun <a href="/maarif-modeli">Maarif Modeli</a> programlarındaki yeridir.</p>
-      <ul class="prose mt-2">${kodListesi([...pk.oo, ...pk.il])}</ul>
+      <p class="muted mt-2">Bu konu, <a href="/maarif-modeli">Maarif Modeli</a> okul öncesi ve ilkokul matematik programlarında şu öğrenmelerde geçer. Her basamağın karşılığı kendi içinde de yazar.</p>
+      <ul class="prose mt-2">${kodListesi(kodlar)}</ul>
     </div></section>`;
   const actSection = acts.length ? `<section class="section" style="padding-block:1rem"><div class="container container--narrow">
       <div class="sb-sec"><h2>Bu konuda hazır etkinlikler</h2></div>
@@ -1175,12 +1167,12 @@ function evdeDestekTrajectory(key) {
   const body = `
   <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)">
     <div class="container container--narrow">
-      <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › <a href="/evde-destek">Evde Destek</a> › ${escH(t.name)}</nav>
+      <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › <a href="/evde-destek">Evde Destek</a> › ${escH(ad)}</nav>
       <div class="section-head" style="margin:1rem 0 0">
-        <h1>${escH(t.name)} — Evde Destek</h1>
-        <p class="lead">${t.levels.length} basamak. Her birinde günlük hayatta, oyunla ve masa başında yapabileceğiniz birer etkinlik var.</p>
+        <h1>${ikon} ${escH(ad)}</h1>
+        <p class="lead">${escH(ne)}. ${t.levels.length} basamak; her birinde günlük hayatta, oyunla ve masa başında yapabileceğiniz birer etkinlik var.</p>
       </div>
-      <div class="note note--green" style="max-width:820px"><span class="ni" aria-hidden="true">🧭</span><div><strong>Nasıl kullanılır:</strong> Her basamağın altında, onu yapan çocukta ne göreceğiniz yazıyor. Çocuğunuzun rahat yaptığı son basamağı bulun, bir sonrakini açın. Ne yapacağınız ve ne soracağınız içinde.</div></div>
+      <div class="note note--green" style="max-width:820px"><span class="ni" aria-hidden="true">🧭</span><div><strong>Nasıl kullanılır:</strong> Her satır, o basamağı yapan çocukta ne göreceğinizi söyler. Çocuğunuzun rahat yaptığı son satırı bulun, bir sonrakini açın. Ne yapacağınız ve ne soracağınız içinde.</div></div>
     </div>
   </section>
   <section class="section" style="padding-block:1.6rem"><div class="container container--narrow"><div class="mt-2">${accs}</div></div></section>
@@ -1192,28 +1184,21 @@ function evdeDestekTrajectory(key) {
     <div class="hero-cta jcc mt-3"><a class="btn btn-ondark btn-lg" href="/app/#basamak=${key}">Uygulamada işaretleyin →</a><a class="btn btn-outline-dark btn-lg" href="/evde-destek">Bütün konular</a></div>
   </div></div></section>`;
   return page({
-    title: `${t.name} — Evde Destek Etkinlikleri | ABMATO`,
-    desc: `${t.name}: ${t.levels.length} basamak. Her basamakta günlük hayatta, oyunla ve masa başında yapılacak birer ev etkinliği.`,
+    title: `${ad.replace(/\?$/, '')} — basamak basamak ev etkinlikleri | ABMATO`,
+    desc: `${ne}. ${t.levels.length} basamak; her birinde günlük hayatta, oyunla ve masa başında yapılacak birer ev etkinliği ve Maarif Modeli’ndeki karşılığı.`,
     canonical: SITE + '/evde-destek/' + key,
     body,
   });
 }
 
 function evdeDestek() {
-  const byStrand = {};
-  for (const key of Object.keys(HOME_TRAJ.trajectories)) {
-    const t = HOME_TRAJ.trajectories[key];
-    (byStrand[t.strand] = byStrand[t.strand] || []).push([key, t]);
-  }
-  const sections = Object.entries(HT_STRAND).map(([sk, sm]) => {
-    const items = byStrand[sk];
-    if (!items || !items.length) return '';
-    const cards = items.map(([key, t]) => `<a class="card ht-card" href="/evde-destek/${key}" style="display:block;text-decoration:none">
-        <h3 style="margin:.2rem 0">${escH(t.name)}</h3>
-        <p class="muted" style="margin:0">${t.levels.length} basamak</p>
+  const sections = BASAMAK_TEMA.map(([tema, konular]) => {
+    const cards = konular.map((key) => `<a class="card ht-card" href="/evde-destek/${key}" style="display:block;text-decoration:none">
+        <h3 style="margin:.2rem 0">${BASAMAK[key][0]} ${escH(BASAMAK[key][1])}</h3>
+        <p class="muted" style="margin:0">${escH(BASAMAK[key][2])} · ${HOME_TRAJ.trajectories[key].levels.length} basamak</p>
       </a>`).join('\n');
     return `<section class="section" style="padding-block:1.4rem"><div class="container">
-      <div class="sb-sec"><h2>${escH(sm.ad)}</h2></div>
+      <div class="sb-sec"><h2>${escH(temaAdi(`MAT.1.${tema}`))}</h2></div>
       <div class="grid grid-3 mt-3">${cards}</div>
     </div></section>`;
   }).join('\n');
@@ -1223,11 +1208,12 @@ function evdeDestek() {
       <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Evde Destek</nav>
       <div class="section-head" style="margin:1rem 0 0;max-width:860px">
         <h1>Çocuğum hangi basamakta?</h1>
-        <p class="lead">20 konu, ${HOME_TRAJ.meta.levelCount} basamak (Clements ve Sarama). Konuyu açın, çocuğunuzun rahat yaptığı son basamağı bulun, bir sonrakini deneyin.</p>
+        <p class="lead">20 konu, 223 basamak. Konuyu açın, çocuğunuzun rahat yaptığı son basamağı bulun, bir sonrakini deneyin.</p>
       </div>
     </div>
   </section>
-  ${sections}`;
+  ${sections}
+  <section class="section" style="padding-block:1.4rem 2.4rem"><div class="container"><div class="note" style="max-width:820px"><span class="ni" aria-hidden="true">🏫</span><div><strong>Okulla bağı.</strong> Konular, Maarif Modeli matematik programlarının temalarına göre sıralandı. Her basamağın içinde bağlı olduğu öğrenme çıktısı yazar; bağı ABMATO ekibi kurdu, MEB onayı değildir. Basamakların sırası çocuk gelişimi araştırmalarından uyarlandı (Clements ve Sarama).</div></div></div></section>`;
   return page({
     title: 'Evde Destek — 20 konuda, 223 basamakta ev etkinlikleri | ABMATO',
     desc: 'Çocuğunuz hangi basamakta? 20 konu, 223 basamak. Her basamakta günlük hayatta, oyunla ve masa başında yapılacak kısa ev etkinlikleri.',
@@ -1302,7 +1288,7 @@ export async function generateContent(DIST) {
     routes.push(`/etkinlikler/${a.id}`);
   }
 
-  // Evde Destek — yörünge/kazanım-bağlı ev etkinlikleri (hub + 20 yörünge sayfası)
+  // Evde Destek — konu konu basamaklar (giriş + 20 konu sayfası)
   await write('evde-destek.html', evdeDestek());
   routes.push('/evde-destek');
   await mkdir(join(DIST, 'evde-destek'), { recursive: true });
@@ -1310,10 +1296,11 @@ export async function generateContent(DIST) {
     await write(`evde-destek/${key}.html`, evdeDestekTrajectory(key));
     routes.push(`/evde-destek/${key}`);
   }
-  // Yayımlanan veri (ADIM Adım 6 + diğer uygulamalar buradan çeker; CORS açık)
+  // Yayımlanan veri (ekibin öteki uygulamaları buradan çeker; CORS açık). Alan adları o uygulamalarla sözleşmedir, değiştirilmez.
   await mkdir(join(DIST, 'data'), { recursive: true });
   const enriched = JSON.parse(JSON.stringify(HOME_TRAJ));
   for (const key in enriched.trajectories) {
+    enriched.trajectories[key].levels.forEach((l, i) => { l.maarif = BASAMAK_PROG[key][i]; });
     enriched.trajectories[key].activities = activitiesForTraj(key).map((a) => ({
       id: a.id, title: a.title, emoji: a.emoji, dur: a.dur, ageGroups: a.ageGroups,
       primary: ACT_TRAJ[a.id].primary === key,

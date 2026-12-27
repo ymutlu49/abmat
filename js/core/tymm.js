@@ -73,6 +73,8 @@ export function bilesenListesi(code, yas){
   if(yas) return (o.yas[yas] || []).map((metin, i) => ({ harf:OO_HARF[i], metin }));
   return o.bullets.map((b) => ({ harf:b[0], metin:b.replace(/^\S+\)\s*/, '') }));
 }
+/** Kod ve (varsa) süreç bileşeni, programdaki sözleriyle: “MAT.2.1.4 · b) …” */
+export const kodBilesen = ({ kod, harf, yas }) => { const b = harf && bilesenListesi(kod, yas).find((x) => x.harf === harf); return kod + (b ? ` · ${b.harf}) ${b.metin}` : ''); };
 /** Etkinliğin bu çıktıda çalıştığı bileşen harfleri */
 export function etkinlikHarfleri(id, code, yas){
   const l = programLink(id);

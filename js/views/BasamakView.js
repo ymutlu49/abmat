@@ -6,6 +6,7 @@ import { BaseView } from './BaseView.js';
 import { BASAMAK, basamakKonusu, basamakSinif, basamakOyun, basamakDikkat, CIKARMA, ORNEK } from '../data/basamak.js';
 import { OYUN } from '../data/oyunlar.js';
 import { islemBag } from '../core/islem.js';
+import { veliDili } from '../core/tymm.js';
 
 const SINIF = { preschool:'oo', grade_1:'1', grade_2:'2', grade_3:'3', grade_4:'4' };
 const IS = [['gunluk', '🏠', 'Günlük hayatta'], ['oyun', '🎲', 'Oyunla'], ['yaprak', '📝', 'Masa başında']];
@@ -41,7 +42,7 @@ export class BasamakView extends BaseView {
     if(!k) return this.#liste(app, el);
     if(!VERI){
       el.innerHTML = '<p class="prog-giris" role="status">Basamaklar açılıyor…</p>';
-      try { const [a, b] = await Promise.all([import('../data/home-trajectory.js'), import('../data/activity-trajectory.js')]); VERI = { yol:a.HOME_TRAJ.trajectories, etk:b.ACT_TRAJ }; }
+      try { const [a, b, p] = await Promise.all([import('../data/home-trajectory.js'), import('../data/activity-trajectory.js'), import('../data/basamak-program.js')]); VERI = { yol:a.HOME_TRAJ.trajectories, etk:b.ACT_TRAJ, prog:p.BASAMAK_PROG }; }
       catch { el.innerHTML = '<div class="kutu"><p>Bu bölüm ilk açılışta internet ister. Bağlanınca yeniden deneyin.</p></div><button class="btn btn-soft btn-block" onclick="App._basamakAc(App._basamak)">Yeniden dene</button>'; return; }
       if(app._basamak !== k) return;
     }
@@ -53,7 +54,13 @@ export class BasamakView extends BaseView {
     el.innerHTML = `<p class="prog-giris">Bir konu seçin. ${c ? app._esc(c.name) : 'Çocuğunuz'} hangi satırları rahat yapıyor, birlikte bakın. Sıradaki küçük işi biz gösterelim.</p>
       ${B.length ? `<h2 class="prog-baslik">${ad}</h2><div class="etk-liste">${B.map((k) => this.satir(app, k)).join('')}</div>` : ''}
       ${O.length ? `<h2 class="prog-baslik">${B.length ? 'Öteki konular' : ad}</h2><div class="etk-liste">${O.map((k) => this.satir(app, k)).join('')}</div>` : ''}
-      <p class="prog-not" style="margin-top:1rem">Basamaklar Clements ve Sarama’nın öğrenme yörüngelerinden uyarlandı. Çocuklar bu yolu kendi hızlarında yürür; yaşı geride ya da ileride demek için kullanılmaz.</p>`;
+      <p class="prog-not" style="margin-top:1rem">Çocuklar bu yolu kendi hızlarında yürür. Basamaklar yaşı geride ya da ileride demek için kullanılmaz.</p>
+      <p class="prog-not">Konular Maarif Modeli matematik programlarındandır; okuldaki karşılığı her basamağın içinde yazar. Bağı ABMATO ekibi kurdu. Basamakların sırası çocuk gelişimi araştırmalarından uyarlandı (Clements ve Sarama).</p>`;
+  }
+  /** Basamağın Maarif Modeli programındaki karşılığı; dokununca konunun kartı açılır. */
+  static #program(k, n){
+    const x = VERI.prog[k][n]; if(!x) return '';
+    return `<button class="satir bsm-prog" onclick="App._yolKonu('${x.kod}'${x.yas ? `,'${x.yas}'` : ''})"><span aria-hidden="true">🏫</span><span><small>Okuldaki karşılığı · Maarif Modeli</small><strong>${veliDili(x.kod, x.yas)}</strong><small>${x.kod}${x.harf ? `, süreç bileşeni ${x.harf}` : ''}</small></span></button>`;
   }
   static #is(l){
     return IS.filter(([t]) => l[t]).map(([t, ikon, ad], i) => { const x = l[t], dk = basamakDikkat(x); return `<details class="rhb bsm-is" name="bsm-is"${i ? '' : ' open'}><summary><span>${ikon} ${ad}</span></summary><div data-oku-kap>
@@ -81,6 +88,7 @@ export class BasamakView extends BaseView {
       : `<h2 class="prog-baslik" id="bsm-soru" tabindex="-1">Sıradaki basamak</h2><p class="bsm-hedef"><b>${l.order}</b><span>${gorulen(l, k)}</span></p>
       <p class="prog-not">Birini seçin; birkaç gün, beşer dakika yeter.</p>
       ${this.#is(l)}
+      ${this.#program(k, n)}
       ${k === 'add' && CIKARMA[n] ? `<div class="kutu bsm-cik"><h3>Aynı basamak, çıkarmayla</h3><p data-oku="">${CIKARMA[n]}</p></div>` : ''}
       <div class="oy-iki" style="margin-top:1rem"><button class="btn btn-soft" onclick="App._basamakAdim(-1)">Zor geldi</button><button class="btn btn-primary" onclick="App._basamakAdim(1)">Artık rahat yapıyor</button></div>`}
       ${oyun.length ? `<h3 class="prog-baslik">Aynı konunun okul oyunu</h3><div class="etk-liste">${oyun.map((x) => `<button class="satir" onclick="App._okulOyunu('${x}')"><span aria-hidden="true">${OYUN[x].ikon}</span><span><strong>${OYUN[x].ad}</strong><small>Telefonda, 3–5 dk</small></span></button>`).join('')}</div>` : ''}

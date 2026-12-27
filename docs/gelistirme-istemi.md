@@ -30,6 +30,7 @@ Sayılarla zorlanan çocuk için yardım vardır, ama **tanı konmaz**. Uzmana y
 
 **İçerik ve dürüstlük**
 1. Resmî program metinleri (`js/data/tymm-*-outcomes.js`) değiştirilmez. "Öğrenme çıktısı" ve "süreç bileşeni" denir, "kazanım" denmez. İlişkilendirme ABMATO'nundur; "MEB onaylı" denmez.
+   İçerik yalnız Türkiye Yüzyılı Maarif Modeli matematik programlarına (2026) göre düzenlenir. Önceki programların ya da başka çerçevelerin kodu, düzey adı ve "yörünge" sözü ekranda, sitede ve pakette yer almaz; araştırma yalnız kaynak olarak anılır. 223 ev basamağının her biri bir öğrenme çıktısına ve süreç bileşenine bağlıdır (`js/data/basamak-program.js`). Derleme bunu denetler: `scripts/yalniz-maarif-denetimi.mjs`.
 2. Kaynağı açılıp okunmamış bir araştırma, okunmuş gibi yazılmaz. İlişki bulgusu neden-sonuç gibi anlatılmaz. Okulda, uzmanla yapılan çalışmanın sonucu "evde de böyle olur" diye aktarılmaz.
 3. "Çocuğunuzun başarısını artırır" vaadi verilmez. ABMATO'nun etkisi henüz ölçülmedi.
 4. Eşikler (yüzde 80, kaç gün sonra tekrar, haftada iki gün) ABMATO'nun kararıdır; "bilimsel ölçüt" denmez.

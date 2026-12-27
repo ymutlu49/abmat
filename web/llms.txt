@@ -6,8 +6,9 @@
 
 ## Platform ne sunar?
 
-- **Maarif Modeli (2026) bağı:** Okul öncesi ve ilkokul matematik öğrenme çıktıları, aile
-  diliyle ve etkinlikleriyle: https://abmato.com/maarif-modeli (bağı ABMATO ekibi kurmuştur)
+- **Maarif Modeli (2026):** Bütün içerik, okul öncesi ve ilkokul matematik programlarının
+  öğrenme çıktılarına göre düzenlenmiştir; aile diliyle ve etkinlikleriyle:
+  https://abmato.com/maarif-modeli (bağı ABMATO ekibi kurmuştur, MEB onayı değildir)
 - **{{ETKINLIK}} evde etkinlik:** Günlük malzemelerle yapılan, adım adım anlatılan
   ebeveyn-çocuk matematik etkinlikleri; her etkinlik indirilebilir PDF ile.
 - **{{OYUN}} okul oyunu:** Programdaki her öğrenme çıktısı için kısa, süresiz ve puansız bir
@@ -23,8 +24,8 @@
   kesir duvarı, tangram gibi 17 malzeme (PDF) ve yazıcısız yapılışları: https://abmato.com/malzemeler
 - **Öğretmenler için:** Her öğrenme çıktısına hazır aile mesajı, kısa hatırlatmalar ve 40
   dakikalık aile atölyesi planı: https://abmato.com/ogretmenler
-- **Öğrenme yörüngeleri temeli:** Tüm içerik Clements–Sarama öğrenme yörüngeleri
-  omurgasına (20 yörünge · 223 düzey) bağlıdır; Maarif Modeli (2026) programlarıyla ilişkilendirilmiştir.
+- **Çocuğum hangi basamakta?:** 20 konu, 223 küçük basamak; her basamakta üç kısa ev işi ve
+  bağlı olduğu öğrenme çıktısı: https://abmato.com/evde-destek
 - **Evde destek / ADIM Adım 6:** NuMap'in ADIM/BÖP müdahale sihirbazına ev
   etkinliği kaynağı sağlar (abmato.com/data/home-by-trajectory.json) — okulda
   yürütülen bireyselleştirilmiş öğretim planının ev ayağı.

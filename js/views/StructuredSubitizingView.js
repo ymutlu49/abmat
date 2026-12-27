@@ -73,10 +73,7 @@ export class StructuredSubitizingView extends BaseView {
     app._ssub.mode = mode;
     ['dice','frame','finger','domino','mix'].forEach(m => {
       const b = document.getElementById('ssub-mode-' + m);
-      if(b){
-        b.style.background = (m === mode) ? 'var(--teal)' : '';
-        b.style.color = (m === mode) ? '#fff' : '';
-      }
+      b?.classList.toggle('btn-primary', m === mode); b?.classList.toggle('btn-soft', m !== mode); b?.setAttribute('aria-pressed', m === mode);
     });
   }
 

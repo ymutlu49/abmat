@@ -37,7 +37,7 @@ export function programDenetimi(){
     const l = programLink(a.id);
     if(!l){ hata.push(`${a.id}: program ilişkilendirmesi yok`); continue; }
     if(!l.neden) hata.push(`${a.id}: gerekçe yok`);
-    if(!ACT_TRAJ[a.id]) hata.push(`${a.id}: öğrenme yörüngesi yok`);
+    if(!ACT_TRAJ[a.id]) hata.push(`${a.id}: konu ve basamak bağı yok`);
     const yas = new Set();
     for(const [y, L] of Object.entries(l.oo)){
       yas.add('preschool');
@@ -77,7 +77,7 @@ export function programDenetimi(){
       for(const c of k.il) if(!IL.has(c)) hata.push(`${ad} ${id}: ${c} programda yok`);
     }
   };
-  bag('yörünge', Object.keys(HOME_TRAJ.trajectories), TRAJ_PROG);
+  bag('basamak konusu', Object.keys(HOME_TRAJ.trajectories), TRAJ_PROG);
   for(const m of SB_MODULLER) if(ICERIK_PROG[m.id] === undefined) hata.push(`Beceri Köprüsü ${m.id}: program bağı yok`);
   const icerik = [...Object.entries(ICERIK_PROG), ...MATH_TALK_EXTENDED.map((t) => [`soru “${t.soru}”`, t.prog || '?']),
     ...Object.entries(MASA).map(([k, x]) => ['masa ' + k, x.prog]), ...Object.entries(YOLLAR).map(([k, x]) => ['Sayı Yolu ' + k, x.prog])];

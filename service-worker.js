@@ -53,6 +53,7 @@ const CORE_ASSETS = [
   './js/data/kitaplar.js',
   './js/data/basamak.js',
   './js/data/home-trajectory.js',
+  './js/data/basamak-program.js',
   './js/data/activity-trajectory.js',
   './js/data/derin.js',
   './js/data/anlar.js',

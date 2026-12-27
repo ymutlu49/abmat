@@ -682,9 +682,9 @@ export const ACT_PROG = {
     neden:'İki sürenin başlangıcını eşitleyerek hangisinin daha uzun sürdüğünü karşılaştırma.' },
 };
 
-/* ── Öğrenme yörüngeleri ↔ program ────────────────────────────
-   Yörünge çocuğun gelişim basamağını, program o sınıfta beklenen öğrenmeyi anlatır.
-   İkisi aynı şey değildir; aşağıdaki bağ konu ortaklığını gösterir. */
+/* ── Evdeki 20 konu ↔ program ─────────────────────────────────
+   Bir konunun programda geçtiği bütün öğrenme çıktıları (js/data/basamak.js).
+   Tek tek basamakların karşılığı: js/data/basamak-program.js. */
 export const TRAJ_PROG = {
   sub:      { oo:'MAB.1', il:'1.1.2' },
   count:    { oo:'MAB.1 MAB.9', il:'1.1.1 1.1.2 1.1.5 2.1.1 2.1.2 2.1.4 3.1.1 3.1.2 3.1.4 4.1.4' },

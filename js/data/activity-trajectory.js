@@ -1,5 +1,5 @@
-// ABMATO — etkinlik → öğrenme yörüngesi eşlemesi (otomatik ilk-geçiş; uzman gözden geçirebilir).
-// {id: {primary:<yörünge anahtarı>, traj:[{traj,levels:[min,max]}]}}. 262 etkinlik · 20 yörünge omurgası (LT_MASTER_TR 17 Eyl 2026: composing 10 düzey).
+// ABMATO — etkinlik → konu ve basamak eşlemesi (js/data/basamak.js konu anahtarları).
+// {id: {primary:<konu anahtarı>, traj:[{traj,levels:[ilk,son basamak]}]}}. 262 etkinlik · 20 konu. Öğrenme çıktısı bağı: activity-curriculum.js.
 export const ACT_TRAJ = {
  "a01": {
   "primary": "count",

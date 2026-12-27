@@ -92,9 +92,9 @@ export class AboutView extends BaseView {
 
       <!-- Bilimsel temel -->
       <div style="background:rgba(245,158,11,.08);border-radius:var(--r-md);padding:.9rem 1rem;margin-bottom:1rem">
-        <strong style="color:var(--orange-d);font-size:var(--t-md)">Bilimsel dayanak</strong>
+        <strong style="color:var(--orange-d);font-size:var(--t-md)">Neye göre hazırlandı?</strong>
         <p style="font-size:var(--t-sm);line-height:1.55;margin-top:.3rem;color:var(--text2)">
-          Etkinlikler Clements ve Sarama’nın öğrenme yörüngeleriyle, sayı duyusu ve diskalkuli araştırmalarıyla ilişkilendirilmiştir. Kaynakların listesi abmato.com/kaynaklar sayfasındadır.
+          İçerik, Türkiye Yüzyılı Maarif Modeli okul öncesi ve ilkokul matematik programlarının (MEB, 2026) öğrenme çıktılarına göre düzenlendi. Bağı ABMATO ekibi kurdu; MEB onayı değildir. Etkinliklerin yapılışında sayı duyusu ve diskalkuli araştırmalarından yararlanıldı. Kaynakların listesi abmato.com/kaynaklar sayfasındadır.
         </p>
       </div>
 

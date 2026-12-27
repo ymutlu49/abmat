@@ -37,7 +37,7 @@ class SkillBridgeView {
       ${next && !filterBolum ? this.#renderNextCard(next) : ''}
       ${this.#renderFilters(bolumler, filterBolum)}
       ${gruplar.map(([bl, l]) => `
-        <h3 class="sb-grup">${this.#bolumMeta[bl].ad.replace(/^Y\d+ · /, '')}<span>${l.filter(m => this.#progressSvc.isCompleted(m.id)).length} / ${l.length}</span></h3>
+        <h3 class="sb-grup">${this.#bolumMeta[bl].ad}<span>${l.filter(m => this.#progressSvc.isCompleted(m.id)).length} / ${l.length}</span></h3>
         <div class="sb-module-list">${l.map(m => this.#renderModuleCard(m)).join('')}</div>`).join('')}
     `;
 
@@ -99,7 +99,7 @@ class SkillBridgeView {
   #renderFilters(bolumler, active) {
     const btn = (b, ad) => `<button class="sec-dugme" aria-pressed="${(active || '') === b}" data-sb-filter="${b}">${ad}</button>`;
     return `<div class="secenek">${btn('', 'Tümü')}${bolumler.filter(b => this.#repo.byBolum(b).length > 1)
-      .map(b => btn(b, this.#bolumMeta[b].ad.replace(/^Y\d+ · | \(.*/g, ''))).join('')}</div>`;
+      .map(b => btn(b, this.#bolumMeta[b].ad)).join('')}</div>`;
   }
 
   #renderNextCard(mod) {
@@ -131,7 +131,6 @@ class SkillBridgeView {
   }
 
   #renderDetailHeader(mod, completed) {
-    const y = mod.yorunge;
     return `
       <div class="sb-detail-header">
         <button class="baglanti" data-sb-back>← Tüm adımlar</button>
@@ -143,8 +142,6 @@ class SkillBridgeView {
           </div>
         </div>
         <p class="sb-progress-text">${SkillBridgeView.#sinifAd(mod)} · ${mod.sure} dk${completed ? ' · <span style="color:var(--teal-d)">✓ Bitti</span>' : ''}</p>
-        ${y ? `<details class="bolum" style="margin-top:.8rem"><summary><span aria-hidden="true">🪜</span><span>Gelişim sırasındaki yeri</span></summary>
-          <div><p style="font-size:var(--t-sm);line-height:1.55"><b>${y.ad}</b><br>${y.duzey}</p></div></details>` : ''}
       </div>
     `;
   }

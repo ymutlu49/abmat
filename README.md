@@ -168,7 +168,7 @@ Orijinal tek dosya (`MatEvde_v2.html`) proje klasöründe referans olarak korunm
 }
 ```
 Ardından `js/data/activity-curriculum.js` (Maarif Modeli öğrenme çıktıları ve gerekçe) ile
-`js/data/activity-trajectory.js` (öğrenme yörüngesi) dosyalarına aynı kimlikle kayıt ekleyin.
+`js/data/activity-trajectory.js` (hangi konunun hangi basamağı) dosyalarına aynı kimlikle kayıt ekleyin.
 `ageGroups`, program kaydındaki yaş ve sınıflarla birebir aynı olmalıdır. Denetim:
 `node scripts/program-denetimi.mjs --dokum` (derleme de bu denetimi çalıştırır; hata varsa durur).
 

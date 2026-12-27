@@ -6,8 +6,8 @@ export function denetleBasamak(){
   const hata = [];
   if(CIKARMA.length !== HOME_TRAJ.trajectories.add.levels.length) hata.push(`çıkarma örnekleri: ${CIKARMA.length} tane, toplama basamağı ${HOME_TRAJ.trajectories.add.levels.length} tane`);
   for(const x of CIKARMA) if(x.length > 130 || /["']| -\d/.test(x) || !/[.?”]$/.test(x)) hata.push(`çıkarma örneği: ${x}`);
-  for(const T of Object.values(HOME_TRAJ.trajectories)) for(const L of T.levels) for(const k of ['gunluk', 'oyun', 'yaprak']){
-    const x = L[k], ad = `${T.code}-${L.order} ${k}`;
+  for(const [K, T] of Object.entries(HOME_TRAJ.trajectories)) for(const L of T.levels) for(const k of ['gunluk', 'oyun', 'yaprak']){
+    const x = L[k], ad = `${K} ${L.order} ${k}`;
     if(!x?.t || !Array.isArray(x.adim) || !x.soyle || !x.isaret){ hata.push(`${ad}: eksik alan`); continue; }
     if(x.adim.length < 2 || x.adim.length > 6) hata.push(`${ad}: ${x.adim.length} adım`);
     for(const c of [...x.adim, x.isaret]){

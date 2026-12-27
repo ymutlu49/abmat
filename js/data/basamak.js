@@ -1,6 +1,6 @@
 /* ABMATO — “Çocuğum hangi basamakta?” konuları.
-   Basamakların kendisi js/data/home-trajectory.js içindedir (Clements ve Sarama’nın öğrenme yörüngeleri) ve ekran açılınca iner.
-   Burada yalnız aile dilindeki adlar ve programdaki konudan basamak listesine geçiş vardır. */
+   Basamakların kendisi js/data/home-trajectory.js, Maarif Modeli’ndeki karşılıkları js/data/basamak-program.js içindedir; ekran açılınca inerler.
+   Burada yalnız aile dilindeki adlar, tema sırası ve programdaki konudan basamak listesine geçiş vardır. */
 import { TRAJ_PROG } from './activity-curriculum.js';
 
 /** anahtar → [simge, aile dilindeki ad, kısa açıklama] */
@@ -26,6 +26,13 @@ export const BASAMAK = {
   mang:['📐', 'Köşe ve açı', 'Açılma, dönme, dik açı'],
   classif:['🗂️', 'Ayırma ve sayıp gösterme', 'Gruplama, çetele, grafik'],
 };
+/** Konuların Maarif Modeli matematik programındaki teması (1–4. sınıfta ortak dört tema). */
+export const BASAMAK_TEMA = [
+  ['1', ['count', 'sub', 'comp', 'frac', 'mlen']],
+  ['2', ['add', 'compose', 'multdiv', 'pattern']],
+  ['3', ['shape2d', 'shape3d', 'comp2d', 'comp3d', 'disembed', 'spviz', 'sporient', 'marea', 'mvol', 'mang']],
+  ['4', ['classif']],
+];
 const OO_KONU = { 'MAB.1':'count', 'MAB.2':'comp2d', 'MAB.3':'shape3d', 'MAB.4':'comp', 'MAB.5':'add', 'MAB.6':'add', 'MAB.7':'add', 'MAB.8':'add', 'MAB.9':'shape2d', 'MAB.10':'shape2d', 'MAB.11':'classif', 'MAB.12':'classif', 'MAB.13':'classif' };
 /* Bir öğrenme çıktısı iki listede de geçiyorsa önce gelen seçilir */
 const ONCE = ['sub', 'frac', 'multdiv', 'pattern', 'comp', 'count', 'compose', 'add', 'shape3d', 'comp3d', 'shape2d', 'comp2d', 'spviz', 'sporient', 'mlen', 'marea', 'mvol', 'mang', 'classif', 'disembed'];

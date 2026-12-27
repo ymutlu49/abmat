@@ -339,7 +339,7 @@ a.arac{text-decoration:none;color:inherit}
 .yol-tas.surer{border-color:var(--og-m);background:var(--amber-a)}
 .yol-tas.zor{border-color:var(--og-b)}
 .yol-konu{text-align:center}
-.yol-konu .prog-baslik,.yol-konu .prog-etk{text-align:left}
+.yol-konu .prog-baslik,.yol-konu .prog-etk,.yol-konu .prog-bag-ac{text-align:left}
 .yol-ne{margin:.4rem 0 .9rem;font-size:var(--t-lg);line-height:1.5}
 .yol-hal{display:flex;gap:.6rem;align-items:flex-start;padding:.75rem .9rem;border-radius:var(--r-md);background:var(--raised);font-size:var(--t-md);line-height:1.5;text-align:left}
 /* Eksik dilim: yeri kesik çizgiyle görünür */

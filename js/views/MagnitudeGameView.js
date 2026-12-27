@@ -70,8 +70,7 @@ export class MagnitudeGameView extends BaseView {
     else { app._mag = { mode }; }
     ['symbolic','dot','mixed'].forEach(m => {
       const b = document.getElementById('mag-mode-' + m);
-      if(b) b.style.background = (m === mode) ? 'var(--teal)' : '';
-      if(b) b.style.color = (m === mode) ? '#fff' : '';
+      b?.classList.toggle('btn-primary', m === mode); b?.classList.toggle('btn-soft', m !== mode); b?.setAttribute('aria-pressed', m === mode);
     });
   }
 

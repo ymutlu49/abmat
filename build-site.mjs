@@ -37,7 +37,9 @@ import { islemDenetimi } from './scripts/islem-denetimi.mjs';
 import { yanitDenetimi } from './scripts/yanit-denetimi.mjs';
 import { renkDenetimi } from './scripts/renk-denetimi.mjs';
 import { esitlikDenetimi } from './scripts/esitlik-denetimi.mjs';
+import { basamakProgDenetimi, yabanciKodDenetimi } from './scripts/yalniz-maarif-denetimi.mjs';
 import { ACTIVITIES } from './js/data/activities.js';
+import { HOME_TRAJ } from './js/data/home-trajectory.js';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const DIST = join(ROOT, 'dist');
@@ -113,6 +115,9 @@ async function main() {
   if (birinci.length) throw new Error('1. sınıfa başlarken denetimi:\n- ' + birinci.join('\n- '));
   const bsm = denetleBasamak();
   if(bsm.length) throw new Error('Evde Destek metinleri:\n' + bsm.join('\n'));
+  const bp = basamakProgDenetimi();
+  if (bp.hata.length) throw new Error('Basamakların program bağı:\n- ' + bp.hata.join('\n- '));
+  log(`${bp.sayi} basamağın öğrenme çıktısı denetlendi`);
   const duzey = duzeyDenetimi();
   if (duzey.hata.length) throw new Error('Düzey denetimi:\n- ' + duzey.hata.join('\n- '));
   log(`${duzey.soru} akşam sorusu ve kolay/zor hâller denetlendi`);
@@ -200,6 +205,9 @@ async function main() {
   for (const f of await readdir(join(appOut, 'css'))) if (f.endsWith('.css')) await cssAc(join(appOut, 'css', f));
   log(`uygulama → dist/app/ kopyalandı (${copied} öğe)`);
 
+  // Basamak verisinin uygulamaya inen kopyasında yalnız ekranda kullanılan alanlar durur (öbürleri ekibin başka uygulamalarıyla ortak veridir)
+  await writeFile(join(appOut, 'js/data/home-trajectory.js'), 'export const HOME_TRAJ = ' + JSON.stringify({ trajectories: Object.fromEntries(Object.entries(HOME_TRAJ.trajectories).map(([k, t]) => [k, { levels: t.levels.map(({ order, gunluk, oyun: o, yaprak }) => ({ order, gunluk, oyun: o, yaprak })) }])) }) + ';\n', 'utf8');
+
   // 3a) js modülleri paketlenir. import() ile çağrılan ekranlar ayrı parça olur, gerekince iner.
   //     Yeni bir modül service-worker.js listesine yazılmadıysa derleme durur (liste kaynaktan çalışırken de kullanılır).
   const jsKok = join(appOut, 'js'), swKaynak = await readFile(join(appOut, 'service-worker.js'), 'utf8');
@@ -241,6 +249,11 @@ async function main() {
   for (const f of dosyalar) { const g = '.' + f.slice(appOut.length).replaceAll('\\', '/'); if (/\.css$/.test(g) && !swEski.includes(`'${g}'`)) throw new Error(`service-worker.js CORE_ASSETS içinde yok: ${g}`); }
   await writeFile(sw, swYeni, 'utf8');
   log('uygulama dosyaları sürümlendi: ' + yeni);
+
+  // 3c) Yayımlanacak hiçbir dosyada başka bir programın kodu ya da adı kalmasın
+  const yk = await yabanciKodDenetimi(DIST);
+  if (yk.hata.length) throw new Error(`Yalnız Maarif Modeli (${yk.hata.length}):\n- ` + yk.hata.slice(0, 25).join('\n- '));
+  log(`${yk.dosya} dosyada yalnız Maarif Modeli kodları var`);
 
   // 4) Build damgası
   await writeFile(

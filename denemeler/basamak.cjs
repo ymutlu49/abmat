@@ -32,7 +32,11 @@ const HOST = process.argv[2] || 'http://localhost:8123';
       t(ad('kayıt'), (await p.evaluate(() => JSON.parse(localStorage.getItem('matevde_v2:parent')).children[0].basamak.add)) === 5);
       await p.evaluate(() => App.show('progress')); await p.waitForTimeout(250); t(ad('gelişimde'), /5\. basamağı rahat yapıyor/.test(await p.innerText('#prog-body [data-konu=add]')));
       await p.click('#prog-body [data-konu=add]'); await p.waitForSelector('.bsm-hedef'); t(ad('gelişimden geri'), (await p.innerText('.bsm-hedef b')) === '6');
-      if(ag !== 'preschool') t(ad('okul oyunu'), await p.locator('#basamak-body .satir').count() >= 1);
+      if(ag !== 'preschool') t(ad('okul oyunu'), await p.locator('#basamak-body .satir:not(.bsm-prog)').count() >= 1);
+      // Okuldaki karşılığı: basamağın öğrenme çıktısı yazar, dokununca konunun kartı açılır ve programın sözleri okunur
+      const pr = p.locator('.bsm-prog'); t(ad('okuldaki karşılığı'), await pr.count() === 1 && /Maarif Modeli[\s\S]+MAT\.1\.2\.1, süreç bileşeni b/.test(await pr.innerText()));
+      await pr.click(); await p.waitForSelector('.yol-konu'); await p.click('.yol-konu .prog-bag-ac summary'); t(ad('programın sözleri'), /MAT\.1\.2\.1[\s\S]+b\) /.test(await p.innerText('.yol-konu .prog-bag-ac'))); await p.waitForTimeout(150);
+      t(ad('konu kartı taşma'), await p.evaluate(() => { const m = document.querySelector('.yol-konu'); return m.scrollWidth <= m.clientWidth + 1; })); await p.evaluate(() => App._closeModal()); await p.waitForTimeout(350);
     }
     if(ag){ await p.evaluate(() => App.show('dashboard')); await p.waitForTimeout(250); const s = p.locator('[data-bugun=basamak]'); t(ad('bugünde kaldığı konu'), await s.count() === 1 && /Toplama ve çıkarma/.test(await s.innerText())); if(ag === 'grade_2') await p.screenshot({ path:'/tmp/abmato-ekran/bsm-bugun.png' }); await s.click(); await p.waitForSelector('.bsm-hedef'); t(ad('bugünden basamağa'), (await p.innerText('.bsm-hedef b')) === '6'); }
     await p.click('text=Değiştir'); await p.waitForSelector('.bsm-s'); t(ad('değiştir seçili gösterir'), await p.locator('.bsm-s[aria-pressed=true][data-n="5"]').count() === 1);
