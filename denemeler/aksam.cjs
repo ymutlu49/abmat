@@ -31,9 +31,9 @@ const HOST = process.argv[2] || 'http://localhost:8123';
     await p.evaluate(() => App._shareActivityOnWhatsApp('a05')); const u = decodeURIComponent(await p.evaluate(() => window.__u)); t(ad('etkinlik paylaş'), /abmato\.com\/etkinlikler\/a05/.test(u) && /Zor geldiyse/.test(u));
     await p.evaluate(() => App._closeModal());
     // oyun sonu: üç durum
-    for(const [d, m] of [['iyi', 'Bir adım ilerisi'], ['zor', 'Biraz daha kolayı'], ['karma', '']]){
+    for(const [d, m] of [['iyi', 'Bir adım ileri'], ['zor', 'Daha kolay'], ['karma', '']]){
       await p.evaluate((d) => { App._okulOyunu('MAT.2.1.2'); const o = App._oyun; o.sonuc = o.L.map((x, i) => ({ harf:x.harf, ok:d !== 'zor', ilk:d === 'iyi' || (d === 'karma' && i > 0) })); o.i = o.L.length - 1; o.bitti = true; App._oy('ileri'); }, d);
-      t(ad('oyun sonu ' + d), (await p.locator('.oy-yol.on small').allInnerTexts()).join().includes(m) && (await p.locator('.oy-yol.on').count() === (m ? 1 : 0)) && (d !== 'zor' || !(await p.innerText('.oy-yollar')).includes('Bir adım ilerisi'))); t(ad('derine inme yalnız iyide ' + d), await p.locator('.oy-derin').count() === (d === 'iyi' ? 1 : 0)); if(d === 'zor') await p.screenshot({ path:`/tmp/abmato-ekran/yol-${W}${koyu}.png` });
+      t(ad('oyun sonu ' + d), (await p.locator('.oy-yol.on small').allInnerTexts()).join().includes(m) && (await p.locator('.oy-yol.on').count() === (m ? 1 : 0)) && (d !== 'zor' || !(await p.innerText('.oy-yollar')).includes('Bir adım ileri'))); t(ad('derine inme yalnız iyide ' + d), await p.locator('.oy-derin').count() === (d === 'iyi' ? 1 : 0)); if(d === 'zor') await p.screenshot({ path:`/tmp/abmato-ekran/yol-${W}${koyu}.png` });
     }
     t(ad('yol taşma'), !(await tas()).length);
     await p.click('.oy-yol.on, .oy-yol'); await p.waitForTimeout(150); t(ad('yola geçti'), await p.evaluate(() => App._oyun?.i === 0));

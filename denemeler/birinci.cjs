@@ -39,7 +39,7 @@ const kayit = (y, ek = {}) => ({ id:'p', name:'Deneme', onboardingComplete:true,
     await p.evaluate((r) => { App._parent = r; App._childId = 'c'; App._birinciAcik = null; App._storage.set('parent', r); App.show('birinci'); }, kayit('preschool', { programYas:'60-72' })); await koy();
     await sec('rakam', 'h'); await sec('yon', 'y'); await sec('say', 'k'); await sec('uzun', 'y');
     const B = await p.locator('#birinci-oneri button').allInnerTexts(); t(ad('önce henüz ' + B), B.length === 2 && /Şekiller ve İşaretler/.test(B[0]) && /Göster Bakalım/.test(B[1]));
-    const n = await p.innerText('#birinci-body [data-kopya]'); t(ad('not'), n === 'Merhaba. Evde kısa oyunlar oynadık. Kolay gelenler: nesne sayma. Biraz yardım gerekenler: yön ve yer sözleri, rakam ve miktar, uzunluk ve ağırlık. Evde hangi oyunu sürdürelim?' && !/Deneme/.test(n));
+    await p.click('#birinci-body summary:has-text("Öğretmene not")'); const n = await p.innerText('#birinci-body [data-kopya]'); t(ad('not'), n === 'Merhaba. Evde kısa oyunlar oynadık. Kolay gelenler: nesne sayma. Biraz yardım gerekenler: yön ve yer sözleri, rakam ve miktar, uzunluk ve ağırlık. Evde hangi oyunu sürdürelim?' && !/Deneme/.test(n));
     await p.evaluate(() => { window.__k = ''; navigator.clipboard.writeText = async (x) => { window.__k = x; }; }); await p.click('#birinci-body button:has-text("Notu kopyala")'); t(ad('not kopyalandı'), await p.evaluate(() => window.__k) === n);
     t(ad('yalnız bu çocuğa'), await p.evaluate(() => { const [x, y] = App._parent.children; return Object.keys(x.birinci).length === 4 && !y.birinci; }));
     await p.locator('#birinci-oneri button').first().click(); t(ad('öneriden oyuna'), await p.evaluate(() => App._activeView === 'oyun' && App._oyun?.kod === 'MAB.9' && App._oyun?.yas === '48-60'));
@@ -68,7 +68,7 @@ const kayit = (y, ek = {}) => ({ id:'p', name:'Deneme', onboardingComplete:true,
       await q.close();
     }
     // Öbür kapılar
-    await p.evaluate((r) => { App._parent = r; App._childId = 'c'; App.show('learn'); }, kayit('preschool')); t(ad('Akademi’den'), await p.locator('#learn-body .satir:has-text("1. sınıfa başlarken")').count() === 1);
+    await p.evaluate((r) => { App._parent = r; App._childId = 'c'; App.show('learn'); }, kayit('preschool')); t(ad('Akademi’den'), await p.locator('#learn-body .oyun-kutu:has-text("1. sınıfa başlarken")').count() === 1);
     await p.evaluate(() => { App._rehberSinif = 'oo'; App._rehberAc('okul'); }); t(ad('rehberden'), await p.locator('#rehber-body .satir:has-text("1. sınıfa başlarken")').count() === 1);
     await p.evaluate(() => { App._rehberSinif = '1'; App._rehberAc('okul'); }); t(ad('öbür sınıfta yok'), await p.locator('#rehber-body .satir:has-text("1. sınıfa başlarken")').count() === 0);
     await p.evaluate(() => App._tatilAc('yaz')); t(ad('yaz planından'), await p.locator('#yaz-body .satir:has-text("1. sınıfa başlarken")').count() === 1);

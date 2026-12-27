@@ -33,7 +33,7 @@ const t = (ad, x) => x ? gecti++ : kaldi.push(ad);
       const q = await ac(kayit()); const r = await q.evaluate(() => { App.show('dyscalculia'); document.querySelectorAll('#dysc-body details').forEach((d) => d.open = true); return document.getElementById('dysc-body').textContent; }); t('kayıtlıda var', /Görüşme notu hazırla/.test(r) && /okudum/.test(r));
     },
     async () => { // karışık hikâye oyunu Gelişim’de görünür
-      const g = yerelGun(); const p = await ac(kayit({}, [{ problem:{ 2:{ karisik:{ n:1, s:[4, 5], t:g } } } }])); await p.evaluate(() => App.show('progress')); const x = await p.innerText('#prog-body'); t('karışık satırı', /Karışık hikâyeler/.test(x) && !/İlk etkinliğiniz/.test(x));
+      const g = yerelGun(); const p = await ac(kayit({}, [{ problem:{ 2:{ karisik:{ n:1, s:[4, 5], t:g } } } }])); await p.evaluate(() => App.show('progress')); const x = await p.innerText('#prog-body'); t('karışık satırı', /Hikâye Problemleri\s+Karışık/.test(x) && !/İlk etkinliğiniz/.test(x));
     },
     async () => { // yedekten gelen yazı kod olarak çalışmaz; sağlam yedek aynen geri gelir
       const p = await ac(kayit({}, [{ ciktiOyun:{ 'MAT.2.1.1':{ n:2, b:{ a:[4, 3], 'ç':[2, 1] }, s:[[3, 5, '2026-12-20']], t:1, son:'2026-12-24' } }, basamak:{ add:5 }, problem:{ 2:{ artis:{ n:1, s:[4, 5], t:'2026-12-20' } } } }]));

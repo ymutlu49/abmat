@@ -78,7 +78,7 @@ export class YolView extends BaseView {
       ${etk.length ? `<h3 class="prog-baslik">Evde, ekransız</h3>${etk.map(({ a }) => `<button class="prog-etk" onclick="App._openActivity('${a.id}')"><span aria-hidden="true">${a.emoji}</span><span>${app._esc(a.title)}</span><span>${done.has(a.id) ? '✓' : a.dur + ' dk'}</span></button>`).join('')}` : ''}
       ${OykuView.satir(kod, yas)}
       ${h === 'rahat' && !yas ? DerinView.dugme(kod) : BasamakView.bag(app, kod)}
-      ${once || sonra ? `<div class="oy-yollar"><div>${kom(once, 'Biraz daha kolayı')}${kom(sonra, 'Bir adım ilerisi')}</div></div>` : ''}
+      ${once || sonra ? `<div class="oy-yollar"><div>${kom(once, 'Daha kolay')}${kom(sonra, 'Bir adım ileri')}</div></div>` : ''}
       <details class="prog-bag-ac"><summary>Programdaki sözleriyle</summary><p class="prog-resmi"><b>${kod}</b> ${app._esc(getOutcomeByCode(kod).title)}</p><ul class="prog-bag">${bilesenListesi(kod, yas).map((b) => `<li>${b.harf}) ${app._esc(b.metin)}</li>`).join('')}</ul></details></div>`,
     `<div class="modal-footer-row"><button class="btn btn-primary" onclick="App._closeModal();App._okulOyunu(${arg(kod, yas)})">Oyunu oyna</button></div>`);
   }

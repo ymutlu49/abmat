@@ -183,7 +183,8 @@ body.a11y-xlarge .oy-kutular button{min-height:84px}
 .oy-son-ikon{font-size:3.2rem;line-height:1.2}
 .oy-son h2{font-size:var(--t-2xl)}
 .oy-son-metin{color:var(--text2);line-height:1.5}
-.oy-son .kutu,.oy-son .prog-baslik,.oy-son .prog-etk{text-align:left}
+.oy-son .kutu,.oy-son .prog-baslik,.oy-son .prog-etk,.oy-son .bolum,.oy-son .rhb{text-align:left}
+.oy-son h2+.oyun-izgara{margin:1rem 0}
 .oy-bil{list-style:none;padding:0;margin:.6rem 0}
 .oy-bil li{display:flex;justify-content:space-between;gap:.8rem;padding:.5rem 0;border-top:1px solid var(--border);font-size:var(--t-sm);line-height:1.45}
 .oy-bil small{flex:0 0 auto;font-weight:700;color:var(--teal-d);max-width:7rem;text-align:right}
@@ -431,7 +432,7 @@ a.arac{text-decoration:none;color:inherit}
 .rhb-drn summary::after{content:"+";font-size:1.2rem;line-height:1}
 .rhb-drn details[open] summary::after{content:"–"}
 .rhb-ic .rhb-drn details p{margin:.1rem 0 .6rem}
-.oy-derin{text-align:left;margin:1.3rem 0}
+.oy-derin{margin-top:1rem}
 .rhb .rhb-drn{border-width:0 0 0 4px;border-radius:0;padding:.1rem 0 .1rem .9rem;margin:1rem 0}
 
 /* ── Bugün, Oyna ── */
@@ -453,6 +454,7 @@ a.arac{text-decoration:none;color:inherit}
 .cocuk-iki{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:.7rem}
 .cocuk-iki button{border:0;border-radius:var(--r-lg);min-height:132px;color:#fff;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;cursor:pointer}
 .cocuk-iki span{font-size:3rem;line-height:1.1}.cocuk-iki strong{font-size:1.2rem}
+.oyun-izgara.iki{grid-template-columns:1fr 1fr}
 .oyun-izgara.cocuk{grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:1rem}
 .cocuk .oyun-kutu{border:0;color:#fff;min-height:124px;justify-content:center;border-radius:var(--r-lg)}
 .cocuk .oyun-kutu span{font-size:2.6rem}.cocuk .oyun-kutu strong{font-size:1.05rem}.cocuk .oyun-kutu b{color:#fff}

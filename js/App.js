@@ -1754,9 +1754,9 @@ class MatEvdeApp {
     const done=(c.completedActivities||[]).filter(id=>this._repo.byId(id));
     const oyn = Object.entries(c.ciktiOyun || {}).filter(([k,d])=>OYUN[k.split('@')[0]] && d.son).sort((a,b)=>b[1].son.localeCompare(a[1].son));
     const ek = YolService.ekOyun(c), gunce = (t) => { const g = t ? YolService.gun(t) : -1; return !t ? '' : g <= 0 ? 'bugün' : g === 1 ? 'dün' : g + ' gün önce'; };
-    const satir = (t, ikon, ad, n, is) => ({ t:t || '', h:kutu(ikon, ad, is, [n > 1 && n + ' kez', gunce(t)].filter(Boolean).join(' · ')) });
+    const satir = (t, ikon, ad, n, is, tur) => ({ t:t || '', h:kutu(ikon, ad, is, [tur, n > 1 && n + ' kez', gunce(t)].filter(Boolean).join(' · ')) });
     const oynanan = [...oyn.map(([k,d])=>{ const [kod,yas] = k.split('@'); return satir(d.son, OYUN[kod].ikon, OYUN[kod].ad, d.n, `App._yolKonu('${kod}'${yas ? `,'${yas}'` : ''})`); }),
-      ...ek.map((x) => x.tur === 'problem' ? satir(x.t, obekBilgi(x.kod).ikon, x.kod === 'karisik' ? 'Karışık hikâyeler' : obekBilgi(x.kod).ad, x.n, "App.show('problem')") : satir(x.t, '🔍', 'Beş soruyla çalış', x.n, "App._rehberAc('yanlis')"))].filter(Boolean).sort((a,b)=>b.t.localeCompare(a.t));
+      ...ek.map((x) => x.tur === 'problem' ? satir(x.t, obekBilgi(x.kod).ikon, 'Hikâye Problemleri', x.n, "App.show('problem')", obekBilgi(x.kod).ad) : satir(x.t, '🔍', 'Beş soruyla çalış', x.n, "App._rehberAc('yanlis')"))].filter(Boolean).sort((a,b)=>b.t.localeCompare(a.t));
     const anx = this._anxInfo();
     const say = {}; done.forEach(id=>{ const k=this._repo.byId(id).category; say[k]=(say[k]||0)+1; });
     const denenen = Object.keys(this._CatLabels).filter(k=>say[k]).sort((a,b)=>say[b]-say[a]);

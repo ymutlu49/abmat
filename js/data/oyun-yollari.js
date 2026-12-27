@@ -1,5 +1,5 @@
 /* ABMATO — Oyunların basamakları: her dizide soldan sağa aynı konunun bir sonraki oyunu gelir.
-   Oyun bitince “Biraz daha kolayı” ve “Bir adım ilerisi” buradan bulunur.
+   Oyun bitince “Daha kolay” ve “Bir adım ileri” buradan bulunur.
    Sıralama ABMATO’nundur; Maarif Modeli’nde böyle bir zincir tanımlanmış değildir.
    Bir çıktı birden çok dizide geçebilir; önce yazılan dizi geçerlidir. */
 import { TYMM_OO_OUTCOMES } from './tymm-okuloncesi-outcomes.js';

@@ -385,11 +385,11 @@ export class OyunView extends BaseView {
     const y = o.sonuc.filter((x) => !x.atla), ilk = y.filter((x) => x.ilk).length, { once, sonra } = oyunKomsu(o.kod, o.yas);
     const zor = y.length && ilk < y.length / 2, kolay = y.length && ilk === y.length;
     const kart = (k, ad, on) => k ? `<button class="oy-yol${on ? ' on' : ''}" onclick="App._okulOyunu('${k.kod}'${k.yas ? `,'${k.yas}'` : ''})"><small>${ad} · ${k.yas ? yasAd(k.yas) : k.kod[4] + '. sınıf'}</small><strong><span aria-hidden="true">${OYUN[k.kod].ikon}</span> ${OYUN[k.kod].ad}</strong></button>` : '';
-    const a = kart(once, 'Biraz daha kolayı', zor), b = zor ? '' : kart(sonra, 'Bir adım ilerisi', kolay); // zorlanana üst basamak önerilmez
+    const a = kart(once, 'Daha kolay', zor), b = zor ? '' : kart(sonra, 'Bir adım ileri', kolay); // zorlanana üst basamak önerilmez
     const derin = kolay ? DerinView.oyunSonu(app, o.kod) : '';
     if(zor && !a) return `<div class="oy-yollar"><p>Bugünlük bu kadar yeter.</p></div>`;
     if(!a && !b) return derin;
-    return `${derin}<div class="oy-yollar"><div>${a}${b}</div></div>`;
+    return `<div class="oy-yollar"><div>${a}${b}</div></div>${derin}`;
   }
   static #son(app, el){
     const o = app._oyun, cocuk = app._kidsMode?.isOn(), arg = `'${o.kod}'${o.yas ? `,'${o.yas}'` : ''}`;

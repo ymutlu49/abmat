@@ -69,7 +69,6 @@ export class DerinView extends BaseView {
   static oyunSonu(app, kod){
     if(!derinVar(kod) || app._kidsMode?.isOn()) return '';
     const k = this.#sec(app, kod[4], kod);
-    return `<div class="rhb-ic oy-derin"><h3>Aynı konuda derine inin</h3>
-      ${derinKutu(k, { ses:this.#ses(app, k), alt:this.#dugmeler(app, k, `<button class="btn btn-soft btn-sm" onclick="App._derinAc('${kod}')">Bu konunun soruları →</button>`) })}</div>`;
+    return acilir('🐳', 'Düşündüren bir soru', `<div class="rhb-ic">${derinKutu(k, { ses:this.#ses(app, k), alt:this.#dugmeler(app, k, `<button class="btn btn-soft btn-sm" onclick="App._derinAc('${kod}')">Bu konunun soruları →</button>`) })}</div>`, { sinif:'oy-derin' });
   }
 }

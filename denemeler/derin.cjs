@@ -43,13 +43,13 @@ const kayit = (y, ek = {}) => ({ id:'p', name:'Deneme', onboardingComplete:true,
     for(const [h, g] of [['1', '1'], ['2', '2'], ['4', '4'], ['5', '1'], ['MAT.3.1.1', '3'], ['yok', '1']]){ await p.goto(HOST + `/app/?${h}#derine-inme=${h}`); await p.waitForSelector('#derin-kart [data-derin]'); t(ad('adres ' + h), (await kart())[4] === g); }
 
     // Kayıtsız aile oyunu bitirince
-    await bitir('MAT.1.2.2', true); t(ad('oyun sonu: soru çıktı'), await p.getAttribute('.oy-derin [data-derin]', 'data-derin') === 'MAT.1.2.2:0' && /Bir adım ilerisi/.test(await p.innerText('.oy-yol.on')));
+    await bitir('MAT.1.2.2', true); t(ad('oyun sonu: soru çıktı'), await p.getAttribute('.oy-derin [data-derin]', 'data-derin') === 'MAT.1.2.2:0' && /Bir adım ileri/.test(await p.innerText('.oy-yol.on')) && !await p.locator('.oy-derin[open]').count()); await p.click('.oy-derin > summary');
     await koy(); await p.waitForTimeout(200); await p.screenshot({ path:yer('oyun') }); t(ad('oyun sonu taşma'), !(await tasma(p)).length);
     await p.click('.oy-derin [data-konustuk]'); await p.click('.oy-derin button:has-text("Bu konunun soruları")');
     t(ad('konunun ikinci sorusu'), await gor() === 'derin' && await kart() === 'MAT.1.2.2:1');
-    await p.goBack(); await p.waitForTimeout(250); t(ad('geri tuşu oyun sonuna'), await gor() === 'oyun' && await p.locator('.oy-son .oy-derin').count() === 1);
+    await p.goBack(); await p.waitForTimeout(250); t(ad('geri tuşu oyun sonuna'), await gor() === 'oyun' && await p.locator('.oy-son .oy-derin').count() === 1); const ac = () => p.evaluate(() => { document.querySelector('.oy-derin').open = true; });
     await bitir('MAT.1.2.2', false); t(ad('yanlış varsa çıkmaz'), await p.locator('.oy-derin').count() === 0 && await p.locator('.oy-son').count() === 1);
-    for(const [g, k] of [['2', 'MAT.2.1.9'], ['3', 'MAT.3.1.11'], ['4', 'MAT.4.1.11']]){ await bitir(k, true); t(ad(`${g}. sınıfta çıkar`), await p.getAttribute('.oy-derin [data-derin]', 'data-derin') === k + ':0' && !(await tasma(p)).length); }
+    for(const [g, k] of [['2', 'MAT.2.1.9'], ['3', 'MAT.3.1.11'], ['4', 'MAT.4.1.11']]){ await bitir(k, true); await ac(); t(ad(`${g}. sınıfta çıkar`), await p.getAttribute('.oy-derin [data-derin]', 'data-derin') === k + ':0' && !(await tasma(p)).length); }
     t(ad('kesir alt alta, adı okunur'), await p.locator('.oy-derin .og-kesir[aria-label="2 bölü 7"]').count() >= 1); await koy(); await p.waitForTimeout(200); await p.screenshot({ path:yer('oyun4') });
     t(ad('sesli metin'), await p.evaluate(() => { const b = document.querySelector('.oy-derin .rhb-drn-ust button'); return !b || /2 bölü 7 artı 3 bölü 7 eşittir 5 bölü 14/.test(b.getAttribute('onclick')); }));
 
