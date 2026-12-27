@@ -231,3 +231,17 @@ Kodu yazmayan bir inceleyici gecenin değişikliklerini denedi. On üç bulgunun
 - Yaklaşık 7.700 işlemin 4.800’üne resim çiziliyor. Kalanlar (0 ile işlem, çok büyük sayı, sıfırları sona bırakma) resimsiz; süs yok.
 - Denetim, boyalı kareleri sayıp işlemle karşılaştırıyor ve elde satırını yeniden hesaplıyor. İlk çalışmasında bir yanlış yakaladı: 96 + 478 işleminin blokları telefona sığmıyordu.
 - **Bilmediğimiz:** Aile resmi kullanıyor mu, yoksa yalnız sonuca mı bakıyor? Sahada görülecek.
+
+### 32. tur (06.05–06.10) — Üç yere daha resim
+- “Sık görülen yanlışlar” bölümünde 32 karttan 27’sine, “Birlikte yapın” adımının altına resim kondu. “Hesap yolları” ekranında 10 yol, “Çarpım tablosu” bölümünde 6 yol artık resimli.
+- Hepsi 360 pikselde tek tek görüldü. Derleme, eksik ya da fazla resmi ve alt yazıdaki yanlış eşitliği yakalıyor.
+- **Bilmediğimiz:** Bu resimler ailelerde denenmedi.
+
+### 33. tur (06.10–06.30) — Renk körlüğü
+- **Sorun:** Alt yazılar “yeşil 5 sıra, turuncu 2 sıra” diyor. Kırmızıyı göremeyen birinin gözünde bu iki renk neredeyse aynıydı (fark 2; ayırt etmek için en az 17 istedik). Koyu görünümde de durum buydu.
+- **Karar:** Yeşil koyulaştı, turuncu ve sarı açıldı; artık açıklıkları da farklı (fark 19 ve üstü). Uygulama, site ve yazdırılan malzeme aynı renkleri kullanıyor. Kareler arasındaki çizgi de belirginleşti.
+- Yeni denetim `scripts/renk-denetimi.mjs`: iki yaygın renk körlüğü türünü hesapla canlandırıyor, renkler yaklaşırsa derlemeyi durduruyor. Eski renklerle çalıştırınca hata verdi.
+- **Eşleştirme oyunları:** Bulunan çiftler yalnız çerçeve renginden belli oluyordu. Artık her çiftte aynı harf var (A, B, C); ekran okuyucu da söylüyor. Önce rakam denendi, sayı kartlarıyla karıştığı için bırakıldı.
+- Örüntü sorusunda yanlış seçenek kırmızının yanına konan yeşil toptu; yerine çiçek geldi.
+- İki deneme düştü, ikisinde de uygulama doğruydu: `taze` ekranın açılış hareketi bitmeden, `yer` bölüm yüklenmeden ölçüyordu. Eşikler değişmedi, bekleme koşulu eklendi.
+- **Bilmediğimiz:** Hesap, gerçek bir renk körü çocuğun yerini tutmaz.

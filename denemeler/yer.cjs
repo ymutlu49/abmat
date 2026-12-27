@@ -10,7 +10,9 @@ const KAYIT = { id:'p', name:'Ela', role:'parent', onboardingComplete:true, badg
     if(k) await p.addInitScript((k) => { if(!localStorage.getItem('matevde_v2:parent')) localStorage.setItem('matevde_v2:parent', JSON.stringify(k)); }, k);
     await p.goto(HOST + yol); await p.waitForFunction(() => window.App?._activeView); await p.waitForTimeout(250); return p; };
   const yenile = async (p) => { await p.evaluate(() => { if(App._yer) App._yer._an = 0; }); await p.reload(); await p.waitForFunction(() => window.App?._activeView); await p.waitForTimeout(450); };
-  const metin = (p) => p.evaluate(() => { const k = document.querySelector('.modal-body') || document.querySelector('.view.active'); return k.innerText.replace(/\s+/g, ' ').trim(); });
+  // sonradan yüklenen bölümler (“Basamaklar açılıyor…”) yerine oturmadan okunmasın; oturmuyorsa deneme düşer
+  const metin = async (p) => { await p.waitForFunction(() => !/açılıyor…/.test((document.querySelector('.modal-body') || document.querySelector('.view.active')).innerText), null, { timeout:8000 }); return oku(p); };
+  const oku = (p) => p.evaluate(() => { const k = document.querySelector('.modal-body') || document.querySelector('.view.active'); return k.innerText.replace(/\s+/g, ' ').trim(); });
   const gorunum = (p) => p.evaluate(() => App._activeView);
   /** Ekranı kurar, yeniler, metnin aynı kaldığına bakar. */
   const ayni = async (ad, kur, { k, yol, bekle = 250 } = {}) => {

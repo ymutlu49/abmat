@@ -5,7 +5,7 @@
 
 import { KONU, TEMA } from './rehber-konu.js';
 import { V } from './oyun-gorsel.js';
-import { YANLIS_CIZIM, okulCizim } from './okul-cizim.js';
+import { TABLO_CIZIM, YANLIS_CIZIM, okulCizim } from './okul-cizim.js';
 import { altYazi } from './etkinlik-cizim.js';
 
 /** Okulda nasıl öğretiliyor? — sınıf → kartlar */
@@ -223,7 +223,7 @@ export function rehberHtml(id, sinif, oyun = () => '', masa = () => '', hikaye =
     <h3>Yapmayın</h3><ul>${li(ODEV.yapmayin)}</ul><p><b>Ne zaman durmalı?</b> ${ODEV.dur}</p><p>${ODEV.kendin}</p>
     <div class="rhb-kutu"><h3>Öğretmene not</h3><p data-kopya>${ODEV.not}</p></div>${kanit(ODEV.kanit)}`;
   if(id === 'tablo') return `<p class="rhb-giris">${TABLO.giris} ${TABLO.sinir}</p>
-    <ol class="rhb-basamak">${TABLO.yol.map(([a, b, c, s]) => `<li><b>${a} <em>${s}. sınıf</em></b><span>${b}</span><span class="rhb-islem">${c}</span></li>`).join('')}</ol>
+    <ol class="rhb-basamak">${TABLO.yol.map(([a, b, c, s], i) => `<li><b>${a} <em>${s}. sınıf</em></b><span>${b}</span><span class="rhb-islem">${c}</span><div class="rhb-kucuk">${TABLO_CIZIM[i]()}</div></li>`).join('')}</ol>
     <h3>Günde 5 dakika</h3><ol>${li(TABLO.gunluk)}</ol><p><b>Süre:</b> ${TABLO.sure}</p>${oyun('MAT.2.2.5')}${oyun('MAT.3.2.3')}${kanit(TABLO.kanit)}`;
   return `<p class="rhb-giris"><b>İlk 30 saniye:</b> ${SEVMIYOR.ilk}</p>
     <h3>Ne söylüyor olabilir?</h3>${SEVMIYOR.neden.map(([a, b, c]) => `<details class="rhb"><summary><span>${a}</span></summary><div><p>${b}</p><p class="rhb-de">${c}</p></div></details>`).join('')}

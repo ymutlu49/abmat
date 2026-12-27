@@ -155,4 +155,27 @@ export const YANLIS_CIZIM = {
   acikol:() => [V.acilar([[50, 54], [50, 30]]), 'Kolların boyu farklı, açıklık aynı.'],
   bilesik:() => [V.yan(V.kd(4, 4), V.kd(4, 1)), '5 çeyrek: 1 bütün ve 1 çeyrek.'],
 };
+/** “Hesap yolları” ekranının resimleri: yolun ilk örneği. Anahtar yolun id’si (js/views/StrategyView.js). */
+export const YOL_CIZIM = {
+  count_on:() => [V.sd(7, 12, isle([8, 9, 10, 11]), [8, 1, 3]), '3 + 8: 8’den başlar, 3 adım gider.'],
+  doubles:() => [V.esle(7, 6), '6 + 7: altı çift 12 eder, bir tane fazla: 13.'],
+  make10:() => [V.onlukIki(8, 5), '8 yeşil, 5 turuncu. İki turuncu kartı doldurur: 10 ve 3.'],
+  chunking:() => [V.bolmeler([[47], [28]], [[60], [15]]), 'Üstte 47 ile 28, altta 60 ile 15. İkisi de 75.'],
+  think_add:() => [V.sd(8, 14, isle([9, 10, 13]), null, [[10, 13, '+3'], [9, 10, '+1']]), '9’dan 13’e 4 adım. Öyleyse 13 − 9 = 4.'],
+  add_up:() => [V.sd(57, 63, isle([58, 60, 62]), null, [[58, 60, '+2'], [60, 62, '+2']]), '58’den 62’ye 2 ve 2: fark 4.'],
+  shift:() => [V.cubuklar([0, 9], [1, 9]), 'Üstteki 19’dan 52’ye, alttaki 20’den 53’e. Kaydı, boyu aynı.'],
+  double_mul:() => [V.izg(7, 4, ilk(14), { iki:ilk(14, 14), ad:'4 sıra, her sırada 7 kare' }), 'Yeşil 2 sıra 14, turuncu 2 sıra 14. Hepsi 28.'],
+  known_mul:() => [V.izg(7, 6, ilk(35), { iki:ilk(7, 35), ad:'6 sıra, her sırada 7 kare' }), 'Yeşil 5 sıra 35, turuncu bir sıra 7. Hepsi 42.'],
+  reverse_mul:() => [V.izg(3, 4, ilk(12), { ad:'4 sıra, her sırada 3 kare' }), '4 × 3 = 12 ve 12 ÷ 3 = 4: aynı diziliş.'],
+};
+const kc = (w, h, a, ad, b = 10) => V.izg(w, h, ilk(a), { iki:ilk(w * h - a, a), b, ad });
+/** Çarpım tablosu yolları, rehber.js → TABLO.yol sırasıyla */
+export const TABLO_CIZIM = [
+  () => kc(6, 10, 30, '10 sıra, her sırada 6 kare; yarısı 5 sıra'),
+  () => V.yan(V.izg(8, 3, ilk(24), { b:10, ad:'3 sıra, her sırada 8 kare' }), V.izg(3, 8, ilk(24), { b:10, ad:'8 sıra, her sırada 3 kare' })),
+  () => kc(7, 4, 14, '4 sıra, her sırada 7 kare; 2 sıra ve 2 sıra'),
+  () => kc(6, 3, 12, '3 sıra, her sırada 6 kare; 2 sıra ve bir sıra'),
+  () => kc(7, 10, 63, '10 sıra, her sırada 7 kare; son sıra öbür renkte'),
+  () => kc(8, 7, 40, '7 sıra, her sırada 8 kare; 5 sıra ve 2 sıra'),
+];
 export const okulCizim = (x) => (OKUL_CIZIM[x.kod] || OKUL_CIZIM[`${x.kod}|${x.ad}`])?.();

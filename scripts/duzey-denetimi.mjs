@@ -11,7 +11,7 @@ import { SAYFA, EN, BOY } from '../malzeme-cizim.mjs';
 import { mesajlar, ATOLYE, masaEtkinlik } from '../ogretmen-icerik.mjs';
 import { getOutcomesByGrade, getOutcomesByAge, OO_YASLAR } from '../js/core/tymm.js';
 import { OKUL, YANLIS, TABLO, PROBLEM, BOLUM, REHBER_SINIF, rehberHtml } from '../js/data/rehber.js';
-import { OKUL_CIZIM, YANLIS_CIZIM, okulCizim } from '../js/data/okul-cizim.js';
+import { OKUL_CIZIM, TABLO_CIZIM, YANLIS_CIZIM, YOL_CIZIM, okulCizim } from '../js/data/okul-cizim.js';
 import { StrategyView } from '../js/views/StrategyView.js';
 import { ICERIK_PROG } from '../js/data/icerik-curriculum.js';
 import { bagHatasi } from './program-denetimi.mjs';
@@ -54,6 +54,8 @@ export function duzeyDenetimi(){
   for(const k of Object.keys(OKUL_CIZIM)){ const n = kart.filter((x) => x.kod === k || `${x.kod}|${x.ad}` === k).length; if(n !== 1) hata.push(`okul çizimi ${k}: ${n} karta uyuyor`); }
   for(const x of kart){ const c = okulCizim(x); if(!c) continue; esit(`okul çizimi ${x.kod}`, c[1]); if(c[1].split(' ').length > 16) hata.push(`okul çizimi ${x.kod}: alt yazı uzun`); }
   for(const [k, f] of Object.entries(YANLIS_CIZIM)){ const c = f(); if(!YANLIS.some((x) => x.id === k)) hata.push(`yanlış çizimi ${k}: böyle bir kart yok`); esit(`yanlış çizimi ${k}`, c[1]); if(c[1].split(' ').length > 16) hata.push(`yanlış çizimi ${k}: alt yazı uzun`); }
+  for(const [k, f] of Object.entries(YOL_CIZIM)) esit(`hesap yolu çizimi ${k}`, f()[1]);
+  if(TABLO_CIZIM.length !== TABLO.yol.length) hata.push('çarpım tablosu: her yola bir resim gerekir');
   // 1–4. sınıfın her öğrenme çıktısının bir anlatım kartı olmalı
   for(const kod of Object.keys(OYUN)) if(/^MAT\.\d+\.\d+\.\d+$/.test(kod) && !(OKUL[kod[4]] || []).some((x) => x.kod === kod)) hata.push(`okul: ${kod} için kart yok`);
   for(const x of YANLIS){ if(!x.yanlis) esit('yanlış ' + x.gor, x.gor.replace(/sorusu.*/, '')); esit('yanlış ' + x.gor, x.yap); if(!OYUN[x.kod] || (x.s !== 'oo' && x.kod[4] !== x.s)) hata.push(`yanlış ${x.gor}: ${x.kod}`); }

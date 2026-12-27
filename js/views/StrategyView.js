@@ -6,6 +6,8 @@ import { BaseView } from './BaseView.js';
 import { ProgramView } from './ProgramView.js';
 import { ICERIK_PROG } from '../data/icerik-curriculum.js';
 import { KAYNAK } from '../data/birinci.js';
+import { cizimKutu } from '../data/rehber.js';
+import { YOL_CIZIM } from '../data/okul-cizim.js';
 
 const STRATEGIES = [
   {
@@ -180,6 +182,7 @@ export class StrategyView extends BaseView {
             ${ttsBtn}
           </div>
           <p style="font-size:var(--t-md);line-height:1.65;margin-bottom:.8rem">${s.why}</p>
+          ${cizimKutu(YOL_CIZIM[s.id]?.())}
           <h3 style="font-size:var(--t-lg);margin-bottom:.6rem">Adım adım</h3>
           <ol style="padding-left:1.2rem;display:flex;flex-direction:column;gap:.6rem;margin-bottom:.9rem">
             ${s.steps.map(st => `

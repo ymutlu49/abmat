@@ -210,9 +210,10 @@ export class OyunView extends BaseView {
           : `<li><button ${kapali} data-d="${i}" aria-label="${sese(t.ogeler[s.d[i]])}, geri al" onclick="App._oy('siraGeri',${i})">${t.ogeler[s.d[i]]}</button></li>`).join('')}</ol>
         <div class="oy-karolar">${s.k.filter((x) => !s.d.includes(x)).map((x) => `<button data-i="${x}" onclick="App._oy('sira',${x})">${t.ogeler[x]}</button>`).join('')}</div>
         ${kontrol(s.d.length === t.ogeler.length)}`;
-      case 'esle': return `<p class="oy-ipucu">Önce soldan, sonra sağdan birine dokun.</p><div class="oy-esle">
-        <div>${t.cift.map((c, i) => `<button data-l="${i}" aria-pressed="${s.sol === i}" class="${s.ok.includes(i) ? 'dogru c' + i % 4 : ''}" ${s.ok.includes(i) ? 'disabled' : kapali} onclick="App._oy('sol',${i})">${c[0]}</button>`).join('')}</div>
-        <div>${s.sag.map((i) => `<button data-r="${i}" class="${s.ok.includes(i) ? 'dogru c' + i % 4 : ''}" ${s.ok.includes(i) || s.sol === null ? 'disabled' : kapali} onclick="App._oy('sag',${i})">${t.cift[i][1]}</button>`).join('')}</div></div>`;
+      case 'esle': { const no = (i) => s.ok.includes(i) ? `<b class="oy-cift"><span class="rhb-gizli">, çift </span>${'ABCDEFGH'[s.ok.indexOf(i)]}</b>` : ''; // çift yalnız renkten değil, harfinden de belli olsun (rakam, sayı kartıyla karışır)
+        return `<p class="oy-ipucu">Önce soldan, sonra sağdan birine dokun.</p><div class="oy-esle">
+        <div>${t.cift.map((c, i) => `<button data-l="${i}" aria-pressed="${s.sol === i}" class="${s.ok.includes(i) ? 'dogru c' + i % 4 : ''}" ${s.ok.includes(i) ? 'disabled' : kapali} onclick="App._oy('sol',${i})">${c[0]}${no(i)}</button>`).join('')}</div>
+        <div>${s.sag.map((i) => `<button data-r="${i}" class="${s.ok.includes(i) ? 'dogru c' + i % 4 : ''}" ${s.ok.includes(i) || s.sol === null ? 'disabled' : kapali} onclick="App._oy('sag',${i})">${t.cift[i][1]}${no(i)}</button>`).join('')}</div></div>`; }
       case 'ayir': { const x = t.oge[s.i];
         return `<div class="oy-elde">${x ? x[0] : ''}</div>
         <div class="oy-kutular${t.kutu.length === 3 ? ' uc' : ''}">${t.kutu.map((k, j) => `<button data-i="${j}" ${kapali} onclick="App._oy('ayir',${j})"><strong>${k}</strong><span>${t.oge.map((g, n) => s.yer[n] === j ? `<em>${g[0]}</em>` : '').join('')}</span></button>`).join('')}</div>`; }
