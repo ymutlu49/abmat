@@ -56,10 +56,11 @@ export class SayiYoluView extends BaseView {
       <button class="baglanti" onclick="App._syBirak()">Oyunu bırak, yolu değiştir</button></div>`;
   }
   static #kurulum(app, el){
-    const c = app._getChild(), o = app._sy ||= { yol:SINIF[c?.ageGroup] || '20', kac:2 };
+    const c = app._getChild(), o = app._sy ||= { yol:SINIF[c?.ageGroup] || '20', kac:2 }, yollar = c?.ageGroup === 'preschool' ? ['10', '20'] : ['10', '20', '100', 'kesir'];
+    if(!yollar.includes(o.yol)) o.yol = yollar[0];
     const sec = (a, ad, v, f) => `<button class="prog-sec" aria-pressed="${a}" onclick="App.${f}('${v}')">${ad}</button>`;
     el.innerHTML = `<div class="sy">${this.giris(app, 'Zarı at. Sayarak ilerle. Yolun sonuna varınca oyun biter.')}
-      <h2 class="prog-baslik">Hangi yol?</h2><div class="prog-secim">${['10', '20', '100', 'kesir'].map((k) => sec(k === o.yol, YOLLAR[k].ad, k, '_syYol')).join('')}</div>
+      <h2 class="prog-baslik">Hangi yol?</h2><div class="prog-secim">${yollar.map((k) => sec(k === o.yol, YOLLAR[k].ad, k, '_syYol')).join('')}</div>
       <h2 class="prog-baslik">Kaç kişi?</h2><div class="prog-secim">${[2, 3, 4].map((n) => sec(n === o.kac, `${n} kişi`, n, '_syKac')).join('')}</div>
       <p class="sy-taslar">${TAS.slice(0, o.kac).map(([i, a]) => `<span>${i} ${a}</span>`).join('')}</p>
       <div class="sy-yer"><button class="btn btn-primary btn-lg" onclick="App._syBasla()"><span aria-hidden="true">📱</span>Telefonda</button>
@@ -110,5 +111,5 @@ export class SayiYoluView extends BaseView {
   static #sonraki(o){ if(o.kisi.every((x) => x.bitti)) return; do o.sira = (o.sira + 1) % o.kisi.length; while(o.kisi[o.sira].bitti); }
   static soruBitti(app){ const o = app._sy; o.soru = null; this.#sonraki(o); this.render(app); document.querySelector('.sy-zar')?.focus({ preventScroll:true }); }
   static devam(app){ const o = app._sy; o.bitti = false; this.#sonraki(o); this.render(app); }
-  static #ses(app, m){ if(app._a11y?.prefs.otoOku) app._a11y.speak(m); }
+  static #ses(app, m){ app._kendiOku(m); }
 }

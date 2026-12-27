@@ -14,7 +14,8 @@ const veli = (yas) => ({ id:'p', name:'Deneme', onboardingComplete:true, badges:
     await p.goto(HOST + '/app/'); await p.waitForFunction(() => window.App?._activeView); await p.addStyleTag({ content:'*{animation:none!important;transition:none!important}' });
     await p.evaluate(([k, d]) => { App._parent = k; App.show('games'); if(d) document.body.classList.add('a11y-contrast', 'a11y-dark'); }, [veli(yas), koyu]);
     await p.click('#games-body .oyun-kutu[onclick*="_sdAc"]'); t(ad('açıldı'), await p.evaluate(() => App._activeView) === 'sayidogrusu'); t(ad('ilk aralık'), await p.evaluate(() => App._sd.k) === ilk);
-    for(const k of ['10', '20', '100', '1', '2']){
+    const kucukCocuk = yas === 'preschool', aralik = kucukCocuk ? ['10', '20'] : ['10', '20', '100', '1', '2']; t(ad('aralıklar yaşa göre'), await p.locator('.sd-sec .prog-sec').count() === aralik.length);
+    for(const k of aralik){
       await p.click(`.sd-sec button:text-is("0–${k}")`); t(ad(`${k} seçili`), await p.locator('.sd-sec [aria-pressed="true"]').innerText() === `0–${k}`);
       for(let i = 0; i < 6; i++){
         t(ad(`${k}/${i} başta kapalı`), await p.isDisabled('#sd-koy') && await p.locator('.oy-hedef').count() === 0);
@@ -29,7 +30,7 @@ const veli = (yas) => ({ id:'p', name:'Deneme', onboardingComplete:true, badges:
       t(ad(`${k} bitti`), /Altı tahmin bitti/.test(await p.innerText('#sayidogrusu-body')) && /4 tahminin/.test(await p.innerText('#sayidogrusu-body .oy-son-metin'))); await denetle(`${k} son`);
       t(ad(`${k} ekransız`), (await p.locator('#sayidogrusu-body .prog-etk').innerText()).includes(+k < 3 ? 'Kesir Sayı Doğrusu' : 'Tahminler Yarışıyor'));
     }
-    await p.click('#sayidogrusu-body summary:has-text("Büyüğe not")'); await p.click('#sayidogrusu-body button:has-text("Masada göster")'); t(ad('masa'), await p.evaluate(() => App._activeView === 'masa' && App._masaD.d.dogru.m === 2)); await p.click('#view-masa .nav-action-btn'); t(ad('geri'), await p.evaluate(() => App._activeView) === 'sayidogrusu');
+    await p.click('#sayidogrusu-body summary:has-text("Büyüğe not")'); await p.click('#sayidogrusu-body button:has-text("Masada göster")'); t(ad('masa'), await p.evaluate(() => App._activeView === 'masa' && App._masaD.d.dogru.m === +App._sd.k)); await p.click('#view-masa .nav-action-btn'); t(ad('geri'), await p.evaluate(() => App._activeView) === 'sayidogrusu');
     /* klavye */
     await p.click('#sayidogrusu-body .oy-son .btn-primary'); await p.focus('#sd-kaydir'); for(let i = 0; i < 5; i++) await p.keyboard.press('ArrowRight'); t(ad('ok tuşu'), !(await p.isDisabled('#sd-koy')) && await p.evaluate(() => App._sd.v) > 0);
     /* çocuk ekranı: kesirler 3. sınıftan önce yok */

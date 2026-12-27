@@ -380,6 +380,7 @@ class MatEvdeApp {
     };
     renders[name]?.();
     this._bilgiDug(name);
+    if(this._kidsMode?.isOn()) this._kendiOku(el?.querySelector('.cocuk-giris p')?.textContent); // okuma bilmeyen çocuk ne yapacağını duyar
     // Ekran okuyucu ve klavye: etkin ekran ana bölge olur, odak onun başına gelir.
     document.querySelectorAll('[role="main"]').forEach(x => x.removeAttribute('role'));
     const ana = el?.querySelector('.page') || el;
@@ -403,7 +404,11 @@ class MatEvdeApp {
   }
   _bilgiAc(ad){
     const k = ad === 'rehber' && this._rehber ? 'rehber_' + this._rehber : ad;
-    this._openModal(bilgiHtml(k, document.querySelector(`#view-${ad} .navbar-title`)?.textContent || 'Bugün'));
+    this._openModal(bilgiHtml(k, document.querySelector(`#view-${ad} .navbar-title`)?.textContent || 'Bugün') + (ad === 'oyun' && this._a11y.prefs.ttsEnabled && this._a11y.isTtsSupported() ? `<button class="btn btn-soft btn-block" onclick="App._otoOkuDegis()">${this._otoOkur(this._oyun?.yas) ? '🔇 Kendiliğinden okumayı kapat' : '🔊 Kendiliğinden okumayı aç'}</button>` : ''));
+  }
+  _otoOkuDegis(){
+    const ac = !this._otoOkur(this._oyun?.yas); this._a11y.stop(); this._a11y.set('otoOku', ac);
+    this._closeModal(); this._toast(ac ? 'Sorular sesli okunacak' : 'Sorular 🔊 düğmesine dokununca okunur', 'ok');
   }
 
   back(){
@@ -647,6 +652,10 @@ class MatEvdeApp {
   _sdOyna(c, a){ SayiDogrusuView.hamle(this, c, a); }
   _oyDokun(ev){ OyunView.dokun(this, ev); }
   _oySay(ev){ OyunView.say(this, ev); }
+  /** Oyun şu an kendiliğinden okunuyor mu? Kayıtsız ailede oyunun yaşına bakılır. */
+  _otoOkur(yas){ const c = this._getChild(); return !!this._a11y?.otoOkur(c ? c.ageGroup === AgeGroup.PRESCHOOL : !!yas); }
+  /** Oyundaki metni kendiliğinden okur. dugme: aynı metnin 🔊 düğmesi; okurken basılı görünür, dokununca susar. */
+  _kendiOku(metin, dugme, yas){ if(this._otoOkur(yas)) this._a11y.speak(metin, { sessiz:!this._a11y.prefs.otoOku, btn:dugme || undefined }); }
   _sdDokun(ev){ SayiDogrusuView.dokun(this, ev); }
   _problemSinif(g){ this._prSinif = +g; ProblemView.render(this); document.querySelector('#problem-body .yas-sec summary')?.focus(); }
   _problemAc(o){ this._closeModal?.(); this._a11y?.stop?.(); this._oyunListeden = false; if(OyunView.acAtolye(this, o)) this.show('oyun'); }
@@ -3245,7 +3254,7 @@ ${this._canEdit()?`
     const soru = MathTalkExtView.rastgele(this);
     const el = document.getElementById('mt-random-q');
     if(el) el.textContent = soru;
-    if(this._a11y?.prefs?.ttsEnabled) this._a11y.speak(soru);
+    this._kendiOku(soru);
   }
 
   // ─── Hata raporu ────────────────────────────────────────

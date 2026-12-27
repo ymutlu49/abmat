@@ -17,7 +17,7 @@ const duz = (h) => h.replace(/<b>(\d+)<\/b><b>(\d+)<\/b>/g, '$1 bölü $2').repl
 export class SayiDogrusuView extends BaseView {
   static #sinif(app){ return SINIF[app._getChild()?.ageGroup]; }
   /** Çocuk ekranında kesirler 3. sınıftan önce görünmez. */
-  static #aralik(app){ const g = this.#sinif(app); return Object.keys(ARALIK).filter((k) => !ARALIK[k].kesir || !app._kidsMode?.isOn() || g === undefined || g > 2); }
+  static #aralik(app){ const g = this.#sinif(app); return Object.keys(ARALIK).filter((k) => g === 0 ? k === '10' || k === '20' : !ARALIK[k].kesir || !app._kidsMode?.isOn() || g === undefined || g > 2); }
   static #basla(app, k){ app._sd = { k:String(k), L:hedefler(k), i:0, v:null, bitti:false, sonuc:[] }; }
   static ac(app, k){ if(ARALIK[k]) this.#basla(app, k); }
   static render(app, odak){
@@ -28,9 +28,11 @@ export class SayiDogrusuView extends BaseView {
     const grup = (kes) => { const L = ['10', '20', '100', '1', '2'].filter((k) => sec.includes(k) && !!ARALIK[k].kesir === kes); return L.length ? `<div class="sd-sec" role="group" aria-label="${kes ? 'Kesir aralığı' : 'Sayı aralığı'}"><span>${kes ? 'Kesirler' : 'Sayılar'}</span>${L.map(dugme).join('')}</div>` : ''; };
     el.innerHTML = `<div class="oy sd">${grup(false)}${grup(true)}${h ? this.#tur(app, o, h) : this.#son(app, o, cocuk)}</div>`;
     if(odak) el.querySelector(odak)?.focus({ preventScroll:odak !== '#sd-soru' });
+    if(h && o.okundu !== o.i + (o.bitti ? '+' : '')){ o.okundu = o.i + (o.bitti ? '+' : ''); app._kendiOku(o.bitti ? `${SOZ[yakinlik(o.v, h)]} ${duz(h.neden)}` : this.#soru(h), el.querySelector(o.bitti ? '.oy-geri .tts-btn' : '.oy-soru .tts-btn')); }
   }
+  static #soru(h){ return `${duz(h.yazi)} nerede? Doğru 0 ile ${h.m} arasında.`; }
   static #tur(app, o, h){
-    const soru = `${duz(h.yazi)} nerede? Doğru 0 ile ${h.m} arasında.`, tts = app._a11y?.ttsButton?.(soru, { label:'🔊' }) || '', y = o.bitti ? yakinlik(o.v, h) : 0;
+    const soru = this.#soru(h), tts = app._a11y?.ttsButton?.(soru, { label:'🔊' }) || '', y = o.bitti ? yakinlik(o.v, h) : 0;
     return `<div class="oy-ilerleme" role="img" aria-label="${TUR} turdan ${o.i + 1}. tur">${o.L.map((_, i) => `<i class="${i < o.i ? 'gecti' : i === o.i ? 'simdi' : ''}"></i>`).join('')}</div>
       <div class="oy-soru"><p id="sd-soru" tabindex="-1"><b class="sd-hedef">${h.yazi}</b> nerede?</p>${tts}</div>
       ${this.#cizgi(o, h)}

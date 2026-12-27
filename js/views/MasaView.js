@@ -191,6 +191,7 @@ export class MasaView extends BaseView {
       const d = m.d[m.arac] = kop(S[m.soru][2]); if(d.torba === -1) d.torba = 3 + Math.floor(Math.random() * 12);
     } else { const uyari = ARAC[m.arac].hamle(m.d[m.arac], c, a); if(uyari) m.not = uyari; }
     this.render(app, k);
+    if(c === 'sor') app._kendiOku(this.#sorular(app, m.arac)[m.soru][1], document.querySelector('.ms-soru .tts-btn'));
   }
   static dokun(app, ev){ const s = ev.currentTarget, r = s.getBoundingClientRect(); this.hamle(app, 'yer', String((ev.clientX - r.left) / r.width * 360)); }
   static durum = masaDurum;

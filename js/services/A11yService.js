@@ -21,7 +21,7 @@ const DEFAULTS = Object.freeze({
   reduceMotion: false,  // azaltılmış hareket
   noPressure: false,    // zaman baskısız mod
   ttsEnabled: true,     // TTS düğmesi görünür
-  otoOku: false,        // sorular ve yanıtlar kendiliğinden okunur
+  otoOku: false,        // sorular ve yanıtlar kendiliğinden okunur; elle seçilmediyse okul öncesinde açıktır (otoOkur)
   ttsRate: 0.95,        // konuşma hızı
   ttsPitch: 1.0,        // ses tonu
   ttsLang: 'tr-TR',
@@ -36,6 +36,7 @@ class A11yService {
     this._utterance = null;
     this._isSpeaking = false;
     this._currentBtn = null;
+    if(this.isTtsSupported()) try{ window.speechSynthesis.getVoices(); }catch{ /* ses yok */ } // bazı tarayıcılar ses listesini ilk istekten sonra yükler
   }
 
   /* ─── Tercihler ───────────────────────────────────── */
@@ -47,6 +48,7 @@ class A11yService {
 
   set(key, value){
     const once = this.prefs, next = { ...once, [key]: value };
+    if(key === 'otoOku') next.otoOkuElle = true; // ailenin seçimi yaşa göre açılanın önüne geçer
     for(const [ust, alt] of BAGLI){
       const oto = alt + 'Oto'; // yanında kendiliğinden açılan ayar, asıl ayar kapanınca kapanır; elle açılan kalır
       if(key === ust && value) next[oto] = !once[alt] || !!once[oto];
@@ -108,7 +110,7 @@ class A11yService {
     if(!this.isTtsSupported() || !text) return false;
     if(opts.sonra) this._kes(); else this.stop();
     if(!opts.lang && this.turkceSesYok()){
-      if(!this._sesUyari){ this._sesUyari = true; window.App?._toast?.('Bu cihazda Türkçe ses yok. Telefonun metin okuma ayarından ekleyebilirsiniz.', 'err'); }
+      if(!this._sesUyari && !opts.sessiz){ this._sesUyari = true; window.App?._toast?.('Bu cihazda Türkçe ses yok. Telefonun metin okuma ayarından ekleyebilirsiniz.', 'err'); }
       return false;
     }
     const u = new SpeechSynthesisUtterance(String(text).trim());
@@ -186,6 +188,9 @@ class A11yService {
     }
     this.speak(text, { btn });
   }
+
+  /** Oyun kendiliğinden okunsun mu? Okumayı bilmeyen küçük çocukta (okul öncesi) aile kapatmadıkça evet. */
+  otoOkur(kucuk){ const p = this.prefs; return !!p.ttsEnabled && (p.otoOku || (!p.otoOkuElle && !!kucuk)); }
 
   /* ─── HTML üreticisi: standart TTS düğmesi ───────── */
   ttsButton(text, opts = {}){

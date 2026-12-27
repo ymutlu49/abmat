@@ -12,7 +12,7 @@ export class A11ySettingsView extends BaseView {
     if(!el) return;
     const p = app._a11y.prefs;
     const ttsOk = app._a11y.isTtsSupported();
-    const sec = (k, ikon, ad, kapali = '') => `<label class="a11y-toggle"><input type="checkbox" ${p[k] ? 'checked' : ''} onchange="App._a11ySet('${k}', this.checked)"${kapali ? ' disabled' : ''}><span class="a11y-icon" aria-hidden="true">${ikon}</span><div class="a11y-info"><strong>${ad}</strong>${kapali ? `<span>${kapali}</span>` : ''}</div></label>`;
+    const sec = (k, ikon, ad, kapali = '') => `<label class="a11y-toggle"><input type="checkbox" ${(k === 'otoOku' ? app._otoOkur() : p[k]) ? 'checked' : ''} onchange="App._a11ySet('${k}', this.checked)"${kapali ? ' disabled' : ''}><span class="a11y-icon" aria-hidden="true">${ikon}</span><div class="a11y-info"><strong>${ad}</strong>${kapali ? `<span>${kapali}</span>` : ''}</div></label>`;
     el.innerHTML = `
       <div class="a11y-panel">
         ${sec('large', '🔠', 'Büyük yazı')}

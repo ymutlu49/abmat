@@ -48,14 +48,15 @@ export class MagnitudeGameView extends BaseView {
         </div>
       </div>
     `;
-    this.setMode(app, app._mag?.mode || 'symbolic');
+    const c = app._getChild(); if(app._mag && app._mag.cocuk !== c?.id) app._mag = null; // kardeşin seçimi kalmasın
+    this.setMode(app, app._mag?.mode || (c?.ageGroup === 'preschool' ? 'dot' : 'symbolic')); // küçük çocuk önce çokluklara bakar
   }
 
   /* ─── Oyun mantığı (App.js'e bağlı) ────────────── */
   static start(app){
     app._mag = {
       turn: 0, correct: 0, total: 10,
-      mode: app._mag?.mode || 'symbolic',
+      mode: app._mag?.mode || 'symbolic', cocuk: app._mag?.cocuk,
       ratio: 2.0,           // başlangıç oranı (1.2 zorlaşır, 2.0 kolay)
       current: null,
       startedAt: 0,
@@ -67,7 +68,7 @@ export class MagnitudeGameView extends BaseView {
 
   static setMode(app, mode){
     if(app._mag){ app._mag.mode = mode; }
-    else { app._mag = { mode }; }
+    else { app._mag = { mode, cocuk:app._getChild()?.id }; }
     ['symbolic','dot','mixed'].forEach(m => {
       const b = document.getElementById('mag-mode-' + m);
       b?.classList.toggle('btn-primary', m === mode); b?.classList.toggle('btn-soft', m !== mode); b?.setAttribute('aria-pressed', m === mode);
@@ -84,7 +85,7 @@ export class MagnitudeGameView extends BaseView {
     if(prevAcc > .7) g.ratio = Math.max(1.15, g.ratio - .15);
     if(prevAcc < .3) g.ratio = Math.min(3.0, g.ratio + .25);
     // Sayı çifti: rakamlarda sınıfın sayılarından, noktalarda en çok 20'den
-    const ust = g.mode === 'symbolic' ? UST[app._getChild()?.ageGroup] || 20 : 20;
+    const sinir = UST[app._getChild()?.ageGroup] || 20, ust = g.mode === 'symbolic' ? sinir : Math.min(20, sinir);
     const small = Math.max(1, Math.floor(Math.random() * (ust > 20 ? ust * .6 : Math.min(9, ust * .6)) + (ust > 20 ? ust * .1 : 1)));
     const big = Math.min(ust, Math.max(small + 1, Math.round(small * (ust > 20 ? 1 + (g.ratio - 1) / 2 : g.ratio))));
     const arr = Math.random() < .5 ? [big, small] : [small, big];
@@ -110,10 +111,7 @@ export class MagnitudeGameView extends BaseView {
     q.innerHTML = renderSide(g.current.left, useDotLeft, 'left') +
       `<div style="font-size:var(--t-md);color:var(--muted);font-weight:800">yoksa</div>` +
       renderSide(g.current.right, useDotRight, 'right');
-    // Sesli oku (ttsEnabled ise) — soru
-    if(app._a11y?.prefs?.ttsEnabled){
-      app._a11y.speak(useDotLeft || useDotRight ? 'Hangisi daha çok?' : `Hangisi daha büyük? ${g.current.left}, yoksa ${g.current.right}.`);
-    }
+    if(!useDotLeft && !useDotRight || g.turn === 1) app._kendiOku(useDotLeft || useDotRight ? 'Hangisi daha çok?' : `Hangisi daha büyük? ${g.current.left}, yoksa ${g.current.right}.`);
   }
 
   static answer(app, side){

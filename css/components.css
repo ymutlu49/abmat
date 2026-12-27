@@ -516,6 +516,7 @@
 .bilgi-dug span{display:grid;place-items:center;width:1.45rem;height:1.45rem;border:2px solid currentColor;border-radius:50%;font-size:.95rem;font-weight:900;line-height:1}
 .kids-mode .bilgi-dug{display:none}
 .bilgi{list-style:none;padding:0;margin:.5rem 0 0}
+.bilgi+.btn{margin-top:.8rem}
 .bilgi li{padding:.7rem 0;border-top:1px solid var(--border);font-size:var(--t-md);line-height:1.6}
 .bilgi li:first-child{border-top:0}
 /* Yaş ya da sınıf: yalnız seçili olan görünür */

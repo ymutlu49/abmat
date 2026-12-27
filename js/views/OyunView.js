@@ -33,6 +33,7 @@ const GRADE = { grade_1:1, grade_2:2, grade_3:3, grade_4:4 };
 /** Beş soruluk alıştırmanın sahibi: hikâye problemleri ya da “Bu yanlış ne?” */
 const sahip = (o) => o.yanlisId ? RehberView : ProblemView;
 const yasAd = (y) => YAS[y];
+const SIRA_AD = ['birinci', 'ikinci', 'üçüncü', 'dördüncü', 'beşinci', 'altıncı', 'yedinci', 'sekizinci', 'dokuzuncu']; // “2.” sesli okunurken
 export const oyunAnahtar = (kod, yas) => yas ? `${kod}@${yas}` : kod;
 const YON = { u:[0, -1, '⬆️', 'yukarı'], d:[0, 1, '⬇️', 'aşağı'], l:[-1, 0, '⬅️', 'sola'], r:[1, 0, '➡️', 'sağa'] };
 
@@ -138,7 +139,7 @@ export class OyunView extends BaseView {
     const el = document.getElementById('oyun-body'), o = app._oyun, t = o.L[o.i];
     if(o.i >= o.L.length) return o.basla ? YolView.baslangicSonu(app, el, o) : o.karisik ? YolView.karisikSonu(app, el, o) : o.atolye ? sahip(o).son(app, el, o) : this.#son(app, el);
     const kac = o.toplam || o.L.length, kagit = !o.i && !o.bitti && !o.yanlis && !o.basla && !o.karisik && !o.atolye && !app._kidsMode?.isOn() && kagitOyunu(o.kod);
-    const metin = `${sese(t.soru)}${this.#secenekSesi(t, o)}`;
+    const soz = sese(t.soru), metin = `${soz}${/[.?!:”]$/.test(soz) ? '' : '.'}${this.#secenekSesi(t, o)}`;
     const ses = app._a11y?.ttsButton?.(metin, { label:'🔊' }) || '';
     const geri = `<div class="oy-geri${o.mesaj ? ' ' + o.mesajTur : ''}">${o.mesaj ? `<div>${o.mesaj}</div>${app._a11y?.ttsButton?.(sese(o.mesaj), { label:'🔊' }) || ''}` : ''}</div>`, ustte = t.pt && !o.bitti, tek = app._storage.get('tek') || {}, dur = o.bitti && o.dur === o.i && !app._kidsMode?.isOn() && !(tek.n >= 3 && Date.now() - tek.an < 12096e5); // problemde ipucu tuşların üstünde
     el.innerHTML = islemBag(`<div class="oy" data-tip="${t.tip}">
@@ -156,8 +157,8 @@ export class OyunView extends BaseView {
       ${o.basla || o.atolye ? '' : this.#bilesen(app, o, t)}</div>`);
     if(odak) el.querySelector(odak)?.focus({ preventScroll:odak !== '#oy-soru' });
     if(o.mesajTur === 'tekrar' && o.mesaj && !o.s?.y) el.querySelector('.oy-tus')?.scrollIntoView({ block:'nearest' }); // küçük ekranda “Tamam” ekranın altında kalmasın
-    if(o.mesaj !== o.duyuldu){ o.duyuldu = o.mesaj; app._duyur?.(o.mesaj ? sese(o.mesaj) : ''); if(o.mesaj && app._a11y?.prefs.otoOku) app._a11y.speak(sese(o.mesaj)); }
-    if(o.okundu !== o.i){ o.okundu = o.i; if(app._a11y?.prefs.otoOku) app._a11y.speak(metin); }
+    if(o.mesaj !== o.duyuldu){ o.duyuldu = o.mesaj; app._duyur?.(o.mesaj ? sese(o.mesaj) : ''); if(o.mesaj) app._kendiOku(sese(o.mesaj), el.querySelector('.oy-geri .tts-btn'), o.yas); }
+    if(o.okundu !== o.i){ o.okundu = o.i; app._kendiOku(metin, el.querySelector('.oy-soru .tts-btn'), o.yas); }
     if(o.mesaj) el.querySelector('.oy-geri')?.scrollIntoView({ block:'nearest' });
     if(dur) el.querySelector('.oy-dur').scrollIntoView({ block:'nearest' }); // iki düğmesi de görünsün
   }
@@ -168,7 +169,8 @@ export class OyunView extends BaseView {
     if(t.tip === 'esle') return oku('Solda', t.cift.map((c) => sese(c[0]))) + oku('Sağda', o.s.sag.map((i) => sese(t.cift[i][1])));
     if(t.tip === 'ayir') return oku('Kutular', t.kutu.map(sese)) + (t.oge[o.s.i] ? oku('Elindeki', [sese(t.oge[o.s.i][0])]) : '');
     if(t.tip !== 'sec' && t.tip !== 'cok') return '';
-    const L = t.secenek.map(sese);
+    const kare = t.secenek.some((x) => / kare$/.test(sese(x)));
+    const L = t.secenek.map(sese).map((x) => SIRA_AD[/^(\d)\.$/.exec(x)?.[1] - 1] || (kare ? x.replace(/^\p{L}+$/u, '$& daire') : x));
     return L.every((x) => /[\p{L}\d]/u.test(x) && x !== 'artı') && new Set(L).size === L.length ? ' Seçenekler: ' + L.join('; ') + '.' : '';
   }
   /** Problemin şerit resmi: istenince ya da ilk yanlıştan sonra açılır, soru bitince cevapla dolar. */
@@ -287,7 +289,7 @@ export class OyunView extends BaseView {
     if(is !== 'tus') o.mesaj = ''; // ipucu yazarken de dursun; tuşlar parmağın altından kaymasın
     const ciz = (odak) => this.#ciz(app, odak);
     // Kendiliğinden okuma açıksa dokunulan kart da söylenir.
-    const soyle = (h) => { if(app._a11y?.prefs.otoOku) app._a11y.speak(sese(h)); };
+    const soyle = (h) => app._kendiOku(sese(h), null, o.yas);
     const dogru = () => { this.#bitir(o, true); ciz('.oy-devam'); };
     /** İlk yanlışta neye bakacağı söylenir; `sinir` kez yanlışta doğrusu gösterilir. */
     const yanlis = (ipucu, odak, { goster, sifirla, sinir = 2, yanit } = {}) => {
