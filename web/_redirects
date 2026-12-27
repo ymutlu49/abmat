@@ -2,3 +2,6 @@
 # Kaldırılan kategori toplu PDF yollarını kütüphaneye yönlendir
 # (çok sayıda etkinliğin tek seferde indirilmesini engellemek için).
 /etkinlikler/kategori/*   /etkinlikler   301
+# Malzeme setleri sınıf sınıf ayrıldı
+/malzemeler/1-2-sinif-seti.pdf   /malzemeler   301
+/malzemeler/3-4-sinif-seti.pdf   /malzemeler   301

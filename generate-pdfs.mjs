@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { ETK_DUZEY, ETK_DIKKAT } from './js/data/etkinlik-duzey.js';
 import { ATOLYE, masaEtkinlik } from './ogretmen-icerik.mjs';
 import { MALZEME } from './js/data/malzeme.js';
-import { MALZEME_SET, SAYFA, sayfaPdf, sayfaSvg } from './malzeme-cizim.mjs';
+import { MALZEME_SET, SAYFA, sayfalar, sayfaPdf, sayfaSvg } from './malzeme-cizim.mjs';
 import { ACTIVITIES } from './js/data/activities.js';
 import { YAZ_SINIF } from './js/data/yaz.js';
 import { TATIL } from './js/data/tatil.js';
@@ -57,31 +57,34 @@ function logoMark(doc, x, y, s) {
   doc.font('bold').fontSize(s * 0.64).fillColor('#fff').text('A', x, y + s * 0.115, { width: s, align: 'center', lineBreak: false });
 }
 
+/* Etkinlik sayfasında yazı büyütme katsayısı: içerik tek sayfaya sığdığı ölçüde büyür; öbür PDF’lerde 1 */
+let K = 1;
+
 function pill(doc, x, y, text, maxRight) {
-  const padX = 8, h = 16;
-  const pw = doc.font('bold').fontSize(8.5).widthOfString(text) + padX * 2;
+  const padX = 8, h = 16 * K;
+  const pw = doc.font('bold').fontSize(8.5 * K).widthOfString(text) + padX * 2;
   if (x + pw > maxRight) return null;
   doc.roundedRect(x, y, pw, h, 8).fillAndStroke('#EAF4EB', LINE);
-  doc.fillColor(GREEN).font('bold').fontSize(8.5).text(text, x + padX, y + 4.5, { lineBreak: false });
+  doc.fillColor(GREEN).font('bold').fontSize(8.5 * K).text(text, x + padX, y + 4.5 * K, { lineBreak: false });
   return pw;
 }
 
 function box(doc, x, y, w, text, bg, ink) {
   const padX = 12, padY = 10;
-  doc.font('reg').fontSize(10.5);
+  doc.font('reg').fontSize(10.5 * K);
   const th = doc.heightOfString(text, { width: w - padX * 2 });
   const h = th + padY * 2;
   let yy = y;
   if (yy + h > doc.page.height - 64) { doc.addPage(); yy = doc.y; }
   doc.roundedRect(x, yy, w, h, 9).fill(bg);
-  doc.fillColor(ink).font('reg').fontSize(10.5).text(text, x + padX, yy + padY, { width: w - padX * 2 });
+  doc.fillColor(ink).font('reg').fontSize(10.5 * K).text(text, x + padX, yy + padY, { width: w - padX * 2 });
   doc.y = yy + h;
 }
 
 function heading(doc, t, ML) {
   doc.moveDown(0.8);
   if (doc.y > doc.page.height - 110) doc.addPage();
-  doc.font('bold').fontSize(11.5).fillColor(GREEN).text(t, ML, doc.y, { characterSpacing: 0.6 });
+  doc.font('bold').fontSize(11.5 * K).fillColor(GREEN).text(t, ML, doc.y, { characterSpacing: 0.6 });
   doc.moveDown(0.35);
 }
 
@@ -99,11 +102,11 @@ async function renderActivity(doc, a, ML, W) {
   doc.moveTo(ML, top + 50).lineTo(ML + W, top + 50).lineWidth(1).strokeColor(LINE).stroke();
 
   doc.y = top + 64;
-  doc.font('bold').fontSize(9).fillColor(GREEN2).text((CAT[a.category] || a.category).toUpperCase(), ML, doc.y, { characterSpacing: 0.6 });
+  doc.font('bold').fontSize(9 * K).fillColor(GREEN2).text((CAT[a.category] || a.category).toUpperCase(), ML, doc.y, { characterSpacing: 0.6 });
   doc.moveDown(0.25);
-  doc.font('bold').fontSize(22).fillColor(INK).text(clean(a.title), ML, doc.y, { width: W });
+  doc.font('bold').fontSize(22 * Math.min(K, 1.2)).fillColor(INK).text(clean(a.title), ML, doc.y, { width: W });
   doc.moveDown(0.35);
-  doc.font('reg').fontSize(11.5).fillColor(INK2).text(clean(a.desc), { width: W });
+  doc.font('reg').fontSize(11.5 * K).fillColor(INK2).text(clean(a.desc), { width: W });
 
   doc.moveDown(0.7);
   const metas = [
@@ -116,21 +119,21 @@ async function renderActivity(doc, a, ML, W) {
   let px = ML, py = doc.y;
   for (const m of metas) {
     let pw = pill(doc, px, py, m, ML + W);
-    if (pw === null) { px = ML; py += 21; pw = pill(doc, px, py, m, ML + W); }
+    if (pw === null) { px = ML; py += 21 * K; pw = pill(doc, px, py, m, ML + W); }
     px += pw + 6;
   }
-  doc.y = py + 16;
+  doc.y = py + 16 * K;
 
   if (a.materials && a.materials.length) {
     heading(doc, 'MALZEMELER', ML);
-    doc.font('reg').fontSize(10.5).fillColor(INK2);
+    doc.font('reg').fontSize(10.5 * K).fillColor(INK2);
     for (const m of a.materials) doc.text('•   ' + clean(m), ML + 4, doc.y, { width: W - 4 });
   }
 
   if (ETK_DIKKAT[a.id]) { heading(doc, 'DİKKAT', ML); box(doc, ML, doc.y, W, clean(ETK_DIKKAT[a.id]), AMBER_BG, AMBER_INK); }
 
   heading(doc, 'ADIMLAR', ML);
-  doc.fontSize(10.5);
+  doc.fontSize(10.5 * K);
   a.steps.forEach((st, i) => {
     if (doc.y > doc.page.height - 80) doc.addPage();
     doc.font('bold').fillColor(GREEN2).text(`${i + 1}.   `, ML + 2, doc.y, { continued: true, width: W });
@@ -145,7 +148,7 @@ async function renderActivity(doc, a, ML, W) {
   if (dz) {
     heading(doc, 'ZOR YA DA KOLAY GELDİYSE', ML);
     for (const [ad, m] of [['Zor geldiyse: ', dz[0]], ['Kolay geldiyse: ', dz[1]]]) {
-      doc.font('bold').fontSize(10.5).fillColor(GREEN2).text(ad, ML + 2, doc.y, { continued: true, width: W });
+      doc.font('bold').fontSize(10.5 * K).fillColor(GREEN2).text(ad, ML + 2, doc.y, { continued: true, width: W });
       doc.font('reg').fillColor(INK2).text(clean(m));
       doc.moveDown(0.18);
     }
@@ -158,7 +161,7 @@ async function renderActivity(doc, a, ML, W) {
   const kodlar = [...(a.tymm_oo || []), ...(a.tymm_outcomes || [])];
   if (kodlar.length) {
     heading(doc, 'OKULDAKİ KARŞILIĞI (MAARİF MODELİ, 2026)', ML);
-    doc.font('reg').fontSize(9.5).fillColor(MUT).text(kodlar.join('    ·    '), ML, doc.y, { width: W });
+    doc.font('reg').fontSize(9.5 * K).fillColor(MUT).text(kodlar.join('    ·    '), ML, doc.y, { width: W });
   }
 }
 
@@ -172,14 +175,14 @@ function drawFooters(doc, ML, W, leftText) {
     doc.font('bold').fontSize(8.5).fillColor(GREEN)
       .text('Prof. Dr. Yılmaz Mutlu · Güldane Atmaca', ML, H - 42, { width: W, align: 'center', lineBreak: false });
     doc.font('reg').fontSize(7.5).fillColor(MUT)
-      .text(`${leftText}   ·   ABMATO · HÇMÖ   ·   "Herkes Matematik Öğrenebilir"`,
+      .text(`${leftText}   ·   ABMATO · HÇMÖ   ·   “Herkes Matematik Öğrenebilir”`,
         ML, H - 30, { width: W, align: 'center', lineBreak: false });
   }
 }
 
-function newDoc(title) {
+function newDoc(title, size = 'A4') {
   const doc = new PDFDocument({
-    size: 'A4', margin: 50, bufferPages: true,
+    size, margin: 50, bufferPages: true,
     info: { Title: clean(title), Author: 'ABMATO · HÇMÖ · Prof. Dr. Yılmaz Mutlu, Güldane Atmaca', Subject: 'Evde matematik etkinliği' },
   });
   const im = {};
@@ -204,10 +207,15 @@ function finalize(doc, outPath) {
   });
 }
 
+let olcu; // yalnız ölçmek için: uzun bir sayfa, hiç yazılmaz
 async function activityPdf(a, outPath) {
   const doc = newDoc(`${a.title} — ABMATO`);
-  const ML = doc.page.margins.left, W = doc.page.width - ML - doc.page.margins.right;
+  const ML = doc.page.margins.left, W = doc.page.width - ML - doc.page.margins.right, son = doc.page.height - 80; // başlık, altına en az bir satır sığmıyorsa yeni sayfa açar
+  olcu ||= newDoc('ölçü', [doc.page.width, 6000]);
+  for (K = 1.4; K > 1; K = Math.round((K - .05) * 100) / 100) { olcu.x = ML; olcu.y = 50; await renderActivity(olcu, a, ML, W); if (olcu.y <= son) break; }
   await renderActivity(doc, a, ML, W);
+  K = 1;
+  if (doc.bufferedPageRange().count > 1) throw new Error(`Etkinlik PDF’i tek sayfaya sığmıyor: ${a.id}`);
   drawFooters(doc, ML, W, `abmato.com/etkinlikler/${a.id}`);
   await finalize(doc, outPath);
 }
@@ -277,11 +285,11 @@ async function atolyePdf(outPath) {
 }
 
 /* Yazdır, kes, oyna: her malzeme ayrı PDF; yaş grupları için toplu set */
-async function malzemePdf(L, ad, adres, outPath) {
+async function malzemePdf(L, ad, adres, outPath, yas) {
   const doc = newDoc(`${ad} — ABMATO`);
   const sol = 40, W = doc.page.width - 80;
   let ilk = true;
-  for (const key of L) for (const s of SAYFA[key]()) {
+  for (const key of L) for (const s of sayfalar(key, yas)) {
     if (!ilk) doc.addPage();
     ilk = false;
     doc.page.margins.bottom = 0;
@@ -538,7 +546,7 @@ export async function generatePdfs(DIST) {
     await malzemePdf([key], MALZEME[key].ad, 'abmato.com/malzemeler', join(mdir, key + '.pdf'));
     await writeFile(join(mdir, key + '.svg'), sayfaSvg(SAYFA[key]()[0], MALZEME[key].ad));
   }
-  for (const m of MALZEME_SET) await malzemePdf(m.L, m.ad, 'abmato.com/malzemeler', join(mdir, m.slug + '.pdf'));
+  for (const m of MALZEME_SET) await malzemePdf(m.L, m.ad, 'abmato.com/malzemeler', join(mdir, m.slug + '.pdf'), m.yas);
   return { individual: n };
 }
 

@@ -197,3 +197,8 @@ Kodu yazmayan bir inceleyici gecenin değişikliklerini denedi. On üç bulgunun
 - **Kardeşlerin kaydı ayrıldı.** İşlem kartları, yinelenen yanlışlar ve “Nerede takılıyor?” notları bütün çocuklar için tek kayıttaydı; öğretmene giden özet kardeşinkiyle karışabiliyordu. Eski ortak kayıt ilk çocuğa geçer, silinmez.
 - Okuma formunun sonunda gönderilecek adres yazıyor (gizlilik sayfasındaki adres). **Hoca bu adresin formda görünmesini istemezse tek satırdır, çıkarılır.**
 - Yeni deneme: `cocuk` (57); `kisa` 392 denetime çıktı.
+
+### 27. tur (05.12–05.25) — Yazdırılan sayfalar
+- 167 PDF sayfası ve 35 etkinlik kâğıdı gözle gezildi. Taşan, kesilen yazı yok.
+- **Toplu setler yaşa uymuyordu:** okul öncesi setinde kesirli yol, kesir doğrusu ve kuruş vardı. Artık her sınıfın kendi seti var, yalnız uygun sayfalarla: okul öncesi 14’ten 10 sayfaya indi; 31 sayfalık 1–2. sınıf seti 18 ve 22 sayfalık iki sete ayrıldı. Eski adresler malzeme sayfasına gider.
+- **Etkinlik kâğıdında yazı küçüktü,** sayfanın altı boştu. Yazı, tek sayfaya sığdığı kadar büyüyor (en çok 1,4 kat); 262 kâğıdın hepsi tek sayfa.

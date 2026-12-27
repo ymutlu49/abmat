@@ -76,9 +76,9 @@ const taslar = (yy) => [ACIK, '#FBEBDD', '#FBF1DD', '#E4F1F6'].flatMap((r, i) =>
 
 export const SAYFA = {
   'yol-tahtasi':() => [
-    { not:'Taşlar 1 kutusunun önünde başlar. Yıldızda birbirinize bir soru sorun.', ic:[y(ML, UST + 10, '1’den 10’a. Yalnız 1 ve 2 kâğıtlarını kullanın.', 11, { sol:1, k:1 }), ...tahta('10', 10, 5, UST + 22, 72, 34), y(ML, UST + 194, '1’den 20’ye. Bütün kâğıtları kullanın.', 11, { sol:1, k:1 }), ...tahta('20', 20, 5, UST + 206, 72, 34), ...cekilis(UST + 532, [1, 1, 2, 2, 3, 3]), ...taslar(UST + 636)] },
-    { not:'Taşlar 1 kutusunun önünde başlar. 10 çekince bir sıra aşağı inin.', ic:[...tahta('100', 100, 10, UST + 4, 50, 19), ...cekilis(UST + 540, [1, 2, 3, 10, 10, 20]), ...taslar(UST + 640)] },
-    { not:'Taşlar 1/4 kutusunun önünde başlar. Her sıra bir bütün eder.', ic:[...tahta('kesir', 20, 4, UST + 4, 94, 28, KESIR), ...cekilis(UST + 512, ['1/4', '1/4', '2/4', '2/4', '3/4', '3/4']), ...taslar(UST + 620)] }],
+    { yas:['oo', 1], not:'Taşlar 1 kutusunun önünde başlar. Yıldızda birbirinize bir soru sorun.', ic:[y(ML, UST + 10, '1’den 10’a. Yalnız 1 ve 2 kâğıtlarını kullanın.', 11, { sol:1, k:1 }), ...tahta('10', 10, 5, UST + 22, 72, 34), y(ML, UST + 194, '1’den 20’ye. Bütün kâğıtları kullanın.', 11, { sol:1, k:1 }), ...tahta('20', 20, 5, UST + 206, 72, 34), ...cekilis(UST + 532, [1, 1, 2, 2, 3, 3]), ...taslar(UST + 636)] },
+    { yas:[1, 2, 3], not:'Taşlar 1 kutusunun önünde başlar. 10 çekince bir sıra aşağı inin.', ic:[...tahta('100', 100, 10, UST + 4, 50, 19), ...cekilis(UST + 540, [1, 2, 3, 10, 10, 20]), ...taslar(UST + 640)] },
+    { yas:[3, 4], not:'Taşlar 1/4 kutusunun önünde başlar. Her sıra bir bütün eder.', ic:[...tahta('kesir', 20, 4, UST + 4, 94, 28, KESIR), ...cekilis(UST + 512, ['1/4', '1/4', '2/4', '2/4', '3/4', '3/4']), ...taslar(UST + 620)] }],
   'sayi-kartlari':() => [
     { not:'Kesikli çizgilerden kesin.', ic:izgara(4, say(12), 170, (n, x, yy, w, h) => sayiKarti(n, x, yy, w, h)) },
     { not:'Kesikli çizgilerden kesin.', ic:izgara(4, say(9, (i) => i + 12), 170, (n, x, yy, w, h) => sayiKarti(n, x, yy, w, h)) }],
@@ -87,16 +87,16 @@ export const SAYFA = {
   'nokta-kartlari':() => [{ not:'Her sayının iki dizilişi var. Kesikli çizgilerden kesin.', ic:izgara(3, Object.entries(YER).flatMap(([, L]) => L), 170, (L, x, yy, w, h) => L.map((q) => d(x + w / 2 + (q % 3 - 1) * 42, yy + h / 2 + (Math.floor(q / 3) - 1) * 42, 14, { d:YES, c:null }))) }],
   'yuzluk-tablo':() => [0, 1].map((bos) => ({ not:bos ? 'Boş tablo: birkaç sayıyı siz yazın, kalanını çocuk bulsun.' : 'Beşer, onar sayarken boyayın.', ic:say(100, (i) => { const b = W / 10, x = ML + (i % 10) * b, yy = UST + 20 + Math.floor(i / 10) * b; return [k(x, yy, b, b, { l:1 }), ...(bos ? [] : [y(x + b / 2, yy + b / 2, i + 1, 19, { k:1 })])]; }).flat() })),
   'sayi-dogrusu':() => [{ not:'Şeritleri kesikli çizgilerden kesin.', ic:dogrular([['0’dan 10’a', say(11)], ['0’dan 20’ye', say(21)], ['0’dan 100’e, onar onar', say(11, (i) => i * 10)], ['Yalnız uçları belli: 0 ve 20', say(21, (i) => i % 20 ? '' : i)], ['Uçlarını siz yazın', say(11, () => '')]]) },
-    { not:'Kesirler, 3. ve 4. sınıf. Çizgileri değil, aralarındaki parçaları sayın.', ic:dogrular([['0’dan 1’e: çeyrekler', kesirler(1, 4)], ['0’dan 1’e: sekizde birler. Çeyreklerin altına koyup aynı yerleri bulun.', kesirler(1, 8)], ['0’dan 1’e: kesirleri siz yazın', say(7, (i) => i % 6 ? '' : i / 6)], ['0’dan 2’ye: çeyrekler. 1’i geçen kesirler', kesirler(2, 4)], ['0’dan 2’ye: kesirleri siz yazın', say(7, (i) => i % 3 ? '' : i / 3)]]) }],
+    { yas:[3, 4], not:'Kesirler, 3. ve 4. sınıf. Çizgileri değil, aralarındaki parçaları sayın.', ic:dogrular([['0’dan 1’e: çeyrekler', kesirler(1, 4)], ['0’dan 1’e: sekizde birler. Çeyreklerin altına koyup aynı yerleri bulun.', kesirler(1, 8)], ['0’dan 1’e: kesirleri siz yazın', say(7, (i) => i % 6 ? '' : i / 6)], ['0’dan 2’ye: çeyrekler. 1’i geçen kesirler', kesirler(2, 4)], ['0’dan 2’ye: kesirleri siz yazın', say(7, (i) => i % 3 ? '' : i / 3)]]) }],
   'kagit-saat':() => [{ not:'Kolları kesin. Ayaklı raptiyeyi yetişkin taksın, arkadaki uçları bantlasın.', ic:[...saatYuzu(EN / 2, UST + 232, 205),
     ...[['akrep: saati gösterir', 120, 18, TUR], ['yelkovan: dakikayı gösterir', 185, 12, YES]].flatMap(([ad, uz, kal, r], i) => { const yy = UST + 522 + i * 72, x = ML + 20; return [p(`M${x} ${yy - kal}L${x + uz} ${yy - kal}L${x + uz + 26} ${yy}L${x + uz} ${yy + kal}L${x} ${yy + kal}Z`, { d:r, c:null }), d(x + 16, yy, 3.5, { d:'#FFFFFF', c:null }), y(x + uz + 50, yy, ad, 12, { sol:1 })]; })] }],
   'oyun-parasi':() => [{ not:'Yalnız oyun içindir. Kesikli çizgilerden kesin.', ic:izgara(3, ['5 TL', '5 TL', '5 TL', '10 TL', '10 TL', '10 TL', '20 TL', '20 TL', '20 TL', '50 TL', '50 TL', '50 TL', '100 TL', '100 TL', '200 TL', ...say(6, () => '1 TL')], 98, (a, x, yy, w, h) => para(a, x, yy, w, h, ['5 TL', '10 TL', '20 TL', '50 TL', '100 TL', '200 TL'].indexOf(a)), 0) },
-    { not:'Kuruşlar 2. sınıftan sonra. 100 kuruş 1 lira eder.', ic:izgara(5, [...say(10, () => '1 TL'), ...say(10, () => '50 kuruş'), ...say(10, () => '25 kuruş'), ...say(5, () => '10 kuruş')], 98, (a, x, yy, w, h) => para(a, x, yy, w, h), 0) }],
+    { yas:[2, 3], not:'Kuruşlar 2. sınıftan sonra. 100 kuruş 1 lira eder.', ic:izgara(5, [...say(10, () => '1 TL'), ...say(10, () => '50 kuruş'), ...say(10, () => '25 kuruş'), ...say(5, () => '10 kuruş')], 98, (a, x, yy, w, h) => para(a, x, yy, w, h), 0) }],
   'basamak-seti':() => [{ not:'Kartları kesin, tablonun üstüne koyarak sayı kurun.', ic:[
     ...['yüzler', 'onlar', 'birler'].flatMap((a, i) => [k(ML + i * W / 3, UST + 6, W / 3, 30, { d:RENK[i], l:1.4 }), y(ML + (i + .5) * W / 3, UST + 21, a, 14, { k:1 }), k(ML + i * W / 3, UST + 36, W / 3, 190, { l:1.4 })]),
     ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 5].flatMap((n, i) => { const w = W / 6, x = ML + (i % 6) * w, yy = UST + 250 + Math.floor(i / 6) * 130; return [kart(x, yy, w, 130), y(x + w / 2, yy + 65, n, 54, { k:1 })]; }),
     y(EN / 2, UST + 538, 'Okuyun: “… yüz … on …” diye söyleyip rakamla yazın.', 11)] },
-    { not:'4. sınıf için altı basamaklı tablo.', ic:[['yüz binler', 'on binler', 'binler', 'yüzler', 'onlar', 'birler'].flatMap((a, i) => [k(ML + i * W / 6, UST + 40, W / 6, 34, { d:i < 3 ? RENK[1] : RENK[0], l:1.4 }), y(ML + (i + .5) * W / 6, UST + 57, a, 11, { k:1 }), ...say(4, (j) => k(ML + i * W / 6, UST + 74 + j * 130, W / 6, 130, { l:1.2 }))]).flat(), k(ML, UST + 10, W / 2, 30, { l:1.4 }), k(ML + W / 2, UST + 10, W / 2, 30, { l:1.4 }), y(ML + W / 4, UST + 25, 'binler bölüğü', 12, { k:1 }), y(ML + W * .75, UST + 25, 'birler bölüğü', 12, { k:1 })].flat() }],
+    { yas:[4], not:'4. sınıf için altı basamaklı tablo.', ic:[['yüz binler', 'on binler', 'binler', 'yüzler', 'onlar', 'birler'].flatMap((a, i) => [k(ML + i * W / 6, UST + 40, W / 6, 34, { d:i < 3 ? RENK[1] : RENK[0], l:1.4 }), y(ML + (i + .5) * W / 6, UST + 57, a, 11, { k:1 }), ...say(4, (j) => k(ML + i * W / 6, UST + 74 + j * 130, W / 6, 130, { l:1.2 }))]).flat(), k(ML, UST + 10, W / 2, 30, { l:1.4 }), k(ML + W / 2, UST + 10, W / 2, 30, { l:1.4 }), y(ML + W / 4, UST + 25, 'binler bölüğü', 12, { k:1 }), y(ML + W * .75, UST + 25, 'birler bölüğü', 12, { k:1 })].flat() }],
   'onluk-bloklar':() => [{ not:'Kesip sayı kurun: yüzlük, onluk ve birlikler.', ic:[
     ...[0, 1].flatMap((i) => [k(ML + i * 262, UST + 6, 250, 250, { d:ACIK, l:1.6 }), ...say(9, (j) => [c(ML + i * 262, UST + 6 + (j + 1) * 25, ML + i * 262 + 250, UST + 6 + (j + 1) * 25, { l:.5 }), c(ML + i * 262 + (j + 1) * 25, UST + 6, ML + i * 262 + (j + 1) * 25, UST + 256, { l:.5 })]).flat()]),
     ...say(12, (i) => { const x = ML + i * 43.5; return [k(x, UST + 276, 25, 250, { d:'#FBEBDD', l:1.4 }), ...say(9, (j) => c(x, UST + 276 + (j + 1) * 25, x + 25, UST + 276 + (j + 1) * 25, { l:.5 }))]; }).flat(),
@@ -106,7 +106,7 @@ export const SAYFA = {
   'kesir-daireleri':() => [{ not:'Dilimleri kesin; farklı dilimlerle bir bütün kurun.', ic:[1, 2, 3, 4, 6, 8].flatMap((n, j) => { const cx = ML + W / 4 + (j % 2) * W / 2, cy = UST + 112 + Math.floor(j / 2) * 222, r = 102; return n === 1 ? [d(cx, cy, r, { d:RENK[0], l:1.4 }), y(cx, cy, '1 bütün', 16, { k:1 })]
     : say(n, (i) => { const a = ((i + .5) / n) * 2 * Math.PI - Math.PI / 2; return [p(dilim(cx, cy, r, i, n), { d:RENK[j % 4], l:1.4 }), y(cx + r * .62 * Math.cos(a), cy + r * .62 * Math.sin(a), `1/${n}`, 15, { k:1 })]; }).flat(); }) }],
   'esitlik-kartlari':() => [['7 + 3', '6 + 4', '12 − 2', '8 + 1', '4 + 5', '12 − 3', '5 + 3', '6 + 2', '10 − 2', '5 + 5', '2 + 7', '4 + 4', '=', '=', '='], ['4 × 6', '3 × 8', '48 ÷ 2', '3 × 4', '2 × 6', '20 − 8', '6 × 6', '4 × 9', '40 − 4', '20 + 4', '36 ÷ 3', '30 + 6', '=', '=', '=']]
-    .map((L) => ({ not:'Aynı eden iki kartın arasına = koyun. Bir seferde yalnız bir = kullanın.', ic:izgara(3, L, 126, (v, x, yy, w, h) => [y(x + w / 2, yy + h / 2 + (v === '=' ? 18 : 10), v, v === '=' ? 54 : 30)]) })),
+    .map((L, i) => ({ yas:i ? [3] : [1, 2], not:'Aynı eden iki kartın arasına = koyun. Bir seferde yalnız bir = kullanın.', ic:izgara(3, L, 126, (v, x, yy, w, h) => [y(x + w / 2, yy + h / 2 + (v === '=' ? 18 : 10), v, v === '=' ? 54 : 30)]) })),
   'sekil-kartlari':() => [{ not:'Adları yazmadık: önce çocuk anlatsın.', ic:izgara(3, SEKIL, 168, ([, f], x, yy, w, h) => [{ ...f(x + w / 2, yy + h / 2), d:ACIK, l:2 }]) }],
   tangram:() => [{ not:'Kalın çizgilerden kesin: 7 parça.', ic:(() => { const s = 500, x = ML + 7, yy = UST + 30, q = (a, b) => `${x + a * s / 4} ${yy + b * s / 4}`; const P = (L, i) => p('M' + L.map(([a, b]) => q(a, b)).join('L') + 'Z', { d:['#E8F5E9', '#FBEBDD', '#FBF1DD', '#E4F1F6', '#F0E7F6', '#E8F5E9', '#FBEBDD'][i], l:2.4 });
     return [P([[0, 0], [4, 0], [2, 2]], 0), P([[0, 0], [2, 2], [0, 4]], 1), P([[4, 0], [4, 2], [3, 1]], 2), P([[3, 1], [4, 2], [3, 3], [2, 2]], 3), P([[2, 2], [3, 3], [1, 3]], 4), P([[1, 3], [3, 3], [2, 4], [0, 4]], 5), P([[4, 2], [4, 4], [2, 4]], 6)]; })() }],
@@ -126,9 +126,12 @@ export const SAYFA = {
     y(ML, UST + 646, 'Ne bulduk?', 13, { sol:1, k:1 }), c(ML + 84, UST + 654, ML + W, UST + 654)] }],
 };
 
-/** Yaş gruplarına toplu setler */
-export const MALZEME_SET = [['okul-oncesi-seti', 'Okul öncesi seti', ['oo']], ['1-2-sinif-seti', '1. ve 2. sınıf seti', [1, 2]], ['3-4-sinif-seti', '3. ve 4. sınıf seti', [3, 4]]]
-  .map(([slug, ad, yas]) => ({ slug, ad, L: Object.keys(MALZEME).filter((k) => MALZEME[k].yas.some((y) => yas.includes(y))) }));
+/** Bir malzemenin sayfaları; yaş verilirse yalnız o yaşa uyanlar (`yas` yazmayan sayfa malzemenin bütün yaşlarına uyar) */
+export const sayfalar = (key, yas) => SAYFA[key]().filter((s) => yas === undefined || !s.yas || s.yas.includes(yas));
+
+/** Her sınıfa bir set: aile yalnız çocuğuna uyan sayfaları bassın */
+export const MALZEME_SET = [['okul-oncesi-seti', 'Okul öncesi', 'oo'], ...[1, 2, 3, 4].map((g) => [`${g}-sinif-seti`, `${g}. sınıf`, g])]
+  .map(([slug, ad, yas]) => { const L = Object.keys(MALZEME).filter((k) => MALZEME[k].yas.includes(yas)); return { slug, ad:`${ad} seti`, kisa:ad, yas, L, sayfa:L.reduce((t, k) => t + sayfalar(k, yas).length, 0) }; });
 
 /** Sayfanın küçük resmi */
 export function sayfaSvg({ ic }, ad){

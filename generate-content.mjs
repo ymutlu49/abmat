@@ -706,8 +706,9 @@ function malzemeSayfa() {
   <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)"><div class="container">
     <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › Malzemeler</nav>
     <div class="section-head" style="margin:1rem 0 0"><h1>Yazdır, kes, oyna</h1><p class="lead">Etkinliklerde kullandığınız ${Object.keys(MALZEME).length} malzeme. Yazıcınız yoksa her birinin altında evde nasıl yapılacağı yazıyor.</p></div>
-    <h2 class="mt-4" style="font-size:1.15rem">Hepsini bir arada indirin</h2>
-    <div class="flex wrap gap mt-2">${MALZEME_SET.map((m) => `<a class="btn btn-primary" href="/malzemeler/${m.slug}.pdf"><span aria-hidden="true">⬇</span> ${m.ad} (${m.L.reduce((t, k) => t + SAYFA[k]().length, 0)} sayfa)</a>`).join('')}</div>
+    <h2 class="mt-4" style="font-size:1.15rem">Sınıfın bütün malzemeleri bir arada</h2>
+    <div class="flex wrap gap mt-2">${MALZEME_SET.map((m) => `<a class="btn btn-primary" href="/malzemeler/${m.slug}.pdf"><span aria-hidden="true">⬇</span> ${m.kisa} (${m.sayfa} sayfa)</a>`).join('')}</div>
+    <p class="muted mt-2">Hepsini basmanız gerekmez; önce bir iki malzemeyle başlayın.</p>
   </div></section>
   <section class="section"><div class="container"><div class="mlz">${Object.entries(MALZEME).map(([k, m]) => `
     <article class="card" id="${k}"><a href="/malzemeler/${k}.pdf" tabindex="-1" aria-hidden="true"><img src="/malzemeler/${k}.svg" alt="" loading="lazy" width="543" height="720"></a>
