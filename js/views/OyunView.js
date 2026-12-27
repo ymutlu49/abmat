@@ -10,7 +10,7 @@ import { kagitOyunu } from '../data/kagit-oyun.js';
 import { sese } from '../core/ses.js';
 import { islemBag } from '../core/islem.js';
 import { BaseView } from './BaseView.js';
-import { acilir, izgara, kutu, sinifSec } from '../core/sade.js';
+import { acilir, izgara, kutu, simge, sinifSec } from '../core/sade.js';
 import { OYUN, oyunKur } from '../data/oyunlar.js';
 import { anlatKutu, cizimKutu } from '../data/rehber.js';
 import { islemCizim } from '../data/islem-cizim.js';
@@ -68,7 +68,7 @@ export class OyunView extends BaseView {
   /** Küçük kutu: ikon ve ad */
   static kutu(app, kod, yas, renk = ''){
     const d = app._getChild()?.ciktiOyun?.[oyunAnahtar(kod, yas)];
-    return `<button class="oyun-kutu" ${renk ? `style="background:${renk}"` : ''} onclick="App._okulOyunu('${kod}'${yas ? `,'${yas}'` : ''})"><span aria-hidden="true">${OYUN[kod].ikon}</span><strong>${OYUN[kod].ad}</strong>${d ? '<b aria-label="Oynandı">✓</b>' : ''}</button>`;
+    return `<button class="oyun-kutu" ${renk ? `style="background:${renk}"` : ''} onclick="App._okulOyunu('${kod}'${yas ? `,'${yas}'` : ''})">${simge(OYUN[kod].ikon)}<strong>${OYUN[kod].ad}</strong>${d ? '<b aria-label="Oynandı">✓</b>' : ''}</button>`;
   }
   static #liste(app, el){
     const sel = app._oyunSinif || this.varsayilan(app), oo = OO_YASLAR.includes(sel);
@@ -384,7 +384,7 @@ export class OyunView extends BaseView {
   static #siradaki(app, o){
     const y = o.sonuc.filter((x) => !x.atla), ilk = y.filter((x) => x.ilk).length, { once, sonra } = oyunKomsu(o.kod, o.yas);
     const zor = y.length && ilk < y.length / 2, kolay = y.length && ilk === y.length;
-    const kart = (k, ad, on) => k ? `<button class="oy-yol${on ? ' on' : ''}" onclick="App._okulOyunu('${k.kod}'${k.yas ? `,'${k.yas}'` : ''})"><small>${ad} · ${k.yas ? yasAd(k.yas) : k.kod[4] + '. sınıf'}</small><strong><span aria-hidden="true">${OYUN[k.kod].ikon}</span> ${OYUN[k.kod].ad}</strong></button>` : '';
+    const kart = (k, ad, on) => k ? `<button class="oy-yol${on ? ' on' : ''}" onclick="App._okulOyunu('${k.kod}'${k.yas ? `,'${k.yas}'` : ''})"><small>${ad} · ${k.yas ? yasAd(k.yas) : k.kod[4] + '. sınıf'}</small><strong>${simge(OYUN[k.kod].ikon)} ${OYUN[k.kod].ad}</strong></button>` : '';
     const a = kart(once, 'Daha kolay', zor), b = zor ? '' : kart(sonra, 'Bir adım ileri', kolay); // zorlanana üst basamak önerilmez
     const derin = kolay ? DerinView.oyunSonu(app, o.kod) : '';
     if(zor && !a) return `<div class="oy-yollar"><p>Bugünlük bu kadar yeter.</p></div>`;
@@ -400,7 +400,7 @@ export class OyunView extends BaseView {
     const etk = cocuk ? [] : activitiesForOutcome(o.kod, o.yas).map((x) => ({ a:app._repo.byId(x.id), ana:x.ana, uyan:etkinlikHarfleri(x.id, o.kod, o.yas).some((h) => zor.has(h)) }))
       .filter((x) => x.a).sort((x, y) => (y.uyan - x.uyan) || (y.ana - x.ana) || (done.has(x.a.id) - done.has(y.a.id))).slice(0, 3);
     el.innerHTML = islemBag(`<div class="oy oy-son">
-      <p class="oy-son-ikon" aria-hidden="true">${OYUN[o.kod].ikon}</p>
+      <p class="oy-son-ikon">${simge(OYUN[o.kod].ikon)}</p>
       <h2 id="oy-soru" tabindex="-1">Oyun bitti</h2>
       <div class="oy-iki"><button class="btn btn-soft" onclick="App._oyunGeri()">${app._parent ? 'Oyunlara dön' : app._sitedenMi() ? 'Sayfaya dön' : 'Başa dön'}</button><button class="btn btn-primary" onclick="App._okulOyunu(${arg})">Yeniden oyna</button></div>
       ${app._parent || cocuk ? '' : `<div class="kutu oy-kur"><h3>Bu oyunu kaydedelim mi?</h3><p>Üyelik yok.</p><button class="btn btn-soft" onclick="App.beginFree()">Kaydet</button></div>`}

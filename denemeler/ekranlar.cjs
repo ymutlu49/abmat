@@ -19,5 +19,7 @@ const IC = [
   ['Açıklama penceresi', 0, "App.show('dashboard');App._bilgiAc('dashboard')"], ['Sevmiyorum diyor', 0, "App._rehberAc('sevmiyor')"], ['Ödevde takıldı', 0, "App._rehberAc('odev')"], ['Çarpım tablosu', 0, "App._rehberAc('tablo')"], ['Problemi anlamıyor', 0, "App._rehberAc('problem')"],
   ['Hesap yolu', 0, "App.show('strategies');setTimeout(()=>App._strategyOpen('make10'),150)"], ['Beceri adımı', 0, "App.show('skill');setTimeout(()=>document.querySelectorAll('#view-skill .sb-card')[1].click(),300)"], ['Masa: bloklar', 0, "App._masaKisa('bloklar:0,5,2')"],
   ['Hatırlatma', 0, 'App._takvimAc()'], ['Matematikle aranız', 0, 'App._openAnxAssessment()'], ['Konu kartı: problem', 0, "App._yolKonu('MAT.2.2.1')"],
+  ['Plan: gün seç', 1, "App.show('planner');App._planDayClick(0)"], ['Plan, dolu', 1, "App.show('planner');App.autoplan()"], ['Çocuk ekle', 0, 'App._addChildPrompt()'], ['Gözlem listesi', 0, 'App._openDiskalkuliScreener()'], ['iPhone’a kurma', 0, 'App._showIosInstallModal()'],
+  ['Yedeği geri yükle', 0, 'App._promptImportData()'], ['Kayıtları silme', 0, 'App._confirmReset()'], ['Kâğıt oyunları', 0, 'App._kagitListe()'], ['Kâğıt oyunu', 0, "App._kagitAc('onluga-cevir')"], ['Sayı Yolu kâğıtta', 0, "App.show('sayiyolu');App._syKagit()"],
 ];
 module.exports = [...ANA.map(([ad, v]) => [ad, v[0] === '#' ? 'yok' : 'var', v === '#splash' ? '0' : v.startsWith('#=') ? v.slice(2) : v[0] === '=' ? v.slice(1) : `App.show('${v}')`]), ...IC.map(([ad, d, is]) => [ad, d ? 'dolu' : 'var', is])];

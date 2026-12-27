@@ -8,7 +8,7 @@
 ══════════════════════════════════════════════════════════ */
 import { yerelGun } from '../core/gun.js';
 import { BaseView } from './BaseView.js';
-import { izgara, kutu, sinifSec } from '../core/sade.js';
+import { izgara, kutu, simge, sinifSec } from '../core/sade.js';
 import { YolService, ALAN, anahtar } from '../services/YolService.js';
 import { OYUN } from '../data/oyunlar.js';
 import { anlatKutu } from '../data/rehber.js';
@@ -44,7 +44,7 @@ export class YolView extends BaseView {
   }
   static #tas(c, { kod, yas }){
     const h = YolService.durum(c, kod, yas) || 'bos';
-    return `<button class="yol-tas ${h}" data-kod="${anahtar(kod, yas)}" onclick="App._yolKonu(${arg(kod, yas)})" aria-label="${OYUN[kod].ad.replace(/([^?!])$/, '$1.')} ${HAL[h][1]}"><span aria-hidden="true">${OYUN[kod].ikon}</span><strong>${OYUN[kod].ad}</strong>${h === 'bos' ? '' : `<i class="yol-im ${h}" aria-hidden="true">${HAL[h][0]}</i>`}</button>`;
+    return `<button class="yol-tas ${h}" data-kod="${anahtar(kod, yas)}" onclick="App._yolKonu(${arg(kod, yas)})" aria-label="${OYUN[kod].ad.replace(/([^?!])$/, '$1.')} ${HAL[h][1]}">${simge(OYUN[kod].ikon)}<strong>${OYUN[kod].ad}</strong>${h === 'bos' ? '' : `<i class="yol-im ${h}" aria-hidden="true">${HAL[h][0]}</i>`}</button>`;
   }
   static #davet(){
     return `<button class="satir yol-davet" onclick="App._baslangic()"><span aria-hidden="true">🧭</span><span><strong>Nereden başlayalım?</strong><small>8 soru · 5 dk</small></span></button>`;
@@ -70,12 +70,12 @@ export class YolView extends BaseView {
     const c = app._getChild(), h = YolService.durum(c, kod, yas) || 'bos', d = c?.ciktiOyun?.[anahtar(kod, yas)], done = new Set(c?.completedActivities || []);
     const g = d?.son ? YolService.gun(d.son) : 0, { once, sonra } = oyunKomsu(kod, yas);
     const etk = activitiesForOutcome(kod, yas).map((x) => ({ ana:x.ana, a:app._repo.byId(x.id) })).filter((x) => x.a).sort((x, y) => (done.has(x.a.id) - done.has(y.a.id)) || (y.ana - x.ana)).slice(0, 3);
-    const kom = (k, ad) => k ? `<button class="oy-yol" onclick="App._yolKonu(${arg(k.kod, k.yas)})"><small>${ad} · ${k.yas ? yasAd(k.yas) : k.kod[4] + '. sınıf'}</small><strong><span aria-hidden="true">${OYUN[k.kod].ikon}</span> ${OYUN[k.kod].ad}</strong></button>` : '';
-    app._openModal(`<div class="yol-konu"><p class="oy-son-ikon" aria-hidden="true">${OYUN[kod].ikon}</p><h2>${OYUN[kod].ad}</h2>
+    const kom = (k, ad) => k ? `<button class="oy-yol" onclick="App._yolKonu(${arg(k.kod, k.yas)})"><small>${ad} · ${k.yas ? yasAd(k.yas) : k.kod[4] + '. sınıf'}</small><strong>${simge(OYUN[k.kod].ikon)} ${OYUN[k.kod].ad}</strong></button>` : '';
+    app._openModal(`<div class="yol-konu"><p class="oy-son-ikon">${simge(OYUN[kod].ikon)}</p><h2>${OYUN[kod].ad}</h2>
       <p class="yol-ne">${app._esc(veliDili(kod, yas))}</p>
       ${h === 'bos' ? '' : `<p class="yol-hal"><i class="yol-im ${h}" aria-hidden="true">${HAL[h][0]}</i><span><b>${HAL[h][1]}</b> · ${d.n} kez${g > 0 ? `, ${g} gün önce` : ', bugün'}</span></p>`}
       ${islemBag(anlatKutu(kod))}
-      ${etk.length ? `<h3 class="prog-baslik">Evde, ekransız</h3>${etk.map(({ a }) => `<button class="prog-etk" onclick="App._openActivity('${a.id}')"><span aria-hidden="true">${a.emoji}</span><span>${app._esc(a.title)}</span><span>${done.has(a.id) ? '✓' : a.dur + ' dk'}</span></button>`).join('')}` : ''}
+      ${etk.length ? `<h3 class="prog-baslik">Evde, ekransız</h3>${etk.map(({ a }) => `<button class="prog-etk" onclick="App._openActivity('${a.id}')">${simge(a.emoji)}<span>${app._esc(a.title)}</span><span>${done.has(a.id) ? '✓' : a.dur + ' dk'}</span></button>`).join('')}` : ''}
       ${OykuView.satir(kod, yas)}
       ${h === 'rahat' && !yas ? DerinView.dugme(kod) : BasamakView.bag(app, kod)}
       ${once || sonra ? `<div class="oy-yollar"><div>${kom(once, 'Daha kolay')}${kom(sonra, 'Bir adım ileri')}</div></div>` : ''}
@@ -93,7 +93,7 @@ export class YolView extends BaseView {
   static karisikSonu(app, el, o){
     const K = [...new Map(o.L.map((t) => [anahtar(t.kod, t.yas), t])).values()];
     el.innerHTML = `<div class="oy oy-son"><p class="oy-son-ikon" aria-hidden="true">🔀</p><h2 id="oy-soru" tabindex="-1">Tekrar bitti</h2>
-      <div class="etk-liste" style="text-align:left">${K.map(({ kod, yas }) => { const L = o.sonuc.filter((x) => x.kod === kod && x.yas === yas), n = L.filter((x) => x.ilk).length; return `<button class="satir" onclick="App._okulOyunu(${arg(kod, yas)})"><span aria-hidden="true">${OYUN[kod].ikon}</span><span><strong>${OYUN[kod].ad}</strong><small>${n === L.length ? 'İlk denemede oldu' : n ? 'Birlikte bakınca oldu' : 'Bir tur daha bakın'}</small></span></button>`; }).join('')}</div>
+      <div class="etk-liste" style="text-align:left">${K.map(({ kod, yas }) => { const L = o.sonuc.filter((x) => x.kod === kod && x.yas === yas), n = L.filter((x) => x.ilk).length; return `<button class="satir" onclick="App._okulOyunu(${arg(kod, yas)})">${simge(OYUN[kod].ikon)}<span><strong>${OYUN[kod].ad}</strong><small>${n === L.length ? 'İlk denemede oldu' : n ? 'Birlikte bakınca oldu' : 'Bir tur daha bakın'}</small></span></button>`; }).join('')}</div>
       <button class="btn btn-primary btn-block" onclick="App._yolAc()">Öğrenme haritasını aç</button></div>`;
     el.querySelector('#oy-soru')?.focus({ preventScroll:true });
   }

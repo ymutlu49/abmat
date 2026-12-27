@@ -55,6 +55,7 @@ body.a11y-contrast.a11y-dark {
   --orange-d: #ffb870;
   --cubuk: #0a0a0a;
 }
+body.a11y-dark .isaret { filter: brightness(2.4); }
 body.a11y-dark .gunun,
 body.a11y-dark .btn-primary { border: 2px solid var(--teal-d); }
 

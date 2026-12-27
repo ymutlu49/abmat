@@ -86,7 +86,7 @@ import { MALZEME, MALZEME_YOL, malzemeler } from './data/malzeme.js';
 import { KAGIT_OYUN, kagitListesi } from './data/kagit-oyun.js';
 import { ProgramView } from './views/ProgramView.js';
 import { OykuView } from './views/OykuView.js';
-import { acilir, izgara, kutu } from './core/sade.js';
+import { acilir, izgara, kutu, simge } from './core/sade.js';
 import { BILGI, bilgiHtml } from './data/bilgi.js';
 
 // ── Aile rutin tetikleyicileri (Math Talk extended) ──────
@@ -468,7 +468,7 @@ class MatEvdeApp {
 
   /* ── Service Worker güncelleme uyarısı ───────────────────
      main.js, yeni SW indirildiğinde bu metodu çağırır.
-     Alt-banner ile "Yeni sürüm hazır — Yenile" gösteriyoruz.
+     Menünün üstünde “Yeni sürüm hazır” çubuğu açılır; oyun sürerken görünmez.
    ─────────────────────────────────────────────────────── */
   _showUpdateReady(worker){
     if(this._updateBannerShown) return;
@@ -478,18 +478,10 @@ class MatEvdeApp {
     if(!root) return;
     const el = document.createElement('div');
     el.id = 'sw-update-banner';
-    el.className = 'sw-update-banner';
-    el.setAttribute('role', 'alert');
-    el.setAttribute('aria-live', 'polite');
-    el.innerHTML = `
-      <span class="sw-update-icon" aria-hidden="true">🔄</span>
-      <div class="sw-update-text">
-        <strong>Yeni sürüm hazır</strong>
-        <span>Etkinlikler ve düzeltmeler güncellendi</span>
-      </div>
-      <button type="button" class="sw-update-dismiss" onclick="App._dismissUpdate()">Sonra</button>
-      <button type="button" class="sw-update-go" onclick="App._applyUpdate()">Yenile</button>
-    `;
+    el.className = 'alt-cubuk';
+    el.setAttribute('role', 'status');
+    el.innerHTML = `<span aria-hidden="true">🔄</span><div><strong>Yeni sürüm hazır</strong><small>Kayıtlarınız durur.</small></div>
+      <div class="alt-dug"><button type="button" class="btn btn-ghost" onclick="App._dismissUpdate()">Sonra</button><button type="button" class="btn btn-primary sw-update-go" onclick="App._applyUpdate()">Yenile</button></div>`;
     root.appendChild(el);
     // CSS transition tetikle
     void el.offsetHeight;
@@ -776,12 +768,13 @@ class MatEvdeApp {
   _syKagitBitti(){ this._a11y?.stop?.(); SayiYoluView.kagitBitti(this); }
   /** Kâğıtta oynanan oyun: adımlar, yazdırılacak malzeme ve elle yapılışı. kod: telefon oyununun içinden açıldıysa konusu */
   _kagitAc(id, kod = '', yas = ''){
-    const x = KAGIT_OYUN[id], m = MALZEME[x.mlz]; this._a11y?.stop?.();
-    this._openModal(`<div class="kg" data-oku-kap><h2>${m.ikon} ${x.ad}</h2><p class="prog-not">Kâğıtta, iki kişi · yaklaşık ${x.dk} dk</p>
-      <div class="kg-ust"><h3>Nasıl oynanır?</h3>${this._a11y?.dinleButton?.('🔊 Dinle') || ''}</div>
-      <ol class="kg-adim">${x.adim.map((a) => `<li data-oku="">${a}</li>`).join('')}</ol>
-      ${x.dikkat ? `<p class="prog-not" data-oku="">${x.dikkat}</p>` : ''}
-      <h3>Ne gerekir?</h3><p>${m.ad}${x.adim.some((a) => / zar at/.test(a)) ? ' ve bir zar (yoksa altı kâğıda 1’den 6’ya kadar yazıp çekin)' : ''}. Yazıcınız varsa <a href="${MALZEME_YOL}${x.mlz}.pdf" target="_blank" rel="noopener">hazırını yazdırın (PDF)</a>.</p><p><strong>Yazıcı yoksa:</strong> ${m.elle}</p></div>`,
+    const x = KAGIT_OYUN[id], m = MALZEME[x.mlz], zar = x.adim.some((a) => / zar at/.test(a)); this._a11y?.stop?.();
+    this._openModal(`<div class="kg" data-oku-kap><div class="etk-bas"><span class="etk-ikon">${simge(m.ikon)}</span><div><h2>${x.ad}</h2><p>İki kişi · ${x.dk} dk</p></div></div>
+      <p class="gerekli"><span aria-hidden="true">🧺</span><span><span class="sr-only">Gerekenler: </span>${m.ad}${zar ? ', zar' : ''}</span>${this._a11y?.dinleButton?.('🔊 Dinle') || ''}</p>
+      <div class="mlz-satir"><span aria-hidden="true">🖨️</span><a href="${MALZEME_YOL}${x.mlz}.pdf" target="_blank" rel="noopener">Hazırını yazdırın</a></div>
+      ${x.dikkat ? `<p class="dikkat" data-oku=""><strong>Dikkat:</strong> ${x.dikkat}</p>` : ''}
+      <ol class="adimlar kg-adim">${x.adim.map((a) => `<li data-oku="">${a}</li>`).join('')}</ol>
+      ${acilir('✏️', `Yazıcı${zar ? ' ya da zar' : ''} yoksa`, `<p>${m.elle}</p>${zar ? '<p>Zar yerine altı kâğıda 1’den 6’ya kadar yazıp çekin.</p>' : ''}`)}</div>`,
     `<div class="modal-footer-row"><button class="btn btn-ghost" onclick="${kod ? 'App._closeModal()' : 'App._kagitListe()'}">${kod ? 'Telefonda sürdürelim' : 'Başka oyun'}</button><button class="btn btn-primary" onclick="App._kagitBitti('${id}','${kod}','${yas}')">✓ Oynadık</button></div>`); this._pencere = ['_kagitAc', id, kod, yas];
   }
   _kagitBitti(id, kod, yas){
@@ -885,7 +878,7 @@ class MatEvdeApp {
     this._openModal(`<div class="kaygi"><h2 tabindex="-1">Teşekkürler</h2>
       <p>${this._anxInfo().text}</p>
       <p>${gergin ? 'Doğru yanıtı bilmeniz gerekmez: “Bunu birlikte bulalım” demeniz yeter.' : 'Yanıldığınızda sesli söyleyin: “Bir daha bakayım.”'}</p>
-      ${a ? `<button class="satir" onclick="App._closeModal();App._openActivity('${a.id}')"><span aria-hidden="true">${a.emoji}</span><span><small>Bugün için · ${a.dur} dk</small><strong>${this._esc(a.title)}</strong></span></button>` : ''}
+      ${a ? `<button class="satir" onclick="App._closeModal();App._openActivity('${a.id}')">${simge(a.emoji)}<span><small>Bugün için · ${a.dur} dk</small><strong>${this._esc(a.title)}</strong></span></button>` : ''}
       ${gergin ? `<button class="satir" onclick="App._closeModal();App.show('breathing')"><span aria-hidden="true">🌿</span><span><small>Gerilince</small><strong>Nefes molası</strong></span></button>` : ''}</div>`,
     `<div class="modal-footer-row"><button class="btn btn-primary" onclick="App._closeModal()">Tamam</button></div>`);
     document.querySelector('.kaygi h2').focus({ preventScroll:true });
@@ -1363,7 +1356,7 @@ class MatEvdeApp {
   _actCard(activity, isDone){
     if(isDone===undefined){ const c=this._getChild(); isDone=(c?.completedActivities||[]).includes(activity.id); }
     return `<div><button class="etk${isDone?' etk-bitti':''}" onclick="App._openActivity('${activity.id}')">
-        <span class="etk-ikon" aria-hidden="true">${activity.emoji}</span><strong>${activity.title}</strong><small>${isDone?'✓ Yaptınız':activity.dur+' dk'}</small>
+        <span class="etk-ikon">${simge(activity.emoji)}</span><strong>${activity.title}</strong><small>${isDone?'✓ Yaptınız':activity.dur+' dk'}</small>
       </button>${this._editBar(activity.id,'activity')}</div>`;
   }
 
@@ -1411,7 +1404,7 @@ class MatEvdeApp {
       ['not', not ? '📝 Notunuz' : '📝 Not', `<label for="etk-not" class="sr-only">Gözlem notunuz</label><textarea id="etk-not" class="input" placeholder="Nasıl geçti?" oninput="App._saveNote('${id}',this.value)">${this._esc(not||'')}</textarea>`],
     ].filter(([, , ic]) => ic);
     const body = `
-      <div class="etk-bas"><span class="etk-ikon" aria-hidden="true">${a.emoji}</span><div><h2>${a.title}</h2><p>${a.dur} dk${done ? ' · <b>✓ Yaptınız</b>' : ''}</p></div></div>
+      <div class="etk-bas"><span class="etk-ikon">${simge(a.emoji)}</span><div><h2>${a.title}</h2><p>${a.dur} dk${done ? ' · <b>✓ Yaptınız</b>' : ''}</p></div></div>
       <div class="bunu-sor"><div><small>Bunu sorun</small>${this._a11y?.dinleButton?.() || ''}</div><p data-oku="Bunu sorun:">${sorulacak(a, c?.ageGroup)}</p></div>
       ${a.materials.length ? `<p class="gerekli" data-oku="Gerekenler:"><span aria-hidden="true">🧺</span><span><span class="sr-only">Gerekenler: </span>${malzemeYaz(a.materials)}</span></p>` : ''}
       ${malzemeler(id).length ? `<div class="mlz-satir"><span aria-hidden="true">🖨️</span>${malzemeler(id).map(k=>`<a href="${MALZEME_YOL}${k}.pdf" target="_blank" rel="noopener">${MALZEME[k].ad}</a>`).join('')}</div>` : ''}
@@ -1611,7 +1604,7 @@ class MatEvdeApp {
       <div style="margin-bottom:1.5rem">
         <div class="sec-header"><span class="sec-title">Öğretmene notlarım</span></div>
         <div class="card"><div class="card-body">
-          <div id="teacher-notes" style="display:flex;flex-direction:column;gap:.5rem;margin-bottom:.9rem">
+          <div id="teacher-notes" style="display:flex;flex-direction:column;gap:.5rem;margin-bottom:${notes.length ? '.9rem' : 0}">
             ${notes.length?notes.map(n=>`
               <div style="display:flex;gap:.6rem;align-items:flex-start;background:var(--raised);border-radius:var(--r-md);padding:.65rem .8rem">
                 <div style="flex:1;min-width:0">
@@ -1689,7 +1682,6 @@ class MatEvdeApp {
     const done=new Set(this._getChild()?.completedActivities||[]);
     const todayIdx=(new Date().getDay()+6)%7; // Pzt=0
     const gunler=Object.keys(plan).filter(d=>this._repo.byId(plan[d])).sort((a,b)=>a-b);
-    const biten=gunler.filter(d=>done.has(plan[d])).length;
 
     document.getElementById('planner-body').innerHTML=`
       <div class="hafta">
@@ -1699,11 +1691,11 @@ class MatEvdeApp {
         }).join('')}
       </div>
 
-      <div class="baslik-satir"><h2>Bu haftanın planı</h2>${gunler.length?`<span style="font-size:var(--t-sm);font-weight:700;color:var(--muted)" role="img" aria-label="${gunler.length} etkinliğin ${biten} tanesi bitti">${biten} / ${gunler.length}</span>`:''}</div>
+      <div class="baslik-satir"><h2>Bu haftanın planı</h2>${gunler.length?'<button class="baglanti" onclick="App.autoplan()">Yeniden öner</button>':''}</div>
       ${gunler.length?`<div class="etk-liste">${gunler.map(g=>{
           const a=this._repo.byId(plan[g]);
           return `<div style="display:flex;gap:.4rem;align-items:stretch">
-            <button class="satir" onclick="App._openActivity('${a.id}')"><span aria-hidden="true">${a.emoji}</span><span><strong>${a.title}</strong><small>${this._DAYS[g]} · ${a.dur} dk${done.has(a.id)?' · ✓ Yaptınız':''}</small></span></button>
+            <button class="satir" onclick="App._openActivity('${a.id}')">${simge(a.emoji)}<span><strong>${a.title}</strong><small>${this._DAYS[g]} · ${a.dur} dk${done.has(a.id)?' · ✓ Yaptınız':''}</small></span></button>
             <button class="btn-icon" onclick="App._removeFromPlan(${g})" aria-label="${this._DAYS[g]} gününden kaldır">✕</button></div>`;
         }).join('')}</div>`
         :`<button class="btn btn-primary" onclick="App.autoplan()">Bana bir hafta öner</button>`}
@@ -1714,18 +1706,12 @@ class MatEvdeApp {
 
   _planDayClick(dayIdx){
     const c=this._getChild(); if(!c) return;
-    const acts=this._repo.byAgeGroup(c.ageGroup);
-    this._openModal(`
-      <h3 style="margin-bottom:1rem">${this._DAYS[dayIdx]} için etkinlik seç</h3>
-      <div style="display:flex;flex-direction:column;gap:.55rem;max-height:55vh;overflow-y:auto">
-        ${acts.map(a=>`
-          <div style="display:flex;align-items:center;gap:.8rem;padding:.75rem;border:1px solid var(--border);border-radius:var(--r-md);cursor:pointer" onclick="App._assignToPlan(${dayIdx},'${a.id}')">
-            <span style="font-size:1.6rem">${a.emoji}</span>
-            <div><strong style="font-size:var(--t-lg)">${a.title}</strong><p class="muted" style="font-size:var(--t-sm)">⏱ ${a.dur} dk · ${this._CatLabels[a.category]}</p></div>
-          </div>`).join('')}
-      </div>
-      <button class="btn btn-ghost btn-sm btn-block" style="margin-top:1rem" onclick="App._closeModal()">İptal</button>
-    `);
+    const yapti=new Set(c.completedActivities||[]), L=this._repo.byAgeGroup(c.ageGroup), yeni=L.filter(a=>!yapti.has(a.id));
+    const oner=[...(yeni.length>=6?yeni:L)].sort(()=>Math.random()-.5).slice(0,6), ekle=(a)=>`App._assignToPlan(${dayIdx},'${a.id}')`;
+    const gun=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'][dayIdx];
+    this._openModal(`<h2>${gun}</h2>${izgara(oner.map(a=>kutu(a.emoji,a.title,ekle(a),a.dur+' dk')))}
+      <button class="btn btn-soft btn-block" style="margin-top:.8rem" onclick="App._planDayClick(${dayIdx})">Başka öner</button>
+      ${acilir('',`Hepsi (${L.length})`,`<div class="etk-liste">${[...L].sort((a,b)=>a.title.localeCompare(b.title,'tr')).map(a=>`<button class="satir" onclick="${ekle(a)}">${simge(a.emoji)}<span><strong>${a.title}</strong><small>${a.dur} dk</small></span></button>`).join('')}</div>`)}`);
   }
 
   _assignToPlan(dayIdx, actId){
@@ -1742,7 +1728,7 @@ class MatEvdeApp {
   autoplan(){
     const c=this._getChild(); if(!c) return;
     this._plannerSvc.autoGenerate(c);
-    this._toast('Otomatik plan oluşturuldu ✨','ok');
+    this._toast('Haftanız hazır','ok');
     this._renderPlanner();
   }
 
@@ -2129,13 +2115,7 @@ ${this._canEdit()?`
         </div>
 `:''}
 
-        <!-- PWA Install (beforeinstallprompt yakalandıysa) -->
-        <div id="pwa-install-row" style="display:${this._pwaInstallReady?'block':'none'}">
-          <button class="btn btn-soft btn-block" onclick="App._installPwa()"
-            style="font-size:var(--t-sm);margin-top:.1rem" aria-label="Uygulamayı ana ekrana ekle">
-            Ana ekrana ekle
-          </button>
-        </div>
+        <div id="pwa-install-row" style="margin-bottom:.6rem;display:${this._kurulur() ? 'block' : 'none'}"><button class="btn btn-soft btn-block" onclick="App._doInstall()">📲 Telefona kur</button></div>
 
         ${this._canEdit()?'<button class="btn btn-soft btn-block" onclick="App._logout()">Çıkış yap</button>':''}<button class="btn btn-ghost btn-block" style="color:var(--muted);border-color:var(--muted)" onclick="App._confirmReset()">Her şeyi sil, baştan başla</button>
       </div>
@@ -2389,17 +2369,8 @@ ${this._canEdit()?`
   }
 
   _confirmReset(){
-    this._openModal(`
-      <div class="center">
-        <div style="font-size:3rem;margin-bottom:.5rem">⚠️</div>
-        <h2>Sıfırla?</h2>
-        <p class="muted" style="margin:.6rem auto 1.3rem;max-width:260px">Tüm veriler silinir. Bu işlem geri alınamaz.</p>
-        <div style="display:flex;gap:.8rem">
-          <button class="btn btn-ghost" style="flex:1" onclick="App._closeModal()">İptal</button>
-          <button class="btn btn-danger" style="flex:1" onclick="App._reset()">Sıfırla</button>
-        </div>
-      </div>
-    `);
+    this._openModal(`<h2>Bütün kayıtlar silinsin mi?</h2><p>Geri alınamaz. <button class="baglanti" onclick="App._exportData()">Önce yedek al</button></p>`,
+      `<div class="modal-footer-row"><button class="btn btn-ghost" onclick="App._closeModal()">Vazgeç</button><button class="btn btn-danger" onclick="App._reset()">Hepsini sil</button></div>`);
   }
 
   _reset(){
@@ -2439,24 +2410,12 @@ ${this._canEdit()?`
   }
 
   _promptImportData(){
-    // Kullanıcıya önce uyarı göster — import veriyi üzerine yazar
-    this._openModal(`
-      <div class="center">
-        <div style="font-size:2.6rem;margin-bottom:.3rem">📥</div>
-        <h2>Yedekten Geri Yükle</h2>
-        <p class="muted" style="margin:.6rem auto 1.1rem;max-width:280px;font-size:var(--t-md);line-height:1.55">
-          Yükleyeceğiniz yedek dosyası mevcut tüm ABMATO verilerinin yerini alır.
-          Bu cihazda kayıt varsa önce onun yedeğini alın.
-        </p>
-        <input type="file" id="abmat-import-file" aria-label="Yedek dosyası" accept="application/json,.json"
-          style="display:block;margin:0 auto 1rem;max-width:260px;font-family:var(--ff-body);font-size:var(--t-sm)">
-        <div style="display:flex;gap:.8rem">
-          <button class="btn btn-ghost" style="flex:1" onclick="App._closeModal()">İptal</button>
-          <button class="btn btn-primary" style="flex:1" onclick="App._importDataFile()">Yükle</button>
-        </div>
-      </div>
-    `);
+    // Yedek, cihazdaki kayıtların üzerine yazar: kayıt varsa önce söylenir, dosya seçilmeden yüklenmez
+    this._openModal(`<h2>Yedeği geri yükle</h2>${this._parent ? '<p>Bu cihazdaki kayıtların yerini alır. <button class="baglanti" onclick="App._exportData()">Önce yedek al</button></p>' : ''}
+      <label class="btn btn-soft btn-block dosya"><input type="file" id="abmat-import-file" aria-label="Yedek dosyası" accept="application/json,.json" onchange="App._yedekSecildi(this)"><span aria-hidden="true">📄 Dosya seç</span></label>`,
+      `<div class="modal-footer-row"><button class="btn btn-ghost" onclick="App._closeModal()">Vazgeç</button><button class="btn btn-primary" onclick="App._importDataFile()">Yükle</button></div>`);
   }
+  _yedekSecildi(el){ el.nextElementSibling.textContent = el.files?.[0] ? '📄 ' + el.files[0].name : '📄 Dosya seç'; }
 
   _importDataFile(){
     const input = document.getElementById('abmat-import-file');
@@ -2496,31 +2455,19 @@ ${this._canEdit()?`
   _updateInstallButton(){
     // Profil ekranında PWA install satırını yeniden hesapla
     const row = document.getElementById('pwa-install-row');
-    if(row) row.style.display = this._pwaInstallReady ? 'block' : 'none';
+    if(row) row.style.display = this._kurulur() ? 'block' : 'none';
     // Banner'ı da güncelle (her view'de tetikleyici olay)
     this._maybeShowInstallBanner();
   }
 
-  async _installPwa(){
-    if(typeof this._triggerInstall !== 'function'){
-      this._toast('Bu tarayıcıda yükleme desteklenmiyor','err'); return;
-    }
-    try {
-      const ok = await this._triggerInstall();
-      if(ok) this._toast('Ana ekrana eklendi ✓','ok');
-    } catch(err){
-      console.warn('[ABMATO] Install prompt failed:', err);
-    }
-    this._updateInstallButton();
-  }
-
-  /* ── PWA Install Banner ──────────────────────────────────
-     Splash veya dashboard’da bottom banner ile davet eder.
-     Android Chrome/Edge: beforeinstallprompt yakalandığında "Yükle" native prompt’u açar.
-     iOS Safari: API yok — adım adım görsel modal gösterir.
+  /* ── Kurulum daveti ──────────────────────────────────────
+     Bugün ekranında, menünün üstünde durur. Android’de tarayıcının kurma penceresini,
+     iPhone ve iPad’de adımları gösteren pencereyi açar.
   ──────────────────────────────────────────────────────── */
+  _kurulur(){ return !this._isStandalone() && (this._isIOS() || !!this._pwaInstallReady); }
   _isIOS(){
-    return /iPhone|iPad|iPod/.test(navigator.userAgent || '');
+    const ua = navigator.userAgent || '';
+    return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1); // yeni iPad kendini Mac diye tanıtır
   }
   _isStandalone(){
     // Zaten yüklü olarak çalışıyor mu?
@@ -2531,8 +2478,7 @@ ${this._canEdit()?`
     try {
       const ts = parseInt(localStorage.getItem('pwa_install_dismissed_at') || '0', 10);
       if(!ts) return false;
-      // 24 saat hatırla
-      return (Date.now() - ts) < 24 * 60 * 60 * 1000;
+      return (Date.now() - ts) < 30 * 864e5; // “Sonra” diyene bir ay sorulmaz
     } catch { return false; }
   }
   _dismissInstall(){
@@ -2543,31 +2489,17 @@ ${this._canEdit()?`
       setTimeout(() => { el.hidden = true; }, 300);
     }
   }
-  /**
-   * Yükleme banner'ını uygun koşullarda göster:
-   *  - Henüz yüklü değil (standalone değil)
-   *  - 24 saat içinde dismiss edilmedi
-   *  - Şu anki view splash veya dashboard
-   *  - Android: beforeinstallprompt yakalanmış olmalı
-   *  - iOS Safari: doğrudan gösterilir (API yok ama modal verilebilir)
-   */
+  /** İlk açılışta değil, aile bir şey yaptıktan sonra çıkar: artık korunacak bir kayıt vardır. “Sonra” diyene bir ay sorulmaz. */
   _maybeShowInstallBanner(){
     const el = document.getElementById('pwa-install-banner');
     if(!el) return;
-    if(this._isStandalone() || this._isInstallDismissed()){
-      el.hidden = true; el.classList.remove('visible'); return;
-    }
-    const okView = this._activeView === 'splash' || this._activeView === 'dashboard';
-    const canInstall = this._isIOS() || this._pwaInstallReady;
-    if(!okView || !canInstall){
-      el.hidden = true; el.classList.remove('visible'); return;
-    }
-    el.hidden = false;
-    // Bir sonraki frame'de visible class ekle (CSS geçişi için)
-    setTimeout(() => el.classList.add('visible'), 50);
+    const kayitli = (this._parent?.children || []).some((c) => c.completedActivities?.length || Object.keys(c.ciktiOyun || {}).length);
+    const goster = this._activeView === 'dashboard' && kayitli && this._kurulur() && !this._isInstallDismissed() && !document.getElementById('sw-update-banner');
+    el.hidden = !goster;
+    if(goster) setTimeout(() => el.classList.add('visible'), 50); else el.classList.remove('visible'); // sınıf bir sonraki karede eklenir: geçiş görünür
   }
   /**
-   * "Yükle" tıklandı: Android'de native prompt; iOS'ta görsel rehber modal.
+   * “Kur”: Android’de tarayıcının kendi penceresi, iPhone ve iPad’de adımlar.
    */
   async _doInstall(){
     if(this._isIOS()){
@@ -2697,17 +2629,8 @@ ${this._canEdit()?`
     if(this._parent.children.length <= 1){
       this._toast('Tek çocuk silinemez','err'); return;
     }
-    this._openModal(`
-      <div style="padding:.5rem .3rem;text-align:center">
-        <div style="font-size:2.4rem">⚠️</div>
-        <h3 style="margin:.5rem 0">${this._esc(c.name)} silinsin mi?</h3>
-        <p style="font-size:var(--t-sm);color:var(--muted);line-height:1.55;margin-bottom:1.2rem">${this._esc(c.name)} için kaydedilen tüm tamamlanan etkinlikler ve rozetler kaybolacak. Bu geri alınamaz.</p>
-        <div style="display:flex;gap:.5rem">
-          <button class="btn btn-ghost" style="flex:1" onclick="App._closeModal()">Vazgeç</button>
-          <button class="btn btn-danger" style="flex:1" onclick="App._removeChild('${id}')">Evet, Sil</button>
-        </div>
-      </div>
-    `);
+    this._openModal(`<h2>${this._esc(c.name)} silinsin mi?</h2><p>Etkinlik ve oyun kayıtları da silinir. Geri alınamaz.</p>`,
+      `<div class="modal-footer-row"><button class="btn btn-ghost" onclick="App._closeModal()">Vazgeç</button><button class="btn btn-danger" onclick="App._removeChild('${id}')">Sil</button></div>`);
   }
   _removeChild(id){
     const p = this._parent;
@@ -2728,74 +2651,34 @@ ${this._canEdit()?`
   _openChildSwitcher(){
     const p = this._parent;
     if(!p?.children?.length) return;
-    const active = this._childId;
-    this._openModal(`
-      <div style="padding:.3rem .3rem 0">
-        <div style="text-align:center;margin-bottom:1rem">
-          <div style="font-size:2.4rem">👨‍👩‍👧‍👦</div>
-          <h3 style="margin:.4rem 0">Çocuk Seç</h3>
-          <p style="font-size:var(--t-sm);color:var(--muted)">${p.children.length} çocuk kayıtlı</p>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:.45rem">
-          ${p.children.map(c => `
-            <button onclick="App._setActiveChild('${c.id}')"
-              style="display:flex;align-items:center;gap:.75rem;padding:.8rem .9rem;background:${c.id===active?'var(--teal-a)':'var(--surface)'};border:1.5px solid ${c.id===active?'var(--teal)':'var(--border)'};border-radius:var(--r-md);cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent">
-              <span style="font-size:1.6rem">${c.id===active?'👤':'👶'}</span>
-              <div style="flex:1;min-width:0">
-                <strong style="display:block;font-size:.95rem;color:var(--text)">${this._esc(c.name)}</strong>
-                <span style="font-size:var(--t-xs);color:var(--muted)">${this._sinifAd(c)} · ${this._yapilan(c)}</span>
-              </div>
-              ${c.id===active?'<span style="color:var(--teal);font-weight:900">✓</span>':'<span style="color:var(--muted)">›</span>'}
-            </button>
-          `).join('')}
-        </div>
-        <button class="btn btn-soft btn-block" style="margin-top:1rem;font-weight:800" onclick="App._closeModal();App._addChildPrompt()">Çocuk ekle</button>
-      </div>
-    `);
+    const active = this._getChild()?.id;
+    this._openModal(`<h2>Hangi çocuk?</h2><div class="etk-liste">${p.children.map(c => { const on = c.id === active;
+      return `<button class="satir${on ? ' tamam' : ''}" onclick="App._setActiveChild('${c.id}')"${on ? ' aria-current="true"' : ''}><span aria-hidden="true">🧒</span><span><strong>${this._esc(c.name)}</strong><small>${this._sinifAd(c)}</small></span>${on ? '<b aria-hidden="true">✓</b>' : ''}</button>`; }).join('')}</div>
+      <button class="btn btn-soft btn-block" style="margin-top:.8rem" onclick="App._closeModal();App._addChildPrompt()">Çocuk ekle</button>`);
   }
 
   /* ══════════════════════════════════════════════
      DİSKALKULİ BELİRTİ TARAMA — TIKLAMALI CHECKLIST
-     lm-belirti modülünden açılır. 8 madde — 3+ işaret RAM önerir.
+     lm-belirti bölümünden açılır. 8 madde; işaret arttıkça öğretmene, sonra rehber öğretmene yönlendirir. Tanı koymaz.
   ══════════════════════════════════════════════ */
-  get _screenerItems(){
+  get _screenerItems(){ // kaynaktaki maddeler günlük dille
     return [
-      'Sayıları sezgisel kavramakta güçlük çekiyor (sayı doğrusunda nerede olduğunu bilmek zor)',
-      'Basit toplama-çıkarmayı parmakla yapıyor ve uzun süredir bu alışkanlığı bırakamıyor',
-      'Saati okumakta, gün-hafta-ay ilişkisinde belirgin zorluk yaşıyor',
-      'Sağ-sol karıştırıyor, yön duygusu zayıf',
-      'Bir mesafeyi (10 m mi 20 m mi?) veya bir miktarı (5 mi 50 mi?) gözle tahmin edemiyor',
-      'Oyunlarda puan tutmakta zorlanıyor, alışveriş sepetindeki toplamı kavrayamıyor',
-      'Matematik konularını ve kuralları kısa sürede unutuyor',
-      'Aynı yaştaki arkadaşlarına göre matematik dersinde belirgin geride',
+      'Bir sayının yerini sayı doğrusunda bulamıyor',
+      'Kolay işlemleri uzun süredir parmakla yapıyor',
+      'Saati, günleri, ayları karıştırıyor',
+      'Sağını solunu karıştırıyor',
+      'Miktarı ya da uzaklığı göz kararı tahmin edemiyor',
+      'Oyunda puanı, markette toplamı takip edemiyor',
+      'Öğrendiği kuralı kısa sürede unutuyor',
+      'Matematikte yaşıtlarının belirgin gerisinde',
     ];
   }
   _openDiskalkuliScreener(){
     this._screenerState = this._screenerItems.map(() => false);
-    const items = this._screenerItems;
-    this._openModal(`
-      <div style="padding:.3rem .3rem 0">
-        <div style="text-align:center;margin-bottom:1rem">
-          <div style="font-size:2.4rem">🔍</div>
-          <h3 style="margin:.4rem 0">Gözlem listesi</h3>
-          <p style="font-size:var(--t-sm);color:var(--muted);line-height:1.55;max-width:340px;margin:0 auto">Son 3–6 ayda sık gördüklerinizi işaretleyin. Tanı koymaz.</p>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:.5rem">
-          ${items.map((it, i) => `
-            <label class="screener-item">
-              <input type="checkbox" onchange="App._screenerToggle(${i}, this.checked)">
-              <span>${this._esc(it)}</span>
-            </label>
-          `).join('')}
-        </div>
-        <div id="screener-result" class="screener-result screener-result-empty">
-          ⬆️ İşaretledikçe ne yapabileceğiniz burada görünür
-        </div>
-        <p style="font-size:var(--t-xs);color:var(--hint);margin-top:.9rem;line-height:1.5;text-align:center">
-          Kaynak: Mutlu &amp; Çalışkan (2023), Gelişimsel Diskalkuli — Ebeveyn Rehber Kitabı
-        </p>
-      </div>
-    `);
+    this._openModal(`<h2>Gözlem listesi</h2><p>Son aylarda sık gördüklerinizi işaretleyin. Tanı koymaz.</p>
+      <div class="screener">${this._screenerItems.map((it, i) => `<label class="screener-item"><input type="checkbox" onchange="App._screenerToggle(${i}, this.checked)"><span>${it}</span></label>`).join('')}</div>
+      <div id="screener-result" class="screener-result" role="status" hidden></div>
+      <details class="rhb-kanit"><summary>Neye dayanıyor?</summary><p>Mutlu ve Çalışkan’ın (2023) <em>Gelişimsel Diskalkuli: Ebeveyn Rehber Kitabı</em>’ndaki maddeler günlük dille yazıldı.</p></details>`);
   }
   _screenerToggle(i, val){
     if(!this._screenerState) return;
@@ -2805,68 +2688,25 @@ ${this._canEdit()?`
   _updateScreenerResult(){
     const el = document.getElementById('screener-result');
     if(!el || !this._screenerState) return;
-    const checked = this._screenerState.filter(Boolean).length;
-    const total = this._screenerState.length;
-    el.classList.remove('screener-result-empty','screener-result-low','screener-result-mid','screener-result-high');
-    if(checked === 0){
-      el.classList.add('screener-result-empty');
-      el.innerHTML = '⬆️ İşaretledikçe ne yapabileceğiniz burada görünür';
-      return;
-    }
-    let level, advice, klass, cta = '';
-    if(checked <= 2){
-      level = 'Gözlemeyi sürdürün';
-      advice = 'Bunlar birçok çocukta zaman zaman görülür. ABMATO etkinlikleriyle desteklemeye devam edin.';
-      klass = 'screener-result-low';
-    } else if(checked <= 4){
-      level = 'Öğretmeniyle konuşun';
-      advice = 'İşaretlediklerinizi örnekleriyle sınıf öğretmenine anlatın ve okulda da görülüp görülmediğini sorun.';
-      klass = 'screener-result-mid';
-    } else {
-      level = 'Okul rehberlik servisiyle görüşün';
-      advice = 'Bu sayı bir sonuç ya da tanı değildir. Gözlemlerinizi sınıf öğretmeni ve okul rehber öğretmeniyle paylaşın; gerekirse RAM’de ücretsiz eğitsel değerlendirme istenebilir.';
-      klass = 'screener-result-high';
-      cta = `<button class="btn btn-primary btn-block" style="margin-top:.9rem;font-size:.88rem" onclick="App._closeModal();App._openLearn('lm-tani')">📋 RAM Süreç Rehberini Aç →</button>`;
-    }
-    el.classList.add(klass);
-    el.innerHTML = `
-      <div style="font-weight:800;font-size:1.02rem;margin-bottom:.4rem">${checked} / ${total} işaret · ${level}</div>
-      <p style="font-size:var(--t-sm);color:var(--text2);line-height:1.55;margin:0">${advice}</p>
-      ${cta}
-    `;
+    const n = this._screenerState.filter(Boolean).length;
+    el.hidden = !n;
+    if(!n) return;
+    const [duzey, ad, soz] = n <= 2 ? ['low', 'Gözlemeyi sürdürün', 'Bunlar birçok çocukta zaman zaman görülür.']
+      : n <= 4 ? ['mid', 'Öğretmeniyle konuşun', 'Gördüklerinizi anlatın. “Okulda da görüyor musunuz?” diye sorun.']
+      : ['high', 'Rehber öğretmenle görüşün', 'Gördüklerinizi sınıf öğretmeniyle de paylaşın. Gerekirse Rehberlik ve Araştırma Merkezi (RAM) ücretsiz değerlendirir. Bu sayı tanı değildir.'];
+    el.className = 'screener-result screener-result-' + duzey;
+    el.innerHTML = `<strong>${n} / ${this._screenerState.length} · ${ad}</strong><p>${soz}</p>${duzey === 'high' ? '<button class="btn btn-primary btn-block" onclick="App._closeModal();App._openLearn(\'lm-tani\')">RAM’a nasıl başvurulur?</button>' : ''}`;
   }
 
   _showIosInstallModal(){
-    this._openModal(`
-      <div style="padding:1.2rem 1.1rem .5rem">
-        <div style="text-align:center;margin-bottom:1rem">
-          <div style="font-size:2.6rem;margin-bottom:.3rem">📲</div>
-          <h3 style="margin:0">Telefonuna kur: iPhone ve iPad</h3>
-          <p style="font-size:var(--t-sm);color:var(--muted);margin-top:.4rem;line-height:1.5">
-            Safari uygulamadan ana ekrana eklemek için:
-          </p>
-        </div>
-        ${this._parent ? `<div class="dikkat"><strong>Önce yedek alın.</strong> Ana ekrana eklenen uygulama Safari’deki kayıtlarınızı görmez. Yedeği alın, ekledikten sonra ilk ekrandaki “Yedeğim var” ile geri yükleyin.
-          <button class="btn btn-soft btn-sm" style="margin-top:.5rem" onclick="App._exportData()">Yedek al</button></div>` : ''}
-        <ol style="padding-left:1.2rem;margin:0;display:flex;flex-direction:column;gap:.85rem">
-          <li style="font-size:.95rem;line-height:1.55">
-            Ekranın alt çubuğundaki
-            <strong style="display:inline-flex;align-items:center;gap:.25rem;background:var(--raised);padding:.15rem .5rem;border-radius:8px;border:1px solid var(--border)">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M12 16V4M8 8l4-4 4 4"/><path d="M4 12v8h16v-8"/></svg>
-              Paylaş
-            </strong>
-            butonuna dokun.
-          </li>
-          <li style="font-size:.95rem;line-height:1.55">
-            Açılan listede aşağı kaydır → <strong>“Ana Ekrana Ekle”</strong> seçeneğine dokun.
-          </li>
-          <li style="font-size:.95rem;line-height:1.55">
-            Sağ üstte <strong>“Ekle”</strong> tıkla. Bitti! Uygulama ana ekranda. 🎉
-          </li>
-        </ol>
-        <button class="btn btn-soft btn-block" style="margin-top:1.2rem" onclick="App._dismissInstall();App._closeModal()">Anladım</button>
-      </div>
-    `);
+    this._openModal(`<h2>iPhone ve iPad’e kurun</h2>
+      ${this._parent ? `<div class="dikkat"><strong>Önce yedek alın.</strong> Kurulan uygulama Safari’deki kayıtlarınızı görmez. Yedeği ilk ekrandaki “Yedeğim var” ile geri yükleyin.
+        <button class="btn btn-soft btn-sm" style="display:block;margin-top:.6rem" onclick="App._exportData()">Yedek al</button></div>` : ''}
+      <ol class="adimlar">
+        <li>Safari’de <strong>Paylaş</strong> <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M12 16V4M8 8l4-4 4 4"/><path d="M4 12v8h16v-8"/></svg> düğmesine dokunun. Yoksa önce <strong>•••</strong> düğmesine dokunun.</li>
+        <li><strong>Ana Ekrana Ekle</strong> satırını seçin.</li>
+        <li><strong>Ekle</strong> düğmesine dokunun.</li>
+      </ol>`, `<button class="btn btn-primary btn-block" onclick="App._dismissInstall();App._closeModal()">Tamam</button>`);
   }
 
 

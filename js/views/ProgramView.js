@@ -7,7 +7,7 @@
    Çocuğun seçimleri profilinde durur: child.programYas, child.programUnite
 ══════════════════════════════════════════════════════════ */
 import { BaseView } from './BaseView.js';
-import { acilir, sinifSec } from '../core/sade.js';
+import { acilir, simge, sinifSec } from '../core/sade.js';
 import { OykuView } from './OykuView.js';
 import {
   OO_YASLAR, unitsByGrade, getOutcomesByAge, getOutcomesByGrade, getOutcomeByCode,
@@ -63,7 +63,7 @@ export class ProgramView extends BaseView {
         ${this.oyunDugmesi(app, o.code, yas)}
         ${islemBag(anlatKutu(o.code))}
         ${acts.map(({ a, ana }) => `<button class="prog-etk" onclick="App._openActivity('${a.id}')">
-          <span aria-hidden="true">${a.emoji}</span><span>${app._esc(a.title)}${ana ? '' : ' <small>destekler</small>'}${harf.get(a.id).length && B.length ? ` <small>${harf.get(a.id).join(', ')}</small>` : ''}</span><span>${done.has(a.id) ? '✓' : a.dur + ' dk'}</span></button>`).join('')}
+          ${simge(a.emoji)}<span>${app._esc(a.title)}${ana ? '' : ' <small>destekler</small>'}${harf.get(a.id).length && B.length ? ` <small>${harf.get(a.id).join(', ')}</small>` : ''}</span><span>${done.has(a.id) ? '✓' : a.dur + ' dk'}</span></button>`).join('')}
         ${OykuView.satir(o.code, yas)}${yas ? '' : DerinView.dugme(o.code)}
         <details class="prog-bag-ac"><summary>Programdaki sözleriyle</summary><p class="prog-resmi"><b>${o.code}</b> ${app._esc(o.title)}</p>${B.length ? `<ul>${B.map((b) => `<li>${b.harf}) ${app._esc(b.metin)}</li>`).join('')}</ul>` : ''}</details>
       </div></details>`;
@@ -71,7 +71,7 @@ export class ProgramView extends BaseView {
 
   static oyunDugmesi(app, kod, yas){
     const arg = `'${kod}'${yas ? `,'${yas}'` : ''}`;
-    return `<button class="prog-etk oyun" onclick="App._okulOyunu(${arg})"><span aria-hidden="true">${OYUN[kod].ikon}</span><span>${OYUN[kod].ad}</span><span>Oyna ▸</span></button>`;
+    return `<button class="prog-etk oyun" onclick="App._okulOyunu(${arg})">${simge(OYUN[kod].ikon)}<span>${OYUN[kod].ad}</span><span>Oyna ▸</span></button>`;
   }
 
   /* ── Yakınlık: listeler çocuğun sınıfına göre sıralansın ── */
@@ -125,7 +125,7 @@ export class ProgramView extends BaseView {
           || ((KOLAY[x.a.difficulty] ?? 1) - (KOLAY[y.a.difficulty] ?? 1)) || (x.a.dur - y.a.dur))[0]?.a;
       if(a) kullanilan.add(a.id);
       return `<div class="prog-hafta-satir"><p>${app._esc(veliDili(o.code, g ? undefined : c.programYas))}</p>
-        ${a ? `<button class="prog-etk" onclick="App._openActivity('${a.id}')"><span aria-hidden="true">${a.emoji}</span><span>${app._esc(a.title)}</span><span>${done.has(a.id) ? '✓' : a.dur + ' dk'}</span></button>` : ''}${this.oyunDugmesi(app, o.code, g ? undefined : c.programYas)}</div>`;
+        ${a ? `<button class="prog-etk" onclick="App._openActivity('${a.id}')">${simge(a.emoji)}<span>${app._esc(a.title)}</span><span>${done.has(a.id) ? '✓' : a.dur + ' dk'}</span></button>` : ''}${this.oyunDugmesi(app, o.code, g ? undefined : c.programYas)}</div>`;
     }).join('');
     return kutu(g ? (unite ? unite.ad : `${g}. sınıf`) : yasAd(c.programYas),
       satir + (g && !unite ? '<button class="baglanti" onclick="App._progAc()">Okulda işlenen temayı seçin →</button>' : ''));

@@ -4,12 +4,14 @@
 const YAS = ['36-48', '48-60', '60-72'];
 export const yasSinif = (k) => YAS.includes(k) ? k.replace('-', '–') + ' ay' : k + '. sınıf';
 
+/** Süs simgesi. ➕ ➖ ✖️ ➗ 🟰 telefonlarda koyu gri çizilir; koyu ekranda açılmaları için işaretlenir (.isaret). */
+export const simge = (ikon) => `<span aria-hidden="true"${/^[➕➖✖➗🟰]/u.test(ikon) ? ' class="isaret"' : ''}>${ikon}</span>`;
 /** Simge ve ad. ek: yalnız süre ya da durum (“8 dk”, “Yarım kaldı”) */
-export const kutu = (ikon, ad, is, ek = '', oz = '') => `<button class="oyun-kutu" onclick="${is}"${oz}><span aria-hidden="true">${ikon}</span><strong>${ad}</strong>${ek ? `<small>${ek}</small>` : ''}</button>`;
+export const kutu = (ikon, ad, is, ek = '', oz = '') => `<button class="oyun-kutu" onclick="${is}"${oz}>${simge(ikon)}<strong>${ad}</strong>${ek ? `<small>${ek}</small>` : ''}</button>`;
 export const izgara = (L, sinif = '') => `<div class="oyun-izgara${sinif ? ' ' + sinif : ''}">${L.join('')}</div>`;
 
 /** Dokununca açılan bölüm */
-export const acilir = (ikon, ad, ic, { acik = false, sinif = '', oz = '' } = {}) => `<details class="bolum${sinif ? ' ' + sinif : ''}"${acik ? ' open' : ''}${oz}><summary>${ikon ? `<span aria-hidden="true">${ikon}</span>` : ''}<span>${ad}</span></summary><div>${ic}</div></details>`;
+export const acilir = (ikon, ad, ic, { acik = false, sinif = '', oz = '' } = {}) => `<details class="bolum${sinif ? ' ' + sinif : ''}"${acik ? ' open' : ''}${oz}><summary>${ikon ? simge(ikon) : ''}<span>${ad}</span></summary><div>${ic}</div></details>`;
 
 /** Yaş / sınıf seçimi: çocuğunki seçili durur, öbürleri dokununca açılır. is: “App._oyunSinifSec” gibi; say: düğmedeki küçük sayı;
     L: [[değer, ad], …] verilmezse yedi yaş ve sınıf; on: seçilenin önündeki söz */

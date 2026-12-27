@@ -5,7 +5,7 @@
    Puan ve süre yoktur. Hedefler: js/data/sayi-dogrusu.js
 ══════════════════════════════════════════════════════════ */
 import { BaseView } from './BaseView.js';
-import { acilir } from '../core/sade.js';
+import { acilir, simge } from '../core/sade.js';
 import { ARALIK, TUR, ilkAralik, hedefler, yakinlik } from '../data/sayi-dogrusu.js';
 import { kesirYazi } from '../data/oyun-gorsel.js';
 
@@ -60,7 +60,7 @@ export class SayiDogrusuView extends BaseView {
       <div class="oy-iki">${s ? `<button class="btn btn-soft" onclick="App._sdOyna('aralik','${s}')">Şimdi 0–${s}</button>` : `<button class="btn btn-soft" onclick="App.back()">Oyunlara dön</button>`}<button class="btn btn-primary" onclick="App._sdOyna('aralik','${o.k}')">Bir daha</button></div>
       ${cocuk ? '' : `${acilir('💬', 'Büyüğe not', `<p>${x.kesir ? 'Kesrin yeri çizgiler sayılarak değil, aralarındaki eş parçalar sayılarak bulunur. “Yarımdan az mı, çok mu?” diye sorun.' : 'Önce ortayı konuşun: “Ortada kaç var? Bizimki ona yakın mı?” Tam isabet gerekmez.'}</p>
         <button class="btn btn-soft btn-sm" onclick="App._masaKisa('dogru:${o.k}${x.kesir ? ',0/4' : ''}')">🧮 Masada göster</button>`)}
-      ${a ? `<h3 class="prog-baslik">Ekransız devam edin</h3><button class="prog-etk" onclick="App._openActivity('${a.id}')"><span aria-hidden="true">${a.emoji}</span><span>${app._esc(a.title)}</span><span>${a.dur} dk</span></button>` : ''}`}</div>`;
+      ${a ? `<h3 class="prog-baslik">Ekransız devam edin</h3><button class="prog-etk" onclick="App._openActivity('${a.id}')">${simge(a.emoji)}<span>${app._esc(a.title)}</span><span>${a.dur} dk</span></button>` : ''}`}</div>`;
   }
   static hamle(app, c, a){
     const o = app._sd; if(!o && c !== 'aralik') return;

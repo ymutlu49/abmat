@@ -3,7 +3,7 @@
    Seçim çocuğun kaydında durur: c.basamak = { add:5 } (0: en baştan); c.basamakSon son çalışılan konudur (Bugün’de tek satır). Kaydı olmayan ailede yalnız açık ekranda.
    Basamak metinleri büyük olduğundan ekran açılınca iner; service worker çevrimdışı kullanım için saklar. */
 import { BaseView } from './BaseView.js';
-import { acilir, izgara, kutu } from '../core/sade.js';
+import { acilir, izgara, kutu, simge } from '../core/sade.js';
 import { BASAMAK, basamakKonusu, basamakSinif, basamakOyun, basamakDikkat, CIKARMA, ORNEK } from '../data/basamak.js';
 import { OYUN } from '../data/oyunlar.js';
 import { islemBag } from '../core/islem.js';
@@ -27,12 +27,12 @@ export class BasamakView extends BaseView {
 
   static satir(app, k, ek){
     const n = this.#durum(app)[k], [ikon, ad] = BASAMAK[k], alt = ek ?? (n ? `${n}. basamak` : '');
-    return `<button class="satir" data-konu="${k}" onclick="App._basamakAc('${k}')"><span aria-hidden="true">${ikon}</span><span><strong>${ad}</strong>${alt ? `<small>${alt}</small>` : ''}</span></button>`;
+    return `<button class="satir" data-konu="${k}" onclick="App._basamakAc('${k}')">${simge(ikon)}<span><strong>${ad}</strong>${alt ? `<small>${alt}</small>` : ''}</span></button>`;
   }
   /** Bir öğrenme çıktısından basamak listesine geçiş (oyun bitişi, konu ayrıntısı). */
   static bag(app, kod, ek = 'Basamak basamak'){ const k = basamakKonusu(kod); return k ? `<div class="etk-liste" style="margin-top:.6rem">${this.satir(app, k, ek)}</div>` : ''; }
   /** Bugün: en son bakılan konunun sıradaki işi. Hiç basamak seçmemiş ailede görünmez. */
-  static bugun(app){ const k = app._getChild()?.basamakSon; return BASAMAK[k] ? `<button class="satir" data-bugun="basamak" onclick="App._basamakAc('${k}')"><span aria-hidden="true">${BASAMAK[k][0]}</span><span><strong>${BASAMAK[k][1]}</strong><small>Sıradaki basamak</small></span></button>` : ''; }
+  static bugun(app){ const k = app._getChild()?.basamakSon; return BASAMAK[k] ? `<button class="satir" data-bugun="basamak" onclick="App._basamakAc('${k}')">${simge(BASAMAK[k][0])}<span><strong>${BASAMAK[k][1]}</strong><small>Sıradaki basamak</small></span></button>` : ''; }
   /** Gelişim ekranı: işaretlenen konular */
   static gelisim(app){
     const L = Object.keys(this.#durum(app)).filter((k) => BASAMAK[k]);
@@ -64,7 +64,7 @@ export class BasamakView extends BaseView {
   /** Basamağın Maarif Modeli programındaki karşılığı; dokununca konunun kartı açılır. */
   static #program(k, n){
     const x = VERI.prog[k][n]; if(!x) return '';
-    return `<button class="satir bsm-prog" onclick="App._yolKonu('${x.kod}'${x.yas ? `,'${x.yas}'` : ''})"><span aria-hidden="true">🏫</span><span><strong>Okuldaki karşılığı</strong><small>${x.kod}${x.harf ? ` ${x.harf}` : ''}</small></span></button>`;
+    return `<button class="satir bsm-prog" onclick="App._yolKonu('${x.kod}'${x.yas ? `,'${x.yas}'` : ''})"><span aria-hidden="true">🏫</span><span><strong>Okuldaki karşılığı</strong></span></button>`;
   }
   static #is(l){
     const hedef = (l.gunluk || l.oyun)?.isaret; // üstte yazıyor; aynı söz ikinci kez yazılmaz
@@ -95,10 +95,10 @@ export class BasamakView extends BaseView {
       : `<p class="bsm-hedef"><b>${l.order}</b><span>${gorulen(l, k)}</span></p>
       ${this.#is(l)}
       ${this.#program(k, n)}
-      ${k === 'add' && CIKARMA[n] ? acilir('➖', 'Aynı basamak, çıkarmayla', `<p>${CIKARMA[n]}</p>`) : ''}
+      ${k === 'add' && CIKARMA[n] ? acilir('➖', 'Çıkarmayla', `<p>${CIKARMA[n]}</p>`) : ''}
       <div class="oy-iki" style="margin-top:1rem"><button class="btn btn-soft" onclick="App._basamakAdim(-1)">Zor geldi</button><button class="btn btn-primary" onclick="App._basamakAdim(1)">Artık rahat yapıyor</button></div>`}
       ${oyun.length ? `<h3 class="prog-baslik">Oyunu</h3>${izgara(oyun.map((x) => kutu(OYUN[x].ikon, OYUN[x].ad, `App._okulOyunu('${x}')`)))}` : ''}
-      ${etk.length ? `<h3 class="prog-baslik">Evde, ekransız</h3>${etk.map(({ a }) => `<button class="prog-etk" onclick="App._openActivity('${a.id}')"><span aria-hidden="true">${a.emoji}</span><span>${app._esc(a.title)}</span><span>${a.dur} dk</span></button>`).join('')}` : ''}
+      ${etk.length ? `<h3 class="prog-baslik">Evde, ekransız</h3>${etk.map(({ a }) => `<button class="prog-etk" onclick="App._openActivity('${a.id}')">${simge(a.emoji)}<span>${app._esc(a.title)}</span><span>${a.dur} dk</span></button>`).join('')}` : ''}
       <button class="baglanti" style="margin-top:1rem" onclick="App._basamakAc()">← Öteki konular</button>`);
   }
   /** İlk sorulan basamak: programda çocuğun sınıfına düşenlerin ilki; yoksa altındaki son basamak */

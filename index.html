@@ -104,7 +104,7 @@ addEventListener('error',function(e){var l=e.target,n=l&&l.rel==='stylesheet'?+(
 
 <!-- ═══════════════════ ONBOARDING ════════════════════ -->
 <div id="view-onboarding" class="view">
-  <div style="background:rgba(244,251,250,.96);border-bottom:0.5px solid var(--border);padding:.6rem .75rem calc(.6rem + env(safe-area-inset-top));padding-top:calc(.6rem + env(safe-area-inset-top));display:flex;align-items:center;gap:.75rem;position:sticky;top:0;z-index:100">
+  <div style="background:var(--cubuk);border-bottom:0.5px solid var(--border);padding:.6rem .75rem calc(.6rem + env(safe-area-inset-top));padding-top:calc(.6rem + env(safe-area-inset-top));display:flex;align-items:center;gap:.75rem;position:sticky;top:0;z-index:100">
     <button class="nav-action-btn" aria-label="Geri" onclick="App.back()"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
   </div>
   <div style="flex:1;overflow-y:auto" id="ob-body"></div>
@@ -157,9 +157,9 @@ addEventListener('error',function(e){var l=e.target,n=l&&l.rel==='stylesheet'?+(
 <!-- ═══════════════════ PLANNER (Faz 2) ══════════════ -->
 <div id="view-planner" class="view">
   <div class="navbar">
+    <button class="nav-action-btn" aria-label="Geri" onclick="App.back()"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
     <span class="navbar-title">Haftalık Plan</span>
     <div class="spacer"></div>
-    <button class="btn btn-soft btn-sm" onclick="App.autoplan()">Hafta öner</button>
   </div>
   <div class="page" id="planner-body"></div>
 </div>
@@ -527,20 +527,16 @@ addEventListener('error',function(e){var l=e.target,n=l&&l.rel==='stylesheet'?+(
 <!-- OVERLAYS -->
 <div id="toasts"></div>
 <div id="modals" style="position:absolute;inset:0;pointer-events:none;z-index:300"></div>
-<!-- PWA install banner (Android Chrome/Edge için native prompt; iOS Safari için modal) -->
-<div id="pwa-install-banner" class="pwa-install-banner" role="dialog" aria-label="Uygulamayı telefona kurma daveti" hidden>
-  <span class="pwa-install-icon" aria-hidden="true">📲</span>
-  <div class="pwa-install-text">
-    <strong>Uygulamayı telefonuna kur</strong>
-    <span>Ana ekranınıza ekleyin; internetsiz de çalışır</span>
-  </div>
-  <button type="button" class="pwa-install-dismiss" onclick="App._dismissInstall()" aria-label="Şimdi değil">Sonra</button>
-  <button type="button" class="pwa-install-go" onclick="App._doInstall()">Yükle</button>
-</div>
 <!-- Scroll to top -->
 <button id="scroll-top-btn" class="scroll-top-btn" onclick="var s=document.querySelector('.view.active .page');s&&s.scrollTo({top:0,behavior:'smooth'})" aria-label="Yukarı çık">↑</button>
 <canvas id="confetti-canvas" style="position:absolute;inset:0;pointer-events:none;z-index:9997;display:none"></canvas>
   <nav class="bottom-nav" id="bnav" aria-label="Ana menü" hidden></nav>
+  <!-- Kurulum daveti: menüden sonra durur; menü yoksa (ilk açılış, oyun, çocuk modu) o da görünmez -->
+  <div id="pwa-install-banner" class="alt-cubuk" role="region" aria-label="Telefona kurma" hidden>
+    <span aria-hidden="true">📲</span>
+    <div><strong>Telefona kurun</strong><small>İnternetsiz de çalışır.</small></div>
+    <div class="alt-dug"><button type="button" class="btn btn-ghost" onclick="App._dismissInstall()">Sonra</button><button type="button" class="btn btn-primary" onclick="App._doInstall()">Kur</button></div>
+  </div>
 </div>
 
 <script>

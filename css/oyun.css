@@ -290,7 +290,7 @@ body.a11y-xlarge .oy-kutular button{min-height:84px}
 .takvim .btn{margin-bottom:.6rem}
 .takvim .takvim-not{font-size:var(--t-sm)}
 .yeni{font-style:normal;font-size:var(--t-xs);font-weight:800;color:var(--teal-d);background:var(--teal-a);border-radius:var(--r-full);padding:.1rem .5rem;margin-left:.3rem}
-.prof-ust{display:flex;gap:1rem;align-items:flex-start;margin-bottom:1.3rem}
+.prof-ust{display:flex;gap:1rem;align-items:center;margin-bottom:1.3rem}
 .prof-ust>span{flex:0 0 56px;height:56px;border-radius:50%;background:var(--dolgu);color:#fff;display:grid;place-items:center;font-size:1.6rem;font-weight:800}
 .prof-ust h1{font-size:1.5rem;line-height:1.25}
 .prof-ust p{font-size:var(--t-md);color:var(--text2);line-height:1.5}
@@ -387,6 +387,7 @@ a.arac{text-decoration:none;color:inherit}
 .rhb-kutu dd,.kat dd{margin:0}
 .rhb-kutu .siz dt,.kat .siz dt{color:var(--teal-d)}
 .rhb-ic .rhb-basamak{list-style:none;padding:0;counter-reset:b}
+.rhb-ic .rhb-basamak>li:first-child{margin-top:0;padding-top:0}
 .rhb-basamak li{counter-increment:b;display:grid;grid-template-columns:2.4rem 1fr;column-gap:.7rem;padding:.6rem 0;border-bottom:1px solid var(--border)}
 .rhb-basamak li::before{content:counter(b);grid-row:1/4;width:2.2rem;height:2.2rem;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--teal-a);color:var(--teal-d)}
 .rhb-basamak li>*{grid-column:2}
@@ -566,8 +567,9 @@ body.a11y-dark .tts-btn[aria-pressed="true"]{color:#06201d}
 .kg-ust{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin:1rem 0 .5rem}
 .kg h3,.kg-ust h3{font-size:var(--t-md);margin:0}.kg>h3{margin:1rem 0 .3rem}
 .kg p{line-height:1.55}.kg p a{color:var(--teal-d);font-weight:800}
-.kg-adim{margin:0 0 .8rem;padding-left:1.5rem;display:grid;gap:.55rem;line-height:1.55}
-.kg-adim li::marker{font-weight:800;color:var(--teal-d)}
+.kg-adim:not(.adimlar){margin:0 0 .8rem;padding-left:1.5rem;display:grid;gap:.55rem;line-height:1.55}
+.kg-ciz{margin:0 0 1.1rem}
+.kg-adim:not(.adimlar) li::marker{font-weight:800;color:var(--teal-d)}
 .oy-kagit{margin-top:.6rem}
 
 /* Hangi basamakta? */

@@ -10,7 +10,7 @@ import { ayirtEden, yanitBak, yanitOku } from '../core/islem-yanlis.js';
 import { ARA_OBEK, araBul, araDisi } from '../services/AraService.js';
 import { SIK } from '../data/rehber.js';
 import { BaseView } from './BaseView.js';
-import { acilir } from '../core/sade.js';
+import { acilir, simge } from '../core/sade.js';
 
 const SINIF = { preschool:'oo', grade_1:'1', grade_2:'2', grade_3:'3', grade_4:'4' };
 const AD = { oo:'Okul öncesi', 1:'1. sınıf', 2:'2. sınıf', 3:'3. sınıf', 4:'4. sınıf' };
@@ -92,7 +92,7 @@ export class AraView extends BaseView {
     const R = araBul(q, { cocuk:sinif, etk:app._repo.all(), ek }), G = ARA_OBEK.map(([k, ad]) => [k, ad, R.L.filter((x) => x.g === k)]).filter(([, , L]) => L.length), acik = app._ara.acik || {};
     if(!R.L.length) return `<div class="kutu" role="status"><h3>Bunu bulamadık</h3><p>Daha kısa yazmayı deneyin: kesir, saat, bölme.</p></div>${this.#bos(app)}`;
     const obek = ([k, ad, L]) => { const t = acik[k] ? L.slice(0, 30) : L.slice(0, ILK);
-      return `<h3 class="prog-baslik">${ad}</h3><div class="etk-liste">${t.map((x) => `<button class="satir" onclick="App._araSec('${x.is.join('|')}')"><span aria-hidden="true">${x.ikon}</span><span>${this.#yas(x.s, sinif)}<strong>${app._esc(x.ad)}</strong></span></button>`).join('')}</div>${L.length > ILK && !acik[k] ? `<button class="baglanti" onclick="App._araHepsi('${k}')">${Math.min(L.length, 30) - ILK} tane daha</button>` : ''}`; };
+      return `<h3 class="prog-baslik">${ad}</h3><div class="etk-liste">${t.map((x) => `<button class="satir" onclick="App._araSec('${x.is.join('|')}')">${simge(x.ikon)}<span>${this.#yas(x.s, sinif)}<strong>${app._esc(x.ad)}</strong></span></button>`).join('')}</div>${L.length > ILK && !acik[k] ? `<button class="baglanti" onclick="App._araHepsi('${k}')">${Math.min(L.length, 30) - ILK} tane daha</button>` : ''}`; };
     if(kisa) return obek(G[0]) + (G.length > 1 ? acilir('', 'Oyunlar, etkinlikler, okumalar', G.slice(1).map(obek).join(''), { acik:app._ara.daha, oz:' ontoggle="App._ara.daha=this.open"' }) : '');
     return `<p class="${R.gevsek ? 'ara-not' : 'sr-only'}" role="status">${R.gevsek ? 'Tam karşılığı yok; yakın olanlar:' : `${R.L.length} sonuç`}</p>${G.map(obek).join('')}`;
   }

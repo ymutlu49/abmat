@@ -6,7 +6,7 @@
 ══════════════════════════════════════════════════════════ */
 import { yerelGun } from '../core/gun.js';
 import { BaseView } from './BaseView.js';
-import { acilir, izgara, kutu, sinifSec } from '../core/sade.js';
+import { acilir, izgara, kutu, simge, sinifSec } from '../core/sade.js';
 import { OBEK, obekBilgi as obek, obekTur, ozelVar, SINIF_TUR, atolyeKur } from '../data/problem.js';
 
 const GRADE = { grade_1:1, grade_2:2, grade_3:3, grade_4:4 };
@@ -45,13 +45,13 @@ export class ProblemView extends BaseView {
   static son(app, el, o){
     const x = obek(o.atolye), cocuk = app._kidsMode?.isOn(), y = this.oneri(app, o.g, o.atolye), ilk = o.sonuc.filter((s) => s.ilk).length;
     const etk = cocuk ? [] : (x.etk || ['w08', 'w05', 'w02', 'w03']).map((id) => app._repo.byId(id)).filter((a) => a?.ageGroups.includes('grade_' + o.g)).slice(0, 3);
-    el.innerHTML = `<div class="oy oy-son"><p class="oy-son-ikon" aria-hidden="true">${x.ikon}</p>
+    el.innerHTML = `<div class="oy oy-son"><p class="oy-son-ikon">${simge(x.ikon)}</p>
       <h2 id="oy-soru" tabindex="-1">Hikâyeler bitti</h2>
       <p class="oy-son-metin">${ilk === o.sonuc.length ? 'Beş hikâyeyi de ilk denemede çözdün.' : 'Takıldığın hikâyede yeniden baktın. Problem çözmek böyle bir iştir.'}</p>
       <div class="oy-iki"><button class="btn btn-soft" onclick="App._oyunGeri()">Türlere dön</button><button class="btn btn-primary" onclick="App._problemAc('${o.atolye}')">Beş soru daha</button></div>
-      ${y ? `<div class="etk-liste" style="text-align:left;margin-top:1rem"><button class="satir" onclick="App._problemAc('${y}')"><span aria-hidden="true">${OBEK[y].ikon}</span><span><small class="yol-tur">Başka bir tür</small><strong>${OBEK[y].ad}</strong></span></button></div>` : ''}
+      ${y ? `<div class="etk-liste" style="text-align:left;margin-top:1rem"><button class="satir" onclick="App._problemAc('${y}')">${simge(OBEK[y].ikon)}<span><small class="yol-tur">Başka bir tür</small><strong>${OBEK[y].ad}</strong></span></button></div>` : ''}
       ${cocuk ? '' : `${acilir('💬', 'Büyüğe not', `<p>${x.soz}</p><p><b>Şimdi siz kurun:</b> ${x.siz}</p>`)}
-      ${etk.length ? `<h3 class="prog-baslik">Ekransız devam edin</h3>${etk.map((a) => `<button class="prog-etk" onclick="App._openActivity('${a.id}')"><span aria-hidden="true">${a.emoji}</span><span>${app._esc(a.title)}</span><span>${a.dur} dk</span></button>`).join('')}` : ''}`}</div>`;
+      ${etk.length ? `<h3 class="prog-baslik">Ekransız devam edin</h3>${etk.map((a) => `<button class="prog-etk" onclick="App._openActivity('${a.id}')">${simge(a.emoji)}<span>${app._esc(a.title)}</span><span>${a.dur} dk</span></button>`).join('')}` : ''}`}</div>`;
     el.querySelector('#oy-soru')?.focus({ preventScroll:true });
   }
 }

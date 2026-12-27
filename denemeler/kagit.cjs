@@ -22,7 +22,7 @@ const veli = (g) => ({ id:'p', name:'', role:'parent', onboardingComplete:true, 
       t(ad('hazır tahta'), /yol-tahtasi\.pdf$/.test(await p.getAttribute('.mlz-satir a', 'href')));
       await p.click('button:has-text("Oynadık")'); t(ad('bitiş sorusu'), /Nereden anladın/.test(await p.innerText('.sy-son'))); t(ad('bugüne işlendi'), await p.evaluate(() => App._storage.get('bugun').c.yap.includes('oyun')));
       await p.click('.sy-son button:has-text("Oyunlara dön")'); await p.click('button:has-text("Kâğıt oyunları")'); const say = await p.locator('[data-kagit]').count(); t(ad('liste ' + say), say === kagitListesi(g === 'preschool' ? 'oo' : +g.at(-1)).length); t(ad('liste taşma'), !(await tas(p)));
-      for(let i = 0; i < say; i++){ await p.locator('[data-kagit]').nth(i).click(); const m = await p.innerText('.modal'); t(ad(i + ' metin'), !/undefined|NaN|null/.test(m) && /Yazıcı yoksa/.test(m)); t(ad(i + ' taşma'), !(await tas(p))); await p.click('.modal button:has-text("Başka oyun")'); }
+      for(let i = 0; i < say; i++){ await p.locator('[data-kagit]').nth(i).click(); const m = await p.innerText('.modal'); t(ad(i + ' metin'), !/undefined|NaN|null/.test(m) && /Yazıcı (ya da zar )?yoksa/.test(m)); t(ad(i + ' taşma'), !(await tas(p))); await p.click('.modal button:has-text("Başka oyun")'); }
       await p.locator('[data-kagit]').first().click(); await p.click('.modal button:has-text("Oynadık")'); await p.evaluate(() => { App._closeModal(); App.show('dashboard'); }); t(ad('bugün kartında'), /tamam/.test(await p.getAttribute('[data-bugun=oyun]', 'class')));
       // Telefon oyunundan kâğıda
       const kod = { grade_1:'MAT.1.2.3', grade_2:'MAT.2.2.4', grade_3:'MAT.3.2.8', grade_4:'MAT.4.1.7' }[g];

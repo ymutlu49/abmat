@@ -4,6 +4,7 @@
 import { BaseView } from './BaseView.js';
 import { ProgramView } from './ProgramView.js';
 import { YOLLAR, KESIR, yildiz } from '../data/masa.js';
+import { acilir } from '../core/sade.js';
 import { kagitYolAdimlari } from '../data/kagit-oyun.js';
 import { MALZEME_YOL } from '../data/malzeme.js';
 
@@ -67,10 +68,10 @@ export class SayiYoluView extends BaseView {
   /** Aynı oyunun kâğıttaki hâli: çizilecek yol, çekilecek kâğıtlar, sorulacak soru. */
   static kagit(app){
     const o = app._sy, el = document.getElementById('sayiyolu-body'), Y = YOLLAR[o.yol]; if(!el) return;
-    el.innerHTML = `<div class="sy" data-oku-kap><h2 class="prog-baslik">${Y.ad} yolu, kâğıtta</h2>
-      ${app._kidsMode?.isOn() ? '' : `<p class="mlz-satir"><span>🖨️ Yazıcınız varsa:</span><a href="${MALZEME_YOL}yol-tahtasi.pdf" target="_blank" rel="noopener">Hazır tahta (PDF)</a></p>`}
-      <div class="kg-ust"><h3>Yazıcı yoksa çizin</h3>${app._a11y?.dinleButton?.('🔊 Dinle') || ''}</div>
-      <ol class="kg-adim">${kagitYolAdimlari(o.yol).map((x) => `<li data-oku="">${x}</li>`).join('')}</ol>
+    const A = kagitYolAdimlari(o.yol), liste = (L) => `<ol class="adimlar kg-adim">${L.map((x) => `<li data-oku="">${x}</li>`).join('')}</ol>`, dinle = app._a11y?.dinleButton?.('🔊 Dinle') || '';
+    el.innerHTML = `<div class="sy" data-oku-kap><div class="baslik-satir"><h2>${Y.ad} yolu, kâğıtta</h2>${dinle}</div>
+      ${app._kidsMode?.isOn() ? liste(A) : `<div class="mlz-satir"><span aria-hidden="true">🖨️</span><a href="${MALZEME_YOL}yol-tahtasi.pdf" target="_blank" rel="noopener">Hazır tahtayı yazdırın</a></div>
+      ${acilir('✏️', 'Yazıcı yoksa çizin', liste(A.slice(0, 3)), { sinif:'kg-ciz' })}${liste(A.slice(3))}`}
       <p class="dikkat"><strong>Dikkat:</strong> Düğmeleri küçük kardeşten uzak tutun.</p>
       <div class="oy-iki"><button class="btn btn-soft" onclick="App._syBirak()">Yolu değiştir</button><button class="btn btn-primary" onclick="App._syKagitBitti()">✓ Oynadık</button></div></div>`;
   }

@@ -40,8 +40,8 @@ const HOST = process.argv[2] || 'http://localhost:8123';
       await p.evaluate(() => App.show('progress')); await p.waitForTimeout(250); t(ad('gelişimde'), /5\. basamak/.test(await p.innerText('#prog-body [data-konu=add]')));
       await p.click('#prog-body [data-konu=add]'); await p.waitForSelector('.bsm-hedef'); t(ad('gelişimden geri'), (await p.innerText('.bsm-hedef b')) === '6');
       if(ag !== 'preschool') t(ad('okul oyunu'), await p.locator('#basamak-body .oyun-kutu').count() >= 1);
-      // Okuldaki karşılığı: basamağın öğrenme çıktısı yazar, dokununca konunun kartı açılır ve programın sözleri okunur
-      const pr = p.locator('.bsm-prog'); t(ad('okuldaki karşılığı'), await pr.count() === 1 && /Okuldaki karşılığı\s+MAT\.1\.2\.1 b/.test(await pr.innerText()));
+      // Okuldaki karşılığı: kod satırda görünmez; dokununca konunun kartı açılır, programın sözleri orada okunur
+      const pr = p.locator('.bsm-prog'); t(ad('okuldaki karşılığı'), await pr.count() === 1 && /Okuldaki karşılığı/.test(await pr.innerText()) && !/MAT\./.test(await pr.innerText()));
       await pr.click(); await p.waitForSelector('.yol-konu'); await p.click('.yol-konu .prog-bag-ac summary'); t(ad('programın sözleri'), /MAT\.1\.2\.1[\s\S]+b\) /.test(await p.innerText('.yol-konu .prog-bag-ac'))); await p.waitForTimeout(150);
       t(ad('konu kartı taşma'), await p.evaluate(() => { const m = document.querySelector('.yol-konu'); return m.scrollWidth <= m.clientWidth + 1; })); await p.evaluate(() => App._closeModal()); await p.waitForTimeout(350);
     }

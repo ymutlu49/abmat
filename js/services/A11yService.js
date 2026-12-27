@@ -14,7 +14,7 @@ const KEY = 'a11y_prefs';
 
 const DEFAULTS = Object.freeze({
   contrast: false,      // yüksek kontrast
-  dark: false,          // karanlık mod (kontrasta bağlı)
+  dark: false,          // koyu ekran (belirgin renklerle birlikte)
   large: false,         // büyük tipografi
   xlarge: false,        // ekstra büyük
   dyslexic: false,      // OpenDyslexic font
@@ -27,6 +27,9 @@ const DEFAULTS = Object.freeze({
   ttsLang: 'tr-TR',
 });
 
+/* Koyu ekran belirgin renklerle, çok büyük yazı büyük yazıyla birlikte çalışır. */
+const BAGLI = [['dark', 'contrast'], ['xlarge', 'large']];
+
 class A11yService {
   constructor(storage){
     this._s = storage;
@@ -37,17 +40,21 @@ class A11yService {
 
   /* ─── Tercihler ───────────────────────────────────── */
   get prefs(){
-    const saved = this._s.get(KEY) || {};
-    return { ...DEFAULTS, ...saved };
+    const p = { ...DEFAULTS, ...(this._s.get(KEY) || {}) };
+    for(const [ust, alt] of BAGLI) if(p[ust]) p[alt] = true;
+    return p;
   }
 
   set(key, value){
-    const next = { ...this.prefs, [key]: value };
-    // Koyu ekran belirgin renklerle, çok büyük yazı büyük yazıyla birlikte çalışır.
-    if(key === 'dark' && value) next.contrast = true;
-    if(key === 'contrast' && !value) next.dark = false;
-    if(key === 'xlarge' && value) next.large = true;
-    if(key === 'large' && !value) next.xlarge = false;
+    const once = this.prefs, next = { ...once, [key]: value };
+    for(const [ust, alt] of BAGLI){
+      const oto = alt + 'Oto'; // yanında kendiliğinden açılan ayar, asıl ayar kapanınca kapanır; elle açılan kalır
+      if(key === ust && value) next[oto] = !once[alt] || !!once[oto];
+      if(key === ust && value) next[alt] = true;
+      if(key === ust && !value && once[oto]) next[alt] = next[oto] = false;
+      if(key === alt) next[oto] = false;
+      if(key === alt && !value) next[ust] = false;
+    }
     this._s.set(KEY, next);
     this.apply();
     return next;

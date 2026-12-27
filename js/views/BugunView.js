@@ -1,5 +1,6 @@
 /* ABMATO — BugunView (ana sayfanın “Bugün” kartı)
    Her gün üç küçük iş: bir etkinlik, bir oyun, bir akşam öyküsü. Biri yeter. Seçim gün içinde değişmez. */
+import { simge } from '../core/sade.js';
 import { KAGIT_OYUN } from '../data/kagit-oyun.js';
 import { BaseView } from './BaseView.js';
 import { AksamView } from './AksamView.js';
@@ -69,7 +70,7 @@ export class BugunView extends BaseView {
         : o.tur === 'yanlis' ? { ust:'3 dk', ikon:'🔍', ad:'Beş soruyla çalış', alt:'', is:"App._rehberAc('yanlis')", dug:'Birlikte oynayalım' }
         : o.tur === 'karisik' ? { ust:'3–5 dk', ikon:'🔀', ad:'Karışık tekrar', alt:o.neden || '', is:'App._bugunKarisik()', dug:'Birlikte oynayalım' }
         : { ust:`3–5 dk${{ tekrar:' · tekrar', ileri:' · sıradaki' }[o.tur] || ''}`, ikon:oy.ikon, ad:oy.ad, alt:o.neden || veliDili(o.kod, o.yas), is:`App._okulOyunu(${arg})`, dug:'Birlikte oynayalım' },
-      aksam:{ ust:'Akşam · 3 dk', ...AksamView.ozet(d.q), dug:'Soruyu aç' },
+      aksam:{ ust:'Akşam · 3\u00a0dk', ...AksamView.ozet(d.q), dug:'Soruyu aç' },
     };
     const sira = (ak ? ['aksam', 'etkinlik', 'oyun'] : ['etkinlik', 'oyun', 'aksam']).filter((k) => S[k]), kalan = sira.filter((k) => !d.yap.includes(k)), ilk = kalan[0];
     const buyuk = ilk && S[ilk], n = d.yap.length, yarim = OyunView.yarim(app);
@@ -77,6 +78,6 @@ export class BugunView extends BaseView {
       <div class="baslik-satir"><h2>Bugün</h2><span>${n ? (kalan.length ? 'Bugün için yeter.' : 'Hepsi tamam!') : 'Biri yeter.'}</span></div>
       ${buyuk ? `<div class="${ilk === 'aksam' ? 'aksam-kart' : 'gunun'}" data-bugun="${ilk}" data-oku-kap><div><span aria-hidden="true">${buyuk.ikon}</span><div><h2 data-oku="Bugün için öneri:">${app._esc(buyuk.ad)}</h2><small>${buyuk.ust}</small><p class="sr-only" data-oku="">${app._esc(buyuk.alt)}</p></div></div><div class="bgn-dug"><button class="btn btn-block" onclick="${buyuk.is}">${buyuk.dug}</button>${app._a11y?.dinleButton?.('', true) || ''}</div></div>` : ''}
       ${yarim ? `<button class="satir oy-surdur" onclick="App._okulOyunu('${yarim.kod}'${yarim.yas ? `,'${yarim.yas}'` : ''})"><span aria-hidden="true">${OYUN[yarim.kod].ikon}</span><span><small>Yarım kaldı</small><strong>${OYUN[yarim.kod].ad}</strong></span></button>` : ''}
-      <div class="bugun-iki">${sira.filter((k) => k !== ilk).map((k) => `<button class="satir${d.yap.includes(k) ? ' tamam' : ''}" data-bugun="${k}" onclick="${S[k].is}"><span aria-hidden="true">${S[k].ikon}</span><span><strong>${app._esc(S[k].ad)}</strong><small>${S[k].ust}</small></span>${d.yap.includes(k) ? '<b class="oy-ok" aria-label="Yapıldı">✓</b>' : ''}</button>`).join('')}${BasamakView.bugun(app)}</div></section>`;
+      <div class="bugun-iki">${sira.filter((k) => k !== ilk).map((k) => `<button class="satir${d.yap.includes(k) ? ' tamam' : ''}" data-bugun="${k}" onclick="${S[k].is}">${simge(S[k].ikon)}<span><strong>${app._esc(S[k].ad)}</strong><small>${S[k].ust}</small></span>${d.yap.includes(k) ? '<b class="oy-ok" aria-label="Yapıldı">✓</b>' : ''}</button>`).join('')}${BasamakView.bugun(app)}</div></section>`;
   }
 }

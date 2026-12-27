@@ -1,7 +1,7 @@
 /* ABMATO — Beceri Köprüsü: SkillBridgeView */
 
 import { ICERIK_PROG, bagCoz, bilesenListesi, veliDili } from '../core/tymm.js';
-import { acilir } from '../core/sade.js';
+import { acilir, simge } from '../core/sade.js';
 import { basamakDikkat } from '../data/basamak.js';
 import { MALZEME, MALZEME_YOL } from '../data/malzeme.js';
 
@@ -98,7 +98,7 @@ class SkillBridgeView {
     const completed = this.#progressSvc.isCompleted(mod.id);
     return `
       <button class="sb-card ${completed ? 'sb-card--done' : ''}" data-sb-open="${mod.id}">
-        <span class="sb-card-emoji" aria-hidden="true">${mod.emoji}</span>
+        <span class="sb-card-emoji">${simge(mod.emoji)}</span>
         <span class="sb-card-body">
           <span class="sb-card-title">${mod.baslik}</span>
           <span class="sb-card-sub">${SkillBridgeView.#sinifAd(mod)} · ${mod.sure} dk</span>
@@ -110,12 +110,9 @@ class SkillBridgeView {
 
   #renderDetailHeader(mod, completed) {
     return `
-      <div class="sb-detail-header">
-        <div style="display:flex;gap:.9rem;align-items:center;margin:.3rem 0 .6rem">
-          <span style="font-size:2.4rem;line-height:1" aria-hidden="true">${mod.emoji}</span>
-          <h2 style="font-size:var(--t-2xl)">${mod.baslik}</h2>
-        </div>
-        <p class="sb-progress-text">${mod.sure} dk${completed ? ' · <span style="color:var(--teal-d)">✓ Bitti</span>' : ''}</p>
+      <div class="sb-detail-header etk-bas">
+        <span class="etk-ikon">${simge(mod.emoji)}</span>
+        <div><h2>${mod.baslik}</h2><p>${mod.sure} dk${completed ? ' · <b>✓ Bitti</b>' : ''}</p></div>
       </div>
     `;
   }
