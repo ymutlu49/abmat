@@ -5,7 +5,7 @@
 
 import { KONU, TEMA } from './rehber-konu.js';
 import { V } from './oyun-gorsel.js';
-import { okulCizim } from './okul-cizim.js';
+import { YANLIS_CIZIM, okulCizim } from './okul-cizim.js';
 import { altYazi } from './etkinlik-cizim.js';
 
 /** Okulda nasıl öğretiliyor? — sınıf → kartlar */
@@ -216,7 +216,7 @@ export function rehberHtml(id, sinif, oyun = () => '', masa = () => '', hikaye =
   if(id === 'okul') return `<p class="rhb-giris">${sinif === 'oo' ? 'Okul öncesinde yazılı işlem yoktur. Sayma, ölçme, örüntü ve şekiller oyunla öğrenilir. 1. sınıfa başlarken toplama bilmesi gerekmez. Yaşlar yaklaşıktır; acele etmeyin.' : 'Çocuğunuzun yolu sizinkine benzemeyebilir; ikisi de aynı sonuca varır. Önce onun yolunu dinleyin, kendi yolunuzu sonra gösterin. Öğretmeni başka bir yol da kullanabilir.'}</p>
     ${(OKUL[sinif] || []).map((x, i, L) => `${sinif !== 'oo' && x.kod[6] !== L[i - 1]?.kod[6] ? `<h3 class="rhb-tema">${TEMA[x.kod[6]]}</h3>` : ''}<details class="rhb"><summary><span>${x.ad}</span><b>${x.soru}</b></summary><div>${kartIci(x, oyun, masa)}<small>${x.kod}</small></div></details>`).join('')}`;
   if(id === 'yanlis') return `<p class="rhb-giris">Tek bir yanlış, yanılgı demek değildir. Aynı yanlış benzer sorularda yineleniyorsa buraya bakın. Birkaç hafta sürüyorsa öğretmeniyle konuşun.</p>
-    ${YANLIS.filter((x) => x.s === sinif).map((x) => `<details class="rhb"><summary><span>${x.gor}</span></summary><div><p>${x.dus}</p><p class="rhb-de"><b>Şunu sorun:</b> “${x.sor}”</p><p><b>Birlikte yapın:</b> ${x.yap}</p><div class="rhb-dug">${x.masa ? masa(x.masa) : ''}${oyun(x.kod, x.yas, x.id)}</div><small>${x.kod}</small></div></details>`).join('')}`;
+    ${YANLIS.filter((x) => x.s === sinif).map((x) => `<details class="rhb"><summary><span>${x.gor}</span></summary><div><p>${x.dus}</p><p class="rhb-de"><b>Şunu sorun:</b> “${x.sor}”</p><p><b>Birlikte yapın:</b> ${x.yap}</p>${cizimKutu(YANLIS_CIZIM[x.id]?.())}<div class="rhb-dug">${x.masa ? masa(x.masa) : ''}${oyun(x.kod, x.yas, x.id)}</div><small>${x.kod}</small></div></details>`).join('')}`;
   if(id === 'odev') return `<p class="rhb-giris">${ODEV.giris} Çözüldüğü basamakta durun.</p>
     <ol class="rhb-basamak">${ODEV.basamak.map(([a, b]) => `<li><b>${a}</b><span>“${b}”</span></li>`).join('')}</ol>
     <div class="rhb-kutu"><h3>Bir örnek</h3><p>Soru: ${ODEV.konusma.soru}. Çocuk ${ODEV.konusma.cevap} yazdı.</p><dl>${ODEV.konusma.satir.map(([k, m]) => `<div class="${k === 'siz' ? 'siz' : ''}"><dt>${k === 'siz' ? 'Siz' : 'Çocuk'}</dt><dd>${m}</dd></div>`).join('')}</dl></div>

@@ -196,6 +196,14 @@ export const V = {
     const s = `<g transform="rotate(${-don} 50 50)">${cizgi(50, 50, 50 + kol, 50, 'og-kol')}${cizgi(50, 50, 50 + x, 50 + y, 'og-kol')}${d === 90 ? '<path class="og-cizgi" d="M60 50v-10h-10"/>' : `<path class="og-cizgi" d="M63 50A13 13 0 0 0 ${50 + a} ${50 + b}"/>`}</g>`;
     return svg(100, 100, s, 'açı');
   },
+  /** yan yana açılar, boşluksuz: [[derece, kol boyu], …] */
+  acilar(L){
+    let x = 4; const H = 50, s = L.map(([d, kol = 42]) => {
+      const r = -d * Math.PI / 180, [u, v] = nokta(kol, r), [a, b] = nokta(12, r), sol = Math.max(0, -u), k = x + sol; x += sol + kol + 22;
+      return cizgi(k, H, k + kol, H, 'og-kol') + cizgi(k, H, k + u, H + v, 'og-kol') + (d === 90 ? `<path class="og-cizgi" d="M${k + 10} ${H}v-10h-10"/>` : `<path class="og-cizgi" d="M${k + 12} ${H}A12 12 0 0 0 ${k + a} ${H + b}"/>`);
+    }).join('');
+    return svg(x - 14, H + 5, s, 'yan yana açılar');
+  },
   /** n dilimle doldurulmuş açı */
   aciDilim(n, d){
     let s = '';
