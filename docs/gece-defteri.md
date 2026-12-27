@@ -175,8 +175,8 @@ Kodu yazmayan bir inceleyici gecenin değişikliklerini denedi. On üç bulgunun
 - Yeni deneme: `kayit` (40).
 
 ### 24. tur (04.42–04.52) — “Okulda nasıl öğretiliyor?”: her konuya bir kart
-- **Eksik:** 1–4. sınıf programındaki 111 öğrenme çıktısının yalnız 34’ünün anlatım kartı vardı. Simetri, veri, tahmin, para, yönerge, cisimler gibi konularda aile hiçbir şey bulamıyordu.
-- Programın kendi metni okunarak 74 ilkokul, 3 okul öncesi kartı yazıldı. Her kartta: o sınıfın sınırı, örnek soru, çocuğun izleyeceği 3–4 adım, “deyin” ve “demeyin”, oyunu; uygunsa masası.
+- **Eksik:** 1–4. sınıf programındaki 111 öğrenme çıktısının yalnız 28’inin anlatım kartı vardı. Simetri, veri, tahmin, para, yönerge, cisimler gibi konularda aile hiçbir şey bulamıyordu.
+- Programın kendi metni okunarak 83 ilkokul, 3 okul öncesi kartı yazıldı. Her kartta: o sınıfın sınırı, örnek soru, çocuğun izleyeceği 3–4 adım, “deyin” ve “demeyin”, oyunu; uygunsa masası.
 - Liste dört başlığa ayrıldı; üstte başlıklara atlama bağları var.
 - Derleme denetimi: kartı olmayan öğrenme çıktısı kalırsa ya da kartta yanlış bir eşitlik varsa derleme durur.
 - **Bu kartları bir öğretmen okumadı.** Okuma formuna kendiliğinden eklendiler.
