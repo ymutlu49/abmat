@@ -23,6 +23,7 @@ import { MALZEME, malzemeler } from './js/data/malzeme.js';
 import { KAGIT_OYUN } from './js/data/kagit-oyun.js';
 import { MALZEME_SET, SAYFA } from './malzeme-cizim.mjs';
 import { ETK_DUZEY, ETK_DIKKAT } from './js/data/etkinlik-duzey.js';
+import { basamakDikkat } from './js/data/basamak.js';
 import { BOLUM, REHBER_SINIF, rehberHtml } from './js/data/rehber.js';
 import { AKSAM_SORULARI, aksamDuzeyAd } from './js/data/aksam-sorulari.js';
 import { YAZ, YAZ_SINIF, YAZ_DAYANAK, yazYas } from './js/data/yaz.js';
@@ -1104,7 +1105,7 @@ const HT_STRAND = {
 const HT_CAT = {
   gunluk: { ad: 'Günlük hayatta',       emoji: '🏠', pill: 'pill--amber' },
   oyun:   { ad: 'Oyunla',               emoji: '🎲', pill: 'pill--blue' },
-  yaprak: { ad: 'Kâğıt üzerinde',   emoji: '📝', pill: '' },
+  yaprak: { ad: 'Masa başında',   emoji: '📝', pill: '' },
 };
 
 function htActBlock(cat, a) {
@@ -1116,6 +1117,7 @@ function htActBlock(cat, a) {
         ${steps ? `<div class="steps mt-1">${steps}</div>` : ''}
         ${a.soyle ? `<div class="note note--green mt-1"><span class="ni" aria-hidden="true">🗣️</span><div><strong>Şunu söyleyin:</strong> ${escH(a.soyle)}</div></div>` : ''}
         ${a.isaret ? `<p class="mt-1"><strong>Olduğunu nasıl anlarım?</strong> ${escH(a.isaret)}</p>` : ''}
+        ${basamakDikkat(a) ? `<p class="note note--amber mt-1"><b>Dikkat:</b> ${escH(basamakDikkat(a))}</p>` : ''}
       </div>`;
 }
 
@@ -1147,7 +1149,7 @@ function evdeDestekTrajectory(key) {
       <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › <a href="/evde-destek">Evde Destek</a> › ${escH(t.name)}</nav>
       <div class="section-head" style="margin:1rem 0 0">
         <h1>${escH(t.name)} — Evde Destek</h1>
-        <p class="lead">${t.levels.length} basamak. Her birinde günlük hayatta, oyunla ve kâğıt üzerinde yapabileceğiniz birer etkinlik var.</p>
+        <p class="lead">${t.levels.length} basamak. Her birinde günlük hayatta, oyunla ve masa başında yapabileceğiniz birer etkinlik var.</p>
       </div>
       <div class="note note--green" style="max-width:820px"><span class="ni" aria-hidden="true">🧭</span><div><strong>Nasıl kullanılır:</strong> Her basamağın altında, onu yapan çocukta ne göreceğiniz yazıyor. Çocuğunuzun rahat yaptığı son basamağı bulun, bir sonrakini açın. Ne yapacağınız ve ne soracağınız içinde.</div></div>
     </div>
@@ -1162,7 +1164,7 @@ function evdeDestekTrajectory(key) {
   </div></div></section>`;
   return page({
     title: `${t.name} — Evde Destek Etkinlikleri | ABMATO`,
-    desc: `${t.name}: ${t.levels.length} basamak. Her basamakta günlük hayatta, oyunla ve kâğıt üzerinde yapılacak birer ev etkinliği.`,
+    desc: `${t.name}: ${t.levels.length} basamak. Her basamakta günlük hayatta, oyunla ve masa başında yapılacak birer ev etkinliği.`,
     canonical: SITE + '/evde-destek/' + key,
     body,
   });
@@ -1199,7 +1201,7 @@ function evdeDestek() {
   ${sections}`;
   return page({
     title: 'Evde Destek — 20 konuda, 223 basamakta ev etkinlikleri | ABMATO',
-    desc: 'Çocuğunuz hangi basamakta? 20 konu, 223 basamak. Her basamakta günlük hayatta, oyunla ve kâğıt üzerinde yapılacak kısa ev etkinlikleri.',
+    desc: 'Çocuğunuz hangi basamakta? 20 konu, 223 basamak. Her basamakta günlük hayatta, oyunla ve masa başında yapılacak kısa ev etkinlikleri.',
     canonical: SITE + '/evde-destek',
     body,
   });

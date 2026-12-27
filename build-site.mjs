@@ -26,6 +26,7 @@ import { programDenetimi } from './scripts/program-denetimi.mjs';
 import { oyunDenetimi } from './scripts/oyun-denetimi.mjs';
 import { problemDenetimi } from './scripts/problem-denetimi.mjs';
 import { duzeyDenetimi } from './scripts/duzey-denetimi.mjs';
+import { denetleBasamak } from './scripts/basamak-denetimi.mjs';
 import { yazDenetimi } from './scripts/yaz-denetimi.mjs';
 import { birinciDenetimi } from './scripts/birinci-denetimi.mjs';
 import { derinDenetimi } from './scripts/derin-denetimi.mjs';
@@ -94,6 +95,8 @@ async function main() {
   const derin = derinDenetimi();
   if (derin.length) throw new Error('Derine inme denetimi:\n- ' + derin.join('\n- '));
   if (birinci.length) throw new Error('1. sınıfa başlarken denetimi:\n- ' + birinci.join('\n- '));
+  const bsm = denetleBasamak();
+  if(bsm.length) throw new Error('Evde Destek metinleri:\n' + bsm.join('\n'));
   const duzey = duzeyDenetimi();
   if (duzey.hata.length) throw new Error('Düzey denetimi:\n- ' + duzey.hata.join('\n- '));
   log(`${duzey.soru} akşam sorusu ve kolay/zor hâller denetlendi`);

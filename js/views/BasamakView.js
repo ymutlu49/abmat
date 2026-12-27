@@ -3,12 +3,12 @@
    Seçim çocuğun kaydında durur: c.basamak = { add:5 } (0: en baştan). Kaydı olmayan ailede yalnız açık ekranda.
    Basamak metinleri büyük olduğundan ekran açılınca iner; service worker çevrimdışı kullanım için saklar. */
 import { BaseView } from './BaseView.js';
-import { BASAMAK, basamakKonusu, basamakSinif, basamakOyun } from '../data/basamak.js';
+import { BASAMAK, basamakKonusu, basamakSinif, basamakOyun, basamakDikkat } from '../data/basamak.js';
 import { OYUN } from '../data/oyunlar.js';
 import { islemBag } from '../core/islem.js';
 
 const SINIF = { preschool:'oo', grade_1:'1', grade_2:'2', grade_3:'3', grade_4:'4' };
-const IS = [['gunluk', '🏠', 'Günlük hayatta'], ['oyun', '🎲', 'Oyunla'], ['yaprak', '📝', 'Kâğıt üzerinde']];
+const IS = [['gunluk', '🏠', 'Günlük hayatta'], ['oyun', '🎲', 'Oyunla'], ['yaprak', '📝', 'Masa başında']];
 let VERI = null;
 const buyuk = (x) => x.charAt(0).toLocaleUpperCase('tr') + x.slice(1);
 /** Çocuk o basamağı yapınca ne görülür? */
@@ -54,10 +54,10 @@ export class BasamakView extends BaseView {
       <p class="prog-not" style="margin-top:1rem">Basamaklar Clements ve Sarama’nın öğrenme yörüngelerinden uyarlandı. Çocuklar bu yolu kendi hızlarında yürür; yaşı geride ya da ileride demek için kullanılmaz.</p>`;
   }
   static #is(l){
-    return IS.filter(([t]) => l[t]).map(([t, ikon, ad], i) => { const x = l[t]; return `<details class="rhb bsm-is" name="bsm-is"${i ? '' : ' open'}><summary><span>${ikon} ${ad}</span></summary><div data-oku-kap>
+    return IS.filter(([t]) => l[t]).map(([t, ikon, ad], i) => { const x = l[t], dk = basamakDikkat(x); return `<details class="rhb bsm-is" name="bsm-is"${i ? '' : ' open'}><summary><span>${ikon} ${ad}</span></summary><div data-oku-kap>
       <div class="kg-ust"><h4 data-oku="">${x.t}</h4>${window.App?._a11y?.dinleButton?.('', true) || ''}</div>
       <ol class="kg-adim">${x.adim.map((a) => `<li data-oku="">${a}</li>`).join('')}</ol>
-      <p data-oku=""><b>Söyleyin:</b> ${x.soyle}</p><p class="prog-not" data-oku=""><b>Oldu mu?</b> ${buyuk(x.isaret.replace(/^Çocuk /, ''))}</p></div></details>`; }).join('');
+      <p data-oku=""><b>Söyleyin:</b> ${x.soyle}</p><p class="prog-not" data-oku=""><b>Oldu mu?</b> ${buyuk(x.isaret.replace(/^Çocuk /, ''))}</p>${dk ? `<p class="dikkat" data-oku=""><strong>Dikkat:</strong> ${dk}</p>` : ''}</div></details>`; }).join('');
   }
   static #konu(app, el, k){
     const L = VERI.yol[k].levels, D = this.#durum(app), n = D[k], c = app._getChild(), ad = c ? app._esc(c.name) : 'Çocuğunuz', son = n >= L.length, sec = n == null || app._basamakDegis;
@@ -77,7 +77,7 @@ export class BasamakView extends BaseView {
       <div class="bsm-simdi"><p>${n ? `<b>Rahat yapıyor:</b> ${gorulen(L[n - 1])}` : '<b>En baştan başladınız.</b>'}</p><button class="baglanti" onclick="App._basamakDegistir()">Değiştir</button></div>
       ${son ? `<div class="kutu"><h2 id="bsm-soru" tabindex="-1">Bu konunun son basamağı</h2><p>Yolun sonuna geldiniz. Aşağıdaki oyun ve etkinliklerle sürdürebilir ya da başka bir konu seçebilirsiniz.</p></div>`
       : `<h2 class="prog-baslik" id="bsm-soru" tabindex="-1">Sıradaki basamak</h2><p class="bsm-hedef"><b>${l.order}</b><span>${gorulen(l)}</span></p>
-      <p class="prog-not">Birini seçin; birkaç gün, beşer dakika yeter. Küçük parçaları üç yaşından küçük kardeşten uzak tutun.</p>
+      <p class="prog-not">Birini seçin; birkaç gün, beşer dakika yeter.</p>
       ${this.#is(l)}
       <div class="oy-iki" style="margin-top:1rem"><button class="btn btn-soft" onclick="App._basamakAdim(-1)">Zor geldi</button><button class="btn btn-primary" onclick="App._basamakAdim(1)">Artık rahat yapıyor</button></div>`}
       ${oyun.length ? `<h3 class="prog-baslik">Aynı konunun okul oyunu</h3><div class="etk-liste">${oyun.map((x) => `<button class="satir" onclick="App._okulOyunu('${x}')"><span aria-hidden="true">${OYUN[x].ikon}</span><span><strong>${OYUN[x].ad}</strong><small>Telefonda, 3–5 dk</small></span></button>`).join('')}</div>` : ''}
