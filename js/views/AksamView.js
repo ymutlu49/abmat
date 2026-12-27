@@ -18,7 +18,8 @@ export class AksamView extends BaseView {
   }
   static bugunId(){ return Q[this.bugun()].id; }
   static baslik(){ const q = Q[this.bugun()]; return `Bu akşamın öyküsü: ${q.ad}`; }
-  static ozet(){ const q = Q[this.bugun()]; return { ikon:q.ikon, ad:q.ad, alt:q.oyku }; }
+  /** Okunan öykü biliniyorsa o; yoksa günün öyküsü */
+  static ozet(id){ const q = Q.find((x) => x.id === id) || Q[this.bugun()]; return { ikon:q.ikon, ad:q.ad, alt:q.oyku }; }
   static ac(app, id){
     const i = id ? Q.findIndex((q) => q.id === id) : this.bugun();
     app._aksam = i < 0 ? this.bugun() : i;
@@ -53,6 +54,7 @@ export class AksamView extends BaseView {
       <div class="oy-iki"><button class="btn btn-soft" onclick="App._aksamBaska()">Başka öykü</button><button class="btn btn-soft" onclick="App._aksamPaylas()">WhatsApp’ta paylaş</button></div>`;
   }
   /** Yalnız öyküyü okuyan aile de sayılır; işaret yanıta bağlı değildir. */
+  static kimlik(app){ return Q[app._aksam ?? this.bugun()]?.id; }
   static dugme(app){ return BugunView.plan(app)?.yap.includes('aksam') ? '<p class="aksam-tamam" role="status">✓ Bugün okudunuz</p>' : '<button class="btn btn-primary btn-block" id="aksam-okuduk" onclick="App._aksamOkuduk()">✓ Okuduk</button>'; }
   static baska(app){ app._aksam = (app._aksam + 1) % Q.length; this.render(app); document.getElementById('aksam-ad')?.focus(); document.getElementById('aksam-body')?.scrollTo?.(0, 0); }
   static paylas(app){ window.open('https://wa.me/?text=' + encodeURIComponent(this.metin(Q[app._aksam])), '_blank', 'noopener,noreferrer'); }

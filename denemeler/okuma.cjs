@@ -16,7 +16,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   const M = p.locator('.ok-madde'), metin = () => p.locator('.ok-metin').inputValue(); t('madde sayısı', await M.count() === Q.M.length); t('noindex', await p.locator('meta[content="noindex"]').count() === 1);
   await M.nth(0).getByText('Uygun', { exact:true }).click(); t('sorun kutusu kapalı', await M.nth(0).locator('.ok-sorun').isHidden());
   await M.nth(1).getByText('Sorun var').click(); await M.nth(1).getByText('Bu sınıfa uymuyor').click(); await M.nth(1).getByLabel('Nasıl olmalı?').fill('Sayılar <b>küçük</b> olsun.'); await p.screenshot({ path:EK + '2.png' });
-  t('sayaç', /^2 \/ /.test(await p.locator('[data-ok-sayi]').innerText())); let m = await metin(); t('metin', /Okunan 2 \/ \d+ · Uygun 1 · Sorunlu 1/.test(m) && m.includes(`[${Q.M[1].kod}#${Q.M[1].oz}]`) && /Sorun: Bu sınıfa uymuyor\n {2}Öneri: Sayılar <b>küçük<\/b> olsun\./.test(m) && m.includes(Q.slug));
+  t('sayaç', /^2 \/ /.test(await p.locator('[data-ok-sayi]').innerText())); let m = await metin(); t('metin', /Okunan 2 \/ \d+ · Uygun 1 · Sorunlu 1/.test(m) && m.includes(`2=${Q.M[1].kod}#${Q.M[1].oz}`) && m.indexOf('Bizim için') > m.indexOf('Sorun:') && /Sorun: Bu sınıfa uymuyor\n {2}Öneri: Sayılar <b>küçük<\/b> olsun\./.test(m) && m.includes(Q.slug));
   await p.getByRole('button', { name:'Sıradaki' }).click(); t('sıradaki', await p.evaluate(() => document.activeElement.name) === 'm2');
   await git(); t('yenileyince duruyor', await metin() === m && await M.nth(1).locator('.ok-sorun').isVisible());
   await p.goto(H + '/ogretmenler/okuma.html'); t('listede durum', (await p.locator(`[data-okuma-durum="${Q.slug}"]`).innerText()) === `2 / ${Q.M.length}`);

@@ -9,9 +9,9 @@ t('program görünümü',await p.evaluate(()=>document.querySelector('.view.acti
 t('6 bölüm',await p.locator('.prog-unite').count()===6);
 t('24 çıktı',await p.locator('.prog-cikti').count()===await p.evaluate(()=>+document.querySelector('.prog-baslik').innerText.match(/· (\d+)/)[1]));
 await p.screenshot({path:'/tmp/abmato-ekran/p-sinif.png'});
-await p.locator('.prog-unite button.btn').nth(2).click();await p.waitForTimeout(200);
+await p.locator('.prog-unite > button.btn').nth(2).click();await p.waitForTimeout(200);
 t('tema seçildi',await p.locator('.prog-unite.secili').count()===1);
-await p.locator('.prog-cikti summary').nth(3).click();await p.locator('.prog-cikti').nth(3).screenshot({path:'/tmp/abmato-ekran/p-cikti.png'});
+await p.locator('.prog-cikti > summary').nth(3).click();await p.locator('.prog-cikti').nth(3).screenshot({path:'/tmp/abmato-ekran/p-cikti.png'});
 await p.evaluate(()=>(App._okulAcik=true,App.show('dashboard')));await p.waitForTimeout(300);k=await txt('.prog-hafta');t('okulda kartı',/Okulda: İşlemlerden Cebirsel/.test(k));
 await p.reload();await p.waitForTimeout(2500);await p.evaluate(()=>(App._okulAcik=true,App.show('dashboard')));await p.waitForTimeout(200);t('kalıcı',/Okulda: İşlemlerden/.test(await txt('.prog-hafta')));
 // her yaş/sınıf + her çıktı

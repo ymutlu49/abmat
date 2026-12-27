@@ -18,11 +18,11 @@ export const ACTIVITIES = [
       { id:'a02', emoji:'🧦', title:'Çorapları Eşleştir',
         desc:'Çamaşırları renk ve desene göre eşleştirin.',
         ageGroups:[AgeGroup.PRESCHOOL,AgeGroup.G1], category:Category.PATTERNS, dur:8,
-        materials:['Çamaşır sepeti'],
+        materials:['6–8 çift çorap'],
         steps:['Çorapları masanın üzerine dökün.','“Hangilerini birleştirelim?” diye sorun.','Renklerini ve desenlerini birlikte inceleyin.','Çocuğunuz kendi eşleştirme kuralını koysun.','“Hangi çorapları eşleştirmek en zordu? Neden?” diye sorun.'],
         tip:'Doğru eşi siz söylemeyin. “Bu ikisi neden birlikte olabilir?” diye sorun; kendi nedenini anlatsın.',
         anxFriendly:true, dysc:false, tags:['örüntü','sınıflama'],
-        sesAlt:'Çamaşır sepeti yoksa renkli kâğıt parçaları da yeterlidir.',
+        sesAlt:'Eldivenler ya da ikişer ikişer kesilmiş renkli kâğıtlar da olur.',
         context:['indoor', 'game'], difficulty:'easy' },
 
       { id:'a03', emoji:'📏', title:'Hangisi Daha Uzun?',

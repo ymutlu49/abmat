@@ -55,6 +55,7 @@ import { SayiDogrusuView } from './views/SayiDogrusuView.js';
 import { BugunView } from './views/BugunView.js';
 import { RehberView } from './views/RehberView.js';
 import { AraView } from './views/AraView.js';
+import { CocukDepo } from './core/cocuk-depo.js';
 import { odakKoru } from './core/odak-koru.js';
 import { takvimKaydi, HAFTA } from './services/TakvimService.js';
 import { ETK_DUZEY, ETK_DIKKAT } from './data/etkinlik-duzey.js';
@@ -109,12 +110,14 @@ class MatEvdeApp {
     this._notifSvc  = new NotificationService(this._storage);
     this._streakSvc = new StreakService(this._storage);
     this._anxTracker= new AnxietyTracker(this._storage);
-    this._adaptEng  = new AdaptiveEngine(this._storage);
+    // Çocuğa ait kayıtlar: her çocuğun kendi anahtarında
+    this._cocukDepo = new CocukDepo(this._storage, () => ({ id:this._getChild()?.id, ilk:this._parent?.children?.[0]?.id }));
+    this._adaptEng  = new AdaptiveEngine(this._cocukDepo);
     // ── Yeni servisler (v4 — diskalkuli derinleşme + a11y) ─
     this._a11y       = new A11yService(this._storage);
-    this._subtype    = new SubtypeService(this._storage);
-    this._spaced     = new SpacedRetrievalService(this._storage);
-    this._errPatterns= new ErrorPatternService(this._storage);
+    this._subtype    = new SubtypeService(this._cocukDepo);
+    this._spaced     = new SpacedRetrievalService(this._cocukDepo);
+    this._errPatterns= new ErrorPatternService(this._cocukDepo);
     this._kidsMode   = new ChildModeService(this._storage);
     this._exportSvc  = new ExportService({
       storage: this._storage, repo: this._repo, subtype: this._subtype,
@@ -122,8 +125,6 @@ class MatEvdeApp {
     });
     this._content    = new ContentService(this._storage);
     this._auth       = new AuthService(this._storage);
-    // _s alias servislerin storage'a kısa erişimi için (CorsiView kullanır)
-    this._s = this._storage;
     // A11y body class uygulamasını DOM hazır olunca yap
     if(typeof document !== 'undefined'){
       if(document.body) this._a11y.apply();
@@ -764,7 +765,7 @@ class MatEvdeApp {
   _basamakDegistir(){ this._basamakDegis = true; BasamakView.render(this).then(() => document.querySelector('.bsm-s[aria-pressed="true"]')?.focus()); }
   _yazIsaret(is){ YazView.isaret(this, is); }
   _yazGit(is){ YazView.git(this, is); }
-  _aksamOkuduk(){ this._bugunIsle('aksam'); AksamView.render(this); document.querySelector('.aksam-tamam')?.scrollIntoView({ block:'nearest' }); this._toast('Haftanıza eklendi ✓','ok'); }
+  _aksamOkuduk(){ this._bugunIsle('aksam', AksamView.kimlik(this)); AksamView.render(this); document.querySelector('.aksam-tamam')?.scrollIntoView({ block:'nearest' }); this._toast('Haftanıza eklendi ✓','ok'); }
   _bugunKarisik(){ const x = BugunView.plan(this)?.o; if(!x?.konular) return this.show('yol'); this._a11y?.stop?.(); this._oyunListeden = false; OyunView.acKarisik(this, x.konular); this.show('oyun'); }
   _masaAc(ad = null, durum = null){ this._closeModal?.(); MasaView.ac(this, ad, durum); this.show('masa'); document.getElementById('masa-body')?.scrollTo?.(0, 0); }
   _masaKisa(y){ const [ad, d] = y.split(':'); this._masaAc(ad, MasaView.durum(ad, d)); }
@@ -1053,12 +1054,12 @@ class MatEvdeApp {
   ══════════════════════════════════════════════ */
 
   _saveNote(id, text){
-    const notes = this._storage.get('obs_notes') || {};
+    const notes = this._cocukDepo.get('obs_notes') || {};
     notes[id] = text;
-    this._storage.set('obs_notes', notes);
+    this._cocukDepo.set('obs_notes', notes);
   }
   _getNote(id){
-    const notes = this._storage.get('obs_notes') || {};
+    const notes = this._cocukDepo.get('obs_notes') || {};
     return notes[id] || '';
   }
 
@@ -1937,10 +1938,10 @@ class MatEvdeApp {
       <div class="baslik-satir"><h2>Sayı duygusu</h2></div>
       <div class="araclar iki">
         ${o('⚖️','Hangisi Büyük?','İki miktarı karşılaştırma',"App.show('magnitude')")}
-        ${o('🎲','Bir Bakışta Kaç?','Zar, parmak, onluk kart',"App.show('struct-sub')")}
+        ${o('👀','Bir Bakışta Kaç?','Zar, parmak, onluk kart',"App.show('struct-sub')")}
         ${o('🎯','Kaç Nokta?','Dağınık noktaları görme',"App._oyunAc('sub')")}
         ${o('📏','Sayı Doğrusu','Sayı ve kesirlerin yeri',"App._sdAc()")}
-        ${o('🧩','Toplama Kartları','Aralıklarla yineleme',"App.show('fact')")}
+        ${o('🧩','İşlem Kartları','Aralıklarla yineleme',"App.show('fact')")}
         ${o('🧠','Hafıza Blokları','Sırayı akılda tutma',"App.show('corsi')")}
       </div>
       <div class="baslik-satir"><h2>Ekransız</h2></div>
@@ -1953,7 +1954,7 @@ class MatEvdeApp {
         <button class="satir" onclick="App.show('subtype')"><span aria-hidden="true">🧭</span><span><strong>Nerede takılıyor?</strong><small>Oyunlardan toplanan notlar, tanı değildir</small></span></button>
         <button class="satir" onclick="App.show('errreport')"><span aria-hidden="true">🔍</span><span><strong>Yinelenen yanlışlar</strong><small>Ne yineleniyor, ne denenebilir?</small></span></button></div></details>
       <details class="bolum"><summary><span aria-hidden="true">🎓</span><span>Bu oyunların okuldaki karşılığı</span></summary><div>
-        ${[['Hikâye Problemleri','oyun-problem'],['Hangisi Büyük?','oyun-magnitude'],['Bir Bakışta Kaç?','oyun-struct'],['Kaç Nokta?','oyun-sub'],['Sayı Doğrusu','oyun-nl'],['Toplama Kartları','oyun-fact'],['Yer Sayı Doğrusu','yer-dogrusu']].map(([ad,k]) => `<h3 style="font-size:var(--t-md);margin:.7rem 0 .1rem">${ad}</h3>${ProgramView.bagListe(this, ICERIK_PROG[k])}`).join('')}
+        ${[['Hikâye Problemleri','oyun-problem'],['Hangisi Büyük?','oyun-magnitude'],['Bir Bakışta Kaç?','oyun-struct'],['Kaç Nokta?','oyun-sub'],['Sayı Doğrusu','oyun-nl'],['İşlem Kartları','oyun-fact'],['Yer Sayı Doğrusu','yer-dogrusu']].map(([ad,k]) => `<h3 style="font-size:var(--t-md);margin:.7rem 0 .1rem">${ad}</h3>${ProgramView.bagListe(this, ICERIK_PROG[k])}`).join('')}
         <p class="prog-not">Hafıza Blokları sırayı akılda tutma oyunudur; matematik programında doğrudan bir karşılığı yoktur.</p></div></details>`;
   }
 
@@ -1971,9 +1972,7 @@ class MatEvdeApp {
     return `
       <div style="margin-bottom:1.4rem">
         <div class="sec-header"><span class="sec-title">Kaç Nokta?</span></div>
-        <p class="muted" style="font-size:var(--t-sm);margin-bottom:.85rem;line-height:1.6">
-          Çocuğunuz kaç nokta olduğunu önce bakarak söylesin. Sonra isterse saysın.
-        </p>
+        ${KidsModeView.giris(this, 'Çocuğunuz kaç nokta olduğunu önce bakarak söylesin. Sonra isterse saysın.', 'Kaç nokta var? Önce bak, sonra sayısına dokun.')}
         <div class="card">
           <div class="card-body" style="text-align:center">
             <div id="sub-score" style="font-size:var(--t-sm);color:var(--muted);margin-bottom:.4rem">Tur: <strong id="sub-turn">0</strong> · Doğru: <strong id="sub-correct">0</strong></div>
@@ -1985,9 +1984,7 @@ class MatEvdeApp {
               <button id="sub-start-btn" class="btn btn-primary btn-sm" onclick="App._subStart()">Başla →</button>
               <button id="sub-reset-btn" class="btn btn-ghost btn-sm" onclick="App._subReset()" style="display:none">Baştan başla</button>
             </div>
-            <p class="muted" style="font-size:var(--t-xs);margin-top:.55rem;line-height:1.5">
-              Yavaş düşünmek sorun değil. Sayarak bulduysa “Nasıl gördün?” diye sorun.
-            </p>
+            ${KidsModeView.yalnizBuyuk(this, '<p class="muted" style="font-size:var(--t-xs);margin-top:.55rem;line-height:1.5">Yavaş düşünmek sorun değil. Sayarak bulduysa “Nasıl gördün?” diye sorun.</p>')}
           </div>
         </div>
       </div>
@@ -2321,7 +2318,7 @@ ${this._canEdit()?`
             <button class="btn btn-soft btn-block" style="font-size:var(--t-sm)" onclick="App._openA11y()">Erişilebilirlik ayarları</button>
             <div style="display:flex;gap:.5rem">
               <button class="btn btn-soft" style="flex:1;font-size:var(--t-sm)" onclick="App._openKidsMode()">Çocuk modu</button>
-              <button class="btn btn-soft" style="flex:1;font-size:var(--t-sm)" onclick="App._kidsSetPin()">PIN ayarla</button>
+              <button class="btn btn-soft" style="flex:1;font-size:var(--t-sm)" onclick="App._kidsSetPin()">${this._kidsMode.hasPin() ? 'PIN’i değiştir' : 'PIN kur'}</button>
             </div>
             <button class="btn btn-soft btn-block" style="font-size:var(--t-sm)" onclick="App._takvimAc()">Takvime hatırlatma ekle</button>
           </div>
@@ -2980,7 +2977,8 @@ ${this._canEdit()?`
     if(idx < 0) return;
     const removed = p.children[idx];
     p.children.splice(idx, 1);
-    if(this._childId === id) this._childId = p.children[0]?.id || null;
+    this._cocukDepo.sil(id, idx === 0);
+    if(this._childId === id) this._cocukSec(p.children[0].id);
     this._storage.set('parent', p);
     this._closeModal();
     this._toast(`${removed.name} silindi`, 'ok');
@@ -3715,50 +3713,17 @@ ${this._canEdit()?`
     if(map[gameId]){ this.show(map[gameId]); return; }
     this._oyunCiz(gameId,'kids-body','kids');
   }
-  _kidsExit(){
-    if(this._kidsMode.hasPin()){
-      let modal = document.getElementById('kids-pin-modal');
-      if(!modal){
-        modal = document.createElement('div');
-        modal.id = 'kids-pin-modal';
-        modal.innerHTML = KidsModeView.promptPin(this);
-        document.body.appendChild(modal);
-        setTimeout(() => document.getElementById('kids-pin-input')?.focus(), 50);
-      }
-    } else {
-      this._kidsMode.setOn(false);
-      document.body.classList.remove('kids-mode');
-      this.show('dashboard');
-    }
+  _kidsExit(){ KidsModeView.kapi(this); }
+  _kidsUnuttum(){ KidsModeView.kapi(this, true); }
+  _kidsKapi(){
+    if(!KidsModeView.kapiAc(this)) return;
+    this._closeModal();
+    this._kidsMode.setOn(false);
+    document.body.classList.remove('kids-mode');
+    this.show('dashboard');
   }
-  _kidsCancelPin(){
-    document.getElementById('kids-pin-modal')?.remove();
-  }
-  _kidsVerifyPin(){
-    const v = document.getElementById('kids-pin-input')?.value;
-    if(this._kidsMode.verifyPin(v)){
-      document.getElementById('kids-pin-modal')?.remove();
-      this._kidsMode.setOn(false);
-      document.body.classList.remove('kids-mode');
-      this.show('dashboard');
-    } else {
-      const err = document.getElementById('kids-pin-err');
-      if(err) err.style.display = 'block';
-    }
-  }
-  _kidsSetPin(){
-    const cur = this._kidsMode.hasPin() ? prompt('Mevcut PIN:') : null;
-    if(this._kidsMode.hasPin() && !this._kidsMode.verifyPin(cur)){
-      this._toast('Yanlış mevcut PIN','err'); return;
-    }
-    const np = prompt('Yeni 4–6 haneli PIN (boş bırakırsanız PIN kaldırılır):');
-    if(np === null) return;
-    if(np === ''){ this._kidsMode.removePin(); this._toast('PIN kaldırıldı','ok'); return; }
-    try{
-      this._kidsMode.setPin(np);
-      this._toast('PIN kaydedildi 🔒','ok');
-    }catch(e){ this._toast(e.message,'err'); }
-  }
+  _kidsSetPin(){ KidsModeView.pin(this); }
+  _kidsPinKaydet(kaldir){ KidsModeView.pinKaydet(this, kaldir); }
 
   /* ─── Aile rutin tetikleyicileri ──────────────────────── */
   _checkRoutineTriggers(){

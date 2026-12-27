@@ -34,7 +34,7 @@ const uyg = (p, v) => p.waitForFunction((v) => window.App?._activeView === v, v)
       const p = await yeni(b, 360, 740); await p.goto(HOST + '/takildiginizda' + U);
       t('tek sınıf görünür', await p.locator('#okul [data-rs]:visible').count() === 1 && await p.locator('#yanlis [data-rs]:visible').count() === 1);
       await p.click('#okul [data-rs-sec="4"]'); t('iki bölüm birden', await p.locator('#yanlis [data-rs="4"]').isVisible());
-      const d = p.locator('#okul details:visible').filter({ hasText:'Kesirlerle toplama' }); await d.locator('summary').click(); await d.locator('a:has-text("Masada göster")').click(); await uyg(p, 'masa');
+      const d = p.locator('#okul details:visible').filter({ has:p.locator('summary', { hasText:'Kesirlerle toplama' }) }); await d.locator('summary').click(); await d.locator('a:has-text("Masada göster")').click(); await uyg(p, 'masa');
       await p.goBack(); await p.waitForURL(/takildiginizda/); await p.waitForTimeout(250);
       t('telefon geri tuşu', await p.locator('#okul [data-rs="4"] details[open]').isVisible() && await p.evaluate(() => scrollY) > 500);
       await d.locator('a:has-text("Masada göster")').click(); await uyg(p, 'masa'); await p.click('.view.active button[aria-label="Geri"]'); await p.waitForURL(/takildiginizda/); t('ekrandaki geri', true);

@@ -10,49 +10,25 @@
 
 import { BaseView } from './BaseView.js';
 
+const SINIF = { preschool:0, grade_1:1, grade_2:2, grade_3:3, grade_4:4 };
+
 export class FactPracticeView extends BaseView {
   static render(app){
     const el = document.getElementById('fact-body');
     if(!el) return;
-    const decks = Object.values(app._spaced.decks());
+    const g = SINIF[app._getChild()?.ageGroup] ?? 4, H = Object.values(app._spaced.decks()), L = H.filter((d) => d.min <= g);
     el.innerHTML = `
-      <p class="giris">Bilinen kart giderek daha seyrek sorulur: 1, 2, 4, 7, 14, 30 gün sonra. Bilinmeyen kart ertesi gün yeniden gelir.</p>
-
-      <div style="display:flex;flex-direction:column;gap:.6rem">
-        ${decks.map(d => {
-          const sum = app._spaced.summary(d.id);
-          return `
-            <div class="card" role="button" tabindex="0" onclick="App._factOpen('${d.id}')" onkeydown="if(event.key==='Enter')this.click()" style="cursor:pointer">
-              <div class="card-body" style="display:flex;align-items:center;gap:.85rem">
-                <span style="font-size:2rem">${d.emoji}</span>
-                <div style="flex:1">
-                  <strong style="font-size:var(--t-lg);display:block">${d.ad}</strong>
-                  <p class="muted" style="font-size:var(--t-sm);margin-top:.2rem">
-                    Öğrenilen: <strong>${sum.mastered}/${sum.total}</strong> ·
-                    Bugün: <strong>${sum.dueNow}</strong> kart
-                  </p>
-                  <div class="progress" style="height:6px;margin-top:.4rem">
-                    <div class="progress-fill" style="width:${sum.masteryPct}%;background:var(--teal)"></div>
-                  </div>
-                </div>
-                <span style="font-size:1.4rem;color:var(--muted)">→</span>
-              </div>
-            </div>
-          `;
-        }).join('')}
-      </div>
-
-      <p class="muted" style="font-size:var(--t-sm);margin-top:1rem;line-height:1.55">
-        Çocuğunuz hatırlamıyorsa söylemek yerine “10’a tamamlasak?” diye sorun. Parmakla bulması da olur.
-      </p>
-    `;
+      ${this.giris(app, 'Bilinen kart giderek daha seyrek sorulur: 1, 2, 4, 7, 14, 30 gün sonra. Bilinmeyen kart ertesi gün yeniden gelir.', 'Bir deste seç. Sekiz kart çıkacak.')}
+      <div class="etk-liste">${L.map((d) => { const o = app._spaced.summary(d.id);
+        return `<button class="satir" onclick="App._factOpen('${d.id}')"><span aria-hidden="true">${d.emoji}</span><span><strong>${d.ad}</strong><small>${o.bugun ? '✓ Bugünkü kartlar bitti' : 'Bugün 8 kart'}${o.mastered ? ` · ${o.mastered} kart öğrenildi` : ''}</small></span></button>`; }).join('')}</div>
+      ${this.yalnizBuyuk(app, '<p class="muted" style="font-size:var(--t-sm);margin-top:1rem;line-height:1.55">Çocuğunuz hatırlamıyorsa söylemek yerine “10’a tamamlasak?” diye sorun. Parmakla bulması da olur.</p>')}`;
   }
 
   static openDeck(app, deckId){
     const el = document.getElementById('fact-body');
     if(!el) return;
     const cards = app._spaced.dueCards(deckId, 8);
-    if(!cards.length){
+    if(!cards.length){ // boş deste olmaz; yine de ekran boş kalmasın
       el.innerHTML = `
         <div style="text-align:center;padding:2rem 1rem">
           <div style="font-size:3rem;margin-bottom:.5rem">🌟</div>
@@ -82,9 +58,9 @@ export class FactPracticeView extends BaseView {
       if(cand !== card.a) opts.add(cand);
     }
     const shuffled = [...opts].sort(() => Math.random() - .5);
-    const ttsBtn = app._a11y ? app._a11y.ttsButton(`${card.q} kaç eder?`, { cls:'tts-btn' }) : '';
+    const isCocuk = app._kidsMode?.isOn(), ttsBtn = app._a11y ? app._a11y.ttsButton(`${card.q} kaç eder?`, { cls:'tts-btn' }) : '';
     el.innerHTML = `
-      <button class="btn btn-ghost btn-sm" onclick="App._factHome()" style="margin-bottom:.6rem">← Destelere dön</button>
+      <button class="btn btn-ghost btn-sm" onclick="App._factHome()" style="margin-bottom:.6rem">← Desteler</button>
       <div class="card">
         <div class="card-body" style="text-align:center;padding:var(--s-lg)">
           <p style="font-size:var(--t-sm);color:var(--muted);margin-bottom:.4rem">
@@ -101,7 +77,7 @@ export class FactPracticeView extends BaseView {
             `).join('')}
           </div>
           <p class="muted" style="font-size:var(--t-xs);margin-top:.7rem;line-height:1.5">
-            Bilmiyorsan tahmin et. Bu kartı yarın yine görürüz.
+            ${isCocuk ? '' : 'Bilmiyorsa birlikte bulun. Bu kartı yarın yine görürsünüz.'}
           </p>
         </div>
       </div>
@@ -115,7 +91,7 @@ export class FactPracticeView extends BaseView {
     const elapsed = Date.now() - sess.startedAt;
     const isCorrect = (Number(value) === Number(card.a));
     app._spaced.recordAnswer(sess.deckId, card.q, isCorrect);
-    if(isCorrect) sess.correct++;
+    if(isCorrect) sess.correct++; else sess.cards[sess.idx] = { ...card, zor:true };
     if(app._errPatterns){
       app._errPatterns.logAnswer({
         gameId: 'fact-' + sess.deckId, q: card.q,
@@ -140,16 +116,15 @@ export class FactPracticeView extends BaseView {
     const sess = app._factSession;
     if(!sess) return;
     app._spaced.finishSession(sess.deckId);
-    const el = document.getElementById('fact-body');
-    const pct = Math.round(sess.correct * 100 / sess.cards.length);
-    el.innerHTML = `
-      <div style="text-align:center;padding:1.5rem 1rem">
-        <div style="font-size:3.5rem;margin-bottom:.4rem">${pct >= 80 ? '🌟' : pct >= 60 ? '👍' : '💪'}</div>
-        <h3>Bugünkü kartlar tamam</h3>
-        <p class="muted" style="font-size:var(--t-md);margin-bottom:1rem">Doğru: <strong>${sess.correct}/${sess.cards.length}</strong></p>
-        <button class="btn btn-primary btn-sm" onclick="App._factHome()">← Destelere dön</button>
-      </div>
-    `;
+    const zor = sess.cards.filter((c) => c.zor), cocuk = app._kidsMode?.isOn();
+    document.getElementById('fact-body').innerHTML = `
+      <div style="text-align:center;padding:1.2rem .4rem">
+        <h3>Bugünkü ${sess.cards.length} kart bitti</h3>
+        <p style="font-size:var(--t-md);line-height:1.55;margin:.5rem 0">${zor.length ? `${cocuk ? 'Bunlara' : 'Şunlara'} yarın yeniden bakalım: <b>${zor.map((c) => `${c.q} = ${c.a}`).join(', ')}</b>` : `Hepsini ${cocuk ? 'buldun' : 'buldu'}. Bu kartlar birkaç gün sonra yeniden gelecek.`}</p>
+        <p class="muted" style="font-size:var(--t-sm);margin-bottom:1rem">Doğru: ${sess.correct} / ${sess.cards.length}</p>
+        <button class="btn btn-primary btn-sm" onclick="App._factHome()">Destelere dön</button>
+      </div>`;
+    app._duyur?.(`Bugünkü ${sess.cards.length} kart bitti.`);
     app._factSession = null;
   }
 }

@@ -50,7 +50,7 @@ export const MASA = {
     [4, '1/8 mi büyük, 1/4 mü? Nedenini şeride bakarak anlat.', { s:[[8, 1], [4, 1]] }, '1/4 büyük. Parça sayısı arttıkça her parça küçülür.'],
     [4, 'Yarımla aynı uzunlukta başka kesirler bul.', { s:[[2, 1], [6, 0], [10, 0]] }, '6 parçanın 3’ü, 10 parçanın 5’i: 1/2 = 3/6 = 5/10.'],
     [4, '2/8 boyalı. 3 parça daha boya. Parçaların boyu değişti mi?', { s:[[8, 2, 2]] }, 'Hayır. Yalnız sayıları arttı: 2/8 + 3/8 = 5/8.']] },
-  saat:{ ikon:'🕒', ad:'Saat', ne:'Saati ileri geri alın; önce çocuğunuz okusun.', min:1, max:4, prog:'2.1.9 3.1.12', bas:{ dk:540 }, soru:[
+  saat:{ ikon:'🕒', ad:'Saat', ne:'Saati ileri geri alın, sonra okuyun.', min:1, max:4, prog:'2.1.9 3.1.12', bas:{ dk:540 }, soru:[
     [1, 'Yelkovan 12’de. Saat kaç?', { dk:180 }, 'Saat 3. Yelkovan 12’deyken akrep saati gösterir.'],
     [2, 'Yelkovan 6’da. Akrep neden iki sayının arasında?', { dk:450 }, 'Saat yedi buçuk. Yarım saat geçti; akrep de 7 ile 8’in ortasına geldi.'],
     [3, 'Çeyrek geçe saat nasıl olur? Yap.', { dk:480 }, 'Yelkovan 3’e gelir: sekizi çeyrek geçiyor.'],

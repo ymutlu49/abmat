@@ -11,6 +11,7 @@ import { sese } from '../core/ses.js';
 import { islemBag } from '../core/islem.js';
 import { BaseView } from './BaseView.js';
 import { OYUN, oyunKur } from '../data/oyunlar.js';
+import { anlatKutu } from '../data/rehber.js';
 import { bs, kar } from '../data/oyun-cekirdek.js';
 import { kesirYazi } from '../data/oyun-gorsel.js';
 import { ipucu as konuIpucu, islemOku, yanlisOku } from '../data/oyun-ipucu.js';
@@ -38,6 +39,8 @@ const cizimAdi = (h) => [...String(h).matchAll(/<svg[^>]*?aria-label="([^"]*)"/g
 
 /** Yan yana oynayan yetişkinin sorusu. Oyun ortasında bir kez durulur (Troseth vd., 2020: içeri konan soru konuşmayı artırdı;
     Hiniker vd., 2018: ara vermeyen oyun yetişkini dışarıda bırakıyor). “Tek başıma oynuyorum” üç kez seçilirse iki hafta durulmaz. */
+/** Tahmin sorusunda “Doğru” sözü tahmini değil, ardından gelen “az mı, çok mu?” yanıtını anlatır */
+const KIYAS = ['Evet, az söylemiştin.', 'Evet, tam bildin.', 'Evet, çok söylemiştin.'];
 const SOR = {
   sec:['Neden onu seçtin?', 'Ötekiler neden olmazdı?'], cok:['Hepsinde aynı olan ne?', 'Başka bir örnek bulabilir misin?'],
   sayi:['Nasıl buldun?', 'Başka bir yolla da bulabilir misin?'], sira:['Sıraya koyarken ilk neye baktın?', 'Araya bir şey daha koysak nereye gelirdi?'],
@@ -192,7 +195,7 @@ export class OyunView extends BaseView {
     const kontrol = (hazir, ad = 'Kontrol et') => o.bitti ? '' : `<button class="btn btn-primary btn-block oy-kontrol" ${hazir ? '' : 'disabled'} onclick="App._oy('kontrol')">${ad}</button>`;
     const resimli = t.secenek?.some((x) => /<svg|og-(emoji|tabak|yan|para)/.test(x));
     // Kısa seçenekler (sayı, tek resim) yan yana ve büyük durur.
-    const bicim = !t.secenek ? '' : resimli ? (/og-tabak/.test(t.secenek.join()) ? ' resim genis' : /og-serit/.test(t.secenek[0]) ? ' resim tek' : ' resim' + (t.secenek.length === 4 ? ' dort' : '')) : t.secenek.every((x) => { const y = x.replace(/<span class="og-kesir.*/, '1/2').replace(/<[^>]+>/g, '').trim(); return y.length <= (t.secenek.length > 3 ? 5 : 6) && (t.secenek.length < 3 || !/\p{L}{4}/u.test(y)); }) ? ' kisa' + (t.secenek.length === 4 && t.secenek.some((x) => x.length > 4) ? ' iki' : '') : '';
+    const bicim = !t.secenek ? '' : resimli ? (/og-tabak/.test(t.secenek.join()) ? ' resim genis' : /og-serit|og-boy/.test(t.secenek[0]) ? ' resim tek' : ' resim' + (t.secenek.length === 4 ? ' dort' : '')) : t.secenek.every((x) => { const y = x.replace(/<span class="og-kesir.*/, '1/2').replace(/<[^>]+>/g, '').trim(); return y.length <= (t.secenek.length > 3 ? 5 : 6) && (t.secenek.length < 3 || !/\p{L}{4}/u.test(y)); }) ? ' kisa' + (t.secenek.length === 4 && t.secenek.some((x) => x.length > 4) ? ' iki' : '') : '';
     const im = (d) => `<span class="oy-im" aria-hidden="true">${d}</span>`;
     switch(t.tip){
       case 'sec': return `<div class="oy-sec${bicim}">${t.secenek.map((x, i) => {
@@ -364,7 +367,7 @@ export class OyunView extends BaseView {
     const t = o.L[o.i];
     o.bitti = true;
     o.mesajTur = ok ? 'iyi' : 'goster';
-    o.mesaj = t.tip === 'yap' ? (ok ? '<b>Güzel iş.</b>' : 'Sonra da yapabilirsiniz.') : `<b>${ok ? (o.yanlis ? 'Şimdi oldu.' : 'Doğru.') : 'Birlikte bakalım.'}</b> ${o.ek ? o.ek + ' ' : ''}${t.acik || ''}`;
+    o.mesaj = t.tip === 'yap' ? (ok ? '<b>Güzel iş.</b>' : 'Sonra da yapabilirsiniz.') : `<b>${!ok ? 'Birlikte bakalım.' : t.tip === 'tahmin' ? KIYAS[Math.sign(o.s.v - t.cevap) + 1] : o.yanlis ? 'Şimdi oldu.' : 'Doğru.'}</b> ${o.ek ? o.ek + ' ' : ''}${t.acik || ''}`;
     o.ek = '';
     o.sonuc.push({ harf:t.harf, ilk:ok && !o.yanlis, ok, atla:!!o.atla, tahminli:t.tip === 'sec' && t.secenek.length === 2, ...(o.karisik && { kod:t.kod, yas:t.yas }) });
     const son = o.sonuc.at(-1); // duraklama: oyunun ortasında, kendi bulduğu ilk soruda, bir kez
@@ -413,6 +416,7 @@ export class OyunView extends BaseView {
         ${soru.length ? `<p>${soru.length} sorunun ${ilk === soru.length ? 'hepsi' : ilk ? `${ilk} tanesi` : 'hiçbiri'} ilk denemede ${ilk ? 'oldu' : 'olmadı'}.${yeniden ? ` ${yeniden === soru.length ? 'Hepsini' : `${yeniden} soruyu`} yeniden deneyip kendisi buldu.` : ''}${birlikte ? ` ${birlikte} soruya birlikte baktınız.` : ''}</p>` : ''}
         ${B.length ? `<details class="oy-bil-ac"><summary>Programdaki maddeler ▾</summary><ul class="oy-bil">${B.map((b) => `<li><span>${b.harf}) ${app._esc(b.metin)}</span><small>${durum(b.harf)}</small></li>`).join('')}</ul></details>` : ''}
         <p class="prog-not">Tek bir oyun çocuğun ne bildiğini göstermez. Maddeler Maarif Modeli programından (${o.kod}), eşleme ABMATO’dandır.</p></div>
+      ${soru.length && birlikte + yeniden > 1 ? anlatKutu(o.kod) : ''}
       ${etk.length ? `<h3 class="prog-baslik">Ekransız devam edin</h3>${etk.map(({ a }) => `<button class="prog-etk" onclick="App._openActivity('${a.id}')"><span aria-hidden="true">${a.emoji}</span><span>${app._esc(a.title)}</span><span>${done.has(a.id) ? '✓' : a.dur + ' dk'}</span></button>`).join('')}` : ''}${soru.length && ilk < soru.length / 2 ? BasamakView.bag(app, o.kod) : ''}`}
     </div>`);
     el.querySelector('#oy-soru')?.focus({ preventScroll:true });

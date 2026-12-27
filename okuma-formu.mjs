@@ -82,7 +82,7 @@ const SORUN = ['Bilgi yanlış', 'Bu sınıfa uymuyor', 'Dili anlaşılmıyor', 
 export function okumaHub(P, ust){
   return `${ust('Birlikte düzeltelim', 'Bir bölümü okuyun, işaretleyin', 'Metinleri biz yazdık; sınıfı siz biliyorsunuz. Bir bölüm en çok 20 dakika sürer. Kayıt gerekmez.')}
   <section class="section"><div class="container container--narrow">
-    <ol class="ok-yol"><li><b>Seçin.</b> Okuttuğunuz sınıftan ya da iyi bildiğiniz konudan bir bölüm açın.</li><li><b>İşaretleyin.</b> Her madde için “Uygun” ya da “Sorun var”.</li><li><b>Gönderin.</b> Sonunda oluşan metni, formu size ileten kişiye gönderin.</li></ol>
+    <ol class="ok-yol"><li><b>Seçin.</b> Okuttuğunuz sınıftan ya da iyi bildiğiniz konudan bir bölüm açın.</li><li><b>İşaretleyin.</b> Her madde için “Uygun” ya da “Sorun var”.</li><li><b>Gönderin.</b> Sonunda oluşan metni gönderin; adresi formun sonunda yazıyor.</li></ol>
     <p class="muted mt-2">Yarım bırakabilirsiniz; aynı telefonda kaldığınız yerden sürer. İşaretler yalnız sizin cihazınızda durur, ABMATO’ya kendiliğinden gitmez. Adınızı yazmanız gerekmez.</p>
     ${GRUP.map(([s, ad]) => `<h2 class="mt-4">${ad}</h2><div class="ok-liste mt-2">${P.filter((p) => p.s === s).map((p) => `<a class="ok-satir" href="/ogretmenler/okuma/${p.slug}"><span><b>${e(p.ad)}</b><small>${p.M.length} madde · yaklaşık ${p.dk} dakika</small></span><em data-okuma-durum="${p.slug}" data-toplam="${p.M.length}" data-oz="${p.M.map((x) => x.oz).join(' ')}"></em></a>`).join('')}</div>`).join('')}
   </div></section>`;
@@ -100,7 +100,7 @@ export function okumaSayfa(p, ust){
       ${p.M.map(madde).join('\n')}
       <label class="ok-not ok-genel">Eklemek istediğiniz bir şey var mı? <textarea rows="3" maxlength="1200" data-genel></textarea></label>
       <section class="ok-son" aria-labelledby="ok-son-b"><h2 id="ok-son-b">Sonucu gönderin</h2>
-        <p>Aşağıdaki metin işaretlerinizden oluştu. Formu size ileten kişiye gönderin.</p>
+        <p>Aşağıdaki metin işaretlerinizden oluştu. Formu size biri ilettiyse ona gönderin. Sayfayı kendiniz bulduysanız e-postayla gönderin: <a href="mailto:y.mutlu@alparslan.edu.tr?subject=ABMATO%20okuma%20formu">y.mutlu@alparslan.edu.tr</a>. Gönderdiğiniz metinde adınız yazmaz; e-posta adresiniz görünür.</p>
         <textarea class="ok-metin" rows="8" readonly aria-label="Gönderilecek metin"></textarea>
         <div class="flex wrap gap mt-2"><button type="button" class="btn btn-primary" data-ok="paylas" hidden>Paylaş</button><button type="button" class="btn btn-ghost" data-ok="kopyala">Metni kopyala</button><button type="button" class="btn btn-ghost" data-ok="sil">İşaretleri sil</button></div>
         <p class="ok-bildir" role="status"></p>

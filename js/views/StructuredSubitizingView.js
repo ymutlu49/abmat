@@ -5,7 +5,7 @@
      • dice    — zar deseni (1-6)
      • frame   — beşli/onluk çerçeve
      • finger  — parmak temsili
-     • domino  — domino taşı (2x6)
+     • domino  — iki yarısı zar düzeninde domino taşı
    Kanıt: Clements & Sarama (2014); araştırma yapılandırılmış
    desenlerin çocuğun "gestalt" tanıma becerisini geliştirdiğini gösteriyor.
 ══════════════════════════════════════════════════════════ */
@@ -28,10 +28,7 @@ const PATTERNS = {
   finger: {
     max: 10,
   },
-  domino: {
-    // 2x6 = 12 grid, n parça yere ardışık doldur
-    max: 12,
-  },
+  domino: { max: 12 },
 };
 
 export class StructuredSubitizingView extends BaseView {
@@ -39,7 +36,7 @@ export class StructuredSubitizingView extends BaseView {
     const el = document.getElementById('struct-sub-body');
     if(!el) return;
     el.innerHTML = `
-      <p class="giris">Zar, parmak ve onluk kart düzenlerini saymadan tanıma oyunu. Beşi bir bütün olarak görmek, sayıları parçalamaya hazırlar.</p>
+      ${this.giris(app, 'Zar, parmak ve onluk kart düzenlerini saymadan tanıma oyunu. Beşi bir bütün olarak görmek, sayıları parçalamaya hazırlar.', 'Bak bakalım, kaç tane? Sayısına dokun.')}
 
       <div class="card">
         <div class="card-body" style="text-align:center">
@@ -68,6 +65,7 @@ export class StructuredSubitizingView extends BaseView {
         </div>
       </div>
     `;
+    this.setMode(app, app._ssub?.mode || 'dice');
   }
 
   static setMode(app, mode){
@@ -99,8 +97,9 @@ export class StructuredSubitizingView extends BaseView {
     const mode = g.mode === 'mix'
       ? ['dice','frame','finger','domino'][Math.floor(Math.random() * 4)]
       : g.mode;
-    const max = mode === 'dice' ? 6 : (mode === 'finger' || mode === 'frame' ? 10 : 12);
-    const n = 1 + Math.floor(Math.random() * max);
+    const kucuk = app._getChild()?.ageGroup === 'preschool';   // okul öncesinde 5’e (dominoda 6’ya) kadar
+    const max = kucuk ? (mode === 'domino' ? 6 : 5) : mode === 'dice' ? 6 : (mode === 'finger' || mode === 'frame' ? 10 : 12);
+    let n; do n = 1 + Math.floor(Math.random() * max); while(n === g.current?.n);
     g.current = { n, mode };
     g.showAt = Date.now();
     document.getElementById('ssub-turn').textContent = g.turn;
@@ -130,24 +129,20 @@ export class StructuredSubitizingView extends BaseView {
       // Sol el: 5'e kadar, sağ el: 5+ için
       const leftCount = Math.min(n, 5);
       const rightCount = Math.max(0, n - 5);
-      const finger = (active) => `<div style="width:14px;height:50px;background:${active?'#fbbf24':'#fde68a'};border:2px solid #92400e;border-radius:8px 8px 4px 4px"></div>`;
+      // Sayılmayan parmak kapalıdır: yalnız eklemi görünür
+      const finger = (active) => `<div style="width:14px;height:${active ? 50 : 12}px;background:#fbbf24;border:2px solid #92400e;border-bottom:none;border-radius:${active ? '8px 8px 0 0' : '6px 6px 0 0'}"></div>`;
       const hand = (count) => {
         let html = '<div style="display:flex;align-items:flex-end;gap:3px">';
         for(let i=0; i<5; i++) html += finger(i < count);
-        html += '</div><div style="width:60px;height:24px;background:#fde68a;border:2px solid #92400e;border-top:none;border-radius:0 0 12px 12px"></div>';
+        html += '</div><div style="width:86px;height:34px;background:#fbbf24;border:2px solid #92400e;border-radius:4px 4px 14px 14px"></div>';
         return `<div style="display:flex;flex-direction:column;align-items:center">${html}</div>`;
       };
       c.innerHTML = `<div style="display:flex;gap:30px">${hand(leftCount)}${hand(rightCount)}</div>`;
     } else if(mode === 'domino'){
-      // 2x6 grid; n bloğu sıralı doldur
-      const cells = [];
-      for(let i=0; i<12; i++){
-        const filled = i < n;
-        cells.push(`<div style="width:28px;height:28px;border-radius:50%;background:${filled?'#1a1a1a':'transparent'};border:2px solid ${filled?'#1a1a1a':'transparent'}"></div>`);
-      }
-      c.innerHTML = `<div style="background:#fff;border:3px solid var(--text);border-radius:14px;padding:14px;display:grid;grid-template-columns:repeat(6,1fr);gap:8px;box-shadow:0 4px 12px rgba(0,0,0,.15)">
-        ${cells.join('')}
-      </div>`;
+      // İki yarı, ikisi de zar düzeninde; yarılardan biri boş kalabilir
+      const enAz = Math.max(0, n - 6), a = enAz + Math.floor(Math.random() * (Math.min(6, n) - enAz + 1));
+      const yari = (k) => `<div style="position:relative;width:104px;height:104px">${(PATTERNS.dice[k] || []).map((p) => `<div style="position:absolute;left:${p[0]}%;top:${p[1]}%;width:16px;height:16px;border-radius:50%;background:#1a1a1a;transform:translate(-50%,-50%)"></div>`).join('')}</div>`;
+      c.innerHTML = `<div style="background:#fff;border:3px solid var(--text);border-radius:14px;display:flex;box-shadow:0 4px 12px rgba(0,0,0,.15)">${yari(a)}<div style="width:3px;background:#1a1a1a;margin:8px 0"></div>${yari(n - a)}</div>`;
     }
   }
 
@@ -184,7 +179,7 @@ export class StructuredSubitizingView extends BaseView {
       app._subtype.addScores({ number_sense: 1 }, 'structured_sub');
     }
     const metin = `${isCorrect ? 'Doğru:' : 'Birlikte bakalım:'} ${g.current.n} tane.`;
-    document.querySelectorAll('#ssub-options button').forEach(b => { b.disabled = true; });
+    document.querySelectorAll('#ssub-options button').forEach(b => { b.disabled = true; if(+b.textContent === g.current.n) b.classList.add('dogrusu'); });
     document.getElementById('ssub-correct').textContent = g.correct;
     app._sirada(document.getElementById('ssub-feedback')?.parentElement, metin, isCorrect, () => { if(app._ssub === g) StructuredSubitizingView.next(app); });
   }
@@ -194,7 +189,7 @@ export class StructuredSubitizingView extends BaseView {
     const c = document.getElementById('ssub-canvas');
     const opts = document.getElementById('ssub-options');
     if(opts) opts.style.display = 'none';
-    app._kisaBitti(c, g.correct, g.total, g.correct >= 7 ? 'Bu düzenlerin çoğunu tanıyor.' : g.correct >= 4 ? 'Zorlandığı düzeni tek başına oynayın: zar, kart ya da parmak.' : 'Önce yalnız zarla oynayın. Günde bir düzen yeter.');
+    app._kisaBitti(c, g.correct, g.total, g.correct >= 7 ? 'Bu düzenlerin çoğunu tanıyor.' : g.mode === 'mix' ? 'Zorlandığı düzeni tek başına oynayın: zar, kart ya da parmak.' : g.mode === 'dice' ? 'Gerçek bir zarla da deneyin: atın, saymadan söyleyin. Günde birkaç dakika yeter.' : 'Bu düzen yeni. Önce zarla oynayın, sonra buna dönün.');
   }
 
   static reset(app){

@@ -7,7 +7,7 @@ const t = (ad, x) => x ? gecti++ : kaldi.push(ad);
   const { yanlisOku } = await import('../js/data/oyun-ipucu.js'), { yerelGun } = await import('../js/core/gun.js');
   const oku = (a, op, b, y) => yanlisOku({ tip:'sayi', soru:`${a} ${op} ${b} kaç eder?`, cevap:op === '+' ? a + b : a - b }, y);
   t('7007 − 3418: olmayan yüzlük bozdurulmaz', /onluk da yüzlük de yok.*binliği/.test(oku(7007, '−', 3418, 4411))); t('5000 − 2025', /binliği/.test(oku(5000, '−', 2025, 3025))); t('403 − 158: yüzlük var', /Önce bir yüzlüğü/.test(oku(403, '−', 158, 355)));
-  t('eksik sayma', /Sayarak bulduysan/.test(oku(8, '+', 3, 10)) && /Sayarak bulduysan/.test(oku(13, '−', 3, 11))); t('ters yönde söylenmez', oku(8, '+', 3, 12) === '' && oku(13, '−', 3, 9) === ''); t('verilen sayıyı yazan', !/Sayarak/.test(oku(5, '−', 3, 3)) && !/Sayarak/.test(oku(9, '+', 1, 9)));
+  t('eksik sayma', /Sayarak bulduysan/.test(oku(8, '+', 3, 10)) && /Sayarak bulduysan/.test(oku(13, '−', 3, 11))); t('ters yönde yön verilmez', [oku(8, '+', 3, 12), oku(13, '−', 3, 9)].every((x) => x === 'Çok yaklaştın. Bir daha, yavaşça say.')); t('verilen sayıyı yazan', !/Sayarak/.test(oku(5, '−', 3, 3)) && !/Sayarak/.test(oku(9, '+', 1, 9)));
   t('10’a inme yalnız 11–19', oku(10, '−', 3, 13) === '' && !/10’a in/.test(oku(20, '−', 7, 27)) && /10’a in/.test(oku(13, '−', 5, 12))); t('10’a tamamlama yalnız 10’dan küçükte', !/10’a tamamla/.test(oku(12, '+', 8, 10)));
   t('tam 10 olunca da doğru söz', /10 ya da daha çok/.test(oku(57, '+', 13, 60)) && !/geçti/.test(oku(424, '+', 296, 710)));
   // Bütün üç basamaklı bozmalar: bozulacağı söylenen basamak gerçekten var mı?

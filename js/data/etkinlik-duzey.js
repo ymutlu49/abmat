@@ -209,7 +209,7 @@ export const ETK_DUZEY = {
   v54:['İki tür oyuncakla yapın.', 'Dizdiğini kâğıda kutucuk boyayarak aktarsın.'],
   w01:['3 oyuncakla oynayın; yalnız birini saklayın.', 'İki yere saklayın: “8 oyuncak vardı. Örtünün altında ve kutuda kaçar tane olabilir?”'],
   w02:['5 kişilik sofrada tek bir eksikle başlayın.', 'Baştaki sayıyı saklayın: “3 bardak daha koydum, 9 oldu. Başta kaç vardı?”'],
-  w03:['En çok 5’er mandalla, yalnız “kimde çok?” diye sorun.', 'Ters söyleyin: “Bende 9 tane var, senden 4 fazla. Sende kaç?”'],
+  w03:['En çok beşer mandalla, yalnız “kimde çok?” diye sorun.', 'Ters söyleyin: “Bende 9 tane var, senden 4 fazla. Sende kaç?”'],
   w04:['10 mandalla oynayın; geri koyarak saysın.', 'İki kez çıkarın: “Önce 4, sonra 5 çıktı, 7 kaldı. Başta kaç vardı?”'],
   w05:['Şeritleri siz çizin; o sayıları ve soru işaretini yerleştirsin.', 'Çizilmiş bir şeride bakıp hikâyeyi o uydursun.'],
   w06:['Yalnız “2 katı” ile kurun; elleriyle üst üste koysun.', '“Bir kulenin 4 fazlası ile 2 katı aynı. Bu kule kaç blok?” diye sorun.'],

@@ -47,18 +47,18 @@ export class SayiYoluView extends BaseView {
     el.innerHTML = `<div class="sy">
       <div class="sy-kisiler">${o.kisi.map((x, i) => `<span class="${i === o.sira && !o.bitti ? 'sec' : ''}">${x.ikon} ${x.yer ? yaz(o.yol, x.yer) : '0'}${x.bitti ? ' 🏁' : ''}</span>`).join('')}</div>
       <div class="sy-komut" aria-live="polite"><p>${o.not || komut}</p></div>
-      ${o.bitti ? `<div class="kutu sy-son"><h2>${o.kisi.filter((x) => x.bitti).at(-1).ikon} Yol bitti!</h2><p>Çocuğunuza sorun: “En çok hangi atışta ilerledin? Nereden anladın?”</p>${o.kisi.every((x) => x.bitti) ? '' : '<button class="btn btn-soft btn-block" onclick="App._syDevam()">Öbürleri de bitirsin</button>'}<button class="btn btn-primary btn-block" onclick="App._syYeni()">Yeniden oyna</button></div>`
+      ${o.bitti ? `<div class="kutu sy-son"><h2>${o.kisi.filter((x) => x.bitti).at(-1).ikon} Yol bitti!</h2><p>${app._kidsMode?.isOn() ? 'En çok hangi atışta ilerledin?' : 'Çocuğunuza sorun: “En çok hangi atışta ilerledin? Nereden anladın?”'}</p>${o.kisi.every((x) => x.bitti) ? '' : '<button class="btn btn-soft btn-block" onclick="App._syDevam()">Öbürleri de bitirsin</button>'}<button class="btn btn-primary btn-block" onclick="App._syYeni()">Yeniden oyna</button></div>`
         : o.soru ? `<div class="kutu sy-soru"><h2>★ ${o.soru[0]}</h2>${o.acik ? `<p><strong>${o.soru[1]}</strong></p>` : ''}<div class="oy-iki">${o.acik ? '' : '<button class="btn btn-soft" onclick="App._syYanit()">Yanıtı göster</button>'}<button class="btn btn-primary" onclick="App._sySoruBitti()">Devam</button></div></div>`
         : `<button class="btn btn-primary btn-lg btn-block sy-zar" onclick="App._syZar()" ${o.hedef ? 'disabled' : ''}>${o.hedef ? `<span aria-hidden="true">🎲</span> ${Y.kesir ? KESIR(o.zar) : o.zar}` : `<span aria-hidden="true">🎲</span> ${k.ikon} Zarı at`}</button>`}
       <div class="sy-tahta s${Y.sut}" role="group" aria-label="Sayı yolu">${[...Array(Y.son)].map((_, i) => kare(i + 1)).join('')}</div>
-      <p class="prog-not">Geçtiğiniz her sayıyı yüksek sesle söyleyin. Çocuk yanılırsa siz söylemeyin; “Neredeydin, bir sonraki ne?” diye sorun.</p>
+      ${this.yalnizBuyuk(app, '<p class="prog-not">Geçtiğiniz her sayıyı yüksek sesle söyleyin. Çocuk yanılırsa siz söylemeyin; “Neredeydin, bir sonraki ne?” diye sorun.</p>')}
       ${app._kidsMode?.isOn() ? '' : ProgramView.bag(app, Y.prog)}
       <button class="baglanti" onclick="App._syBirak()">Oyunu bırak, yolu değiştir</button></div>`;
   }
   static #kurulum(app, el){
     const c = app._getChild(), o = app._sy ||= { yol:SINIF[c?.ageGroup] || '20', kac:2 };
     const sec = (a, ad, v, f) => `<button class="prog-sec" aria-pressed="${a}" onclick="App.${f}('${v}')">${ad}</button>`;
-    el.innerHTML = `<div class="sy"><p class="rhb-giris">Sırayla ilerleyin; geçtiğiniz her sayıyı yüksek sesle söyleyin.</p>
+    el.innerHTML = `<div class="sy">${this.giris(app, 'Sırayla ilerleyin; geçtiğiniz her sayıyı yüksek sesle söyleyin.', 'Zarı at. Sayarak ilerle. Yolun sonuna varınca oyun biter.', 'rhb-giris')}
       <h2 class="prog-baslik">Hangi yol?</h2><div class="prog-secim">${['10', '20', '100', 'kesir'].map((k) => sec(k === o.yol, YOLLAR[k].ad, k, '_syYol')).join('')}</div>
       <p class="prog-not">${{ 10:'Okul öncesi için. 5 dakika.', 20:'1. sınıf için. 5–8 dakika.', 100:'2. ve 3. sınıf için. Onar onar atlamalar var. 10 dakika.', kesir:'3. ve 4. sınıf için. Çeyrek çeyrek ilerlenir. 5–8 dakika.' }[o.yol]}</p>
       <h2 class="prog-baslik">Kaç kişi?</h2><div class="prog-secim">${[2, 3, 4].map((n) => sec(n === o.kac, `${n} kişi`, n, '_syKac')).join('')}</div>

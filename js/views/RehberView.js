@@ -3,7 +3,7 @@
 import { yerelGun } from '../core/gun.js';
 import { islemBag } from '../core/islem.js';
 import { BaseView } from './BaseView.js';
-import { BOLUM, REHBER_SINIF, YANLIS, rehberHtml } from '../data/rehber.js';
+import { BOLUM, REHBER_SINIF, YANLIS, masaDug, rehberHtml } from '../data/rehber.js';
 import { YANLIS_TUR } from '../data/yanlis-tur.js';
 import { OYUN } from '../data/oyunlar.js';
 import { AraView } from './AraView.js';
@@ -31,10 +31,9 @@ export class RehberView extends BaseView {
     document.getElementById('rehber-baslik').textContent = b ? b.ad : 'Takıldığınızda';
     if(!b){ el.innerHTML = islemBag(`<p class="rhb-giris">Evde en çok zorlayan altı an. Size uyanı açın.</p>${AraView.kutu()}${this.liste()}`); return; }
     const s = app._rehberSinif || SINIF[app._getChild()?.ageGroup] || '1';
-    const masa = (y) => `<button class="btn btn-soft btn-sm" onclick="App._masaKisa('${y}')">🧮 Masada göster</button>`;
     const oyun = (k, yas, id) => id ? `<button class="btn btn-soft btn-sm" onclick="App._yanlisAc('${id}')">🎮 Beş soruyla çalış</button>` : OYUN[k] ? `<button class="btn btn-soft btn-sm" onclick="App._okulOyunu('${k}'${yas ? `,'${yas}'` : ''})">🎮 ${OYUN[k].ad}</button>` : '';
     el.innerHTML = islemBag(`<div class="rhb-ic">${b.sinifli ? `<div class="rhb-sinif" role="group" aria-label="Sınıf seçin">${REHBER_SINIF.map(([k, ad]) => `<button class="btn btn-sm ${k === s ? 'btn-primary' : 'btn-soft'}" aria-pressed="${k === s}" onclick="App._rehberSinifSec('${k}')">${ad}</button>`).join('')}</div>` : ''}
-      ${this.#atla(rehberHtml(b.id, s, oyun, masa, '<button class="btn btn-soft btn-sm" onclick="App.show(\'problem\')">📖 Hikâye Problemleri</button>'))}
+      ${this.#atla(rehberHtml(b.id, s, oyun, masaDug, '<button class="btn btn-soft btn-sm" onclick="App.show(\'problem\')">📖 Hikâye Problemleri</button>'))}
       ${b.id === 'okul' && s === 'oo' ? BirinciView.satir('Yılın sırası ve sekiz küçük oyun') : ''}
       ${b.id === 'odev' ? AraView.kutu() : ''}
       ${b.id === 'odev' ? '<button class="btn btn-soft btn-block" onclick="App._rehberKopya(this)">Notu kopyala</button>' : ''}

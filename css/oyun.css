@@ -3,6 +3,7 @@
 body.a11y-contrast.a11y-dark{--og-a:#6CC071;--og-b:#EE9A63;--og-m:#E8C16C;--og-su:#6DB9DA;--og-cizgi:#D5DDD6;--og-bos:#18201B}
 
 .og{display:block;width:100%;height:auto;margin:0 auto;overflow:visible}
+.og-boy{width:236px;max-width:100%!important}
 .og-a{fill:var(--og-a)}.og-b{fill:var(--og-b)}.og-m{fill:var(--og-m)}.og-su{fill:var(--og-su)}
 .og-bos{fill:var(--og-bos);stroke:var(--og-cizgi);stroke-width:1}
 .og-k{fill:var(--og-cizgi)}
@@ -69,7 +70,8 @@ body.a11y-contrast.a11y-dark{--og-a:#6CC071;--og-b:#EE9A63;--og-m:#E8C16C;--og-s
 .oy-sec{display:grid;gap:.55rem}
 .oy-sec.resim{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
 .oy-sec.tek{grid-template-columns:1fr}
-.oy-sec.tek .og{width:min(100%,300px)}
+.oy-sec.tek .og:not(.og-boy){width:min(100%,300px)}
+.oy-sec.tek button:has(.og-boy){min-height:60px}
 .oy-sec.dort{grid-template-columns:1fr 1fr}
 .oy-sec.genis{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 /* Sayılar satır ortasından bölünmez: “6000” dar ekranda “600 / 0” olmasın */
@@ -364,8 +366,14 @@ a.arac{text-decoration:none;color:inherit}
 .rhb-atla .baglanti{padding:.2rem 0;min-height:44px}
 .rhb>div{padding:0 1rem .9rem}
 .rhb small{display:block;margin-top:.6rem;color:var(--text2);font-size:var(--t-xs)}
+.rhb-anlat{text-align:left;font-size:var(--t-md)}
+.rhb-anlat h3{font-size:var(--t-md);font-weight:800;margin:0 0 .3rem;line-height:1.4}
+.rhb-anlat p{margin:.35rem 0;line-height:1.55}
+.rhb-anlat ol{padding-left:1.3rem;margin:.4rem 0}
+.rhb-anlat div>*+h3{margin-top:1.1rem}
 .rhb-de b{color:var(--teal-d)}
 .rhb-deme{color:var(--text2)}
+.rhb .rhb-uyari{font-size:var(--t-sm);color:var(--text2);border-left:3px solid var(--text2);padding-left:.6rem;margin-top:.7rem}
 .rhb-kutu .rhb-deme{text-decoration:line-through}
 .rhb-kutu{border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);padding:.8rem 1rem;margin:.8rem 0}
 .rhb-kutu h3{margin-top:0}

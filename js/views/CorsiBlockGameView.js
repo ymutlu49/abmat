@@ -14,12 +14,12 @@ export class CorsiBlockGameView extends BaseView {
     const el = document.getElementById('corsi-body');
     if(!el) return;
     el.innerHTML = `
-      <p class="giris">Kutular sırayla yanar; aynı sırayla dokunun. Bu oyun sırayı akılda tutmayı çalıştırır, matematik başarısını tek başına artırmaz.</p>
+      ${this.giris(app, 'Kutular sırayla yanar; aynı sırayla dokunun. Bu oyun sırayı akılda tutmayı çalıştırır, matematik başarısını tek başına artırmaz.', 'Kutular sırayla yanacak. İyi bak! Sonra sen de aynı sırayla dokun.')}
 
       <div class="card">
         <div class="card-body" style="text-align:center">
           <div id="corsi-hud" style="font-size:var(--t-sm);color:var(--muted);margin-bottom:.5rem">
-            Uzunluk: <strong id="corsi-level">2</strong> · En iyi: <strong id="corsi-best">${app._s?.get('corsi_best',0) ?? 0}</strong>
+            Kutu sayısı: <strong id="corsi-level">2</strong> · En uzun sıra: <strong id="corsi-best">${app._cocukDepo.get('corsi_best', 0)}</strong>
           </div>
           <div id="corsi-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;max-width:280px;margin:0 auto;aspect-ratio:1;padding:.5rem"></div>
           <div id="corsi-status" style="margin-top:.6rem;font-size:var(--t-md);font-weight:700;min-height:1.5rem">Başlamak için “Başla”ya dokunun.</div>
@@ -27,9 +27,7 @@ export class CorsiBlockGameView extends BaseView {
             <button id="corsi-start" class="btn btn-primary btn-sm" onclick="App._corsiStart()">Başla →</button>
             <button id="corsi-reset" class="btn btn-ghost btn-sm" onclick="App._corsiReset()" style="display:none">Baştan başla</button>
           </div>
-          <p class="muted" style="font-size:var(--t-xs);margin-top:.6rem;line-height:1.5">
-            İpucu: Yanan kutuları bir yol gibi düşünün.
-          </p>
+          ${this.yalnizBuyuk(app, '<p class="muted" style="font-size:var(--t-xs);margin-top:.6rem;line-height:1.5">İpucu: Yanan kutuları bir yol gibi düşünün.</p>')}
         </div>
       </div>
     `;
@@ -71,12 +69,13 @@ export class CorsiBlockGameView extends BaseView {
     if(!g) return;
     g.sequence = [];
     for(let i=0; i<g.level; i++){
-      g.sequence.push(Math.floor(Math.random() * 9));
+      let k; do k = Math.floor(Math.random() * 9); while(k === g.sequence[i - 1]); // aynı kutu art arda yanarsa ikisi tek ışık gibi görünür
+      g.sequence.push(k);
     }
     g.userIndex = 0;
     g.isShowing = true;
     document.getElementById('corsi-level').textContent = g.level;
-    document.getElementById('corsi-status').textContent = '👀 İzle...';
+    document.getElementById('corsi-status').textContent = '👀 İzle…';
     CorsiBlockGameView._playSequence(app);
   }
 
@@ -95,7 +94,7 @@ export class CorsiBlockGameView extends BaseView {
         // Sesli ipucu (TTS varsa) — pozisyonu söyle
         setTimeout(() => {
           b.style.background = 'var(--surface)';
-          b.style.borderColor = 'var(--border)';
+          b.style.borderColor = 'var(--alan)';
           b.style.transform = '';
         }, 450);
         if(i === g.sequence.length - 1){
@@ -129,19 +128,19 @@ export class CorsiBlockGameView extends BaseView {
             gameId: 'corsi', q: `seq-${g.level}`, expected: 'correct', given: 'correct', elapsedMs: elapsed,
           });
         }
-        const best = app._s?.get('corsi_best', 0) || 0;
+        const best = app._cocukDepo.get('corsi_best', 0);
         if(g.level > best){
-          app._s?.set('corsi_best', g.level);
+          app._cocukDepo.set('corsi_best', g.level);
           document.getElementById('corsi-best').textContent = g.level;
         }
-        document.getElementById('corsi-status').innerHTML = `<span style="color:var(--success)">${g.level} kareyi buldun.</span>`;
+        document.getElementById('corsi-status').innerHTML = `<span style="color:var(--success)">${g.level} kutuyu buldun.</span>`;
         g.level++;
         if(g.level > 9){
-          document.getElementById('corsi-status').innerHTML = `<span style="color:var(--success)">Dokuz karelik sırayı buldunuz. Oyun bitti.</span>`;
+          document.getElementById('corsi-status').innerHTML = `<span style="color:var(--success)">Dokuz kutuluk sırayı buldunuz. Oyun bitti.</span>`;
           return;
         }
         g.isShowing = true;
-        CorsiBlockGameView._sirada(app, `Doğru: ${g.level - 1} kareyi sırayla buldun.`, true, () => CorsiBlockGameView.next(app));
+        CorsiBlockGameView._sirada(app, `Doğru: ${g.level - 1} kutuyu sırayla buldun.`, true, () => CorsiBlockGameView.next(app));
       }
     } else {
       b.style.background = 'var(--danger)';
@@ -156,7 +155,7 @@ export class CorsiBlockGameView extends BaseView {
       }
       document.getElementById('corsi-status').innerHTML = `<span style="color:var(--danger)">Sıra şaştı.</span>`;
       g.isShowing = true;
-      CorsiBlockGameView._sirada(app, 'Sıra şaştı. Bir kare eksiğiyle yeniden deneyelim.', false, () => {
+      CorsiBlockGameView._sirada(app, 'Sıra şaştı. Bir kutu eksiğiyle yeniden deneyelim.', false, () => {
         // Bir alt seviyede yeniden dene
         g.level = Math.max(2, g.level - 1);
         CorsiBlockGameView.next(app);

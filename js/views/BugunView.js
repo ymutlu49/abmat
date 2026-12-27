@@ -40,7 +40,7 @@ export class BugunView extends BaseView {
   }
   static isle(app, tur, ne){ // ne: önerilenden başkası yapıldıysa kart yapılanı gösterir
     const d = this.plan(app); if(!d) return;
-    if(!d.yap.includes(tur)){ d.yap.push(tur); if(ne && tur === 'etkinlik') d.e = ne; else if(ne && !(ne.tur === 'karisik' && d.o.tur === 'karisik')) d.o = ne; const K = app._storage.get('bugun') || {}; K[app._getChild().id] = d; app._storage.set('bugun', K); }
+    if(!d.yap.includes(tur)){ d.yap.push(tur); if(tur === 'aksam') d.q = ne; else if(ne && tur === 'etkinlik') d.e = ne; else if(ne && !(ne.tur === 'karisik' && d.o.tur === 'karisik')) d.o = ne; const K = app._storage.get('bugun') || {}; K[app._getChild().id] = d; app._storage.set('bugun', K); }
     app._streakSvc.recordActivity();
   }
   /** Bugünün etkinliğini (henüz yapılmadıysa) kısa ve malzemesi az bir etkinlikle değiştirir. */
@@ -69,7 +69,7 @@ export class BugunView extends BaseView {
         : o.tur === 'yanlis' ? { ust:'Oyun · 3 dk', ikon:'🔍', ad:'Beş soruyla çalış', alt:'', is:"App._rehberAc('yanlis')", dug:'Birlikte oynayalım' }
         : o.tur === 'karisik' ? { ust:'Oyun · 3–5 dk', ikon:'🔀', ad:'Karışık tekrar', alt:o.neden || '', is:'App._bugunKarisik()', dug:'Birlikte oynayalım' }
         : { ust:`Oyun · 3–5 dk${{ tekrar:' · kısa tekrar', ileri:' · bir adım ilerisi', bas:' · ilk konu' }[o.tur] || ''}`, ikon:oy.ikon, ad:oy.ad, alt:o.neden || veliDili(o.kod, o.yas), is:`App._okulOyunu(${arg})`, dug:'Birlikte oynayalım' },
-      aksam:{ ust:'Akşam öyküsü · 3 dk', ...AksamView.ozet(), is:'App._aksamAc()', dug:'Soruyu aç' },
+      aksam:{ ust:'Akşam öyküsü · 3 dk', ...AksamView.ozet(d.q), is:'App._aksamAc()', dug:'Soruyu aç' },
     };
     const sira = (ak ? ['aksam', 'etkinlik', 'oyun'] : ['etkinlik', 'oyun', 'aksam']).filter((k) => S[k]), kalan = sira.filter((k) => !d.yap.includes(k)), ilk = kalan[0];
     const buyuk = ilk && S[ilk], n = d.yap.length, yarim = OyunView.yarim(app);

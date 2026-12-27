@@ -456,12 +456,12 @@
 .prog-unite-ust span{font-size:var(--t-xs);color:var(--muted);white-space:nowrap}
 .prog-liste{margin-top:.5rem}
 .prog-cikti{border-top:1px solid var(--border)}
-.prog-cikti summary{display:flex;gap:.7rem;justify-content:space-between;align-items:center;min-height:48px;padding:.6rem 0;cursor:pointer;list-style:none}
-.prog-cikti summary::-webkit-details-marker{display:none}
-.prog-cikti summary strong{font-size:var(--t-sm);line-height:1.45;flex:1}
-.prog-cikti summary span{font-size:var(--t-xs);font-weight:700;color:var(--teal-d);white-space:nowrap}
-.prog-cikti summary span::after{content:" ▾"}
-.prog-cikti[open] summary span::after{content:" ▴"}
+.prog-cikti>summary{display:flex;gap:.7rem;justify-content:space-between;align-items:center;min-height:48px;padding:.6rem 0;cursor:pointer;list-style:none}
+.prog-cikti>summary::-webkit-details-marker{display:none}
+.prog-cikti>summary strong{font-size:var(--t-sm);line-height:1.45;flex:1}
+.prog-cikti>summary span{font-size:var(--t-xs);font-weight:700;color:var(--teal-d);white-space:nowrap}
+.prog-cikti>summary span::after{content:" ▾"}
+.prog-cikti[open]>summary span::after{content:" ▴"}
 .prog-ic{padding-bottom:.8rem}
 .prog-etk{display:flex;align-items:center;gap:.55rem;width:100%;min-height:44px;margin-top:.35rem;padding:.45rem .65rem;background:var(--raised);border:0;border-radius:var(--r-sm);font:inherit;font-size:var(--t-sm);font-weight:700;color:var(--text);text-align:left;cursor:pointer}
 .prog-etk span:nth-child(2){flex:1}
@@ -642,3 +642,12 @@
 .ara-adim li:focus{outline:none}
 .ara-adim .son{font-weight:700}
 #ara-sonuc .satir strong{font-weight:700}
+/* Çocuk modu: tek cümlelik yönerge ve hoparlör; çıkış kapısı ve PIN penceresi */
+.cocuk-giris{display:flex;align-items:center;gap:.8rem;margin-bottom:1rem}
+.cocuk-giris p{flex:1;font-size:var(--t-lg);font-weight:800;line-height:1.45;margin:0}
+.kapi{display:flex;flex-direction:column;gap:.6rem;line-height:1.55}
+.kapi label b{font-size:var(--t-lg)}
+.kapi .input{font-size:1.4rem;letter-spacing:.12em;max-width:14rem}
+.kapi #kapi-not{color:var(--danger);font-weight:700;min-height:1.5rem;margin:0}
+.kapi .baglanti{align-self:flex-start}
+.btn.dogrusu:disabled{opacity:1;outline:3px solid var(--teal-d)}

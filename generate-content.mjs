@@ -24,7 +24,7 @@ import { KAGIT_OYUN } from './js/data/kagit-oyun.js';
 import { MALZEME_SET, SAYFA } from './malzeme-cizim.mjs';
 import { ETK_DUZEY, ETK_DIKKAT } from './js/data/etkinlik-duzey.js';
 import { basamakDikkat, CIKARMA, ORNEK } from './js/data/basamak.js';
-import { BOLUM, REHBER_SINIF, rehberHtml } from './js/data/rehber.js';
+import { BOLUM, REHBER_SINIF, anlatKutu, rehberHtml } from './js/data/rehber.js';
 import { AKSAM_SORULARI, aksamDuzeyAd } from './js/data/aksam-sorulari.js';
 import { YAZ, YAZ_SINIF, YAZ_DAYANAK, yazYas } from './js/data/yaz.js';
 import { TATIL } from './js/data/tatil.js';
@@ -287,6 +287,7 @@ const etkLink = (id) => { const a = ACT_BY_ID.get(id); return `<a class="tag" hr
 
 const oyunHref = (code, y) => `/app/#oyun=${code}${y ? '@' + y : ''}`;
 const oyunLink = (code, y, yanlis) => yanlis ? `<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="/app/#yanlis=${yanlis}">🎮 Beş soruyla çalış</a>` : OYUN[code] ? `<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="${oyunHref(code, y)}">🎮 Oyunu aç: ${escH(OYUN[code].ad)}</a>` : '';
+const masaLink = (y) => `<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="/app/#masa=${y}">🧮 Masada göster</a>`;
 /** Bir öğrenme çıktısı: oyunu, programdaki metni ve her süreç bileşeninin etkinlikleri */
 function cikti(o, y) {
   const acts = activitiesForOutcome(o.code, y), B = bilesenListesi(o.code, y);
@@ -294,6 +295,7 @@ function cikti(o, y) {
   return `<details class="acc" id="${o.code}${y ? '-' + y : ''}"><summary><span>${escH(veliDili(o.code, y))} <span class="muted" style="font-weight:600">· ${acts.length} etkinlik, 1 oyun</span></span></summary>
       <div class="acc-body">
         <p class="flex wrap gap">${oyunLink(o.code, y)}${y || !DRN.derinVar(o.code) ? '' : `<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="/derine-inme/${o.code[4]}-sinif#${o.code}">🐳 Derine inme soruları</a>`}</p>
+        ${anlatKutu(o.code, masaLink)}
         <p class="mt-3"><strong>${o.code}</strong> ${escH(o.title)}</p>
         ${B.length ? B.map((b) => `<p class="mt-3">${b.harf}) ${escH(b.metin)}</p><div class="flex wrap gap mt-2">${acts.filter((x) => (harf.get(x.id) || []).includes(b.harf)).map((x) => etkLink(x.id)).join('')}</div>`).join('')
     : `<div class="flex wrap gap mt-2">${acts.map((x) => etkLink(x.id)).join('')}</div>`}
@@ -751,11 +753,10 @@ function aksamSorulari() {
 
 /* ── TAKILDIĞINIZDA ─────────────────────────────────────────── */
 function rehberSayfa() {
-  const masa = (y) => `<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="/app/#masa=${y}">🧮 Masada göster</a>`;
   const sinifCip = (id) => `<div class="fchips rs-cip" role="group" aria-label="Sınıf seçin" hidden>${REHBER_SINIF.map(([k, ad]) => `<button type="button" class="fchip" data-rs-sec="${k}" aria-pressed="false">${ad}</button>`).join('')}</div>`;
   const bolum = (b) => `<section id="${b.id}" class="rhb-ic mt-4" style="scroll-margin-top:90px"><h2>${b.ikon} ${b.ad}</h2>${b.sinifli
-    ? REHBER_SINIF.map(([k, ad], i) => `${i ? '' : /<p class="rhb-giris">.*?<\/p>/s.exec(rehberHtml(b.id, '1'))[0] + sinifCip(b.id)}<div data-rs="${k}"><h3 class="mt-3" id="${b.id}-${k}">${ad}</h3>${rehberHtml(b.id, k, oyunLink, masa).replace(/<p class="rhb-giris">.*?<\/p>/s, (m) => b.id === 'okul' && k === 'oo' ? m : '')}</div>`).join('')
-    : rehberHtml(b.id, '1', oyunLink, masa, `<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="/app/#problem">📖 Hikâye Problemleri</a>`)}</section>`;
+    ? REHBER_SINIF.map(([k, ad], i) => `${i ? '' : /<p class="rhb-giris">.*?<\/p>/s.exec(rehberHtml(b.id, '1'))[0] + sinifCip(b.id)}<div data-rs="${k}"><h3 class="mt-3" id="${b.id}-${k}">${ad}</h3>${rehberHtml(b.id, k, oyunLink, masaLink).replace(/<p class="rhb-giris">.*?<\/p>/s, (m) => b.id === 'okul' && k === 'oo' ? m : '')}</div>`).join('')
+    : rehberHtml(b.id, '1', oyunLink, masaLink, `<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="/app/#problem">📖 Hikâye Problemleri</a>`)}</section>`;
   return page({
     title: 'Matematikte Takıldığınızda: Ödev, Problem, Çarpım Tablosu | ABMATO',
     desc: 'Ödevde cevabı vermeden yardım, anlaşılmayan problem, okulda öğretilen yollar, sık yapılan yanlışların anlamı, çarpım tablosu ve “Matematiği sevmiyorum” diyen çocuk için kısa rehber.',

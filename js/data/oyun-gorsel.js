@@ -135,14 +135,15 @@ export const V = {
       : svg(140, 84, kare(6, 14, 82, 46, 'og-m og-k1', 0) + kare(90, 34, 40, 26, 'og-b og-k1', 0) + daire(32, 66, 12, 'og-a og-k1') + daire(108, 66, 12, 'og-a og-k1'), 'şekillerden yapılmış kamyon');
   },
   /** boy karşılaştırma şeritleri (kare birimli); m: ortak ölçek için en uzun boy */
-  boy(L, m = Math.max(...L)){
-    const b = 14;
-    return svg(m * b + 4, L.length * 24, L.map((n, j) => Array.from({ length:n }, (_, i) => kare(2 + i * b, 4 + j * 24, b, b, (j ? 'og-b' : 'og-a') + ' og-i3', 0)).join('')).join(''), `${L.join(' ve ')} kare uzunluğunda`);
+  boy(L, m = 0, k = ''){
+    const b = 14, olcek = m > 0; m ||= Math.max(...L);
+    const c = svg(m * b + 4, L.length * 24, L.map((n, j) => Array.from({ length:n }, (_, i) => kare(2 + i * b, 4 + j * 24, b, b, (k || (j ? 'og-b' : 'og-a')) + ' og-i3', 0)).join('')).join(''), `${L.join(' ve ')} kare uzunluğunda`);
+    return olcek ? c.replace('class="og"', 'class="og og-boy"') : c; // m verilince soru ve seçenekler ekranda aynı ölçekte durur
   },
   /** birimi verilen uzun çubuk (tahmin için, bölmesiz) */
   cubuk(n, birim){
     const b = Math.min(22, 230 / n);
-    return svg(n * b + 6, 44, kare(3, 4, n * b, 11, 'og-a', 3) + kare(3, 24, b, 8, 'og-b', 2) + `<text class="og-y" x="${b + 9}" y="29" font-size="9" dominant-baseline="central">bu kadarı 1 ${birim}</text>`, 'ölçülecek çubuk ve bir birim', ';min-width:200px');
+    return svg(Math.max(n * b + 6, b + 105), 44, kare(3, 4, n * b, 11, 'og-a', 3) + kare(3, 24, b, 8, 'og-b', 2) + `<text class="og-y" x="${b + 9}" y="29" font-size="9" dominant-baseline="central">bu kadarı 1 ${birim}</text>`, 'ölçülecek çubuk ve bir birim', ';min-width:200px');
   },
   /** cetvel ve üstünde a’dan b’ye uzanan kalem; bas > 0 ise cetvelin başı kırıktır */
   cetvel(a, b, { bas = 0, son = 10 } = {}){

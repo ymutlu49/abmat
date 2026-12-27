@@ -38,8 +38,8 @@ export const NEDEN = [
 
 /** Dört alan: [ikon, ad, nasıl görünür, ne yapın, [[uygulama işlevi, düğme]]] */
 export const ALAN = [
-  ['🔢', 'Sayıyı ve miktarı anlama', 'Az nesneyi bir bakışta tanımakta, çok ile azı ayırmakta zorlanır.', 'Az nesneyle başlayın. “Hangisi çok?” diye sorun.', [['App._openMagnitude()', '⚖️ Hangisi Büyük?'], ['App._openStructSub()', '🎲 Bir Bakışta Kaç?']]],
-  ['⚡', 'Kolay hesapları hatırlama', '4 + 3 gibi toplamaları her seferinde baştan sayar.', 'Ezberletmeyin; bildiği bir toplamdan yola çıkın.', [["App._hesapYolu('make10')", '🔟 10’a Tamamla'], ['App._openFact()', '🧩 Toplama Kartları']]],
+  ['🔢', 'Sayıyı ve miktarı anlama', 'Az nesneyi bir bakışta tanımakta, çok ile azı ayırmakta zorlanır.', 'Az nesneyle başlayın. “Hangisi çok?” diye sorun.', [['App._openMagnitude()', '⚖️ Hangisi Büyük?'], ['App._openStructSub()', '👀 Bir Bakışta Kaç?']]],
+  ['⚡', 'Kolay hesapları hatırlama', '4 + 3 gibi toplamaları her seferinde baştan sayar.', 'Ezberletmeyin; bildiği bir toplamdan yola çıkın.', [["App._hesapYolu('make10')", '🔟 10’a Tamamla'], ['App._openFact()', '🧩 İşlem Kartları']]],
   ['🧠', 'Adımları akılda tutma', 'Uzun işlemde ara sonucu ya da soruyu unutur.', 'Her adımı kâğıda yazsın. Bir seferde bir soru sorun.', [["App._hesapYolu('chunking')", '✍️ Adımları Yaz']]],
   ['📍', 'Sayıların yerini bulma', 'Sayı doğrusunda 50’yi 100’ün yanına koyar.', 'Yere bir çizgi çizin; üstünde yürüsün.', [["App.show('embodied')", '🚶 Yer Sayı Doğrusu'], ["App.show('sayidogrusu')", '📏 Sayı Doğrusu']]],
 ];

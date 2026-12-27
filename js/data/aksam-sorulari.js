@@ -197,7 +197,7 @@ export const AKSAM_SORULARI = [
   { id:'q-ceviz', ikon:'🌰', ad:'Kavga Yok, İkisi de Aynı', oyku:'Nine iki torbaya ceviz koydu. “Kavga yok, ikisi de aynı!” dedi. Yine de herkes saydı.', s:[
     ['5 cevizi iki tabağa koyalım. Kaçı bu tabağa, kaçı öbürüne gitsin?', 'Çok yolu var: 4 ve 1, 3 ve 2 gibi', 'Her seferinde hepsini yeniden sayın; toplam hep 5.', 'MAB.2@60-72:ac', ''],
     ['Birinci torbada 9 ceviz var. İkinci torbada 4 büyük ceviz, kalanı küçük ceviz. Torbalarda eşit sayıda ceviz varsa kaç küçük ceviz var?', '5 küçük ceviz', '4 + 5 = 9.', '1.2.3:b 1.2.4:b', '9-4'],
-    ['Nine 3 torbaya 14’er ceviz koydu. Dede aynı sayıda cevizi 2 torbaya eşit koyacak. Her torbaya kaç ceviz düşer?', '21 ceviz', '3 × 14 = 42, 42 ÷ 2 = 21.', '3.2.8:ab 4.2.9:bc', '3*14/2']] },
+    ['Nine 3 torbaya on dörder ceviz koydu. Dede aynı sayıda cevizi 2 torbaya eşit koyacak. Her torbaya kaç ceviz düşer?', '21 ceviz', '3 × 14 = 42, 42 ÷ 2 = 21.', '3.2.8:ab 4.2.9:bc', '3*14/2']] },
   { id:'q-mandal', ikon:'🧺', ad:'Çamaşır İpi', oyku:'İki ip çamaşır rüzgârda sallanıyor. Mandallar kuş gibi dizilmiş.', s:[
     ['Her çoraba 1 mandal takıyoruz. 4 çorap için kaç mandal gerekir?', '4 mandal', 'Her çorabı bir mandalla eşleyin.', 'MAB.1@48-60:ç', '4'],
     ['Üst ipte 7, alt ipte 3 mandal var. İki ipte de eşit mandal olsun diye üstten alta kaç mandal alalım?', '2 mandal', 'Birer birer taşıyın: 6 ve 4, sonra 5 ve 5.', '2.2.6:b', '(7-3)/2'],

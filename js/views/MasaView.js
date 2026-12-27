@@ -164,8 +164,8 @@ export class MasaView extends BaseView {
     document.getElementById('masa-baslik').textContent = m.arac ? MASA[m.arac].ad : 'Matematik Masası';
     if(!m.arac){
       const L = Object.entries(MASA), uy = ([, x]) => g >= x.min && g <= x.max;
-      const kart = ([k, x]) => `<button class="arac" onclick="App._masaAc('${k}')"><span aria-hidden="true">${x.ikon}</span><strong>${x.ad}</strong><small>${x.ne}</small></button>`;
-      el.innerHTML = `<p class="rhb-giris">Dokunarak düşünmek için araçlar. Çocuğunuz anlatırken göstersin; siz sorun ve bekleyin.</p><div class="araclar iki">${L.filter(uy).map(kart).join('')}</div>
+      const kart = ([k, x]) => `<button class="arac" onclick="App._masaAc('${k}')"><span aria-hidden="true">${x.ikon}</span><strong>${x.ad}</strong>${this.yalnizBuyuk(app, `<small>${x.ne}</small>`)}</button>`;
+      el.innerHTML = `${this.giris(app, 'Dokunarak düşünmek için araçlar. Çocuğunuz anlatırken göstersin; siz sorun ve bekleyin.', 'Bir oyuncak seç. Dokun, dene, ne olduğuna bak.', 'rhb-giris')}<div class="araclar iki">${L.filter(uy).map(kart).join('')}</div>
         ${L.every(uy) ? '' : `<div class="baslik-satir"><h2>Öteki araçlar</h2></div><div class="araclar iki">${L.filter((x) => !uy(x)).map(kart).join('')}</div>`}`;
       return;
     }
@@ -174,7 +174,7 @@ export class MasaView extends BaseView {
     el.innerHTML = `<div class="ms" data-arac="${m.arac}">
       <div class="ms-soru">${s ? `<p>${s[1]}</p>${tts}` : `<p>${x.ne}</p>`}</div>
       <div class="ms-alan-kutu">${c.ic}</div>
-      <div class="ms-oku" aria-live="polite">${s && !m.gizli ? `<p class="ms-yanit"><b>Yanıt:</b> ${s[3]}</p>` : ''}${m.gizli ? '<strong>?</strong><span>Önce çocuğunuz söylesin.</span>' : `<strong>${c.oku}</strong><span>${m.not || c.ek || ''}</span>`}</div>
+      <div class="ms-oku" aria-live="polite">${s && !m.gizli ? `<p class="ms-yanit"><b>Yanıt:</b> ${s[3]}</p>` : ''}${m.gizli ? `<strong>?</strong><span>${app._kidsMode?.isOn() ? 'Önce sen söyle.' : 'Önce çocuğunuz söylesin.'}</span>` : `<strong>${c.oku}</strong><span>${m.not || c.ek || ''}</span>`}</div>
       <div class="ms-alt">${c.alt}</div>
       <div class="oy-iki"><button class="btn btn-soft" ${is('gizle')} aria-pressed="${m.gizli}">${m.gizli ? (s ? 'Yanıtı göster' : 'Göster') : s ? 'Gizle' : 'Sayıyı gizle'}</button><button class="btn btn-primary" ${is('sor')}>${s ? 'Başka soru' : 'Bir soru ver'}</button></div>
       ${app._kidsMode?.isOn() ? '' : ProgramView.bag(app, x.prog)}

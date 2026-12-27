@@ -10,16 +10,18 @@
           NCTM strategy-first practice.
 ══════════════════════════════════════════════════════════ */
 
+import { yerelGun } from '../core/gun.js';
+
 const KEY = 'fact_practice';
 const BOX_INTERVALS_DAYS = [1, 2, 4, 7, 14, 30];
 const MS_DAY = 86400000;
 
 const DECKS = Object.freeze({
-  ADD_TO_10:   { id:'add10',  ad:'10\'a Kadar Toplama',     emoji:'➕' },
-  ADD_TO_20:   { id:'add20',  ad:'20\'ye Kadar Toplama',    emoji:'➕' },
-  SUB_TO_10:   { id:'sub10',  ad:'10\'a Kadar Çıkarma',     emoji:'➖' },
-  MULT_TO_5:   { id:'mult5',  ad:'5\'e Kadar Çarpma',       emoji:'✖️' },
-  MULT_TO_10:  { id:'mult10', ad:'Çarpım Tablosu (10)',     emoji:'✖️' },
+  ADD_TO_10:   { id:'add10',  ad:'10’a kadar toplama',   emoji:'➕', min:0 },
+  ADD_TO_20:   { id:'add20',  ad:'20’ye kadar toplama',  emoji:'➕', min:1 },
+  SUB_TO_10:   { id:'sub10',  ad:'10’a kadar çıkarma',   emoji:'➖', min:1 },
+  MULT_TO_5:   { id:'mult5',  ad:'5’e kadar çarpma',     emoji:'✖️', min:2 },
+  MULT_TO_10:  { id:'mult10', ad:'10’a kadar çarpma',    emoji:'✖️', min:3 },
 });
 
 function buildAdditionDeck(max){
@@ -59,6 +61,10 @@ const DECK_BUILDERS = {
   mult10: () => buildMultDeck(10),
 };
 
+/** 0’lı ve 1’li kart: yanıt işlem yapmadan görünür */
+const kolay = (c) => c.operands.some((x) => x < 2);
+const karistir = (L) => { const A = L.slice(); for(let i = A.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [A[i], A[j]] = [A[j], A[i]]; } return A; };
+
 class SpacedRetrievalService {
   constructor(storage){ this._s = storage; }
 
@@ -86,20 +92,18 @@ class SpacedRetrievalService {
     return all[deckId];
   }
 
-  /** Bugün vadesi gelen kartlar (en gecikmiş önce) */
+  /**
+   * Bir oturumun kartları: önce günü gelmiş eski kartlar, sonra yeni kartlar. Karışık sırayla;
+   * aynı oturumda en çok iki 0’lı ya da 1’li kart (sıralı gelirse çocuk hesaplamadan sağdaki sayıyı söyler).
+   */
   dueCards(deckId, limit = 12){
-    const deck = this.getDeck(deckId);
-    const now = Date.now();
-    const arr = Object.values(deck.cards)
-      .filter(c => c.box < BOX_INTERVALS_DAYS.length && c.due <= now)
-      .sort((a,b) => a.due - b.due);
-    if(arr.length >= limit) return arr.slice(0, limit);
-    // Az ise: kutu sırasına göre yakın olanları da ekle
-    const extras = Object.values(deck.cards)
-      .filter(c => !arr.includes(c))
-      .sort((a,b) => a.box - b.box)
-      .slice(0, limit - arr.length);
-    return [...arr, ...extras];
+    const deck = this.getDeck(deckId), now = Date.now(), H = Object.values(deck.cards);
+    const eski = H.filter((c) => c.lastSeen && c.due <= now).sort((a, b) => a.due - b.due);
+    const yeni = karistir(H.filter((c) => !c.lastSeen)), kalan = karistir(H.filter((c) => c.lastSeen && c.due > now)).sort((a, b) => a.box - b.box);
+    const L = []; let k = 0;
+    for(const c of [...eski, ...yeni, ...kalan]){ if(L.length >= limit) break; if(kolay(c) && ++k > 2) continue; L.push(c); }
+    for(const c of [...eski, ...yeni, ...kalan]) if(L.length < limit && !L.includes(c)) L.push(c);
+    return karistir(L);
   }
 
   /** Cevap sonucu: doğru → kutu+1, yanlış → kutu=1 */
@@ -147,7 +151,7 @@ class SpacedRetrievalService {
       masteryPct: total ? Math.round(mastered * 100 / total) : 0,
       byBox,
       stats: deck.stats,
-      dueNow: this.dueCards(deckId, 9999).length,
+      bugun: deck.stats.lastSession ? yerelGun(new Date(deck.stats.lastSession)) === yerelGun() : false,
     };
   }
 

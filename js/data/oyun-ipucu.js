@@ -14,7 +14,7 @@ const IPUCU = {
   'MAB.1@36-48/b':'Her birine bir kez dokun; son söylediğin sayı cevabın.',
   'MAB.1/b':'En baştan sesli say.',
   'MAB.1/ç':'Her birine bir kez dokun; son söylediğin sayı cevabın.',
-  'MAB.1/c':'Bir daha bak. İkili ya da üçlü bir küme görüyor musun?',
+  'MAB.1/c':'Bir daha bak. Gözünü kapat; noktalar gözünün önüne geliyor mu?',
   'MAB.1@48-60/d':'“Baş” yazan yandan başla.',
   'MAB.1@60-72/f':'“Baş” yazan yandan başla.',
   'MAB.1@60-72/d':'Birkaç sayı geriden başlayıp sesli say.',
@@ -215,6 +215,8 @@ const IPUCU = {
 
 /* Aynı süreç bileşeninde farklı sorular varsa ipucu soruya göre seçilir. Kalıp: “kod/harf|soru metni”. */
 export const SORUYA = [
+  [/^MAT\.4\.2\.1\/a.*\+.*Hangi parçalama/, 'İkinci sayının onluğunu ve birliğini ayır. İkisi de eklenecek.'],
+  [/^MAT\.4\.2\.1\/a.*− 98/, '98, 100’e çok yakın. 100 çıkarırsan kaç fazla çıkarmış olursun?'],
   [/^MAB\.1\/.*Küçükten büyüğe/, 'En az olan hangisi? Önce ona dokun.'],
   [/^MAB\.1\/.*Büyükten küçüğe/, 'En çok olan hangisi? Önce ona dokun.'],
   [/^MAB\.2\/.*birleşince/, 'Parçaları gözünde yan yana getir. Dış kenarı düz mü, yuvarlak mı?'],
@@ -318,6 +320,7 @@ export function yanlisOku(t, y){
   }
   if(op === '÷') return '';
   if(op === '×') return y === a * (b - 1) || y === a * (b + 1) || y === b * (a - 1) || y === b * (a + 1) ? 'Çok yaklaştın. Bir grup eksik ya da fazla saymış olabilirsin.' : '';
-  if(y - c === (op === '+' ? -1 : 1) && Math.min(a, b) <= 10 && y !== a && y !== b) return 'Çok yaklaştın. Sayarak bulduysan başladığın sayıyı sayma.';
+  // Üstüne sayarken başladığı sayıyı da sayan bir eksik (8, 9, 10…), geri sayarken sayan bir fazla bulur. Ters yöndeki bir farkta bu söz çocuğu daha da uzağa götürür.
+  if(Math.abs(y - c) === 1 && Math.min(a, b) <= 10 && y !== a && y !== b) return `Çok yaklaştın. ${y - c === (op === '+' ? -1 : 1) ? 'Sayarak bulduysan başladığın sayıyı sayma.' : 'Bir daha, yavaşça say.'}`;
   return Math.abs(y - c) === 10 && Math.max(a, b) > 10 ? 'Birlikler doğru. Şimdi onluklara yeniden bak.' : '';
 }

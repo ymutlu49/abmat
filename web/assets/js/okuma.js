@@ -19,21 +19,21 @@
   function anahtar(f) { return f.dataset.kod + '#' + f.dataset.oz; } // metin değiştiyse eski işaret sayılmaz
 
   function ciz() {
-    var uygun = 0, sorun = [];
+    var uygun = 0, sorun = [], kod = [];
     madde.forEach(function (f, i) {
       var x = d.m[anahtar(f)];
       f.querySelector('.ok-sorun').hidden = !(x && x.s === 'sorun');
       f.classList.toggle('tamam', !!(x && x.s));
       if (!x || !x.s) return;
       if (x.s === 'uygun') uygun++;
-      else sorun.push('- [' + anahtar(f) + '] ' + (i + 1) + '. ' + f.querySelector('legend').textContent.replace(/^\s*\d+\s*/, '').replace(/\s+/g, ' ').trim().slice(0, 70) +
-        '\n  Sorun: ' + ((x.t || []).join(', ') || 'yazılmadı') + (x.n ? '\n  Öneri: ' + x.n.trim() : ''));
+      else { kod.push((i + 1) + '=' + anahtar(f)); sorun.push('- ' + (i + 1) + '. ' + f.querySelector('legend').textContent.replace(/^\s*\d+\s*/, '').replace(/\s+/g, ' ').trim().slice(0, 70) +
+        '\n  Sorun: ' + ((x.t || []).join(', ') || 'yazılmadı') + (x.n ? '\n  Öneri: ' + x.n.trim() : '')); }
     });
     var n = uygun + sorun.length;
     sayi.textContent = n + ' / ' + madde.length + ' okundu';
     git.textContent = n < madde.length ? 'Sıradaki' : 'Gönder';
     metin.value = 'ABMATO okuma: ' + form.dataset.baslik + '\nOkunan ' + n + ' / ' + madde.length + ' · Uygun ' + uygun + ' · Sorunlu ' + sorun.length +
-      (sorun.length ? '\n\n' + sorun.join('\n') : '') + (d.g ? '\n\nEk: ' + d.g.trim() : '') + '\n\n(' + slug + ')';
+      (sorun.length ? '\n\n' + sorun.join('\n') : '') + (d.g ? '\n\nEk: ' + d.g.trim() : '') + '\n\nBizim için: ' + slug + (kod.length ? ' · ' + kod.join(' · ') : '');
   }
   function yaz() {
     try { localStorage.setItem(ANAHTAR + slug, JSON.stringify(d)); } catch (e) { bildir.textContent = 'Bu cihaz işaretleri saklamıyor. Sayfayı kapatmadan gönderin.'; }

@@ -51,7 +51,7 @@ export const OKUL = {
     { ad:'Kesirleri karşılaştırma', kod:'MAT.4.1.8', masa:'kesir:1/4,1/6', soru:'1/4 mü, 1/6 mı?', sinir:'Yalnız birim kesirler ya da paydası aynı olan kesirler.', adim:['Aynı boy iki şerit alır.', 'Birini 4, öbürünü 6 eş parçaya böler.', 'Parça sayısı artınca parça küçülür: 1/4 daha büyük.', 'Paydalar aynıysa paya bakar: 5/8, 3/8’den büyük.'], eski:'Payda eşitlemek. Bu, ileriki yılların konusudur.', deyin:'Pastayı 4 kişi mi bölüşsün, 6 kişi mi? Dilim ne zaman büyük olur?', demeyin:'6 büyük, demek ki 1/6 büyük.' },
     { ad:'Denk kesirler', kod:'MAT.4.1.7', masa:'kesir:1/2,2/4', soru:'1/2 = 2/4', sinir:'Kâğıt şerit katlayarak başlar.', adim:['Şeridi ikiye katlar, yarısını boyar: 1/2.', 'Bir daha katlar: boyalı yer şimdi 2/4.', 'Bir daha katlar: 4/8. Boyalı yer hiç değişmedi.'], eski:'“Üstünü de altını da 2 ile çarp” kuralıyla başlamak.', deyin:'Boyalı yer büyüdü mü?', demeyin:'Kuralı ezberle, yeter.' },
     { ad:'Bir çokluğun kesri', kod:'MAT.4.1.10', soru:'20 cevizin 3/5’i', sinir:'Payı paydasından küçük kesirler.', adim:['20 cevizi 5 eş gruba ayırır: her grupta 4 ceviz.', '3 grubu alır: 3 × 4 = 12.', 'Tersini de bulur: 3/5’i 12 ise 1/5’i 4, tamamı 20.'], eski:'“Paydaya böl, payla çarp.” Kural doğrudur; nedenini gruplar gösterir.', deyin:'Bir grupta kaç ceviz var?', demeyin:'Böl, çarp; gerisini sorma.' },
-    { ad:'Alan ve çevre', kod:'MAT.4.3.4', masa:'alan:3,4', soru:'3 sıra, 4’er kare', sinir:'Alan, birim kareler sayılarak bulunur. Santimetrekare ve formül yok.', adim:['Alan: kaplayan kareleri sayar. 3 sıra, 4’er kare: 12 kare.', 'Çevre: kenarlarından dolaşır. 3 + 4 + 3 + 4 = 14 birim.', 'Biri kapladığı yer, öbürü etrafıdır.'], eski:'“Kısa kenar çarpı uzun kenar” diye başlamak.', deyin:'Yerini mi kaplıyoruz, etrafını mı dolaşıyoruz?', demeyin:'Çarparsan alan, toplarsan çevre.' },
+    { ad:'Alan ve çevre', kod:'MAT.4.3.4', masa:'alan:3,4', soru:'3 sıra, dörder kare', sinir:'Alan, birim kareler sayılarak bulunur. Santimetrekare ve formül yok.', adim:['Alan: kaplayan kareleri sayar. 3 sıra, dörder kare: 12 kare.', 'Çevre: kenarlarından dolaşır. 3 + 4 + 3 + 4 = 14 birim.', 'Biri kapladığı yer, öbürü etrafıdır.'], eski:'“Kısa kenar çarpı uzun kenar” diye başlamak.', deyin:'Yerini mi kaplıyoruz, etrafını mı dolaşıyoruz?', demeyin:'Çarparsan alan, toplarsan çevre.' },
     { ad:'Açı', kod:'MAT.4.3.7', soru:'Dar mı, geniş mi?', sinir:'Açıölçer tanıtılır ama onunla ölçme yapılmaz.', adim:['Kapıyı açar: açı, ne kadar döndüğüdür.', 'Kâğıdın köşesini dik açı olarak kullanır.', 'Köşeden küçükse dar, büyükse geniş açı der.'], eski:'Açıölçerle derece okumak.', deyin:'Kollarını uzatsam açı büyür mü?', demeyin:'Kolu uzun olan daha büyük.' },
     { ad:'Birim çevirme', kod:'MAT.4.1.13', soru:'2 m 35 cm', sinir:'Kilometre, metre, santimetre, milimetre; ton, kilogram, gram.', adim:['1 metre 100 santimetredir; ölçerek görür.', '2 metre 200 santimetre eder.', '200 + 35 = 235 santimetre.'], eski:'“Bir basamak inince sıfır ekle” merdiveni.', deyin:'Aynı masayı santimetreyle ölçsek sayı büyür mü, küçülür mü?', demeyin:'Aşağı inerken çarp, yukarı çıkarken böl.' },
   ],
@@ -192,6 +192,16 @@ export const REHBER_SINIF = [['oo', 'Okul öncesi'], ['1', '1. sınıf'], ['2', 
 
 const li = (L) => L.map((x) => `<li>${x}</li>`).join('');
 const kanit = (m) => `<details class="rhb-kanit"><summary>Neye dayanıyor?</summary><p>${m}</p></details>`;
+export const masaDug = (y) => `<button class="btn btn-soft btn-sm" onclick="App._masaKisa('${y}')">🧮 Masada göster</button>`;
+const KUCUK = /düğme|fındık|ceviz|boncuk|nohut|fasulye|kapak|zeytin/i;
+/** Bir anlatım kartının içi */
+const kartIci = (x, oyun, masa) => `<p>${x.sinir}</p><ol>${li(x.adim)}</ol>
+      <p class="rhb-de"><b>Deyin:</b> “${x.deyin}”</p><p class="rhb-deme"><b>Demeyin:</b> “${x.demeyin}”</p>${x.eski ? `<p class="rhb-eski"><b>Siz böyle öğrenmiş olabilirsiniz:</b> ${x.eski}</p>` : ''}<div class="rhb-dug">${x.masa ? masa(x.masa) : ''}${oyun(x.kod, x.yas)}</div>${KUCUK.test(x.soru + x.adim + x.deyin) ? '<p class="rhb-uyari">Küçük parçalar 3 yaşından küçük kardeş için boğulma tehlikesidir. İş bitince toplayın.</p>' : ''}`;
+/** Bir öğrenme çıktısının anlatım kartları, kapalı kutu olarak: program listesi, öğrenme haritası, oyun sonu ve site */
+export function anlatKutu(kod, masa = masaDug){
+  const L = (OKUL[kod.startsWith('MAB') ? 'oo' : kod[4]] || []).filter((x) => x.kod === kod);
+  return L.length ? `<details class="rhb rhb-anlat"><summary><span>🏫 Evde nasıl anlatayım?</span></summary><div>${L.map((x) => `<h3>${x.ad}: ${x.soru}</h3>${kartIci(x, () => '', masa)}`).join('')}</div></details>` : '';
+}
 /** Bir bölümün HTML’i. `oyun(kod, yas)` o konunun oyununa, `hikaye` Hikâye Problemleri ekranına giden düğmeyi üretir. */
 export function rehberHtml(id, sinif, oyun = () => '', masa = () => '', hikaye = ''){
   if(id === 'problem') return `<p class="rhb-giris">${PROBLEM.giris}</p>
@@ -200,8 +210,7 @@ export function rehberHtml(id, sinif, oyun = () => '', masa = () => '', hikaye =
     <div class="rhb-dug">${hikaye}</div>
     <h3>Yapmayın</h3><ul>${li(PROBLEM.yapmayin)}</ul>${kanit(PROBLEM.kanit)}`;
   if(id === 'okul') return `<p class="rhb-giris">${sinif === 'oo' ? 'Okul öncesinde yazılı işlem yoktur. Sayma, ölçme, örüntü ve şekiller oyunla öğrenilir. 1. sınıfa başlarken toplama bilmesi gerekmez. Yaşlar yaklaşıktır; acele etmeyin.' : 'Çocuğunuzun yolu sizinkine benzemeyebilir; ikisi de aynı sonuca varır. Önce onun yolunu dinleyin, kendi yolunuzu sonra gösterin. Öğretmeni başka bir yol da kullanabilir.'}</p>
-    ${(OKUL[sinif] || []).map((x, i, L) => `${sinif !== 'oo' && x.kod[6] !== L[i - 1]?.kod[6] ? `<h3 class="rhb-tema">${TEMA[x.kod[6]]}</h3>` : ''}<details class="rhb"><summary><span>${x.ad}</span><b>${x.soru}</b></summary><div><p>${x.sinir}</p><ol>${li(x.adim)}</ol>
-      <p class="rhb-de"><b>Deyin:</b> “${x.deyin}”</p><p class="rhb-deme"><b>Demeyin:</b> “${x.demeyin}”</p>${x.eski ? `<p class="rhb-eski"><b>Siz böyle öğrenmiş olabilirsiniz:</b> ${x.eski}</p>` : ''}<div class="rhb-dug">${x.masa ? masa(x.masa) : ''}${oyun(x.kod, x.yas)}</div><small>${x.kod}</small></div></details>`).join('')}`;
+    ${(OKUL[sinif] || []).map((x, i, L) => `${sinif !== 'oo' && x.kod[6] !== L[i - 1]?.kod[6] ? `<h3 class="rhb-tema">${TEMA[x.kod[6]]}</h3>` : ''}<details class="rhb"><summary><span>${x.ad}</span><b>${x.soru}</b></summary><div>${kartIci(x, oyun, masa)}<small>${x.kod}</small></div></details>`).join('')}`;
   if(id === 'yanlis') return `<p class="rhb-giris">Tek bir yanlış, yanılgı demek değildir. Aynı yanlış benzer sorularda yineleniyorsa buraya bakın. Birkaç hafta sürüyorsa öğretmeniyle konuşun.</p>
     ${YANLIS.filter((x) => x.s === sinif).map((x) => `<details class="rhb"><summary><span>${x.gor}</span></summary><div><p>${x.dus}</p><p class="rhb-de"><b>Şunu sorun:</b> “${x.sor}”</p><p><b>Birlikte yapın:</b> ${x.yap}</p><div class="rhb-dug">${x.masa ? masa(x.masa) : ''}${oyun(x.kod, x.yas, x.id)}</div><small>${x.kod}</small></div></details>`).join('')}`;
   if(id === 'odev') return `<p class="rhb-giris">${ODEV.giris} Çözüldüğü basamakta durun.</p>

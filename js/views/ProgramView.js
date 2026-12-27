@@ -12,6 +12,8 @@ import {
   activitiesForOutcome, etkinlikHarfleri, bilesenListesi, ooBilesen, programLink, veliDili,
 } from '../core/tymm.js';
 import { OYUN } from '../data/oyunlar.js';
+import { anlatKutu } from '../data/rehber.js';
+import { islemBag } from '../core/islem.js';
 import { DerinView } from './DerinView.js';
 import { bagCoz } from '../data/icerik-curriculum.js';
 
@@ -73,6 +75,7 @@ export class ProgramView extends BaseView {
       <summary><strong>${app._esc(veliDili(o.code, yas))}</strong><span>${acts.length} etkinlik · oyun</span></summary>
       <div class="prog-ic">
         ${this.oyunDugmesi(app, o.code, yas)}
+        ${islemBag(anlatKutu(o.code))}
         ${acts.map(({ a, ana }) => `<button class="prog-etk" onclick="App._openActivity('${a.id}')">
           <span aria-hidden="true">${a.emoji}</span><span>${app._esc(a.title)}${ana ? '' : ' <small>destekler</small>'}${harf.get(a.id).length && B.length ? ` <small>${harf.get(a.id).join(', ')}</small>` : ''}</span><span>${done.has(a.id) ? '✓' : a.dur + ' dk'}</span></button>`).join('')}
         ${yas ? '' : DerinView.dugme(o.code)}

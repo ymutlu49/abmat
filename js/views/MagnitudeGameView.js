@@ -12,12 +12,14 @@
 
 import { BaseView } from './BaseView.js';
 
+const UST = { preschool:10, grade_1:20, grade_2:100, grade_3:1000, grade_4:9999 };
+
 export class MagnitudeGameView extends BaseView {
   static render(app){
     const el = document.getElementById('magnitude-body');
     if(!el) return;
     el.innerHTML = `
-      <p class="giris">İki miktardan büyük olanı seçin. Sonra çocuğunuza “Nereden anladın?” diye sorun.</p>
+      ${this.giris(app, 'İki miktardan büyük olanı seçin. Sonra çocuğunuza “Nereden anladın?” diye sorun.', 'Hangisi daha büyük? Büyük olana dokun.')}
 
       <div class="card">
         <div class="card-body" style="text-align:center;padding:var(--s-lg)">
@@ -42,12 +44,11 @@ export class MagnitudeGameView extends BaseView {
             <button id="mag-start-btn" class="btn btn-primary btn-sm" onclick="App._magStart()">Başla →</button>
             <button id="mag-reset-btn" class="btn btn-ghost btn-sm" onclick="App._magReset()" style="display:none">Baştan başla</button>
           </div>
-          <p class="muted" style="font-size:var(--t-xs);margin-top:.6rem;line-height:1.5">
-            Sayılar birbirine yakınsa soru zorlaşır.
-          </p>
+          ${this.yalnizBuyuk(app, '<p class="muted" style="font-size:var(--t-xs);margin-top:.6rem;line-height:1.5">Sayılar birbirine yaklaştıkça soru zorlaşır.</p>')}
         </div>
       </div>
     `;
+    this.setMode(app, app._mag?.mode || 'symbolic');
   }
 
   /* ─── Oyun mantığı (App.js'e bağlı) ────────────── */
@@ -83,9 +84,10 @@ export class MagnitudeGameView extends BaseView {
     const prevAcc = g.turn > 1 ? g.correct / (g.turn - 1) : .5;
     if(prevAcc > .7) g.ratio = Math.max(1.15, g.ratio - .15);
     if(prevAcc < .3) g.ratio = Math.min(3.0, g.ratio + .25);
-    // Sayı çiftini üret
-    const small = 1 + Math.floor(Math.random() * 9);   // 1-9
-    const big = Math.min(99, Math.max(small + 1, Math.round(small * g.ratio)));
+    // Sayı çifti: rakamlarda sınıfın sayılarından, noktalarda en çok 20'den
+    const ust = g.mode === 'symbolic' ? UST[app._getChild()?.ageGroup] || 20 : 20;
+    const small = Math.max(1, Math.floor(Math.random() * (ust > 20 ? ust * .6 : Math.min(9, ust * .6)) + (ust > 20 ? ust * .1 : 1)));
+    const big = Math.min(ust, Math.max(small + 1, Math.round(small * (ust > 20 ? 1 + (g.ratio - 1) / 2 : g.ratio))));
     const arr = Math.random() < .5 ? [big, small] : [small, big];
     g.current = { left: arr[0], right: arr[1], correct: arr.indexOf(big) === 0 ? 'left' : 'right' };
     g.startedAt = Date.now();
@@ -105,13 +107,13 @@ export class MagnitudeGameView extends BaseView {
       ? `<button onclick="App._magAnswer('${side}')" style="background:transparent;border:2px solid var(--alan);border-radius:var(--r-md);padding:.6rem;min-width:0;flex:1;min-height:120px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px">
            ${'<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--teal)"></span>'.repeat(n)}
          </button>`
-      : `<button onclick="App._magAnswer('${side}')" style="background:transparent;border:2px solid var(--alan);border-radius:var(--r-md);padding:1rem 1.5rem;min-width:0;flex:1;min-height:120px;cursor:pointer;font-size:3rem;font-weight:900;color:var(--text);font-feature-settings:'tnum'">${n}</button>`;
+      : `<button onclick="App._magAnswer('${side}')" style="background:transparent;border:2px solid var(--alan);border-radius:var(--r-md);padding:1rem .6rem;min-width:0;flex:1;min-height:120px;cursor:pointer;font-size:${n > 999 ? '2rem' : n > 99 ? '2.4rem' : '3rem'};font-weight:900;color:var(--text);font-feature-settings:'tnum'">${n}</button>`;
     q.innerHTML = renderSide(g.current.left, useDotLeft, 'left') +
-      `<div style="font-size:var(--t-md);color:var(--muted);font-weight:800">mi?</div>` +
+      `<div style="font-size:var(--t-md);color:var(--muted);font-weight:800">yoksa</div>` +
       renderSide(g.current.right, useDotRight, 'right');
     // Sesli oku (ttsEnabled ise) — soru
     if(app._a11y?.prefs?.ttsEnabled){
-      app._a11y.speak(`Hangisi daha büyük: ${g.current.left} mi, ${g.current.right} mi?`);
+      app._a11y.speak(useDotLeft || useDotRight ? 'Hangisi daha çok?' : `Hangisi daha büyük? ${g.current.left}, yoksa ${g.current.right}.`);
     }
   }
 
@@ -135,8 +137,8 @@ export class MagnitudeGameView extends BaseView {
     if(!isCorrect && app._subtype){
       app._subtype.addScores({ number_sense: 1 }, 'magnitude_game');
     }
-    const [az, cok] = [g.current.left, g.current.right].sort((a, b) => a - b);
-    const metin = `${isCorrect ? 'Doğru:' : 'Birlikte bakalım:'} ${cok}, ${az} sayısından büyük.`;
+    const cok = Math.max(g.current.left, g.current.right);
+    const metin = `${isCorrect ? 'Doğru.' : 'Birlikte bakalım.'} ${g.mode === 'symbolic' ? `Büyük olan: ${cok}.` : `Çok olan: ${cok} tane.`}`;
     document.querySelectorAll('#mag-question button').forEach(b => { b.disabled = true; });
     document.getElementById('mag-correct').textContent = g.correct;
     app._sirada(document.getElementById('mag-feedback')?.parentElement, metin, isCorrect, () => { if(app._mag === g) MagnitudeGameView.next(app); });

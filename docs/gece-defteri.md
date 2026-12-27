@@ -180,3 +180,20 @@ Kodu yazmayan bir inceleyici gecenin değişikliklerini denedi. On üç bulgunun
 - Liste dört başlığa ayrıldı; üstte başlıklara atlama bağları var.
 - Derleme denetimi: kartı olmayan öğrenme çıktısı kalırsa ya da kartta yanlış bir eşitlik varsa derleme durur.
 - **Bu kartları bir öğretmen okumadı.** Okuma formuna kendiliğinden eklendiler.
+
+### 25. tur (04.52–05.00) — Kartların bağımsız okuması
+- 86 kartı, onları yazmayan bir okuyucu programla karşılaştırarak okudu: yaklaşık 40 düzeltme. Çoğu bir sınıf ileriye taşan sayı, eksik adım ya da çocuğun anlamayacağı söz.
+- Kart artık ailenin bulunduğu yerde: programdaki çıktının altında, sınıf haritasında, zorlanılan oyunun sonunda ve sitede. Kapalı durur; isteyen açar.
+- Küçük parça isteyen kartlarda boğulma uyarısı kendiliğinden çıkıyor.
+
+### 26. tur (05.00–05.12) — Üçüncü taze göz: 25 bulgu
+Çocuk ve öğretmen gözüyle yapılan gezintinin 25 bulgusu tek tek doğrulandı ve düzeldi. Zarara göre:
+- **Canlıda da var:** 4 yaş oyunu, uyarısız kürdan öneriyordu. Görev artık yalnız pipetle; her görevin kendi sorusu var.
+- **Canlıda da var:** çocuk modundan tek dokunuşla çıkılıyordu. Artık yazıyla verilen bir sayıyı rakamla yazmak gerekiyor; PIN kuran PIN’iyle çıkıyor. PIN’ini unutan için ayrı bir yol var. Bu bir kilit değil, okuyamayan çocuk için bir kapıdır.
+- **Canlıda da var:** hikâye problemlerinde bir eksik bulana, onu daha da eksiğe götüren ipucu veriliyordu.
+- **Canlıda da var:** Hafıza Blokları yanıtı ekranda bırakıyordu; parmak resminde on parmak da açıktı; eş uzunluk sorusunda seçeneklerin hepsi örnekten kısa çiziliyordu.
+- Çocuk modunda büyüklere yazılmış uzun metin kalktı; yerine tek cümle ve hoparlör geldi. Kutuların yeri ve rengi gün boyu aynı.
+- “Toplama Kartları” artık “İşlem Kartları”: karışık sırayla, sınıfa göre deste, günde sekiz kart.
+- **Kardeşlerin kaydı ayrıldı.** İşlem kartları, yinelenen yanlışlar ve “Nerede takılıyor?” notları bütün çocuklar için tek kayıttaydı; öğretmene giden özet kardeşinkiyle karışabiliyordu. Eski ortak kayıt ilk çocuğa geçer, silinmez.
+- Okuma formunun sonunda gönderilecek adres yazıyor (gizlilik sayfasındaki adres). **Hoca bu adresin formda görünmesini istemezse tek satırdır, çıkarılır.**
+- Yeni deneme: `cocuk` (57); `kisa` 392 denetime çıktı.

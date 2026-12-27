@@ -28,6 +28,16 @@ const kontrast = (p, sec) => p.evaluate((sec) => {
       if(['odev', 'problem', 'tablo'].includes(id) || id === 'okul' && s === '3') await p.waitForTimeout(450), await p.screenshot({ path:`/tmp/abmato-ekran/rehber-${id}-${w}${koyu}.png` });
       if(id !== 'okul' && id !== 'yanlis') break;
     }
+    // “Evde nasıl anlatayım?” kutusu: program listesinde her konuda, haritada, zorlanılan oyunun sonunda; çocuk modunda ve rahat geçen oyunda yok
+    for(const g of ['1', '2', '3', '4']){
+      const r = await p.evaluate((g) => { App._progSel = g; App._progAc(); App._progSec?.(g); const L = [...document.querySelectorAll('.prog-cikti')]; L.forEach((d) => { d.open = true; d.querySelectorAll('.rhb-anlat').forEach((x) => { x.open = true; }); }); return [L.length, L.filter((d) => d.querySelector('.rhb-anlat ol li')).length, document.querySelector('.prog-baslik').textContent[0]]; }, g);
+      t(ad(`program ${g} anlatım ${r}`), r[0] >= 19 && r[0] === r[1] && r[2] === g); const T = await tasma(p); t(ad(`program ${g} taşma ${T}`), !T.length);
+    }
+    const son = await p.evaluate(async () => {
+      const bit = (kac, kids) => { App._okulOyunu('MAT.2.2.2'); const o = App._oyun; o.sonuc = o.L.map((_, i) => ({ harf:'a', ilk:i >= kac, ok:true })); o.i = o.L.length; const K = App._kidsMode.isOn; if(kids) App._kidsMode.isOn = () => true; App.show('oyun'); const v = document.querySelectorAll('#view-oyun .rhb-anlat').length; App._kidsMode.isOn = K; return v; };
+      const L = [bit(3), bit(1), bit(3, true)]; App.show('home'); App._yolKonu('MAT.2.2.2'); await new Promise((ok) => setTimeout(ok, 100)); L.push(document.querySelectorAll('.yol-konu .rhb-anlat').length); App._closeModal(); return L.join();
+    });
+    t(ad('oyun sonu ve harita: ' + son), son === '1,0,0,1');
     // Her anlatım kartının oyunu ve masası açılıyor mu; bölüm atlama bağı başlığı görünür yere getiriyor mu
     if(!koyu && w !== 320) for(const [g, n] of [['oo', 7], ['1', 20], ['2', 27], ['3', 35], ['4', 34]]){
       const r = await p.evaluate(async ([g]) => {

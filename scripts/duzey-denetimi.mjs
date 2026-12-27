@@ -41,6 +41,7 @@ export function duzeyDenetimi(){
   }
   // Takıldığınızda rehberi ve stratejiler: her eşitlik doğru olmalı (bile bile yanlış yazılanlar dışında), kodlar var olmalı
   const esit = (yer, m) => {
+    m = m.replace(/(\d)\u00A0(?=\d{3})/g, '$1');
     for(const [, sol, sag] of m.matchAll(/((?:\d+ [−+×÷] )+\d+) = (\d+)(?![\d/]| [−+×÷])/g)){
       const v = Function('return ' + sol.replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/'))();
       if(v !== +sag) hata.push(`${yer}: ${sol} = ${sag} yanlış, ${v} olmalı`);

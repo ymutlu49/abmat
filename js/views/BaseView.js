@@ -17,6 +17,12 @@ export class BaseView {
    */
   static render(app){ /* alt sınıf override eder */ }
 
+  /** Ekranın ilk satırı. Büyüğe kısa açıklama; çocuk modunda tek cümle, büyük yazı ve hoparlör. */
+  static giris(app, buyuk, cocuk, sinif = 'giris'){
+    return app._kidsMode?.isOn() ? `<div class="cocuk-giris" data-oku-kap><p data-oku="">${cocuk}</p>${app._a11y?.dinleButton?.('', true) || ''}</div>` : `<p class="${sinif}">${buyuk}</p>`;
+  }
+  static yalnizBuyuk(app, h){ return app._kidsMode?.isOn() ? '' : h; }
+
   /** Render sonrası event listener, focus, animasyon gibi işler için. */
   static mount(app){}
 }

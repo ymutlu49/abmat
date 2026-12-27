@@ -130,7 +130,7 @@ export const DERIN = {
     ['hep', 'Bir şeyin yarısı hep aynı büyüklükte midir? Büyük ve küçük elmayla düşün.', 'İki elmanın yarısını yan yana çiz.', 'Hayır. Bütün büyükse yarısı da büyüktür.']],
   'MAT.2.1.8':[
     ['kac', '25 ve 50 kuruşlarla 1 lirayı kaç türlü yapabilirsin?', 'Önce yalnız 50 kuruşları kullan.', '3 türlü: iki tane 50, bir 50 ile iki 25 ya da dört tane 25.'],
-    ['hata', 'Can “3 tane 25 kuruş 1 liradan çok, çünkü 3 para” dedi. Haklı mı?', '25’er say, 100 ile karşılaştır.', 'Haklı değil: 3 tane 25 kuruş, 75 kuruş eder. 1 lira 100 kuruştur.']],
+    ['hata', 'Can “3 tane 25 kuruş 1 liradan çok, çünkü 3 para” dedi. Haklı mı?', 'yirmi beşer say, 100 ile karşılaştır.', 'Haklı değil: 3 tane 25 kuruş, 75 kuruş eder. 1 lira 100 kuruştur.']],
   'MAT.2.1.9':[
     ['hata', 'Mert üç buçuğu çizdi, akrebi tam 3’ün üstüne koydu. Yanlış nerede?', 'Yarım saatte akrep de yürür mü, bak.', 'Buçukta yelkovan 6’dadır, akrep 3 ile 4’ün ortasında olmalı.'],
     ['kur', 'Yarın için bir gün planı yap. En uzun süren iş hangisi?', 'Kalkma, yemek ve yatma saatini yaz.', 'İşleri saat sırasına koysun, sürelerini karşılaştırsın. Uyku genellikle en uzunudur.']],
@@ -144,7 +144,7 @@ export const DERIN = {
     ['ya', 'Okula giderken hangi yolu seçersin? Yağmur yağsa seçimin değişir mi?', 'Kısa, güvenli ve kuru yolu düşün.', 'Tek doğru yok. Neye göre seçtiğini söylemesi yeter.'],
     ['kac', 'Kareli kâğıtta 2 sağa, 2 yukarı gideceksin. Yalnız bu yönlerle kaç yol var?', 'Her yolu ayrı renkle çiz.', '6 yol var. “Hepsini bulduğunu nasıl anladın?” diye sorun.']],
   'MAT.2.3.7':[
-    ['kac', 'Hangi büyük harfler katlanınca üst üste gelir? A ile başla.', 'Harfi kâğıda yaz, kes ve katla.', 'A, H, M, O, T sağdan sola; B, C, D, E yukarıdan aşağı katlanınca. Yazı biçimine göre değişebilir.'],
+    ['kac', 'Hangi büyük harfler katlanınca üst üste gelir? A ile başla.', 'Harfi kâğıda yaz, kes ve katla.', 'Örneğin A, H, I, M, O, T, U, V, Y sağdan sola; B, C, D, E, K yukarıdan aşağı katlanınca. Yazı biçimine göre değişebilir.'],
     ['hep', 'Dikdörtgeni köşeden köşeye katla. Parçalar üst üste gelir mi? Karede de öyle mi?', 'Önce tahmin et, sonra katla.', 'Dikdörtgende gelmez, karede gelir. İki parçanın eş olması tek başına yetmez.']],
   'MAT.2.4.1':[
     ['hep', 'A sınıfında 8, B sınıfında 6 kişi futbolu seçti. A sınıfı futbolu kesin daha mı çok seviyor?', 'Sınıflarda kaçar kişi var, düşün.', 'A sınıfında 2 kişi fazla. Ama sınıflar eş kalabalık değilse kesin denemez.'],
@@ -308,7 +308,7 @@ export const DERIN = {
     ['kur', 'Bir yönerge yaz. Hangi sayıyı tutarsam tutayım sonuç 10 çıksın.', 'Tutulan sayıyı bir yerde çıkarmayı düşün.', 'Örneğin: sayı tut, 10 ekle, tuttuğun sayıyı çıkar. Siz birkaç sayıyla deneyin.'],
     ['ya', '“3 ile çarp, 6 ekle, 3’e böl.” 5 ile dene. 6 yerine 9 eklersen?', 'Her adımın sonucunu yaz.', 'İlkinde 15, 21, 7 olur. 9 eklenirse 15, 24, 8 olur. Eklenen 3, sonunda 1 kalır.']],
   'MAT.4.2.7':[
-    ['yol', '3 defter 45’er lira, 2 kalem 20’şer lira. 200 lira yeter mi? İki yolla düşün.', 'Önce yuvarlayarak tahmin et.', '135 + 40 = 175, yeter. Yuvarlayınca 150 + 40 = 190, yine 200’den az.'],
+    ['yol', '3 defter kırk beşer lira, 2 kalem yirmişer lira. 200 lira yeter mi? İki yolla düşün.', 'Önce yuvarlayarak tahmin et.', '135 + 40 = 175, yeter. Yuvarlayınca 150 + 40 = 190, yine 200’den az.'],
     ['hata', '“Gemide 26 koyun, 10 keçi var. Kaptan kaç yaşında?” Ece 36 dedi. Ne dersin?', 'Verilen sayılar soruyla ilgili mi?', 'Bu bilgiyle yaş bulunmaz. Sayıları hemen toplamadan önce soruya bakmak gerekir.']],
   'MAT.4.2.8':[
     ['kur', 'Yanıtı 120 olan, iki işlemli bir problem kur.', 'Önce sonucu 120 olan iki işlem yaz.', 'Örneğin 50 × 3 = 150, 150 − 30 = 120. Siz çözün. Eksik bilgi varsa birlikte tamamlayın.'],
