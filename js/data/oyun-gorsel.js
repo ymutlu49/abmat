@@ -106,7 +106,7 @@ export const V = {
       kure:'<circle class="og-a og-k1" cx="32" cy="34" r="22"/><ellipse class="og-cizgi" cx="32" cy="34" rx="22" ry="7"/>',
       koni:'<path class="og-a og-k1" d="M32 8L12 50a20 7 0 0 0 40 0z"/>',
     };
-    return svg(64, 62, c[ad], { kup:'küp', prizma:'dikdörtgenler prizması', silindir:'silindir', kure:'küre', koni:'koni' }[ad], b === 1 ? '' : `;transform:scale(${b})`);
+    return svg(64, 62, c[ad], { kup:'küp', prizma:'dikdörtgen prizma', silindir:'silindir', kure:'küre', koni:'koni' }[ad], b === 1 ? '' : `;transform:scale(${b})`);
   },
   /** üst üste konmuş cisimler (yukarıdan aşağıya) */
   yapi(L){ return `<div class="og-yapi">${L.map((a) => V.cisim(a)).join('')}</div>`; },

@@ -46,7 +46,7 @@ export const ETK_CIZIM = {
   o06:() => [V.yan(V.ikili(8), V.ikili(7)), '8 çorapta herkesin eşi var; 7 çorapta biri eşsiz.'],
   o07:() => [V.izg(10, 3, [4, 9, 14, 19, 24, 29], { et:Object.fromEntries([...Array(30).keys()].map((i) => [i, i + 1])), b:22 }), 'Beşer sayınca iki sütun boyanır.'],
   o08:() => [V.boy([1, 3, 5]), '1, 3, 5: her adımda 2 artıyor. Sıradaki 7.'],
-  o10:() => [V.yan(V.cisim('kup'), V.cisim('prizma'), V.cisim('silindir'), V.cisim('kure')), 'Küp, dikdörtgenler prizması, silindir, küre.'],
+  o10:() => [V.yan(V.cisim('kup'), V.cisim('prizma'), V.cisim('silindir'), V.cisim('kure')), 'Küp, dikdörtgen prizma, silindir, küre.'],
   o11:() => [V.izg(5, 3, [...Array(15).keys()]), 'Zemine 15 gazete sayfası sığdı: alan 15 sayfa.'],
   o12:() => [V.yan(V.saat(3, 0), V.saat(1, 0), V.saat(5, 0)), 'Saat 3’te dik, 1’de dar, 5’te geniş açı.'],
   o13:() => [V.izg(8, 5, [...g(8, [[1, 2], [0, 1, 2, 3], [1, 2, 3], [0, 1, 2, 3], [1, 2]]), ...g(8, [[5, 6], [4, 5, 6, 7], [4, 5, 6], [4, 5, 6, 7], [5, 6]])], { eksen:'d' }), 'Kat çizgisi simetri doğrusudur.'],

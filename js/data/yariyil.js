@@ -14,7 +14,7 @@ export const YARIYIL = {
   ],
   2:[
     { ad:'Zıplayarak say', e:'v10', o:'MAT.2.1.4', i:'🖐️', d:'Sofrada Kaç Parmak?', yap:'Sofradaki herkes ellerini açsın. Çocuk parmakları el el, beşer beşer saysın.', sor:'Hepsi kaç parmak? İki el inerse kaç kalır?', y:'Dört kişiyseniz 40 parmak: 5, 10, 15 diye gider. İki el inince beşer geri sayar: 40, 35, 30.', prog:'2.1.4:b', h:'4*10' },
-    { ad:'Evdeki cisimler', e:'v22', o:'MAT.2.3.1', i:'🥫', d:'Dolapta Cisim Avı', yap:'Mutfak dolabını birlikte açın. Bir kutu, bir konserve, bir portakal bulun.', sor:'Hangisi yuvarlanır, hangisi üst üste durur? Adı ne?', y:'Kutu dikdörtgenler prizmasına, konserve silindire, portakal küreye benzer. Silindir hem yuvarlanır hem üst üste durur.', dk:'Cam kavanozları ve yüksek raftakileri siz indirin.', prog:'2.3.1:abcç' },
+    { ad:'Evdeki cisimler', e:'v22', o:'MAT.2.3.1', i:'🥫', d:'Dolapta Cisim Avı', yap:'Mutfak dolabını birlikte açın. Bir kutu, bir konserve, bir portakal bulun.', sor:'Hangisi yuvarlanır, hangisi üst üste durur? Adı ne?', y:'Kutu dikdörtgen prizmaya, konserve silindire, portakal küreye benzer. Silindir hem yuvarlanır hem üst üste durur.', dk:'Cam kavanozları ve yüksek raftakileri siz indirin.', prog:'2.3.1:abcç' },
   ],
   3:[
     { ad:'Tek mi, çift mi?', e:'o06', o:'MAT.3.1.5', i:'🚪', d:'Kapı Numaraları', yap:'Yürürken bir kaldırımdaki kapı numaralarını okuyun. Evdeyseniz kitabın sağ sayfalarına bakın.', sor:'Bunlar tek mi, çift mi? Sıradaki numara ne olabilir?', y:'Çoğu sokakta bir yan tek, öbür yan çifttir. Kitaplarda sağ sayfa genellikle tektir. Birler basamağına bakmak yeter.', dk:'Karşıya geçmeyin; öbür yana kaldırımdan bakın.', prog:'3.1.5:abç' },
