@@ -42,7 +42,7 @@ const TURLER = {
   etkinlik: { pay:.35, ad:'Ev etkinlikleri', ne:'Ailenin evde adım adım yapacağı etkinlikler.',
     bak:['Adımlar evde yapılabilir mi, güvenli mi?', 'Bu yaşa uygun mu?', 'Matematik doğru mu?'],
     al:(s) => ACTIVITIES.filter((a) => (a.ageGroups[0] === 'preschool' ? 'oo' : a.ageGroups[0].slice(6)) === s).map((a) => [`etkinlik ${a.id}`, e(a.title),
-      dl([['Amaç', e(a.desc)], ['Malzeme', e(a.materials.join(', '))], ['Bunu sorun', a.sor && `“${e(a.sor)}”`], ['Adımlar', sirali(a.steps)], ['İpucu', e(a.tip)], ['Dikkat', e(Array.isArray(ETK_DIKKAT[a.id]) ? ETK_DIKKAT[a.id].join(' ') : ETK_DIKKAT[a.id])], ['Program', e((a.tymm_ana?.length ? a.tymm_ana : [...(a.tymm_oo || []), ...(a.tymm_outcomes || [])]).join(', '))]])]) },
+      dl([['Amaç', e(a.desc)], ['Malzeme', e(a.materials.join(', '))], ['Bunu sorun', a.sor && `“${e(a.sor)}”`], ['Adımlar', sirali(a.steps)], ['İpucu', e(a.tip)], ['Zor gelirse', e(ETK_DUZEY[a.id]?.[0])], ['Kolay gelirse', e(ETK_DUZEY[a.id]?.[1])], ['Dikkat', e(Array.isArray(ETK_DIKKAT[a.id]) ? ETK_DIKKAT[a.id].join(' ') : ETK_DIKKAT[a.id])], ['Program', e((a.tymm_ana?.length ? a.tymm_ana : [...(a.tymm_oo || []), ...(a.tymm_outcomes || [])]).join(', '))]])]) },
   basamak: { pay:.5, ad:'Basamaklar', konu:(m) => m[0].split(' ')[1], konuAd:(k) => BASAMAK[k][1], konuSlug:(k) => HT_SLUG(k), ne:'Bir konunun basamakları ve her basamakta evde yapılacak üç kısa iş.',
     bak:['Basamakların sırası doğru mu?', 'Üç iş de o basamağı çalıştırıyor mu, evde yapılabilir mi?', '“Oldu mu?” satırı gözlenebilir bir şey mi?'],
     al:(s) => (s !== 'bsm' ? [] : Object.keys(BASAMAK).flatMap((k) => HOME_TRAJ.trajectories[k].levels.map((l) => [`basamak ${k} ${l.order}`, `${e(BASAMAK[k][1])}, ${l.order}. basamak`,
