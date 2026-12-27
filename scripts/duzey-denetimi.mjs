@@ -17,7 +17,7 @@ import { bagHatasi } from './program-denetimi.mjs';
 
 export function duzeyDenetimi(){
   const hata = [], ids = new Set(ACTIVITIES.map((a) => a.id));
-  for(const id of ids){ const d = ETK_DUZEY[id]; if(d?.length !== 2 || d.some((x) => !x || x.length > 130 || !/[.?!”…]$/.test(x))) hata.push(`${id}: kolay/zor hâli eksik ya da biçimsiz`); }
+  for(const id of ids){ const d = ETK_DUZEY[id]; if(d?.length !== 2 || d.some((x) => !x || x.length > 130 || !/[.?!”…]$/.test(x))) hata.push(`${id}: kolay/zor hâli eksik ya da biçimsiz`); else if(d[0].slice(0, 24) === d[1].slice(0, 24)) hata.push(`${id}: kolay ve zor hâli aynı başlıyor; biri ötekinin yerine yazılmış olabilir`); }
   for(const id in ETK_KAYNAK) if(!ids.has(id)) hata.push(`${id}: kaynağı var, etkinlik yok`);
   // İpucu aileye yazılır: kısa olur, atıf ve kaynak taşımaz (kaynaklar etkinlik-kaynak.js'te)
   for(const a of ACTIVITIES) if(a.tip.length > 200 || /Kaynak:|ve ark|\((?:[^()]*, )?(?:19|20)\d\d\)/.test(a.tip)) hata.push(`${a.id}: ipucu uzun ya da atıflı`);
