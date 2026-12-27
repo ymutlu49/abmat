@@ -122,10 +122,7 @@ function activitiesIndex() {
     return `<div class="ac-card-wrap" data-cat="${a.category}" data-age="${ages}" data-traj="${trajKeys}" data-dur="${a.dur}" data-mlz="${malzemeDuzeyi(a)}" data-text="${text}">
       <a class="ac-card" href="/etkinlikler/${a.id}">
         <span class="ac-emoji" aria-hidden="true">${a.emoji}</span>
-        <span class="ac-cat">${escH(CAT[a.category]?.ad || a.category)}</span>
-        <h2>${escH(a.title)}</h2>
-        <p>${escH(a.desc)}</p>
-        <div class="ac-meta">${yasOzet(a.ageGroups)} · ${a.dur} dk${malzemeDuzeyi(a) ? '' : ' · malzemesiz'}</div>
+        <div><h2>${escH(a.title)}</h2><div class="ac-meta">${yasOzet(a.ageGroups)} · ${a.dur} dk${malzemeDuzeyi(a) ? '' : ' · malzemesiz'}</div></div>
       </a>
       <a class="ac-pdf" href="/etkinlikler/${a.id}.pdf" download title="Bu etkinliği PDF indir" aria-label="PDF indir">PDF</a>
     </div>`;
@@ -142,7 +139,7 @@ function activitiesIndex() {
       <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Etkinlikler</nav>
       <div class="section-head" style="margin:1rem 0 0;max-width:820px">
         <h1>${ACTIVITIES.length} etkinlik</h1>
-        <p class="lead">Çoğu evdeki malzemelerle, 5–20 dakikada yapılır. Her birinde adımlar, sorabileceğiniz sorular ve okuldaki karşılığı var. PDF düğmesi yazdırılabilir kartı indirir.</p>
+        <p class="lead">Çoğu evdeki malzemelerle, 5–20 dakikada.</p>
       </div>
     </div>
   </section>
@@ -151,8 +148,7 @@ function activitiesIndex() {
     <div class="container">
       <div class="filterbar">
         <input type="search" id="ac-search" class="fsearch" placeholder="Etkinlik ya da malzeme ara" aria-label="Etkinlik ara">
-        <div class="fchips" role="group" aria-label="Yaş">
-          <span class="fchips-label">Yaş</span>
+        <div class="fchips" role="group" aria-label="Sınıf">
           <button type="button" class="fchip fchip-age is-active" data-filter-age="all">Tümü</button>
           <button type="button" class="fchip fchip-age" data-filter-age="preschool">Okul Öncesi</button>
           <button type="button" class="fchip fchip-age" data-filter-age="grade_1">1. Sınıf</button>
@@ -161,7 +157,6 @@ function activitiesIndex() {
           <button type="button" class="fchip fchip-age" data-filter-age="grade_4">4. Sınıf</button>
         </div>
         <div class="fchips" role="group" aria-label="Kolay bul">
-          <span class="fchips-label">Kolay bul</span>
           <button type="button" class="fchip" data-hizli="sure" aria-pressed="false">10 dakikaya kadar</button>
           <button type="button" class="fchip" data-hizli="mlz0" aria-pressed="false">Malzemesiz</button>
           <button type="button" class="fchip" data-hizli="mlz1" aria-pressed="false">Kâğıt kalem yeter</button>
@@ -198,9 +193,9 @@ ${cards}
   <section class="section section--raised">
     <div class="container cta-band">
       <div class="card">
-        <h2>Uygulamada sizin için seçilir</h2>
-        <p class="mt-2">Uygulamada yaşa göre otomatik öneri, ilerleme takibi ve haftalık plan da var — ücretsiz.</p>
-        <div class="hero-cta jcc mt-3"><a class="btn btn-ondark btn-lg" href="/app/">Uygulamayı Aç →</a><a class="btn btn-outline-dark btn-lg" href="/beceri-koprusu">Beceri Köprüsü</a></div>
+        <h2>Bugün hangisi?</h2>
+        <p class="mt-2">Uygulama sınıfına göre her gün birini seçer.</p>
+        <div class="hero-cta jcc mt-3"><a class="btn btn-ondark btn-lg" href="/app/">Uygulamayı Aç →</a></div>
       </div>
     </div>
   </section>
@@ -368,7 +363,7 @@ function maarifHub() {
 function okusaySayfa() {
   const sAd = (x) => PROG_SAYFA.find((p) => (p.g ? String(p.g) : 'oo') === x.s).ad;
   const kart = OYKU.filter((x) => x.acik).map((x) => `<section class="card"><h2 style="font-size:1.2rem"><span aria-hidden="true">${ACIK[x.acik][0]}</span> ${ACIK[x.acik][1]} <span class="muted" style="font-size:.9rem;font-weight:600">${sAd(x)}</span></h2>
-      <p class="flex wrap gap mt-2"><a class="btn btn-primary" href="${oykuAdres(x)}" rel="noopener">📖 Oku</a><a class="btn btn-ghost" href="/etkinlikler/${x.etk[0]}">🏠 Yap</a><a class="btn btn-ghost" href="${oyunHref(x.kod, x.yas)}">🎮 Oyna</a></p></section>`).join('');
+      <p class="uc-dugme"><a class="btn btn-primary" href="${oykuAdres(x)}" rel="noopener">📖 Oku</a><a class="btn btn-ghost" href="/etkinlikler/${x.etk[0]}">🏠 Yap</a><a class="btn btn-ghost" href="${oyunHref(x.kod, x.yas)}">🎮 Oyna</a></p></section>`).join('');
   const liste = PROG_SAYFA.map((p) => { const L = OYKU.filter((x) => x.s === (p.g ? String(p.g) : 'oo') && !x.acik);
     return `<details class="acc"><summary><span>${p.ad} <span class="muted" style="font-weight:600">· ${L.length} öykü</span></span></summary><div class="acc-body"><ul class="prose">${L.map((x) => `<li><a href="${ciktiHref(x.kod, x.yas || undefined)}">${escH(x.ad)}</a></li>`).join('')}</ul></div></details>`; }).join('');
   const body = `
@@ -384,7 +379,7 @@ function okusaySayfa() {
   <section class="section" style="padding-block:1.6rem 2.4rem"><div class="container container--narrow">
     <div class="grid grid-2">${kart}</div>
     <h2 class="mt-4" style="font-size:1.3rem">Öteki konular</h2>
-    <p class="muted mt-1">Konuyu açın: evde yapacağınız etkinlik ve oyun orada. Öyküsü OkuSay hesabı ister; hesabı OkuSay ekibi açar, ücret alınmaz.</p>
+    <p class="muted mt-1">Etkinliği ve oyunu açıktır. Öyküsü için OkuSay hesabı gerekir; hesabı OkuSay ekibi açar, ücret alınmaz.</p>
     <div class="mt-2">${liste}</div>
   </div></section>`;
   return page({
@@ -587,44 +582,28 @@ function mathTalk() {
   const sections = MATH_TALK_CONTEXTS.map((ctx) => {
     const items = MATH_TALK_EXTENDED.filter((t) => t.ctx === ctx.id);
     if (!items.length) return '';
-    const cards = items.map((t) => `<div class="talk-card">
-      <div class="talk-q">${escH(t.soru)}</div>
-      <div class="talk-why">${escH(t.age.replace('-', '–'))} yaş · ${escH(t.neden || t.kategori)}</div>
-      ${t.prog ? `<details class="mt-2"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:800;font-size:.9rem;color:var(--green-d)">Okuldaki karşılığı ▾</summary>${bagListe(t.prog)}</details>` : ''}
+    const ic = items.map((t) => `<div class="talk-card"><p class="talk-q">${escH(t.soru)}</p><p class="talk-why">${escH(t.age.replace('-', '–'))} yaş</p>
+      ${t.prog ? `<details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;font-size:.92rem;color:var(--green-d)">Okuldaki karşılığı ▾</summary>${bagListe(t.prog)}</details>` : ''}
     </div>`).join('\n');
-    return `<section class="section" style="padding-block:1.8rem">
-      <div class="container">
-        <div class="sb-sec">
-          <h2>${escH(ctx.ad)}</h2>
-        </div>
-        <div class="grid grid-3 mt-3">${cards}</div>
-      </div>
-    </section>`;
+    return `<details class="acc" id="${ctx.id}"><summary><h2><span aria-hidden="true">${ctx.emoji}</span> ${escH(ctx.ad)} <small>${items.length} soru</small></h2></summary><div class="acc-body talk">${ic}</div></details>`;
   }).join('\n');
 
   const body = `
   <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)">
-    <div class="container">
+    <div class="container container--narrow">
       <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Sayı Sohbeti</nav>
       <div class="section-head" style="margin:1rem 0 0;max-width:820px">
         <h1>Sayı Sohbeti</h1>
-        <p class="lead">Mutfakta, yolda, markette sorabileceğiniz ${MATH_TALK_EXTENDED.length} soru. Günde bir tanesi yeter.</p>
+        <p class="lead">Neredesiniz? Bir soru seçin, sorun ve üç saniye bekleyin.</p>
       </div>
-      <div class="note note--green" style="max-width:820px"><span class="ni" aria-hidden="true">🧭</span><div><strong>Sorun, bekleyin, dinleyin.</strong> En az üç saniye bekleyin, sonra söylediğini genişletin. Cevabı siz vermeyin.</div></div>
     </div>
   </section>
-  ${sections}
-  <section class="section section--raised">
-    <div class="container cta-band"><div class="card">
-      <h2>Doğru anda doğru soru</h2>
-      <p class="mt-2">Uygulama yaşa ve bulunduğunuz yere göre soru önerir.</p>
-      <div class="hero-cta jcc mt-3"><a class="btn btn-ondark btn-lg" href="/app/">Uygulamayı Aç →</a><a class="btn btn-outline-dark btn-lg" href="/ebeveyn">Ebeveyn rehberi</a></div>
-    </div></div>
-  </section>`;
+  <section class="section" style="padding-block:1.6rem 2.6rem"><div class="container container--narrow">${sections}
+    <p class="mt-4"><a class="btn btn-ghost" href="/app/">Uygulamayı Aç →</a></p></div></section>`;
 
   return page({
     title: 'Sayı Sohbeti — Günlük Hayatta Matematik Soruları | ABMATO',
-    desc: 'Mutfak, yol, market, yatma… 6 bağlamda 35+ hazır matematik sohbeti sorusu. Yaşa göre, “neden işe yarar” açıklamalarıyla. Sor-bekle-genişlet yöntemi.',
+    desc: 'Mutfakta, banyoda, yolda, markette, oyunda ve yatmadan önce sorabileceğiniz hazır matematik soruları. Yaşı ve okuldaki karşılığı yanında.',
     canonical: SITE + '/sayi-sohbeti',
     body,
   });
@@ -747,19 +726,19 @@ function malzemeSayfa() {
     body: `
   <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)"><div class="container">
     <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › Malzemeler</nav>
-    <div class="section-head" style="margin:1rem 0 0"><h1>Yazdır, kes, oyna</h1><p class="lead">Etkinliklerde kullandığınız ${Object.keys(MALZEME).length} malzeme. Yazıcınız yoksa her birinin altında evde nasıl yapılacağı yazıyor.</p></div>
-    <h2 class="mt-4" style="font-size:1.15rem">Sınıfın bütün malzemeleri bir arada</h2>
+    <div class="section-head" style="margin:1rem 0 0"><h1>Yazdır, kes, oyna</h1><p class="lead">${Object.keys(MALZEME).length} malzeme. Yazıcı yoksa evde de yapılır.</p></div>
+    <h2 class="mt-3" style="font-size:1.15rem">Sınıfın hepsi bir arada</h2>
     <div class="flex wrap gap mt-2">${MALZEME_SET.map((m) => `<a class="btn btn-primary" href="/malzemeler/${m.slug}.pdf"><span aria-hidden="true">⬇</span> ${m.kisa} (${m.sayfa} sayfa)</a>`).join('')}</div>
-    <p class="muted mt-2">Hepsini basmanız gerekmez; önce bir iki malzemeyle başlayın.</p>
+    <p class="mt-3"><strong>Dikkat:</strong> Küçük parçaları üç yaşından küçük çocuklardan uzak tutun. Kesme işinde yanında olun.</p>
   </div></section>
   <section class="section"><div class="container"><div class="mlz">${Object.entries(MALZEME).map(([k, m]) => `
     <article class="card" id="${k}"><a href="/malzemeler/${k}.pdf" tabindex="-1" aria-hidden="true"><img src="/malzemeler/${k}.svg" alt="" loading="lazy" width="543" height="720"></a>
-      <h2>${m.ad}</h2><p class="muted">${m.yas.map(yasAd).join(' · ')}</p><p class="mt-2">${escH(m.ne)}</p>
-      <p class="mt-2"><strong>Yazıcı yoksa:</strong> ${escH(m.elle)}</p>
-      ${Object.values(KAGIT_OYUN).filter((x) => x.mlz === k).map((x) => `<details class="mt-2"><summary>İki kişilik oyun: ${escH(x.ad)}</summary><ol class="prose">${x.adim.map((a) => `<li>${escH(a)}</li>`).join('')}</ol>${x.adim.some((a) => / zar at/.test(a)) ? '<p class="muted">Zar yoksa altı kâğıda 1’den 6’ya kadar yazıp çekin.</p>' : ''}${x.dikkat ? `<p class="muted">${escH(x.dikkat)}</p>` : ''}</details>`).join('')}
-      ${m.etk.length ? `<details class="mt-2"><summary>${m.etk.length} etkinlikte kullanılıyor</summary><ul class="prose">${m.etk.map((id) => `<li><a href="/etkinlikler/${id}">${escH(ACT[id].title)}</a></li>`).join('')}</ul></details>` : '<p class="mt-2"><a href="/app/#sayi-yolu">Telefonda oynayın →</a></p>'}
+      <h2>${m.ad}</h2><p class="muted">${m.yas.map(yasAd).join(' · ')}</p>
+      <details class="mt-2"><summary>Nasıl kullanılır?</summary><p>${escH(m.ne)}</p><p class="mt-2"><strong>Yazıcı yoksa:</strong> ${escH(m.elle)}</p>
+      ${Object.values(KAGIT_OYUN).filter((x) => x.mlz === k).map((x) => `<h3>İki kişilik oyun: ${escH(x.ad)}</h3><ol class="prose">${x.adim.map((a) => `<li>${escH(a)}</li>`).join('')}</ol>${x.adim.some((a) => / zar at/.test(a)) ? '<p class="muted">Zar yoksa altı kâğıda 1’den 6’ya kadar yazıp çekin.</p>' : ''}${x.dikkat ? `<p class="muted">${escH(x.dikkat)}</p>` : ''}`).join('')}
+      ${m.etk.length ? `<h3>Kullanıldığı etkinlikler</h3><ul class="prose">${m.etk.map((id) => `<li><a href="/etkinlikler/${id}">${escH(ACT[id].title)}</a></li>`).join('')}</ul>` : '<p class="mt-2"><a href="/app/#sayi-yolu">Telefonda oynayın →</a></p>'}</details>
       <p class="mt-3"><a class="btn btn-ghost" href="/malzemeler/${k}.pdf"><span aria-hidden="true">⬇</span> PDF (${SAYFA[k]().length} sayfa)</a></p></article>`).join('')}</div>
-    <p class="muted mt-4">Yazdırırken “Gerçek boyut” ya da “%100” seçin; kareler 1 santimetre olur. Küçük parçaları üç yaşından küçük çocuklardan uzak tutun. Kesme işinde yanında olun.</p>
+    <p class="muted mt-4">Yazdırırken “Gerçek boyut” ya da “%100” seçin.</p>
   </div></section>`,
   });
 }
@@ -767,39 +746,37 @@ function malzemeSayfa() {
 /* ── AKŞAM SORULARI ──────────────────────────────────────────── */
 function aksamSorulari() {
   const ozet = 'style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:800;color:var(--green-d)"';
-  const kart = (q) => `<article class="card" id="${q.id}" style="scroll-margin-top:90px">
-      <h2 style="font-size:1.35rem"><span aria-hidden="true">${q.ikon}</span> ${escH(q.ad)}</h2>
-      <p class="mt-2" style="font-size:1.08rem;line-height:1.65">${escH(q.oyku)}</p>
+  const kart = (q) => `<details class="acc" id="${q.id}"><summary><h2><span aria-hidden="true">${q.ikon}</span> ${escH(q.ad)}</h2></summary><div class="acc-body">
+      <p style="font-size:1.08rem;line-height:1.65">${escH(q.oyku)}</p>
       ${q.s.map(([s, y, n, prog], i) => `<div class="mt-3" style="border-top:1px solid var(--line);padding-top:.8rem"><h3 style="font-size:.95rem;color:var(--green-d)">${aksamDuzeyAd(q, i)}</h3>
         <p style="font-weight:700">${escH(s)}</p>
         <details><summary ${ozet}>Yanıtı göster ▾</summary><p><strong>${escH(y)}</strong></p><p>${escH(n)}</p><p style="font-size:.92rem;font-weight:700;margin-top:.6rem">Okuldaki karşılığı</p>${bagListe(prog)}</details></div>`).join('')}
-    </article>`;
+    </div></details>`;
   return page({
     title: 'Akşam Soruları — Yatmadan Önce Matematik | ABMATO',
     desc: `Yatmadan önce okunacak ${AKSAM_SORULARI.length} kısa öykü. Her öyküde okul öncesi, 1–2. sınıf ve 3–4. sınıf için birer matematik sorusu ve yanıtı var.`,
     canonical: SITE + '/aksam-sorulari',
     body: `
   <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)">
-    <div class="container">
+    <div class="container container--narrow">
       <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Akşam Soruları</nav>
       <div class="section-head" style="margin:1rem 0 0;max-width:820px">
         <h1>Akşam Soruları</h1>
-        <p class="lead">Üç dakikalık ${AKSAM_SORULARI.length} öykü. Her birinde üç yaş düzeyine birer soru var; kardeşler aynı öyküyü birlikte dinler.</p>
+        <p class="lead">Üç dakikalık ${AKSAM_SORULARI.length} öykü. Okuyun, sorun, bekleyin. Yorgunsa yalnız öykü de yeter.</p>
       </div>
-      <div class="note note--green" style="max-width:820px"><span class="ni" aria-hidden="true">🌙</span><div><strong>Öyküyü okuyun, soruyu sorun, bekleyin.</strong> Yanıtı açmadan önce “Nasıl buldun?” deyin. Çocuk yorgunsa yalnız öykü de yeter.</div></div>
       <div class="hero-cta mt-3"><a class="btn btn-primary btn-lg" href="/app/#aksam">Bu akşamın sorusunu aç →</a></div>
     </div>
   </section>
-  <section class="section"><div class="container"><div class="grid grid-2" style="align-items:start">${AKSAM_SORULARI.map(kart).join('\n')}</div></div></section>`,
+  <section class="section" style="padding-block:1.6rem 2.6rem"><div class="container container--narrow">${AKSAM_SORULARI.map(kart).join('\n')}</div></section>`,
   });
 }
 
 /* ── TAKILDIĞINIZDA ─────────────────────────────────────────── */
 function rehberSayfa() {
   const sinifCip = (id) => `<div class="fchips rs-cip" role="group" aria-label="Sınıf seçin" hidden>${REHBER_SINIF.map(([k, ad]) => `<button type="button" class="fchip" data-rs-sec="${k}" aria-pressed="false">${ad}</button>`).join('')}</div>`;
-  const bolum = (b) => `<section id="${b.id}" class="rhb-ic mt-4" style="scroll-margin-top:90px"><h2>${b.ikon} ${b.ad}</h2>${b.sinifli
+  const bolum = (b) => `<details id="${b.id}" class="acc rhb-ic"><summary><h2><span aria-hidden="true">${b.ikon}</span> ${b.ad}</h2></summary><div class="acc-body">${b.sinifli
     ? REHBER_SINIF.map(([k, ad], i) => `${i ? '' : /<p class="rhb-giris">.*?<\/p>/s.exec(rehberHtml(b.id, '1'))[0] + sinifCip(b.id)}<div data-rs="${k}"><h3 class="mt-3" id="${b.id}-${k}">${ad}</h3>${rehberHtml(b.id, k, oyunLink, masaLink).replace(/<p class="rhb-giris">.*?<\/p>/s, (m) => b.id === 'okul' && k === 'oo' ? m : '')}</div>`).join('') + (b.id === 'yanlis' ? `<p class="mt-3"><a class="btn btn-ghost" href="/app/#ara=${encodeURIComponent('52 − 27 = 35')}">🔎 Kendi örneğinizi yazın: 52 − 27 = 35</a></p>` : '')
-    : rehberHtml(b.id, '1', oyunLink, masaLink, `<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="/app/#problem">📖 Hikâye Problemleri</a>`)}</section>`;
+    : rehberHtml(b.id, '1', oyunLink, masaLink, `<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="/app/#problem">📖 Hikâye Problemleri</a>`)}</div></details>`;
   return page({
     title: 'Matematikte Takıldığınızda: Ödev, Problem, Çarpım Tablosu | ABMATO',
     desc: 'Ödevde cevabı vermeden yardım, anlaşılmayan problem, okulda öğretilen yollar, sık yapılan yanlışların anlamı, çarpım tablosu ve “Matematiği sevmiyorum” diyen çocuk için kısa rehber.',
@@ -808,15 +785,15 @@ function rehberSayfa() {
   <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)"><div class="container container--narrow">
     <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Takıldığınızda</nav>
     <div class="section-head" style="margin:1rem 0 0"><h1>Takıldığınızda</h1><p class="lead">Evde en çok zorlayan altı an. Size uyanı açın.</p></div>
-    <nav class="flex wrap gap mt-3" aria-label="Bölümler">${BOLUM.map((b) => `<a class="btn btn-ghost" href="#${b.id}">${b.ikon} ${b.ad}</a>`).join('')}</nav>
-    <form class="ara-form mt-3" onsubmit="location.href='/app/#ara='+encodeURIComponent(this.elements[0].value.trim().slice(0,60));return false"><label for="ara-s">Konuyu ya da ödevdeki işlemi yazın</label><div><input class="fsearch" type="search" id="ara-s" placeholder="kesir, saat, 52 − 27" autocomplete="off" required><button class="btn btn-primary" type="submit">Ara</button></div><small>Yanıtı yanlışsa onu da yazın: 52 − 27 = 35. Uygulamada açılır, kayıt gerekmez.</small></form>
+    <form class="ara-form mt-3" onsubmit="location.href='/app/#ara='+encodeURIComponent(this.elements[0].value.trim().slice(0,60));return false"><label for="ara-s">Konuyu ya da ödevdeki işlemi yazın</label><div><input class="fsearch" type="search" id="ara-s" placeholder="kesir, saat, 52 − 27" autocomplete="off" required><button class="btn btn-primary" type="submit">Ara</button></div><small>Yanlış yanıtı da yazabilirsiniz: 52 − 27 = 35.</small></form>
   </div></section>
   <section class="section" style="padding-block:1.2rem 2.4rem"><div class="container container--narrow">${BOLUM.map(bolum).join('')}
     <p class="muted mt-4" style="font-size:.9rem">Sınırlar ve adımlar Maarif Modeli programına göre yazıldı; örnekler ve ev önerileri ABMATO ekibinindir, MEB onayı değildir. Çocuğunuzun öğretmeni başka bir yol kullanabilir.</p></div></section>
   <script>
   /* Sınıf seçimi: seçilen sınıf ve açık başlıklar bu sayfanın geçmişinde durur; uygulamadan geri dönünce yer kaybolmaz. */
   (function(){
-    var D=[].slice.call(document.querySelectorAll('[data-rs]')), B=[].slice.call(document.querySelectorAll('[data-rs-sec]')), A=[].slice.call(document.querySelectorAll('.rhb-ic details'));
+    var D=[].slice.call(document.querySelectorAll('[data-rs]')), B=[].slice.call(document.querySelectorAll('[data-rs-sec]')), A=[].slice.call(document.querySelectorAll('.rhb-ic, .rhb-ic details'));
+    function git(){ var e=document.querySelector(location.hash), d=e&&e.closest('details'); if(d) d.open=true; if(e) e.scrollIntoView(); }
     var h=/-(oo|[1-4])$/.exec(location.hash), S=history.state||{}, s=S.rs||(h&&h[1])||'1';
     function yaz(){ var y={}; for(var k in history.state||{}) y[k]=history.state[k]; y.rs=s; y.acik=A.map(function(d,i){ return d.open?i:-1; }).filter(function(i){ return i>-1; }); try{ history.replaceState(y,''); }catch(e){} }
     function goster(){
@@ -828,8 +805,8 @@ function rehberSayfa() {
     B.forEach(function(b){ b.addEventListener('click', function(){ var y=b.getBoundingClientRect().top; s=b.getAttribute('data-rs-sec'); goster(); scrollBy(0, b.getBoundingClientRect().top-y); yaz(); }); });
     (S.acik||[]).forEach(function(i){ if(A[i]) A[i].open=true; });
     A.forEach(function(d){ d.addEventListener('toggle', yaz); });
-    goster(); if(h && !S.rs) document.querySelector(location.hash).scrollIntoView();
-    window.addEventListener('hashchange', function(){ var y=/-(oo|[1-4])$/.exec(location.hash); if(y){ s=y[1]; goster(); document.querySelector(location.hash).scrollIntoView(); } });
+    goster(); if(h && !S.rs) git();
+    window.addEventListener('hashchange', function(){ var y=/-(oo|[1-4])$/.exec(location.hash); if(y){ s=y[1]; goster(); git(); } });
   })();
   </script>`,
   });
@@ -847,21 +824,22 @@ function anSayfa() {
     body: `
   <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)"><div class="container container--narrow">
     <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Günün anı</nav>
-    <div class="section-head" style="margin:1rem 0 0"><h1>Günün anında matematik</h1><p class="lead">Ayrı vakit açmanız gerekmez. Zaten yaptığınız bir işin içinde tek bir soru sorun. Malzeme yok, en çok ${AN_SURE} dakika.</p></div>
-    <div class="flex wrap gap mt-3">${Object.entries(ANLAR).map(([k, x]) => `<a class="btn btn-ghost" href="#${k}"><span aria-hidden="true">${x.ikon}</span> ${x.ad}</a>`).join('')}</div>
+    <div class="section-head" style="margin:1rem 0 0"><h1>Günün anında matematik</h1><p class="lead">Yaptığınız işin içinde tek bir soru. Malzeme yok, en çok ${AN_SURE} dakika.</p></div>
   </div></section>
   <section class="section rhb-ic" style="padding-block:1.2rem 2.4rem"><div class="container container--narrow">
     <div class="fchips rs-cip" role="group" aria-label="Sınıf seçin" id="an-yas" hidden><button type="button" class="fchip is-active" data-y="" aria-pressed="true">Hepsi</button>${AN_SINIF.map(([k, , ad]) => `<button type="button" class="fchip" data-y="${k}" aria-pressed="false">${ad}</button>`).join('')}</div>
-    ${Object.entries(ANLAR).map(([k, x]) => `<h2 id="${k}">${x.ikon} ${x.ad}</h2><p>${x.not}</p>${ACTIVITIES.filter((a) => a.sor && a.context?.includes(k)).map(kutu).join('')}<p><a class="btn btn-ghost" href="/app/#an=${k}">Uygulamada tek soru göster →</a></p>`).join('')}
-    <h2 id="kart">Buzdolabı kartı</h2><p>Çocuğunuzun sınıfını seçin, yazdırıp asın. Altı an, her biri için üç kısa iş.</p>
+    <div class="mt-3">${Object.entries(ANLAR).map(([k, x]) => `<details class="acc" data-an id="${k}"><summary><h2><span aria-hidden="true">${x.ikon}</span> ${x.ad}</h2></summary><div class="acc-body"><p>${x.not}</p>${ACTIVITIES.filter((a) => a.sor && a.context?.includes(k)).map(kutu).join('')}<p class="mt-2"><a class="btn btn-ghost" href="/app/#an=${k}">Uygulamada tek soru göster →</a></p></div></details>`).join('')}</div>
+    <h2 id="kart">Buzdolabı kartı</h2><p>Sınıfını seçin, yazdırıp asın.</p>
     <p class="flex wrap gap">${AN_SINIF.map(([, d, ad]) => `<a class="btn btn-ghost" href="/gunun-ani/${d}.pdf"><span aria-hidden="true">⬇</span> ${ad} (PDF)</a>`).join('')}</p>
-    <h2 id="nasil">Nasıl sorulur?</h2><ol><li>Bir an seçin. Her gün değil, haftada iki üç kez yeter.</li><li>Soruyu sorun ve üç saniye bekleyin.</li><li>Cevap yanlışsa düzeltmeyin. “Nasıl buldun?” deyin, birlikte sayın.</li><li>İstemiyorsa bırakın. Başka gün yine sorarsınız.</li></ol>
+    <h2 id="nasil">Nasıl sorulur?</h2><ol><li>Sorun, üç saniye bekleyin.</li><li>Yanlışsa düzeltmeyin; “Nasıl buldun?” deyin.</li><li>İstemiyorsa bırakın. Haftada iki üç kez yeter.</li></ol>
   </div></section>
   <script>(function(){
-    var K=document.getElementById('an-yas'), B=[].slice.call(K.querySelectorAll('button')), D=[].slice.call(document.querySelectorAll('[data-yas]')); K.hidden=false;
-    function sec(y){ D.forEach(function(d){ d.hidden=!!y&&(' '+d.getAttribute('data-yas')+' ').indexOf(' '+y+' ')<0; }); B.forEach(function(b){ var o=b.getAttribute('data-y')===y; b.classList.toggle('is-active',o); b.setAttribute('aria-pressed',o); }); try{ history.replaceState(Object.assign({},history.state,{anYas:y}),''); }catch(e){} }
+    var K=document.getElementById('an-yas'), B=[].slice.call(K.querySelectorAll('button')), D=[].slice.call(document.querySelectorAll('[data-yas]')), A=[].slice.call(document.querySelectorAll('[data-an]')); K.hidden=false;
+    function yaz(x){ try{ history.replaceState(Object.assign({},history.state,x),''); }catch(e){} }
+    function sec(y){ D.forEach(function(d){ d.hidden=!!y&&(' '+d.getAttribute('data-yas')+' ').indexOf(' '+y+' ')<0; }); B.forEach(function(b){ var o=b.getAttribute('data-y')===y; b.classList.toggle('is-active',o); b.setAttribute('aria-pressed',o); }); yaz({anYas:y}); }
     B.forEach(function(b){ b.addEventListener('click',function(){ sec(b.getAttribute('data-y')); }); });
-    if(history.state&&history.state.anYas) sec(history.state.anYas);
+    var S=history.state||{}; (S.anAcik||[]).forEach(function(k){ var d=document.getElementById(k); if(d) d.open=true; }); if(S.anYas) sec(S.anYas);
+    A.forEach(function(d){ d.addEventListener('toggle',function(){ yaz({anAcik:A.filter(function(x){ return x.open; }).map(function(x){ return x.id; })}); }); });
   })();</script>`,
   });
 }
@@ -985,16 +963,16 @@ function yazHub() {
   });
 }
 /** Planın bir haftası: yaz ve yarıyıl sayfaları paylaşır */
-const tatilHafta = (P, k, H = 'h2') => (x, i) => {
-  const kucuk = 'style="font-size:.88rem;font-weight:700;color:var(--ink-2);margin:0"', a = ACT_BY_ID.get(x.e), alt = H === 'h2' ? 'h3' : 'h4';
-  return `<article class="card mt-3"${H === 'h2' ? ` id="hafta-${i + 1}" style="scroll-margin-top:90px"` : ''}>
-      <p ${kucuk}>${i + 1}. hafta</p><${H} style="font-size:1.35rem">${escH(x.ad)}</${H}>
-      <div class="mt-3"><p ${kucuk}>Elle · ${a.dur} dk</p><p>${etkLink(x.e)}</p></div>
+/* Yazda sekiz hafta kapalı başlıkta durur; yarıyılda sınıfın iki haftası kart olur. */
+const tatilHafta = (P, k, kapali) => (x, i) => {
+  const kucuk = 'style="font-size:.88rem;font-weight:700;color:var(--ink-2);margin:0"', a = ACT_BY_ID.get(x.e), alt = kapali ? 'h3' : 'h4';
+  const ic = `<div class="mt-3"><p ${kucuk}>Elle · ${a.dur} dk</p><p>${etkLink(x.e)}</p></div>
       <div class="mt-3"><p ${kucuk}>Oyunla · 3–5 dk</p><p>${oyunLink(x.o, yazYas(k))}</p></div>
       <div class="mt-3" style="border-top:1px solid var(--line);padding-top:.9rem"><p ${kucuk}>${P.gun3}</p><${alt} style="font-size:1.12rem"><span aria-hidden="true">${x.i}</span> ${escH(x.d)}</${alt}>
         <p class="mt-2">${escH(x.yap)}</p><p style="font-weight:700;font-size:1.05rem">“${escH(x.sor)}”</p><p class="muted">${escH(x.y)}</p>${x.dk ? `<p><strong>Dikkat:</strong> ${escH(x.dk)}</p>` : ''}
-        <details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--green-d)">Okuldaki karşılığı ▾</summary>${bagListe(x.prog)}</details></div>
-    </article>`;
+        <details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--green-d)">Okuldaki karşılığı ▾</summary>${bagListe(x.prog)}</details></div>`;
+  return kapali ? `<details class="acc" id="hafta-${i + 1}"><summary><h2><span class="muted">${i + 1}. hafta ·</span> ${escH(x.ad)}</h2></summary><div class="acc-body">${ic}</div></details>`
+    : `<article class="card mt-3"><p ${kucuk}>${i + 1}. hafta</p><h3 style="font-size:1.35rem">${escH(x.ad)}</h3>${ic}</article>`;
 };
 function yazSayfa(s) {
   return page({
@@ -1004,8 +982,8 @@ function yazSayfa(s) {
     body: `${yazUst(s.ad, `Yaz planı: ${yazBaslik(s)}`, 'Haftada üç gün, günde yaklaşık 10 dakika. Kâğıt ödevi yok.', `<div class="hero-cta mt-3"><a class="btn btn-primary btn-lg" href="/app/#yaz-plani=${s.k}">Uygulamada aç →</a><a class="btn btn-ghost btn-lg" href="/yaz-plani/${s.slug}.pdf"><span aria-hidden="true">⬇</span> Yazdır (PDF)</a></div>`)}
   <section class="section" style="padding-block:1.2rem 2.4rem"><div class="container container--narrow">
     ${s.k === 'oo' ? '<div class="note note--green"><span class="ni" aria-hidden="true">🌱</span><div>Bu plan 60–72 aylık, 1. sınıfa başlayacak çocuğa göre. Çocuğunuz daha küçükse haftada yalnız “Elle” gününü yapın. Ne beklemeli? <a href="/birinci-sinifa-baslarken">1. sınıfa başlarken</a></div></div>' : ''}
-    ${YAZ[s.k].map(tatilHafta(TATIL.yaz, s.k)).join('')}
-    <p class="mt-4"><strong>Sıra sizin.</strong> Günleri istediğiniz gibi değiştirin. Kaçırdığınız günü telafi etmeyin, kaldığınız yerden sürdürün.</p>
+    <div class="mt-3">${YAZ[s.k].map(tatilHafta(TATIL.yaz, s.k, true)).join('')}</div>
+    <p class="mt-4">Kaçan günü telafi etmeyin, kaldığınız yerden sürdürün.</p>
     <h2 class="mt-4" style="font-size:1.2rem">Başka bir sınıf</h2>${yazNav(s)}
     <p class="muted mt-4" style="font-size:.9rem">Program bağlarını ABMATO ekibi kurmuştur; MEB onayı değildir.</p></div></section>`,
   });
@@ -1021,16 +999,15 @@ function yariyilSayfa() {
     body: `
   <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)"><div class="container container--narrow">
     <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Yarıyıl planı</nav>
-    <div class="section-head" style="margin:1rem 0 0"><h1>İki haftalık yarıyıl planı</h1><p class="lead">İlk dönemin konularından. Haftada üç gün, günde yaklaşık 10 dakika. Çocuğunuzun okuduğu sınıfı seçin.</p></div>
-    <nav class="flex wrap gap mt-3" aria-label="Çocuğunuzun okuduğu sınıf">${YAZ_SINIF.map((x) => `<a class="btn btn-primary" href="#${x.slug}">${x.ad}</a>`).join('')}</nav>
+    <div class="section-head" style="margin:1rem 0 0"><h1>İki haftalık yarıyıl planı</h1><p class="lead">Haftada üç gün, günde yaklaşık 10 dakika. Çocuğunuzun sınıfını açın.</p></div>
   </div></section>
   <section class="section" style="padding-block:1.4rem 2.4rem"><div class="container container--narrow">
-    <ul class="prose"><li>Karne nasıl olursa olsun önce dinlensin. Plan ceza ya da telafi değildir; bir haftasını yapmak da yeter.</li><li>Kâğıt ödevi yok, tatile gitmek de gerekmez.</li><li>İşlenmemiş bir konu çıkarsa atlayın.</li><li>Yanlış bulursa önce “Nasıl buldun?” deyin.</li></ul>
-    ${YAZ_SINIF.map((s) => `<section id="${s.slug}" class="mt-4" style="scroll-margin-top:90px"><h2>${s.ad}</h2>
+    ${YAZ_SINIF.map((s) => `<details class="acc" id="${s.slug}"><summary><h2>${s.ad}</h2></summary><div class="acc-body">
       ${s.k === 'oo' ? `<p class="muted">${P.oo}</p>` : ''}
       <div class="flex wrap gap mt-2"><a class="btn btn-primary" href="/app/#yariyil-plani=${s.k}" aria-label="${s.ad} planını uygulamada aç">Uygulamada aç →</a><a class="btn btn-ghost" href="${P.adres}/${s.slug}.pdf" aria-label="${s.ad} planını yazdır, PDF"><span aria-hidden="true">⬇</span> Yazdır (PDF)</a></div>
-      ${P.L[s.k].map(tatilHafta(P, s.k, 'h3')).join('')}</section>`).join('')}
-    <div class="note note--green mt-4"><span class="ni" aria-hidden="true">🔎</span><div><strong>Neden böyle bir plan?</strong> ${P.dayanak} <a href="https://doi.org/10.1007/s10648-025-10035-1" rel="noopener">Araştırmanın künyesi</a></div></div>
+      ${P.L[s.k].map(tatilHafta(P, s.k)).join('')}</div></details>`).join('')}
+    <ul class="prose mt-3"><li>Önce dinlensin. Plan ceza ya da telafi değildir; bir haftası da yeter.</li><li>İşlenmemiş bir konu çıkarsa atlayın.</li><li>Yanlış bulursa önce “Nasıl buldun?” deyin.</li></ul>
+    <details class="acc mt-3"><summary><span>Neden böyle bir plan?</span></summary><div class="acc-body"><p>${P.dayanak} <a href="https://doi.org/10.1007/s10648-025-10035-1" rel="noopener">Araştırmanın künyesi</a></p></div></details>
     <p class="mt-4">Yaz tatili için: <a href="/yaz-plani">sekiz haftalık yaz planı</a>.</p>
     <p class="muted mt-3" style="font-size:.9rem">Program bağlarını ABMATO ekibi kurmuştur; MEB onayı değildir.</p></div></section>`,
   });
@@ -1038,38 +1015,22 @@ function yariyilSayfa() {
 
 /* ── İÇERİK MERKEZİ (hub) ────────────────────────────────────── */
 function hub() {
+  const grup = (ad, L) => `<h2 class="kutular-ad">${ad}</h2><div class="kutular">${L.map(([i, x, h]) => `<a class="kutucuk" href="${h}"><span aria-hidden="true">${i}</span><strong>${x}</strong></a>`).join('')}</div>`;
   const body = `
   <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)">
     <div class="container">
       <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › İçerik</nav>
       <div class="section-head" style="margin:1rem 0 0;max-width:820px">
         <h1>Bütün içerik</h1>
-        <p class="lead">Uygulamayı kurmadan hepsini burada okuyabilirsiniz.</p>
+        <p class="lead">Uygulamayı kurmadan hepsi burada.</p>
       </div>
     </div>
   </section>
-  <section class="section">
+  <section class="section" style="padding-block:1.6rem 2.6rem">
     <div class="container">
-      <div class="grid grid-3">
-        <a class="card card-hover yatay" href="/maarif-modeli"><div class="card__icon" aria-hidden="true">🎓</div><div><h2>Maarif Modeli</h2><p>Okulda ne öğreniliyor? Yaş ve sınıfa göre öğrenme çıktıları, aile diliyle ve etkinlikleriyle.</p></div></a>
-        <a class="card card-hover yatay" href="/evde-destek"><div class="card__icon" aria-hidden="true">🏠</div><div><h2>Evde Destek</h2><p>Sayma, toplama, şekil, ölçme: 20 konuda sıradaki basamağı görün.</p></div></a>
-        <a class="card card-hover yatay" href="/etkinlikler"><div class="card__icon" aria-hidden="true">📚</div><div><h2>Etkinlikler</h2><p>Yaşa ve konuya göre ${ACTIVITIES.length} etkinlik, yazdırılabilir kartlarıyla.</p></div></a>
-        <a class="card card-hover yatay" href="/beceri-koprusu"><div class="card__icon" aria-hidden="true">🧱</div><div><h2>Beceri Köprüsü</h2><p>Sayılarla zorlanan çocuk için ${SB_MODULLER.length} adım: önce nesne, sonra çizim, sonra sayı.</p></div></a>
-        <a class="card card-hover yatay" href="/gunun-ani"><div class="card__icon" aria-hidden="true">⏳</div><div><h2>Günün Anı</h2><p>Sofrada, yolda, markette: malzemesiz, en çok ${AN_SURE} dakikalık sorular.</p></div></a>
-        <a class="card card-hover yatay" href="/sayi-sohbeti"><div class="card__icon" aria-hidden="true">💬</div><div><h2>Sayı Sohbeti</h2><p>Mutfakta, yolda, markette sorabileceğiniz ${MATH_TALK_EXTENDED.length} soru.</p></div></a>
-        <a class="card card-hover yatay" href="/takildiginizda"><div class="card__icon" aria-hidden="true">🛟</div><div><h2>Takıldığınızda</h2><p>Ödev, anlaşılmayan problem, sık yanlışlar, çarpım tablosu.</p></div></a>
-        <a class="card card-hover yatay" href="/birinci-sinifa-baslarken"><div class="card__icon" aria-hidden="true">🎒</div><div><h2>1. sınıfa başlarken</h2><p>Ne beklemeli, okul nereden başlar? Sekiz küçük oyun.</p></div></a>
-        <a class="card card-hover yatay" href="/derine-inme"><div class="card__icon" aria-hidden="true">🐳</div><div><h2>Derine İnme</h2><p>Konuyu çabuk kavrayan çocuk için ${DRN.derinHepsi().length} düşündürücü soru.</p></div></a>
-        <a class="card card-hover yatay" href="/aksam-sorulari"><div class="card__icon" aria-hidden="true">🌙</div><div><h2>Akşam Soruları</h2><p>Yatmadan önce kısa bir öykü ve üç yaş düzeyine birer soru.</p></div></a>
-        <a class="card card-hover yatay" href="/okusay"><div class="card__icon" aria-hidden="true">📚</div><div><h2>OkuSay Öyküleri</h2><p>Önce öykü, sonra evde: aynı konunun etkinliği ve oyunu.</p></div></a>
-        <a class="card card-hover yatay" href="/yariyil-plani"><div class="card__icon" aria-hidden="true">❄️</div><div><h2>Yarıyıl Planı</h2><p>İki hafta, haftada üç gün, günde 10 dakika. Okuduğu sınıfa göre.</p></div></a>
-        <a class="card card-hover yatay" href="/yaz-plani"><div class="card__icon" aria-hidden="true">☀️</div><div><h2>Yaz Planı</h2><p>Sekiz hafta, haftada üç gün, günde 10 dakika. Bitirdiği sınıfa göre.</p></div></a>
-        <a class="card card-hover yatay" href="/akademi"><div class="card__icon" aria-hidden="true">📖</div><div><h2>Ebeveyn Akademisi</h2><p>${OKUMA.length} kısa okuma: kaygı, evde ortam, öğretmenle iş birliği.</p></div></a>
-        <a class="card card-hover yatay" href="/hikayeler"><div class="card__icon" aria-hidden="true">🌟</div><div><h2>Aile Öyküleri</h2><p>${OYKULER.length} kurgusal örnek: evde küçük bir soru nasıl sorulur?</p></div></a>
-        <a class="card card-hover yatay" href="/diskalkuli"><div class="card__icon" aria-hidden="true">🔍</div><div><h2>Diskalkuli Rehberi</h2><p>Gözlem maddeleri, evde destek ve RAM süreci.</p></div></a>
-        <a class="card card-hover yatay" href="/ozellikler"><div class="card__icon" aria-hidden="true">🧭</div><div><h2>Uygulamada neler var?</h2><p>Oyunlar, haftalık plan, öğretmen notu.</p></div></a>
-        <a class="card card-hover yatay" href="/app/"><div class="card__icon" aria-hidden="true">📲</div><div><h2>Telefona ekleyin</h2><p>İnternet yokken de çalışır, yaptıklarınızı kaydeder.</p></div></a>
-      </div>
+      ${grup('Yapın, oynayın', [['📚', `${ACTIVITIES.length} etkinlik`, '/etkinlikler'], ['📖', 'OkuSay öyküleri', '/okusay'], ['⏳', 'Günün anı', '/gunun-ani'], ['💬', 'Sayı sohbeti', '/sayi-sohbeti'], ['🌙', 'Akşam soruları', '/aksam-sorulari'], ['🐳', 'Derine inme', '/derine-inme'], ['❄️', 'Yarıyıl planı', '/yariyil-plani'], ['☀️', 'Yaz planı', '/yaz-plani'], ['🖨️', 'Yazdır, kes, oyna', '/malzemeler']])}
+      ${grup('Okulda ve ödevde', [['🎓', 'Okulda ne öğreniliyor?', '/maarif-modeli'], ['🛟', 'Takıldığınızda', '/takildiginizda'], ['🪜', 'Hangi basamakta?', '/evde-destek'], ['🎒', '1. sınıfa başlarken', '/birinci-sinifa-baslarken'], ['🧱', 'Beceri Köprüsü', '/beceri-koprusu'], ['🔍', 'Diskalkuli rehberi', '/diskalkuli']])}
+      ${grup('Okuyun', [['🌱', 'Ebeveyn akademisi', '/akademi'], ['🌟', 'Aile öyküleri', '/hikayeler'], ['👪', 'Ebeveynler için', '/ebeveyn'], ['📕', 'Kaynaklar, kitaplar', '/kaynaklar'], ['🔬', 'Araştırmalar', '/bilim'], ['🧭', 'Uygulamada neler var?', '/ozellikler']])}
     </div>
   </section>`;
 
@@ -1201,14 +1162,11 @@ function evdeDestekTrajectory(key) {
   const pk = programKodlari(TRAJ_PROG[key]), no = (k) => k.replace(/\d+/g, (n) => n.padStart(2, '0'));
   const kodlar = [...new Set([...pk.oo, ...pk.il, ...BASAMAK_PROG[key].map((x) => x.kod)])].sort((a, b) => (no(a) < no(b) ? -1 : 1));
   const progSection = `<section class="section" style="padding-block:1rem"><div class="container container--narrow">
-      <h2>Okuldaki karşılığı</h2>
-      <p class="muted mt-2">Bu konu, <a href="/maarif-modeli">Maarif Modeli</a> okul öncesi ve ilkokul matematik programlarında şu öğrenmelerde geçer. Her basamağın karşılığı kendi içinde de yazar.</p>
-      <ul class="prose mt-2">${kodListesi(kodlar)}</ul>
+      <details class="acc"><summary><span>🎓 Okuldaki karşılığı</span></summary><div class="acc-body"><p class="muted"><a href="/maarif-modeli">Maarif Modeli</a> programlarında bu konu:</p>
+      <ul class="prose mt-2">${kodListesi(kodlar)}</ul></div></details>
     </div></section>`;
   const actSection = acts.length ? `<section class="section" style="padding-block:1rem"><div class="container container--narrow">
-      <div class="sb-sec"><h2>Bu konuda hazır etkinlikler</h2></div>
-      <p class="muted mt-2">Hepsinin malzemesi, adımları ve indirilebilir PDF’i var.</p>
-      <div class="grid grid-2 mt-3">${acts.map((a) => { const tt = ACT_TRAJ[a.id].traj.find((x) => x.traj === key) || {}; return `<a class="card ht-card" href="/etkinlikler/${a.id}" style="display:block;text-decoration:none"><div class="flex wrap gap" style="margin-bottom:.7rem;gap:.4rem">${ACT_TRAJ[a.id].primary === key ? '<span class="pill pill--purple">Asıl konusu</span>' : ''}<span class="pill pill--amber">${lvlLabel(tt.levels || [])}</span><span class="pill">⏱ ${a.dur} dk</span></div><h3 style="margin:.2rem 0">${a.emoji} ${escH(a.title)}</h3><p class="muted" style="margin:0">${escH(a.desc)}</p></a>`; }).join('')}</div>
+      <details class="acc"><summary><h2><span aria-hidden="true">📚</span> Hazır etkinlikler (${acts.length})</h2></summary><div class="acc-body"><div class="kutular">${acts.map((a) => { const tt = ACT_TRAJ[a.id].traj.find((x) => x.traj === key) || {}; return `<a class="kutucuk" href="/etkinlikler/${a.id}"><span aria-hidden="true">${a.emoji}</span><strong>${escH(a.title)}</strong><small>${lvlLabel(tt.levels || [])}</small></a>`; }).join('')}</div></div></details>
     </div></section>` : '';
   const body = `
   <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)">
@@ -1216,18 +1174,17 @@ function evdeDestekTrajectory(key) {
       <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › <a href="/evde-destek">Evde Destek</a> › ${escH(ad)}</nav>
       <div class="section-head" style="margin:1rem 0 0">
         <h1>${ikon} ${escH(ad)}</h1>
-        <p class="lead">${escH(ne)}. ${t.levels.length} basamak; her birinde günlük hayatta, oyunla ve masa başında yapabileceğiniz birer etkinlik var.</p>
+        <p class="lead">Rahat yaptığı son satırı bulun, bir sonrakini açın.</p>
       </div>
-      <div class="note note--green" style="max-width:820px"><span class="ni" aria-hidden="true">🧭</span><div><strong>Nasıl kullanılır:</strong> Her satır, o basamağı yapan çocukta ne göreceğinizi söyler. Çocuğunuzun rahat yaptığı son satırı bulun, bir sonrakini açın. Ne yapacağınız ve ne soracağınız içinde.</div></div>
     </div>
   </section>
   <section class="section" style="padding-block:1.6rem"><div class="container container--narrow"><div class="mt-2">${accs}</div></div></section>
   ${actSection}
   ${progSection}
   <section class="section section--raised"><div class="container cta-band"><div class="card">
-    <h2>Nereden başlayacağınızı bilmiyor musunuz?</h2>
-    <p class="mt-2">Rahat yaptığı bir basamaktan başlayın, sırayla ilerleyin. Takıldığı yer şimdilik çalışacağınız yerdir.</p>
-    <div class="hero-cta jcc mt-3"><a class="btn btn-ondark btn-lg" href="/app/#basamak=${key}">Uygulamada işaretleyin →</a><a class="btn btn-outline-dark btn-lg" href="/evde-destek">Bütün konular</a></div>
+    <h2>Hangi basamakta?</h2>
+    <p class="mt-2">Birkaç kısa soruyla bulun.</p>
+    <div class="hero-cta jcc mt-3"><a class="btn btn-ondark btn-lg" href="/app/#basamak=${key}">Uygulamada bulun →</a><a class="btn btn-outline-dark btn-lg" href="/evde-destek">Bütün konular</a></div>
   </div></div></section>`;
   return page({
     title: `${ad.replace(/\?$/, '')} — basamak basamak ev etkinlikleri | ABMATO`,

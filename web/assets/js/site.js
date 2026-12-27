@@ -57,13 +57,16 @@
 
 /* Bağlantı bir açılır bölümü gösteriyorsa (#MAT.1.1.1) onu aç */
 (function () {
-  function ac() {
+  function ac(ilk) {
     var id = decodeURIComponent(location.hash.slice(1));
     var el = id && document.getElementById(id);
-    if (el && el.tagName === 'DETAILS') { el.open = true; el.scrollIntoView({ block: 'center' }); }
+    var d = el && el.closest('details');
+    if (!d) return;
+    for (; d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
+    el.scrollIntoView({ block: 'start', behavior: ilk ? 'instant' : 'auto' });
   }
-  window.addEventListener('hashchange', ac);
-  ac();
+  window.addEventListener('hashchange', function () { ac(false); });
+  ac(true);
 })();
 
 /* Hazır mesajı kopyala */

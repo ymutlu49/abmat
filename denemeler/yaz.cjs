@@ -65,8 +65,8 @@ const kayit = (y) => ({ id:'p', name:'Deneme', activeChildId:'c', anxietyLevel:'
     // Site
     await p.goto(HOST + '/yaz-plani.html'); t(ad('site beş sınıf'), await p.locator('main nav[aria-label*="bitirdiği"] a, .section nav[aria-label*="bitirdiği"] a').count() === 5); let T = await tasma(p); t(ad('site kapı taşma ' + T), !T.length); await p.screenshot({ path:`/tmp/abmato-ekran/yaz/site-${w}.png` });
     for(const [k, slug] of S){
-      await p.goto(`${HOST}/yaz-plani/${slug}.html`); await p.evaluate(() => document.querySelectorAll('details').forEach((d) => d.open = true));
-      const m = await p.innerText('body'); T = await tasma(p); t(ad(`site ${slug}`), await p.locator('article.card').count() === 8 && !/undefined|null|NaN/.test(m)); t(ad(`site ${slug} taşma ${T}`), !T.length);
+      await p.goto(`${HOST}/yaz-plani/${slug}.html`); t(ad(`site ${slug} haftalar kapalı durur`), await p.locator('details.acc[id^="hafta-"]').count() === 8 && await p.locator('details[open]').count() === 0); await p.evaluate(() => document.querySelectorAll('details').forEach((d) => d.open = true));
+      const m = await p.innerText('body'); T = await tasma(p); t(ad(`site ${slug}`), await p.locator('details.acc h3').count() === 8 && !/undefined|null|NaN/.test(m)); t(ad(`site ${slug} taşma ${T}`), !T.length);
       const r = await p.request.get(`${HOST}/yaz-plani/${slug}.pdf`), g = await r.body(); t(ad(`pdf ${slug}`), r.status() === 200 && g.subarray(0, 4).toString() === '%PDF' && g.length > 2e4);
     }
     await p.goto(HOST + '/yaz-plani/2-sinif.html'); await p.screenshot({ path:`/tmp/abmato-ekran/yaz/site2-${w}.png` });

@@ -80,7 +80,7 @@ const kayit = (y, ek = {}) => ({ id:'p', name:'Deneme', onboardingComplete:true,
     t(ad('kapalı ipucu + gösterir'), await d.locator('.rhb-drn summary').first().evaluate((e) => getComputedStyle(e, '::after').content) === '"+"');
     t(ad('site konu bağlantıları'), await d.locator('a[href="/app/#oyun=MAT.2.2.4"]').count() === 1 && await d.locator('a[href="/maarif-modeli/2-sinif#MAT.2.2.4"]').count() === 1); const sk = await kucuk(p, '.rhb-ic summary, .rhb-ic .btn'); t(ad('site dokunma ' + sk), !sk.length);
     await d.locator('summary:has-text("İpucu")').first().click(); await p.waitForTimeout(150); await p.screenshot({ path:yer('site-konu') });
-    if(w === 1280){ await p.setViewportSize({ width:1280, height:650 }); await p.hover('.drop-toggle'); await p.waitForTimeout(300); t(ad('menü kısa ekrana sığar'), await p.evaluate(() => { const d = document.querySelector('.drop'), r = d.getBoundingClientRect(); return d.children.length > 14 && r.bottom < innerHeight && r.right < innerWidth && d.scrollHeight <= d.clientHeight + 1; })); }
+    if(w === 1280){ t(ad('menü tek satır, bütün içerik tek dokunuşta'), await p.evaluate(() => { const L = [...document.querySelectorAll('.nav-links a')].map((x) => x.getBoundingClientRect()); return L.length === 6 && Math.max(...L.map((r) => r.top)) - Math.min(...L.map((r) => r.top)) < 12 && L.every((r) => r.right < innerWidth) && !!document.querySelector('.nav-links a[href="/icerik"]'); })); }
     if(w === 1280) for(const g of [1, 2, 3, 4]){ const r = await p.request.get(`${HOST}/derine-inme/${g}-sinif.pdf`), m = await r.body(); t(`PDF ${g}`, r.ok() && m.subarray(0, 5).toString() === '%PDF-' && m.length > 20000); }
     await c.close();
   }));

@@ -55,7 +55,7 @@ const kayit = (y) => ({ id:'p', name:'Deneme', onboardingComplete:true, activeCh
       await q.close();
     }
     // Site
-    await p.goto(HOST + '/yariyil-plani.html'); await p.evaluate(() => document.querySelectorAll('details').forEach((d) => d.open = true));
+    await p.goto(HOST + '/yariyil-plani.html#3-sinif'); await p.waitForTimeout(150); t(ad('site: yalnız istenen sınıf açık'), await p.locator('details.acc[open]').count() === 1 && await p.locator('[id="3-sinif"][open] article').first().isVisible()); await p.evaluate(() => document.querySelectorAll('details').forEach((d) => d.open = true));
     const m = await p.innerText('body'), T = await tasma(p); t(ad('site'), await p.locator('article.card').count() === 10 && !/undefined|null|NaN/.test(m)); t(ad('site taşma ' + T), !T.length); await p.evaluate(() => document.querySelectorAll('article details').forEach((d) => d.open = false)); await p.screenshot({ path:yer('site'), fullPage:true });
     for(const [k, slug] of S){
       t(ad(`site ${slug}`), await p.locator(`[id="${slug}"] article`).count() === 2 && await p.getAttribute(`[id="${slug}"] a:has-text("Uygulamada aç")`, 'href') === `/app/#yariyil-plani=${k}`);
