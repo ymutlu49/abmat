@@ -2409,7 +2409,7 @@ ${this._canEdit()?`
       const p=document.createElement('div');
       p.className='confetti-piece';
       p.style.cssText=`
-        left:${Math.random()*100}vw;top:-20px;
+        left:${Math.random()*95}vw;top:-20px;
         background:${colors[Math.floor(Math.random()*colors.length)]};
         transform:rotate(${Math.random()*360}deg);
         animation-delay:${Math.random()*0.5}s;

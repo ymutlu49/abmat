@@ -70,7 +70,7 @@ export const cokluk = (max) => {
     a:() => { const n = r(alt, Math.round(max * .7)), yarim = Math.max(2, Math.round(n / 3)), iki = Math.min(Math.round(max * 1.25), n * 2);
       return S(`Bu resme bak. Hangisinde <b>aşağı yukarı aynı kadar</b> nokta var?`, V.nokta(n, 'og-b'), [V.nokta(yarim, 'og-b'), V.nokta(iki, 'og-b')], 'Tek tek saymadın; ne kadar sık ve ne kadar yayılmış olduğuna baktın.', V.nokta(n)); },
     b:() => { const n = r(alt, max); return T(`Önce gözünle ${obek} noktalık bir öbek bul. Sonra <b>böyle kaç öbek var</b>, düşün. Kaç nokta var dersin?`, V.nokta(n), n, Math.round(max * 1.2), `${obek} noktalık öbekleri düşünmek, tek tek saymadan yaklaşmanı sağlar.`, 'nokta'); },
-    c:() => { const n = r(alt, max), yakin = bir([true, false]), a = isim(), t = yakin ? n + bir([-1, 1]) * r(1, max === 20 ? 1 : 3) : Math.max(2, n < max * .6 ? n + Math.round(max * .5) : Math.round(n / 3));
+    c:() => { const n = r(alt, max), yakin = bir([true, false]), a = isim(), t = yakin ? n + bir([-1, 1]) * r(1, max === 20 ? 1 : 3) : Math.max(2, n <= max * .5 ? n + Math.round(max * .5) : Math.round(n / 3));
       return S(`${a} “${t} tane var” dedi. Sayınca <b>${n}</b> çıktı. Bu tahmin nasıldı?`, yakin ? 'Yakın bir tahmin' : 'Uzak bir tahmin', ['Yakın bir tahmin', 'Uzak bir tahmin', 'Tam isabet'], `Arada ${Math.abs(t - n)} fark var. Tahminin tam tutması gerekmez; yakın olması yeter.`, V.nokta(n)); },
   };
 };
@@ -80,7 +80,7 @@ export const temsil = (g) => {
   const yeni = (yuz = 9) => g === 2 ? r(21, 99) : g === 3 ? r(1, yuz) * 100 + r(0, 9) * 10 + r(0, 9) : r(1, 9) * 1000 * bir([1, 10, 100]) + r(0, 9) * 100 + r(0, 9) * 10 + r(1, 9);
   const goster = (n) => n < 1000 ? V.blok(n) : (() => { const R = String(n).split(''); return V.tablo(R.map((_, i) => bs(10 ** (R.length - 1 - i))), [R.map((d) => `<span class="og-pul">${'<i></i>'.repeat(+d)}</span>`)]); })();
   const acil = (n) => String(n).split('').map((d, i, L) => +d * 10 ** (L.length - 1 - i)).filter(Boolean).map(bs).join(' + ');
-  const karma = (n) => { const s = String(n), L = new Set(); for(let i = 0; i < 20 && L.size < 3; i++){ const x = +kar(s.split('')).join(''); if(x !== n && String(x).length === s.length) L.add(x); } for(const x of yk(n, 3, 10, 999999, [10, 100, 20])) if(L.size < 3) L.add(x); return [...L]; };
+  const karma = (n) => { const s = String(n), L = new Set(); for(let i = 0; i < 20 && L.size < 3; i++){ const x = +kar(s.split('')).join(''); if(x !== n && String(x).length === s.length) L.add(x); } for(const x of yk(n, 3, 10, { 2:99, 3:999 }[g] ?? 999999, g === 2 ? [10, 1, 20] : [10, 100, 20])) if(L.size < 3) L.add(x); return [...L]; };
   return {
     a:() => { const L = new Set(); while(L.size < 3) L.add(yeni(4)); return E('Aynı sayıyı gösterenleri eşleştir.', [...L].map((n) => [g < 4 ? goster(n) : bs(n), acil(n)]), 'Bir sayı bloklarla, tabloyla ya da toplam biçiminde gösterilebilir. Değeri değişmez.'); },
     b:() => { const n = yeni(); return S('Resim hangi sayıyı gösteriyor?', bs(n), karma(n).map(bs), n % 10 ** (String(n).length - 1) ? `${acil(n)} = ${bs(n)}` : `${oku(n)}: ${bs(n)}`, goster(n)); },
@@ -99,7 +99,7 @@ export const basamak = (g) => {
     b:() => { const [n, R] = yeni();
       if(g < 4 && Math.random() < .5){ const o = r(1, 6), b = r(11, 19); return g === 2 ? N(`<b>${o} onluk ve ${b} birlik</b> kaç eder?`, o * 10 + b, `${b} birliğin 10 tanesi bir onluk daha yapar: ${o * 10} + ${b} = ${o * 10 + b}`) : N(`<b>${o} yüzlük ve ${b} onluk</b> kaç eder?`, o * 100 + b * 10, `10 onluk bir yüzlük yapar: ${o * 100} + ${b * 10} = ${o * 100 + b * 10}`); }
       let i; do { i = r(0, R.length - 2); } while(!R[i]); const d = R[i] * 10 ** (R.length - 1 - i);
-      return S(`<b>${bs(n)}</b> sayısındaki <b>${R[i]}</b> rakamının <b>basamak değeri</b> kaçtır?`, bs(d), [R[i], d * 10, d / 10].map(bs), `${R[i]} rakamı ${BAS[R.length - 1 - i]} basamağında. Basamak değeri ${bs(d)}, sayı değeri ${R[i]}.`); },
+      return S(`<b>${bs(n)}</b> sayısındaki <b>${R[i]}</b> rakamının <b>basamak değeri</b> kaçtır?`, bs(d), (g === 2 ? [R[i], R[1], n] : [R[i], d / 10, g === 3 && d >= 100 ? n : d * 10]).map(bs), `${R[i]} rakamı ${BAS[R.length - 1 - i]} basamağında. Basamak değeri ${bs(d)}, sayı değeri ${R[i]}.`); },
   };
 };
 
@@ -110,7 +110,7 @@ export const ritmik = (g) => {
     a:() => { const [k, m] = bir(K), geri = Math.random() < .5, kat = aralik(m / k, (i) => (i + 1) * k), et = Object.fromEntries(aralik(m, (i) => [i, i + 1]));
       // Uzun dizinin yarısı boyalı gelir; çocuk kaldığı yerden sürdürür
       const hazir = kat.length > 10 ? 10 : 1, on = geri ? kat.slice(-hazir) : kat.slice(0, hazir), bas = geri ? on[0] : on.at(-1);
-      return B(`Tabloda <b>${bas}</b> sayısından başlayıp <b>${geri ? 'geriye' : 'ileriye'} doğru ${USTE[k]}</b> say. Söylediğin sayıları boya.`, { w:10, h:m / 10, et, on:on.map((x) => x - 1), hedef:kat.filter((x) => !on.includes(x)).map((x) => x - 1) }, 'Boyadığın kareler bir desen oluşturdu. Deseni gördün mü?'); },
+      return B(`Tabloda <b>${bas}</b> sayısından başlayıp <b>${geri ? 'geriye' : 'ileriye'} doğru ${USTE[k]}</b> say. Söylediğin sayıları boya.${hazir > 1 ? ' Bir kısmını biz boyadık.' : ''}`, { w:10, h:m / 10, et, on:on.map((x) => x - 1), hedef:kat.filter((x) => !on.includes(x)).map((x) => x - 1) }, 'Boyadığın kareler bir desen oluşturdu. Deseni gördün mü?'); },
     b:() => { const [k, m] = bir(g === 3 && Math.random() < .4 ? [[10, 1000], [100, 1000]] : K), geri = bir([true, false]), n = Math.min(5, Math.floor(m / k) - 1), b = r(1, Math.floor(m / k) - n), L = aralik(n, (i) => (b + i) * k); if(geri) L.reverse();
       const i = r(1, n - 1); return N(`Hangi sayı eksik? <b class="og-dizim">${L.map((x, j) => j === i ? '?' : bs(x)).join(', ')}</b>`, L[i], `Her adımda ${k} ${geri ? 'azalıyor' : 'artıyor'}.`); },
     c:() => { if(g === 2 && Math.random() < .4) return S('Beşerli sayarken sayıların <b>son rakamı</b> hangileri olabilir?', '0 ya da 5', ['Yalnız 5', 'Yalnız çift rakamlar', 'Bütün rakamlar'], '5, 10, 15, 20, 25… Son rakam 5 ve 0 diye sırayla gider.');
@@ -145,14 +145,14 @@ export const islem = (g) => {
     c:() => { if(g === 1){ const b = r(3, 9); return S(`<b>9 + ${b}</b> için önce kolayını düşün: <b>10 + ${b} = ${10 + b}</b>.<br>9 + ${b} bundan ne kadar farklı?`, `1 eksik, yani ${9 + b}`, [`1 fazla, yani ${11 + b}`, `Aynı, yani ${10 + b}`], '9, 10’dan 1 eksik; toplam da 1 eksik olur.'); }
       let a, b; do { [a, b] = yeni(); } while(yuv(a) === a || yuv(a) + yuv(b) === a + b); const t = yuv(a) + yuv(b), s = a + b;
       return S(`<b>${a} + ${b}</b><br>${Bi === 10 ? 'Onluklara' : 'Yüzlüklere'} yuvarlayıp tahmin et: <b>${yuv(a)} + ${yuv(b)} = ${t}</b>. Tam sonuç <b>${s}</b>. Tahmin ile sonuç arasında ne kadar fark var?`, Math.abs(t - s), yk(Math.abs(t - s), 3, 1), `${Math.max(t, s)} − ${Math.min(t, s)} = ${Math.abs(t - s)}. Yuvarlarken biraz ${t > s ? 'büyüttün' : 'küçülttün'}.`); },
-    ç:() => { let a, b; do { [a, b] = yeni(); } while(g > 1 && Math.abs(yuv(a) + yuv(b) - a - b) > Bi * .4); const s = a + b, dogru = Math.random() < .4, x = dogru ? s : s + (g === 1 ? 12 : g === 2 ? bir([40, 50]) : bir([300, 400])), th = g === 1 ? (s <= 10 ? '10’dan çok değil' : s <= 15 ? '10 ile 15 arasında' : '20’ye yakın') : `aşağı yukarı ${yuv(a) + yuv(b)}`;
+    ç:() => { let a, b; do { [a, b] = yeni(); } while(g > 1 && Math.abs(yuv(a) + yuv(b) - a - b) > Bi * .4); const s = a + b, dogru = Math.random() < .4, fz = g === 1 ? 12 : g === 2 ? bir([40, 50]) : bir([300, 400]), x = dogru ? s : s + fz > ({ 2:100, 3:1000 }[g] ?? 1e6) ? s - fz : s + fz, th = g === 1 ? (s <= 10 ? '10’dan çok değil' : s <= 15 ? '10 ile 15 arasında' : '20’ye yakın') : `aşağı yukarı ${yuv(a) + yuv(b)}`;
       return S(`<b>${a} + ${b}</b> için tahmin: <b>${th}</b>. ${isim()} sonucu <b>${x}</b> buldu. Bu sonuç tahmine uyuyor mu?`, dogru ? 'Uyuyor' : 'Uymuyor, yeniden bakmalı', ['Uyuyor', 'Uymuyor, yeniden bakmalı'], dogru ? 'Sonuç tahmine yakın; akla yatkın.' : `Doğru sonuç ${s}. Tahmin, büyük yanlışları yakalamana yarar.`); },
   };
 };
 
 /** Toplama ile çıkarmanın ilişkisi (1.2.4, 2.2.3) */
 export const ters = (g) => { const yeni = () => g === 1 ? [r(2, 9), r(2, 9)] : [r(12, 48), r(11, 39)]; return {
-  a:() => { const [a, b] = yeni(), t = a + b; return S(`${g === 1 ? 'Otobüste' : 'Vapurda'} ${a} kişi vardı, ${b} kişi bindi: <b>${a} + ${b} = ${t}</b>. Aynı ${b} kişi inerse kaç kişi kalır?`, a, [b === a ? a + 1 : b, t, t + b], 'Binenler inince başladığın sayıya dönersin. Çıkarma, toplamayı geri alır.'); },
+  a:() => { const [a, b] = yeni(), t = a + b; return S(`${g === 1 ? 'Otobüste' : 'Vapurda'} ${a} kişi vardı, ${b} kişi bindi: <b>${a} + ${b} = ${t}</b>. Aynı ${b} kişi inerse kaç kişi kalır?`, a, [b === a ? a + 1 : b, t, t + b > 100 ? t - 1 : t + b], 'Binenler inince başladığın sayıya dönersin. Çıkarma, toplamayı geri alır.'); },
   b:() => { const L = new Set(), P = []; while(P.length < 3){ const [a, b] = yeni(); if(!L.has(a + b)){ L.add(a + b); P.push([`${a} + ${b} = ${a + b}`, `${a + b} − ${b} = ${a}`]); } } return E('Her toplamayı onu geri alan çıkarmayla eşleştir.', P, 'Toplam çıkarmada en başa geçer; eklenen sayı çıkarılır.'); },
   c:() => { const [a, b] = yeni(), t = a + b; return S(`<b>${t} − ${b} = ${a}</b> işlemini nasıl kontrol edersin?`, `${a} ile ${b} sayısını toplarım; ${t} çıkmalı`, [`${t} ile ${b} sayısını toplarım; ${a} çıkmalı`, `${a} sayısından ${b} çıkarırım; ${t} çıkmalı`], 'Kalanla çıkanı toplarsan başladığın sayıyı bulursun.'); },
 }; };
@@ -166,7 +166,7 @@ export const esit = (g) => {
     const t = g === 1 ? r(6, 18) : g === 2 ? r(30, 90) : r(200, 900), a = r(2, t - 2); let c; do { c = r(2, t - 2); } while(c === a || c === t - a); return [`${a} + ${t - a}`, `${c} + ${t - c}`, t]; };
   return {
     a:() => { const [x, y, t] = cift(), [z, , u] = cift(); return C('<b>Doğru</b> yazılmış eşitliklerin hepsini seç.', [`${x} = ${t}`, `${t} = ${x}`, `${x} = ${y}`], [`${z} = ${u + (g === 1 ? 1 : 2)}`, `${x} = ${t + 1}`], 'Eşit işareti “sonuç gelecek” demek değildir; iki yanın aynı değerde olduğunu söyler.'); },
-    b:() => { if(Math.random() < .4){ const t = g === 1 ? r(7, 18) : g === 2 ? r(30, 90) : r(150, 600), a = r(3, t - 3), k = r(1, Math.min(g === 1 ? 3 : 9, a - 1)); return N(`Kutuya ne gelirse iki yan eşit olur?<br><b class="og-dizim">${a} + ${t - a} = ${a - k} + ▢</b>`, t - a + k, `Bir yan ${k} azaldıysa öbür sayı ${k} artmalı. İki yan da ${t}.`); }
+    b:() => { if(Math.random() < .4){ const t = g === 1 ? r(7, 18) : g === 2 ? r(30, 90) : r(150, 600), a = r(3, t - 3), k = r(1, Math.min(g === 1 ? 3 : 9, a - 1)); return N(`Kutuya ne gelirse iki yan eşit olur?<br><b class="og-dizim">${a} + ${t - a} = ${a - k} + ▢</b>`, t - a + k, `Toplanan sayılardan biri ${k} azaldı; öbürü ${k} artmalı. İki yan da ${t}.`); }
       const [x, y, t] = cift(), m = y.match(/(\d+) (.) (\d+)/); return N(`Kutuya ne gelirse iki yan eşit olur?<br><b class="og-dizim">${x} = ${m[1]} ${m[2]} ▢</b>`, +m[3], `İki yan da ${t} olmalı.`); },
     c:() => { const [x, y, t] = cift(); return S(`<b class="og-dizim">${x} = ${y}</b><br>Bunu hangi cümle doğru anlatır?`, 'Sayılar farklı ama iki yanın değeri aynı', ['İki yandaki sayılar aynı', `Sağ yan, sol yandan daha büyük`, 'Eşit işaretinden sonra yalnız sonuç yazılır'], `İki yan da ${t}. Eşitlik bir terazinin dengede olması gibidir.`); },
   };
@@ -187,7 +187,7 @@ export const carpma = (g) => { const yeni = () => g === 2 ? [r(2, 5), r(2, 5)] :
 export const sirala = (g) => { const yeni = () => g === 3 ? r(101, 989) : r(1101, 9899); return {
   a:() => { if(g === 4){ const a = r(11111, 899999), b = bir([a + bir([-1, 1]) * 10 ** r(1, 4), a]); return S(`Araya hangi işaret gelir?<br><b class="og-dizim">${bs(a)} ▢ ${bs(b)}</b>`, a > b ? '&gt;' : a < b ? '&lt;' : '=', ['&gt;', '&lt;', '='], a === b ? 'Sayılar aynı.' : `Soldan başlayıp ilk farklı basamağa bakılır; büyük olan ${bs(Math.max(a, b))}. İşaretin açık ağzı büyük sayıya bakar.`); }
     const L = new Set([yeni()]), k = [...L][0]; for(const x of yk(k, 3, 100, 999, [10, 100, 1])) L.add(x); return Sr('Küçükten büyüğe sırala.', [...L].sort((x, y) => x - y), 'Önce yüzler, sonra onlar, sonra birler basamağına bakılır.', ['en küçük', 'en büyük']); },
-  b:() => { const n = yeni(), Bi = bir(g === 3 ? [10, 100] : [100, 1000]), a = Math.floor(n / Bi) * Bi; if(n === a) return sirala(g).b(); return S(`<b>${bs(n)}</b> hangi iki ${{ 10:'onluğun', 100:'yüzlüğün', 1000:'binliğin' }[Bi]} arasında?`, `${bs(a)} ile ${bs(a + Bi)}`, [`${bs(a - Bi)} ile ${bs(a)}`, `${bs(a + Bi)} ile ${bs(a + 2 * Bi)}`], `${bs(a)} &lt; ${bs(n)} &lt; ${bs(a + Bi)}`); },
+  b:() => { const n = yeni(), Bi = bir(g === 3 ? [10, 100] : [100, 1000]), a = Math.floor(n / Bi) * Bi; if(n === a) return sirala(g).b(); return S(`<b>${bs(n)}</b> hangi iki ${{ 10:'onluğun', 100:'yüzlüğün', 1000:'binliğin' }[Bi]} arasında?`, `${bs(a)} ile ${bs(a + Bi)}`, [`${bs(a - Bi)} ile ${bs(a)}`, g === 3 && a + 2 * Bi > 1000 ? `${bs(a - 2 * Bi)} ile ${bs(a - Bi)}` : `${bs(a + Bi)} ile ${bs(a + 2 * Bi)}`], `${bs(a)} &lt; ${bs(n)} &lt; ${bs(a + Bi)}`); },
   c:() => { const Bi = g === 3 ? 100 : bir([10, 100, 1000]), a = (g === 3 ? r(2, 7) : r(Math.ceil(1100 / Bi), 9800 / Bi | 0)) * Bi, al1 = new Set(), al2 = new Set(), alt = Math.max(1, Bi * .03), ust = Bi * .46 | 0; while(al1.size < 3) al1.add(a + r(alt, ust)); while(al2.size < 3) al2.add(a + Bi - r(alt, ust)); return A(`Sayıları en yakın ${{ 10:'onluğa', 100:'yüzlüğe', 1000:'binliğe' }[Bi]} götür.`, [bs(a), bs(a + Bi)], [...[...al1].map((x) => [bs(x), 0]), ...[...al2].map((x) => [bs(x), 1])], `Ortası ${bs(a + Bi / 2)}. Ortadan küçükler ${bs(a)}, büyükler ${bs(a + Bi)} sayısına daha yakındır.`); },
   ç:() => { if(g === 4){ const b = r(2, 98), k = r(1, 9) * 100, n = b * 1000 + k; return S(`<b>${bs(n)}</b> sayısının bölükleri hangisi?`, `Binler bölüğü ${b}, birler bölüğü ${k}`, [`Binler bölüğü ${k}, birler bölüğü ${b}`, `Binler bölüğü ${b * 10}, birler bölüğü ${k / 10}`], `${bs(n)}: ${oku(b)} bin ${oku(k)}`); }
     let n; do { n = yeni(); } while(n % 10 === 5 || n % 10 === 0); const y = Math.round(n / 10) * 10; return S(`<b>${n}</b> en yakın onluğa göre yaklaşık kaçtır?`, y, [y + (y > n ? -10 : 10), Math.round(n / 100) * 100, y + (y > n ? 10 : -10)], `En yakın onluk ${y}. Arada ${Math.abs(n - y)} var.`); },
@@ -229,14 +229,14 @@ export const veri = (g) => {
     { k:'meyve', s:'En sevdiğin meyve hangisi?', m:'En çok hangi meyve seviliyor?', L:['Elma', 'Muz', 'Çilek', 'Üzüm'], h:'Muzu' },
     { k:'oyun', s:'En sevdiğin oyun hangisi?', m:'En çok hangi oyun seviliyor?', L:['Saklambaç', 'Top', 'İp atlama', 'Yapboz'], h:'Topu' },
     { k:'hayvan', s:'En sevdiğin hayvan hangisi?', m:'En çok hangi hayvan seviliyor?', L:['Kedi', 'Köpek', 'Kuş', 'Balık'], h:'Köpeği' },
-    { k:'mevsim', s:'En sevdiğin mevsim hangisi?', m:'En çok hangi mevsim seviliyor?', L:['İlkbahar', 'Yaz', 'Sonbahar', 'Kış'], h:'Yazı' },
+    { k:'mevsim', s:'En sevdiğin mevsim hangisi?', m:'En çok hangi mevsim seviliyor?', L:['İlkbahar', 'Yaz', 'Sonbahar', 'Kış'], h:'Yaz mevsimini' },
   ];
   const yeni = () => { const t = bir(KONU); return { ...t, n:al([2, 3, 4, 5, 6, 7, 8, 9].slice(0, g === 1 ? 6 : 8), 4) }; };
   const cift = (t) => t.L.map((a, i) => [a, t.n[i]]);
   const iki = g === 2 || g === 4;
   const ARAC = { 1:'nesne grafiği', 2:'şekil grafiği', 3:'nokta grafiği', 4:'nokta grafiği' }[g], ISR = { 1:'🟠', 2:'⭐', 3:'●', 4:'●' }[g];
   /* İki veri grubu: aynı soru iki sınıfa sorulur, grafikler yan yana durur (2. ve 4. sınıf). */
-  const ikili = () => { const t = yeni(), m = al([2, 3, 4, 5, 6, 7, 8, 9], 4), GR = ['1. sınıf', '4. sınıf']; return { t, N:[t.n, m], GR, g:V.yan(...[t.n, m].map((n, j) => `<b class="og-grup">${GR[j]}</b>${V.grafik(t.L.map((a, i) => [a, n[i]]), ISR)}`)) }; };
+  const ikili = () => { const t = yeni(), m = al([2, 3, 4, 5, 6, 7, 8, 9], 4), GR = ['1. sınıf', '4. sınıf']; return { t, N:[t.n, m], GR, g:V.grafik([t.n, m].flatMap((n, j) => [[GR[j]], ...t.L.map((a, i) => [a, n[i]])]), ISR) }; };
   const enCok = (t, n) => t.L[n.indexOf(Math.max(...n))];
   return {
     a:() => { const t = yeni(); return S('Hangisini öğrenmek için insanlara <b>sorup bilgi toplamamız</b> gerekir?', g > 2 ? bir([t.m, 'Sınıftakiler okula nasıl geliyor?', 'Evde günde kaç bardak su içiyoruz?']) : t.m, ['6 + 3 kaç eder?', 'Bir haftada kaç gün vardır?', 'Karenin kaç kenarı vardır?'], 'Cevabı kişiden kişiye değişen şeyleri ancak sorup toplayarak öğreniriz.'); },

@@ -202,3 +202,10 @@ Kodu yazmayan bir inceleyici gecenin değişikliklerini denedi. On üç bulgunun
 - 167 PDF sayfası ve 35 etkinlik kâğıdı gözle gezildi. Taşan, kesilen yazı yok.
 - **Toplu setler yaşa uymuyordu:** okul öncesi setinde kesirli yol, kesir doğrusu ve kuruş vardı. Artık her sınıfın kendi seti var, yalnız uygun sayfalarla: okul öncesi 14’ten 10 sayfaya indi; 31 sayfalık 1–2. sınıf seti 18 ve 22 sayfalık iki sete ayrıldı. Eski adresler malzeme sayfasına gider.
 - **Etkinlik kâğıdında yazı küçüktü,** sayfanın altı boştu. Yazı, tek sayfaya sığdığı kadar büyüyor (en çok 1,4 kat); 262 kâğıdın hepsi tek sayfa.
+
+### 28. tur (05.25–05.45) — Bütün oyun sorularına gözle bakış
+- 1.136 farklı soru kalıbının telefondaki resmi çıkarıldı. Üç bağımsız denetçi 76 yaprağın hepsine baktı: **yanlış yanıt anahtarı yok.** Her bulgu kaynağında doğrulandı; 38 yer düzeltildi.
+- Öne çıkanlar: okul öncesinde doğru şekil hep yeşil, yanlışlar hep turuncuydu (renk yanıtı veriyordu). “Hangi pizza dilimi büyük?” sorusunda düğmeler resimlerle ters sıradaydı. “Bu çizgi simetri doğrusu mu?” sorusunda çizgi yoktu. Vapura 25 kişi binmişken 29 kişi iniyordu. Yarım daireler ters duruyordu. İki sınıfın grafikleri aynı hizadan başlamıyordu.
+- **Sınıf sınırı:** 2. sınıfta 100’ü, 3. sınıfta 1000’i aşan yanlış seçenekler sınırın içine çekildi.
+- Derleme artık iki şeyi de denetliyor: doğru seçenek renginden belli olmasın, sayılar sınıfın sınırını aşmasın.
+- Yeni deneme `maymun`: altı ayrı ailede görünen herhangi bir düğmeye rastgele dokunur. Toplam 45 bin dokunuşta çökme yok. Kutlama kâğıtlarının sayfayı yana kaydırdığı görüldü, düzeltildi.

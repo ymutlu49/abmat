@@ -8,7 +8,11 @@ import { YANLIS_TUR } from '../js/data/yanlis-tur.js';
 import { fileURLToPath } from 'node:url';
 
 const H = 'abcçdefgğh';
-let N = 60, hata = new Map(), tip = {};
+let N = 60, hata = new Map(), tip = {}, renk = new Map();
+/* Sınıfın sayı sınırı; ölçme ve para birimlerinde gündelik büyük sayılar geçebilir. */
+const SINIR = { 2:100, 3:1000 }, SINIRSIZ = /^MAT\.2\.1\.1[01]/;
+const sayilar = (x) => [x.soru, x.acik, x.cevap, ...(x.secenek || []), ...(x.ogeler || [])].flatMap((s) => String(s ?? '').replace(/<svg.*?<\/svg>/gs, ' ').replace(/<\/b><b>/g, ' / ').replace(/<[^>]+>/g, ' ').match(/\d{1,3}(?: \d{3})+|\d+/g) || []).map((y) => +y.replace(/ /g, ''));
+const renkler = (s) => [...new Set(s.match(/og-[abm](?![a-z])/g) || [])].sort().join();
 const ekle = (k, m) => hata.set(`${k}: ${m}`, (hata.get(`${k}: ${m}`) || 0) + 1);
 const duz = (s) => String(s).replace(/<[^>]*>/g, '').trim();
 function tur(k, x){
@@ -27,6 +31,8 @@ function tur(k, x){
   if(x.tip === 'boya'){ const n = x.w * x.h; if(x.say ? x.say > n : (!x.hedef?.length || [...x.hedef, ...x.on].some((i) => !Number.isInteger(i) || i < 0 || i >= n) || new Set(x.hedef).size !== x.hedef.length || x.hedef.some((i) => x.on.includes(i)))) ekle(k, 'boyama hedefi'); }
   if(x.tip === 'yol' && x.engel.some((i) => i === x.bas[1] * x.w + x.bas[0] || i === x.hedef[1] * x.w + x.hedef[0])) ekle(k, 'engel başta ya da hedefte');
   if(/\d[’'](?:de|da|den|dan|e|a|i|ı|in|ın)\b/.test(duz(x.soru)) && !/10’|12’|4’e|[01]’[ae] daha yakın|\d+’(?:şer|er|şar)/.test(x.soru)) ekle(k, `değişken sayıya ek: ${duz(x.soru).slice(0, 80)}`);
+  const sinir = SINIR[k.match(/^MAT\.(\d)/)?.[1]]; if(sinir && !SINIRSIZ.test(k)) for(const v of sayilar(x)) if(v > sinir) ekle(k, `sınıfın sayı sınırını aşıyor: ${v}`);
+  if(x.tip === 'sec' && x.secenek.every((o) => o.includes('<svg'))){ const [n, f] = renk.get(k) || [0, 0], d = renkler(x.secenek[x.dogru]); renk.set(k, [n + 1, f + x.secenek.every((o, i) => i === x.dogru || renkler(o) !== d)]); }
   tip[x.tip] = (tip[x.tip] || 0) + 1;
 }
 /* İpucu ilk yanlıştan sonra görünür: bitmiş bir işi anlatamaz, cevabı söyleyemez. */
@@ -46,11 +52,12 @@ function denetle(kod, yas, bek){
 }
 /** Bütün oyunları `n` kez üretip denetler: { hata:[…], oyun, bilesen, tip } */
 export function oyunDenetimi(n = 60){
-  N = n; hata = new Map(); tip = {}; gorulen = new Set();
+  N = n; hata = new Map(); tip = {}; gorulen = new Set(); renk = new Map();
   let bil = 0;
   for(const o of TYMM_IL_OUTCOMES){ const b = o.bullets.length; bil += b || 1; denetle(o.code, null, b ? [...H].slice(0, b) : ['-']); }
   for(const o of TYMM_OO_OUTCOMES) for(const y in o.yas){ bil += o.yas[y].length; denetle(o.code, y, [...OO_HARF].slice(0, o.yas[y].length)); }
   for(const k in OYUN) if(![...TYMM_IL_OUTCOMES, ...TYMM_OO_OUTCOMES].some((o) => o.code === k)) ekle(k, 'programda yok');
+  for(const [k, [m, f]] of renk) if(m > 15 && f / m > .9) ekle(k, 'doğru seçenek renginden belli');
   for(const [k, y] of SORUYA) if(!gorulen.has(y) && n >= 40) ekle('SORUYA', `hiçbir soruya uymayan kalıp: ${k}`);
   /* “Bu yanlış ne?” → beş soru */
   for(const x of YANLIS){

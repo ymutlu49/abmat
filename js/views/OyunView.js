@@ -133,7 +133,7 @@ export class OyunView extends BaseView {
     o.s = {
       sec:() => ({ elendi:[] }), cok:() => ({ sec:[] }), sayi:() => ({ y:'' }), yap:() => ({}),
       sira:() => { let k; do { k = kar(t.ogeler.map((_, i) => i)); } while(k.every((x, i) => x === i)); return { k, d:[] }; },
-      esle:() => ({ sag:kar(t.cift.map((_, i) => i)), sol:null, ok:[] }),
+      esle:() => { const L = t.cift.map((_, i) => i); let sag; do sag = kar(L); while(L.length > 1 && sag.every((x, i) => x === i)); return { sag, sol:null, ok:[] }; }, // karşı karşıya gelmesin
       ayir:() => ({ i:0, yer:[] }), dog:() => ({ v:t.min }), boya:() => ({ sec:[] }),
       yol:() => ({ p:[...t.bas], iz:[] }), tahmin:() => ({ v:0, asama:0 }),
     }[t.tip]();
@@ -195,7 +195,7 @@ export class OyunView extends BaseView {
     const kontrol = (hazir, ad = 'Kontrol et') => o.bitti ? '' : `<button class="btn btn-primary btn-block oy-kontrol" ${hazir ? '' : 'disabled'} onclick="App._oy('kontrol')">${ad}</button>`;
     const resimli = t.secenek?.some((x) => /<svg|og-(emoji|tabak|yan|para)/.test(x));
     // Kısa seçenekler (sayı, tek resim) yan yana ve büyük durur.
-    const bicim = !t.secenek ? '' : resimli ? (/og-tabak/.test(t.secenek.join()) ? ' resim genis' : /og-serit|og-boy/.test(t.secenek[0]) ? ' resim tek' : ' resim' + (t.secenek.length === 4 ? ' dort' : '')) : t.secenek.every((x) => { const y = x.replace(/<span class="og-kesir.*/, '1/2').replace(/<[^>]+>/g, '').trim(); return y.length <= (t.secenek.length > 3 ? 5 : 6) && (t.secenek.length < 3 || !/\p{L}{4}/u.test(y)); }) ? ' kisa' + (t.secenek.length === 4 && t.secenek.some((x) => x.length > 4) ? ' iki' : '') : '';
+    const bicim = !t.secenek ? '' : resimli ? (/og-tabak/.test(t.secenek.join()) ? ' resim genis' : /og-serit|og-boy/.test(t.secenek[0]) ? ' resim tek' : ' resim' + (t.secenek.length === 4 ? ' dort' : '')) : !/og-satir/.test(t.secenek[0]) && t.secenek.every((x) => { const y = x.replace(/<span class="og-kesir.*/, '1/2').replace(/<[^>]+>/g, '').trim(); return y.length <= (t.secenek.length > 3 ? 5 : 6) && (t.secenek.length < 3 || !/\p{L}{4}/u.test(y)); }) ? ' kisa' + (t.secenek.length === 4 && t.secenek.some((x) => x.length > 4) ? ' iki' : '') : '';
     const im = (d) => `<span class="oy-im" aria-hidden="true">${d}</span>`;
     switch(t.tip){
       case 'sec': return `<div class="oy-sec${bicim}">${t.secenek.map((x, i) => {

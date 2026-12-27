@@ -98,6 +98,16 @@ export const V = {
   },
   /** köşegeninden kesilip aralanmış kare */
   kosegen(){ return svg(74, 66, '<path class="og-a og-k1" d="M4 10V62H56Z"/><path class="og-b og-k1" d="M16 4H68V56Z"/>', 'köşeden köşeye kesilmiş kare: iki üçgen'); },
+  /** köşegeninden katlanmış dikdörtgen: kat çizgisi simetri doğrusu değildir */
+  katli(){ return svg(84, 60, '<path class="og-a og-k1" d="M10 12H74V48H10Z"/>' + cizgi(3, 8, 81, 52, 'og-eksen'), 'köşeden köşeye katlama çizgisi olan dikdörtgen'); },
+  /** n kareyle kaplanan bölmesiz dikdörtgen ve yanında, aynı ölçekte tek kare */
+  kapla(n){ const b = 36; return svg((n + 1) * b + 30, b + 6, kare(3, 3, n * b, b, 'og-a og-k1', 0) + kare(n * b + 27, 3, b, b, 'og-b og-k1', 0), 'solda dikdörtgen, sağda bir kare'); },
+  /** bir dairenin n eş parçası, her biri kendi yerinde, aralanmış */
+  parcala(n){
+    return svg(84, 84, Array.from({ length:n }, (_, i) => { const A = (t) => nokta(30, (t / n) * 2 * Math.PI - Math.PI / 2), [a, b] = A(i), [c, e] = A(i + 1), [x, y] = nokta(n === 2 ? 7 : 9, ((i + .5) / n) * 2 * Math.PI - Math.PI / 2); return `<path class="og-a og-k1" transform="translate(${42 + x} ${42 + y})" d="M0 0L${a} ${b}A30 30 0 0 1 ${c} ${e}Z"/>`; }).join(''), `aralanmış ${n === 2 ? 'iki' : 'dört'} eş parça`);
+  },
+  /** önce ve sonra: iki resim, arada ok */
+  oncesonra(a, b){ return `<div class="og-once"><div><b>Önce</b>${a}</div><span aria-hidden="true">→</span><div><b>Sonra</b>${b}</div></div>`; },
   cisim(ad, b = 1){
     const c = {
       kup:'<path class="og-a og-k1" d="M10 24h32v32H10z"/><path class="og-m og-k1" d="M10 24l12-12h32L42 24z"/><path class="og-b og-k1" d="M42 24l12-12v32L42 56z"/>',
@@ -159,7 +169,7 @@ export const V = {
   /** sıvı kabı: n birimlik kap, altta 1 birim gösterilir */
   kap(n, birim){
     const H = 90, u = H / n;
-    return svg(150, 104, `<path class="og-bos og-k1" d="M12 6v90h52V6"/>` + kare(12, 96 - H, 52, H, 'og-su', 0) + kare(84, 96 - u, 52, u, 'og-su', 0) + '<path class="og-cizgi" d="M84 50v46h52V50"/>' + yazi(110, 40, `1 ${birim}`, 9), `dolu bir kap ve yanında 1 ${birim} doldurulmuş aynı kap`);
+    return svg(150, 104, `<path class="og-bos og-k1" d="M12 6v90h52V6"/>` + kare(12, 96 - H, 52, H, 'og-su', 0) + kare(84, 96 - u, 52, u, 'og-su', 0) + '<path class="og-cizgi" d="M84 50v46h52V50"/>' + yazi(110, Math.max(14, 88 - u), `1 ${birim}`, 9), `dolu bir kap ve yanında 1 ${birim} doldurulmuş aynı kap`);
   },
   aci(d, { don = 0, kol = 40 } = {}){
     const [x, y] = nokta(kol, -d * Math.PI / 180), [a, b] = nokta(13, -d * Math.PI / 180);
@@ -173,9 +183,9 @@ export const V = {
     return svg(120, 66, s, 'dilimlerle doldurulmuş açı');
   },
   para(L){ return `<div class="og-para">${[].concat(L).map((p) => `<span class="${/kuruş|^1 TL/.test(p) ? 'maden' : ''}">${p}</span>`).join('')}</div>`; },
-  /** satırlı grafik: [[ad, n], …]; tur: işaret */
-  grafik(L, isaret = '●'){ return `<table class="og-grafik">${L.map(([a, n]) => `<tr><th>${a}</th><td>${isaret.repeat(n)}</td></tr>`).join('')}</table>`; },
-  tablo(bas, L){ return `<table class="og-tablo"><tr>${bas.map((b) => `<th>${b}</th>`).join('')}</tr>${L.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`; },
+  /** satırlı grafik: [[ad, n], …]; sayısı olmayan satır küme başlığıdır (iki grafiğin başı aynı hizada kalır) */
+  grafik(L, isaret = '●'){ return `<table class="og-grafik">${L.map(([a, n]) => n === undefined ? `<tr><th class="og-grup" colspan="2">${a}</th></tr>` : `<tr><th>${a}</th><td>${isaret.repeat(n)}</td></tr>`).join('')}</table>`; },
+  tablo(bas, L){ return `<table class="og-tablo${bas.length < 5 ? ' az' : ''}"><tr>${bas.map((b) => `<th>${b}</th>`).join('')}</tr>${L.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`; },
   /** nesneleri ikişer eşle */
   ikili(n){
     const c = Math.ceil(n / 2);

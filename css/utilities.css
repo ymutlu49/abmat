@@ -20,7 +20,7 @@
 
 .skill-bar{height:5px;border-radius:99px;background:var(--raised);overflow:hidden;margin:.2rem 0}
 .skill-label{font-size:var(--t-xs);font-weight:700;color:var(--muted)}
-.confetti-piece{position:absolute;pointer-events:none;border-radius:2px;animation:confetti 1.2s var(--ease) forwards}
+.confetti-piece{position:fixed;z-index:9999;pointer-events:none;border-radius:2px;animation:confetti 1.2s var(--ease) forwards}
 
 .done-check{color:var(--teal);font-size:1.05rem}
 .fab{position:absolute;bottom:calc(5.5rem + env(safe-area-inset-bottom));right:.875rem;width:50px;height:50px;background:var(--orange);color:#fff;border-radius:50%;border:none;font-size:1.35rem;box-shadow:var(--sh-cta);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all var(--dur-fast) var(--spring);z-index:150}
