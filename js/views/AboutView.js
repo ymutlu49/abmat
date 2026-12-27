@@ -28,7 +28,7 @@ export class AboutView extends BaseView {
       <div class="kutu"><p><strong>Geliştirenler:</strong> Prof. Dr. Yılmaz Mutlu ve Güldane Atmaca</p><p>Ücretsiz. Üyelik yok.</p>
         <p>Kayıtlar bu cihazda kalır, bize gelmez. <a href="https://abmato.com/gizlilik" target="_blank" rel="noopener">Gizlilik</a></p></div>
       ${acilir('🎯', 'Amacımız', '<p>Okul öncesi ve ilkokul çağındaki her çocuğa, zorlanana da kolay öğrenene de, evde kaygısız matematik desteği sunmak. ABMATO, Anne-Baba Matematik Okulu demektir; “Her Çocuk Matematik Öğrenebilir” platformunun ev tarafıdır.</p>')}
-      ${acilir('🔬', 'Neye göre hazırlandı?', '<p>İçerik, Türkiye Yüzyılı Maarif Modeli okul öncesi ve ilkokul matematik programlarının (MEB, 2026) öğrenme çıktılarına göre düzenlendi. Bağı ABMATO ekibi kurdu; MEB onayı değildir.</p><p>Etkinliklerin yapılışında sayı duyusu ve diskalkuli araştırmalarından yararlanıldı. Kaynaklar: <a href="https://abmato.com/kaynaklar" target="_blank" rel="noopener">abmato.com/kaynaklar</a></p>')}
+      ${acilir('🔬', 'Neye göre hazırlandı?', '<p>İçerik, Türkiye Yüzyılı Maarif Modeli okul öncesi ve ilkokul matematik programlarının (MEB, 2026) öğrenme çıktılarına göre düzenlendi. Bağı ABMATO ekibi kurdu; MEB onayı değildir.</p><p>Etkinliklerin yapılışında sayı duyusu ve diskalkuli araştırmalarından yararlanıldı. Kaynaklar: <a href="https://abmato.com/bilim" target="_blank" rel="noopener">abmato.com/bilim</a></p>')}
       ${acilir('🔒', 'Ne kaydediliyor?', '<p>Yazdıklarınız ve oyun kayıtlarınız bu cihazda kalır, bize gelmez. Sitede kaç sayfa açıldığı çerezsiz ölçülür.</p>')}
 
       <p style="text-align:center;font-size:var(--t-xs);color:var(--muted);margin-top:1.4rem;line-height:1.6">

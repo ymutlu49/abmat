@@ -130,7 +130,7 @@ export const DERIN = {
     ['hep', 'Bir şeyin yarısı hep aynı büyüklükte midir? Büyük ve küçük elmayla düşün.', 'İki elmanın yarısını yan yana çiz.', 'Hayır. Bütün büyükse yarısı da büyüktür.']],
   'MAT.2.1.8':[
     ['kac', '25 ve 50 kuruşlarla 1 lirayı kaç türlü yapabilirsin?', 'Önce yalnız 50 kuruşları kullan.', '3 türlü: iki tane 50, bir 50 ile iki 25 ya da dört tane 25.'],
-    ['hata', 'Can “3 tane 25 kuruş 1 liradan çok, çünkü 3 para” dedi. Haklı mı?', 'yirmi beşer say, 100 ile karşılaştır.', 'Haklı değil: 3 tane 25 kuruş, 75 kuruş eder. 1 lira 100 kuruştur.']],
+    ['hata', 'Can “3 tane 25 kuruş 1 liradan çok, çünkü 3 para” dedi. Haklı mı?', 'Yirmi beşer say, 100 ile karşılaştır.', 'Haklı değil: 3 tane 25 kuruş, 75 kuruş eder. 1 lira 100 kuruştur.']],
   'MAT.2.1.9':[
     ['hata', 'Mert üç buçuğu çizdi, akrebi tam 3’ün üstüne koydu. Yanlış nerede?', 'Yarım saatte akrep de yürür mü, bak.', 'Buçukta yelkovan 6’dadır, akrep 3 ile 4’ün ortasında olmalı.'],
     ['kur', 'Yarın için bir gün planı yap. En uzun süren iş hangisi?', 'Kalkma, yemek ve yatma saatini yaz.', 'İşleri saat sırasına koysun, sürelerini karşılaştırsın. Uyku genellikle en uzunudur.']],

@@ -61,7 +61,7 @@ const kontrast = (p, sec) => p.evaluate((sec) => {
     await p.goto(HOST + '/takildiginizda.html'); await p.waitForTimeout(200); await p.evaluate(() => document.querySelectorAll('details').forEach((d) => d.open = true));
     const T = await tasma(p), K = await kontrast(p, '.rhb-ic'); t(ad('site taşma ' + T), !T.length); t(ad('site kontrast ' + JSON.stringify(K)), !K.length); t(ad('site bölümler'), await p.locator('.rhb-ic').count() === 6);
     if(!koyu){ await p.evaluate(() => document.querySelector('#okul').scrollIntoView()); await p.screenshot({ path:`/tmp/abmato-ekran/rehber-site-${w}.png` }); }
-    await p.goto(HOST + '/ogretmenler/2-sinif.html'); t(ad('WhatsApp grubu düğmesi yok'), await p.locator('main a[href*="wa.me"], .mesaj a[href*="wa.me"]').count() === 0); await p.locator('details.acc summary').first().click(); t(ad('kopyala görünür'), await p.locator('[data-kopyala]').first().isVisible());
+    await p.goto(HOST + '/ogretmenler/2-sinif.html'); t(ad('WhatsApp grubu düğmesi yok'), await p.locator('main a[href*="wa.me"], .mesaj a[href*="wa.me"]').count() === 0); await p.locator('main details.acc > summary').first().click(); await p.locator('main details.acc details.acc > summary').first().click(); t(ad('kopyala görünür'), await p.locator('[data-kopyala]').first().isVisible());
     await c.close();
   }));
   await b.close(); console.log('geçti', gecti, 'kaldı', kaldi, 'hata', hata); process.exit(kaldi.length || hata.length ? 1 : 0);

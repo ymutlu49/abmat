@@ -392,9 +392,9 @@
 .sb-section ol{padding:0;margin:0;list-style:none}
 .sb-actions{display:flex;gap:.5rem;margin-top:.9rem}
 .sb-back-btn,.sb-btn,.sb-btn-primary,.sb-btn-ghost{padding:.6rem .9rem;border-radius:var(--r-md);font-weight:700;font-size:var(--t-md);cursor:pointer;font-family:inherit;border:none;transition:all var(--dur-fast)}
+.sb-btn,.sb-btn-ghost,.sb-back-btn{background:var(--raised);color:var(--text)}
+.sb-btn-ghost,.sb-back-btn{border:1px solid var(--border2)}
 .sb-btn-primary{background:var(--dolgu);color:#fff;flex:1;min-height:48px}
-.sb-btn-ghost,.sb-back-btn{background:var(--raised);color:var(--muted);border:1px solid var(--border2)}
-.sb-btn{background:var(--raised);color:var(--text)}
 .sb-muted{color:var(--muted)}
 .sb-not-input{width:100%;min-height:84px;background:var(--surface);border:1px solid var(--alan);border-radius:var(--r-sm);padding:.5rem .7rem;font-size:var(--t-sm);color:var(--text);outline:none;font-family:inherit}
 .sb-not-input:focus{border-color:var(--teal)}
@@ -478,7 +478,7 @@
 
 /* ── Beceri Köprüsü listesi ──────────────────────────────── */
 .sb-header{padding:.1rem 0 .9rem}
-.sb-progress-bar{height:8px;background:var(--border);border-radius:99px;overflow:hidden;margin:.8rem 0 .35rem}
+.sb-progress-bar{height:10px;background:var(--raised);border:1px solid var(--border2);border-radius:99px;overflow:hidden;margin:.8rem 0 .35rem}
 .sb-progress-fill{height:100%;background:var(--teal);border-radius:99px;transition:width .6s var(--ease)}
 .sb-progress-text{font-size:var(--t-sm);color:var(--muted);font-weight:700}
 .sb-next-card{display:flex;align-items:center;gap:.85rem;width:100%;text-align:left;background:var(--dolgu);color:#fff;border-radius:var(--r-lg);padding:1rem;margin-bottom:1.2rem;font-family:inherit}
@@ -487,6 +487,8 @@
 .sb-next-card strong{display:block;font-size:var(--t-lg);line-height:1.3;margin:.1rem 0}
 .sb-module-list{display:flex;flex-direction:column;gap:.5rem}
 .sb-card{display:flex;align-items:center;gap:.8rem;width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:.8rem .85rem;font-family:inherit;color:var(--text);min-height:64px}
+.sb-root>.sb-card{margin-bottom:.6rem;border-radius:var(--r-lg);padding:.7rem 1rem;gap:.7rem}
+.sb-root>.sb-card .sb-card-emoji{font-size:1.35rem;flex:0 0 auto}
 .sb-card:active{background:var(--raised)}
 .sb-card-emoji{font-size:1.6rem;line-height:1;flex:0 0 2rem;text-align:center}
 .sb-card-body{flex:1;min-width:0}

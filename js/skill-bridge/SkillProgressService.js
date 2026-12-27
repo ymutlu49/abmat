@@ -12,8 +12,8 @@ class SkillProgressService {
   /** Önerilen önceki adım henüz bitmedi mi? (Yalnız öneridir; modül yine açılabilir.) */
   isLocked(moduleId) {
     const mod = this.#repo.byId(moduleId);
-    if (!mod || !mod.onKosul) return false;
-    return !this.#store.isCompleted(mod.onKosul);
+    if (!mod || !mod.once) return false;
+    return !this.#store.isCompleted(mod.once);
   }
 
   isCompleted(moduleId) {

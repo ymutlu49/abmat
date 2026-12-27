@@ -1,1089 +1,118 @@
-/* ABMATO — Beceri Köprüsü: Veri katmanı
-   Modül tanımları ve ENUMlar (Saf veri, side-effect yok)
-   Program bağı: js/data/icerik-curriculum.js */
+/* ABMATO — Beceri Köprüsü verisi: 20 küçük adım, önce nesneyle, sonra çizerek, en son sayıyla.
+   Yazım: adım aileye yapılacak işi, tırnak içi çocuğa sorulacak soruyu söyler; bir modül dört beş kısa adımdır.
+   Adım rakamla başlamaz (sıra numarasıyla karışır); ipucu tek başına okunur, uygulamada ayrı listede durur.
+   Program bağı: js/data/icerik-curriculum.js · kâğıt malzeme (pdf): js/data/malzeme.js */
 
-const SB_BOLUM = Object.freeze({
-  GIRIS:           'giris',
-  BAKIS:           'bakis',
-  SAYMA:           'sayma',
-  KARSILASTIRMA:   'karsilastirma',
-  BIRLESTIRME:     'birlestirme',
-  TOPLAMA_CIKARMA: 'toplama_cikarma',
+export const SB_BOLUM_META = Object.freeze({
+  giris:           { emoji:'🎯', ad:'Neden bu yollar?' },
+  bakis:           { emoji:'⚡', ad:'Bir bakışta kaç?' },
+  sayma:           { emoji:'🫘', ad:'Sayma' },
+  karsilastirma:   { emoji:'📏', ad:'Karşılaştırma ve sıralama' },
+  birlestirme:     { emoji:'🧱', ad:'Parça ve bütün' },
+  toplama_cikarma: { emoji:'➕', ad:'Toplama ve çıkarma' },
 });
 
-// ─────────────────────────────────────────────────────────────
-// ENUM: Sınıf/yaş grupları (MEB)
-// ─────────────────────────────────────────────────────────────
-const SB_SINIF = Object.freeze({
-  OO:  'Okul Öncesi',
-  S1:  '1. Sınıf',
-  S2:  '2. Sınıf',
-  S3:  '3. Sınıf',
-  S4:  '4. Sınıf',
-});
+const OO = 'Okul öncesi', S1 = '1. sınıf', S2 = '2. sınıf', S3 = '3. sınıf', S4 = '4. sınıf';
 
-// ─────────────────────────────────────────────────────────────
-// ENUM: Araç/materyal tipleri
-// ─────────────────────────────────────────────────────────────
-const SB_ARAC = Object.freeze({
-  FIZIKSEL:  'fiziksel',   // somut nesneler (fasulye, boncuk)
-  KAGIT:     'kagit',      // çizilen/yazdırılan araçlar
-  DIJITAL:   'dijital',    // ekran/uygulama
-  VUCUTSAL:  'vucutsal',   // parmak, el, vücut
-});
+/* gerekli: malzeme · yoksa: evde bulunan karşılığı · pdf: yazdırılabilen malzeme · adim: [iş, ipucu?] · kacin: “bunlardan kaçının” listesi · once: önce yapılması iyi olan modül */
+export const SB_MODULLER = Object.freeze([
+  { id:'sb-giris', bolum:'giris', sira:0, emoji:'🎯', baslik:'Neden bu yollar?', siniflar:[OO, S1, S2, S3, S4], sure:5, once:null,
+    hedef:'Okulda bir hesap birkaç ayrı yolla yapılır. Kendiniz deneyin, farkı görün.', gerekli:[], yoksa:null, pdf:null,
+    adim:[['Önce siz bulun: 15 + 9 kaç eder?'], ['Bir de şu yola bakın: 15 + 10 = 25, bir geri 24.'], ['Çocuğunuza sorun: “15 + 9’u nasıl bulursun?”', 'Çocuğunuz küçükse 5 + 4’ü sorun.'], ['Yollarınızı yan yana koyun. “Hangisi kolay geldi?” deyin.']],
+    sorular:['Başka nasıl bulabilirdik?', 'Sence neden 10 ekleyip 1 çıkardık?'], kacin:['Kendi yolunuzu tek doğru yol gibi anlatmak', 'Farklı bir yola “yanlış” demek'] },
 
-// ─────────────────────────────────────────────────────────────
-// MODEL: Adım (her modülün uygulama adımı)
-// ─────────────────────────────────────────────────────────────
-// { no, eylem, ipucu? }
-// eylem: ebeveynin somut olarak yapacağı şey
-// ipucu: özerklik destekleyici soru/yaklaşım (isteğe bağlı)
+  { id:'sb-subitizing', bolum:'bakis', sira:1, emoji:'⚡', baslik:'Bir bakışta kaç?', siniflar:[OO, S1], sure:5, once:null,
+    hedef:'Birkaç nesneyi saymadan, bir bakışta tanımak.', gerekli:['Bir zar ya da noktalı kâğıtlar'], yoksa:'Kâğıtlara 1’den 5’e kadar nokta çizin.', pdf:'nokta-kartlari',
+    adim:[['Üç noktayı gösterin, elinizle kapatın. “Kaç tane gördün?” deyin.', 'Söyleyemezse biraz daha uzun gösterin.'], ['“Nasıl gördün?” deyin. Kimi üçü birden görür, kimi iki ile bir.', 'Üçü birden görmek de iki ile bir görmek de doğrudur.'], ['Zar atın, hemen kapatın. Gördüğünü söylesin. Sırayla oynayın.'], ['İki renk kullanın: 3 kırmızı, 2 mavi. “Hepsi kaç?” deyin.']],
+    sorular:['Saymadan mı gördün?', 'Başka nasıl görebilirdin?'], kacin:['Süre tutmak', 'Çok nesneyle başlamak; okul öncesinde beşe kadar yeter'] },
 
-// ─────────────────────────────────────────────────────────────
-// MODEL: Modül
-// ─────────────────────────────────────────────────────────────
-// {
-//   id, bolum, sira, emoji, baslik, altBaslik,
-//   siniflar: SB_SINIF[],
-//   sure: dakika,
-//   hedef: string,
-//   araclar: { zorunlu, evYapimi? },
-//   adimlar: Step[],
-//   sorular: string[],      // özerklik destekleyici sorular
-//   dikkatler: string[],    // yapmaması gerekenler
-//   sesAlt?: string,        // düşük bütçe alternatifi
-//   onKosul?: string,       // hangi modül tamamlanmalı
-// }
+  { id:'sb-sayma1', bolum:'sayma', sira:2, emoji:'🫘', baslik:'Nesne sayma', siniflar:[OO, S1], sure:10, once:null,
+    hedef:'Sayı sözlerini söylemekten, kaç tane olduğunu bilmeye geçmek.', gerekli:['7 fasulye ya da düğme'], yoksa:'Kaşık, çatal, oyuncak da olur.', pdf:null,
+    adim:[['Masaya 7 fasulye koyun. “Kaç tane, tahmin et” deyin.', 'Küçükse 3 fasulyeyle başlayın.'], ['“Şimdi say” deyin. Saydığını kenara çeksin.', 'Birini atlarsa ya da iki kez sayarsa birlikte, dokunarak sayın.'], ['Bitince “Kaç tane varmış?” deyin. Son söylediği sayı yanıttır.', 'Baştan saymaya başlarsa bekleyin, sonra yine sorun.'], ['Fasulyelerin yerini değiştirin. “Şimdi kaç tane?” deyin.']],
+    sorular:['Nereden biliyorsun?', 'Dağınık dursa sayısı değişir mi?'], kacin:['Yanlış sayınca “Olmadı” demek', 'Hemen çok nesneyle başlamak'] },
 
-// ─────────────────────────────────────────────────────────────
-// VERİ: Bölüm meta bilgileri
-// ─────────────────────────────────────────────────────────────
-const SB_BOLUM_META = Object.freeze({
-  [SB_BOLUM.GIRIS]:           { emoji: '🚀', ad: 'Neden Bu Yöntemler?',                   renk: '#6366f1' },
-  [SB_BOLUM.BAKIS]:           { emoji: '⚡', ad: 'Bir bakışta kaç?',                       renk: '#7c3aed' },
-  [SB_BOLUM.SAYMA]:           { emoji: '🌍', ad: 'Sayma',                                  renk: '#f59e0b' },
-  [SB_BOLUM.KARSILASTIRMA]:   { emoji: '⚖️', ad: 'Karşılaştırma ve sıralama',              renk: '#0d9488' },
-  [SB_BOLUM.BIRLESTIRME]:     { emoji: '🧱', ad: 'Parça ve bütün',                         renk: '#3b82f6' },
-  [SB_BOLUM.TOPLAMA_CIKARMA]: { emoji: '➕', ad: 'Toplama ve çıkarma',                     renk: '#ef4444' },
-});
+  { id:'sb-sayma2', bolum:'sayma', sira:3, emoji:'🔄', baslik:'İleri, geri, üzerine sayma', siniflar:[OO, S1, S2], sure:10, once:'sb-sayma1',
+    hedef:'Her sayıdan ileri ve geri sayabilmek. Toplama ve çıkarma buradan başlar.', gerekli:['7 küçük oyuncak'], yoksa:'Kaşık ya da kalem de olur.', pdf:null,
+    adim:[['Merdivende sayın: çıkarken ileri, inerken geri.'], ['Masaya 4 oyuncak koysun, saysın. Siz 3 tane daha ekleyin.'], ['“4’ten sonra devam et” deyin: beş, altı, yedi.', 'Baştan saymak isterse saysın. Sonra 4’ten devam etmeyi de gösterin.'], ['İkişer saysın: 2, 4, 6… 20. Sonra geri gelsin.', 'İkişer sayma 2. sınıf işidir; küçükse atlayın.']],
+    sorular:['Kaç tane olduğunu zaten biliyordun?', '10’dan geri sayar mısın?'], kacin:['Baştan sayınca kızmak', 'Geri sayarken acele ettirmek'] },
 
-// ─────────────────────────────────────────────────────────────
-// VERİ: Modüller (20 modül — tüm belgelerden uyarlandı)
-// ─────────────────────────────────────────────────────────────
-const SB_MODULLER = Object.freeze([
+  { id:'sb-yuzluk', bolum:'sayma', sira:4, emoji:'💯', baslik:'Yüzlük tablo', siniflar:[S1, S2], sure:10, once:'sb-sayma2',
+    hedef:'100’e kadar sayıların nasıl dizildiğini görmek.', gerekli:['Yüzlük tablo', 'Bir düğme'], yoksa:'Kâğıda 10’a 10 kare çizin, 1’den 100’e kadar yazın.', pdf:'yuzluk-tablo',
+    adim:[['Düğmeyi 25’e koysun. “Altında hangi sayı var?” deyin.', 'Bir satır aşağısı 10 fazladır. Bunu o bulsun.'], ['“45’ten 10 ileri git, neredesin?” deyin.'], ['“38 mi önce gelir, 83 mü?” Tabloda göstersin.'], ['Düğme 2’den başlayıp ikişer zıplasın. “Hangi sayılara bastın?” deyin.']],
+    sorular:['Bu sütundaki sayılar nesiyle benziyor?', '10 artınca ne değişiyor, ne aynı kalıyor?'], kacin:['Tabloyu ezberletmek', 'Bütün tabloyla başlamak; ilk üç satır yeter'] },
 
-  // ╔══════════════════════════════════════════════════════════╗
-  // ║  BÖLÜM 0 — GİRİŞ                                        ║
-  // ╚══════════════════════════════════════════════════════════╝
-  {
-    id: 'sb-giris',
-    bolum: SB_BOLUM.GIRIS,
-    sira: 0,
-    emoji: '🎯',
-    baslik: 'Neden Bu Yöntemler?',
-    altBaslik: 'Sayı hissi ve derin kavrayış',
-    siniflar: [SB_SINIF.OO, SB_SINIF.S1, SB_SINIF.S2, SB_SINIF.S3, SB_SINIF.S4],
-    sure: 8,
-    hedef: 'Modern matematik öğretiminin neden farklı göründüğünü, bunun çocuğunuza nasıl fayda sağladığını anlayın.',
-    araclar: { zorunlu: [], evYapimi: null },
-    adimlar: [
-      { no: 1, eylem: 'Bu kısa metni okuyun: Geçmişte “2 + 2 = 4” ezberledik. Ama neden 4 olduğunu bilen kaç kişi var?' },
-      { no: 2, eylem: 'Çocuğunuza şu soruyu sorun: “15 + 9’u kafadan nasıl hesaplarsın?” — cevabı not edin.' },
-      { no: 3, eylem: 'Şimdi siz hesaplayın: 15 + 9 = 15 + 10 − 1 = 25 − 1 = 24. Bunu düşündünüz mü?' },
-      { no: 4, eylem: 'Farkı tartışın: Kural ezberlemek mi, yoksa sayıların nasıl çalıştığını anlamak mı?' },
-    ],
-    sorular: [
-      '“Sence 15 + 9’u hesaplamanın kaç farklı yolu var?”',
-      '“Hangi yol sana daha kolay geldi? Neden?”',
-      '“Bu sonuca başka nasıl ulaşabilirdik?”',
-    ],
-    dikkatler: [
-      '“Yanlış yapıyorsun, böyle yapılmaz” — yöntem farkı hata değildir.',
-      'Kendi öğrendiğiniz yöntemi tek doğru olarak sunmayın.',
-    ],
-    sesAlt: null,
-    onKosul: null,
-  },
+  { id:'sb-basamak2', bolum:'sayma', sira:5, emoji:'🧱', baslik:'Onluk ve birlik: 100 ve sonrası', siniflar:[S2, S3], sure:15, once:'sb-basamak1',
+    hedef:'Büyük sayıları yüzlük, onluk ve birlik olarak görmek.', gerekli:['Kâğıt onluk bloklar'], yoksa:'Kâğıttan kesin: küçük kare 1, uzun şerit 10, büyük kare 100.', pdf:'onluk-bloklar',
+    adim:[['“34’ü kur” deyin. 3 şerit, 4 küçük kare koysun.'], ['“3 rakamı burada kaç eder?” deyin. 30’u parçalarda göstersin.'], ['“10 şerit yerine ne koyabiliriz?” Büyük kareyi bulsun.'], ['Büyütün: önce 243’ü, sonra 304’ü kursun.', 'Üç basamaklı sayı 3. sınıf işidir. 304’te hiç şerit yoktur; 0 bunu gösterir.']],
+    sorular:['34’te kaç onluk var?', 'Hangisi büyük: 304 mü, 340 mı?'], kacin:['Parçaları kaldırıp hemen yalnız rakama geçmek'] },
 
-  // ╔══════════════════════════════════════════════════════════╗
-  // ║  BÖLÜM 1 — SAYI HİSSİ TEMELLERİ                        ║
-  // ╚══════════════════════════════════════════════════════════╝
-  {
-    id: 'sb-sayma1',
-    bolum: SB_BOLUM.SAYMA,
-    sira: 2,
-    emoji: '🫘',
-    baslik: 'Sayma — Temel Beceriler',
-    altBaslik: 'Somutlaştırma, birebir eşleme, sıralı sayma',
-    siniflar: [SB_SINIF.OO, SB_SINIF.S1],
-    sure: 10,
-    hedef: 'Çocuğunuzun sayıları ezberden söylemekten, sayıların gerçek miktarı temsil ettiğini kavramaya geçmesini sağlayın.',
-    araclar: {
-      zorunlu: ['Küçük nesneler (fasulye, boncuk, düğme, taş)'],
-      evYapimi: 'Her evde fasulye veya makarna var. Ekstra materyal gerekmez.',
-    },
-    adimlar: [
-      {
-        no: 1,
-        eylem: 'Masaya 7 fasulye koyun. Çocuğunuza saydırın.',
-        ipucu: 'Hepsini bir kerede saymaya çalışabilir — bu normal. Bekleyin.',
-      },
-      {
-        no: 2,
-        eylem: '“Her fasulye bir parmağa denk” kuralı: saydıkça fasulyeleri tek tek ayırın.',
-        ipucu: '“Sence kaç tane var?” — tahmin yaptırın, ardından saydırın.',
-      },
-      {
-        no: 3,
-        eylem: 'Sayma bitince “son söylediğin sayı kaç tane olduğunu söylüyor” kuralını uygulayın. Sona dönerek pekiştirin.',
-        ipucu: 'Önemli: “Kaç tane var?” sorusunu saydıktan SONRA tekrar sorun.',
-      },
-      {
-        no: 4,
-        eylem: 'Nesneleri karıştırın, tekrar saydırın. Sayı değişti mi? Niçin?',
-        ipucu: '“Yerlerini değiştirdim, sence sayı değişti mi?” — önce düşündürün.',
-      },
-      {
-        no: 5,
-        eylem: 'Sonunda “Bugün ne keşfettin?” diye sorun. Dinleyin.',
-      },
-    ],
-    sorular: [
-      '“Nasıl biliyorsun ki bu kadar?”',
-      '“Kaçtan başlasan bile aynı sonucu alır mısın?”',
-      '“Şekli değiştirirsek sayı değişir mi?”',
-      '“Sen saydın, bir de ben sayayım — aynı mı çıkıyor?”',
-    ],
-    dikkatler: [
-      'Çocuk saymadan önce tahmini sormayı atlamayın — tahmin, düşünmeyi başlatır.',
-      '“Hayır, yanlış” demeyin. “Bir daha bakalım” deyin.',
-      'Hepsini baştan saymak istiyorsa saysın. Sonra “Buradan devam etsek ne olur?” diye sorun.',
-    ],
-    sesAlt: 'Fasulye yoksa: çamaşır klipsleri, küçük taşlar, plastik kapaklar — boyutu yakın olsun.',
-    onKosul: null,
-  },
+  { id:'sb-onceson', bolum:'karsilastirma', sira:6, emoji:'📏', baslik:'Sayı doğrusunda yer bulma', siniflar:[OO, S1, S2], sure:10, once:'sb-sayma2',
+    hedef:'Bir sayının öbürlerine göre nerede durduğunu görmek.', gerekli:['Uzun bir kâğıt', 'Sayı yazılı küçük kâğıtlar'], yoksa:'Yere tebeşirle çizin, sayılara bassın.', pdf:'sayi-dogrusu',
+    adim:[['Bir çizgi çizin. Bir ucuna 0, öbür ucuna 10 yazın.'], ['“5 nereye gelir?” deyin. Koysun, nedenini anlatsın.', 'Sayı tam yerinde olmasa da olur. Düşünmesi yeter.'], ['Bir de 3’ü ve 8’i koysun. Sonra küçükten büyüğe okusun.'], ['Yeni bir çizginin uçlarına 0 ve 100 yazın. 50’yi ve 90’ı koysun.', '0’dan 100’e çizgi 2. sınıf işidir.']],
+    sorular:['5 neden ortada?', '7, 10’a mı yakın, 0’a mı?'], kacin:['Bütün sayıları sizin yazmanız'] },
 
-  {
-    id: 'sb-sayma2',
-    bolum: SB_BOLUM.SAYMA,
-    sira: 3,
-    emoji: '🔄',
-    baslik: 'İleri Sayma — Ritmik ve Üzerine Sayma',
-    altBaslik: 'İleri-geri, üzerine sayma, sıralama',
-    siniflar: [SB_SINIF.OO, SB_SINIF.S1, SB_SINIF.S2],
-    sure: 12,
-    hedef: 'Herhangi bir sayıdan ileri veya geri sayabilme; toplama ve çıkarmanın zihinsel altyapısı.',
-    araclar: {
-      zorunlu: ['Küçük arabalar veya oyuncaklar (3–6 adet)', 'Küçük kâğıt kartlar (1–14 yazılı)'],
-      evYapimi: 'Kâğıt parçalarına rakamları yazın — cetvel veya düzgünlük gerekmez.',
-    },
-    adimlar: [
-      {
-        no: 1,
-        eylem: '3 arabayı yavaşça masaya sürerken saydırın: “bir, iki, üç.” Sonra geri çekerken tersine: “üç, iki, bir.”',
-        ipucu: 'Ritimli ve yavaş yapın. İlk birkaç denemede siz de birlikte sayın.',
-      },
-      {
-        no: 2,
-        eylem: '1’den 14’e kadar yazılı kartları karıştırın. Bir kart çektirin. İkinci kartı çektirin: “Bu nereye gitmeli — sağına mı soluna mı?”',
-        ipucu: '“Sence neden sol tarafa koymalıyız?” — karar vermesini değil gerekçelendirmesini isteyin.',
-      },
-      {
-        no: 3,
-        eylem: '“Üzerine sayma” pratiği: Masada 4 araç var. 3 tane daha getiriyor. Hepsini baştan saymak isterse durdurun: “4’ü biliyoruz, oradan devam et: beş, altı, yedi.”',
-        ipucu: 'Bu kritik adım. Sabırla bekleyin — alışması zaman alabilir.',
-      },
-      {
-        no: 4,
-        eylem: '“89’dan 100’e kadar say” gibi büyük sayılarla tekrarlayın.',
-      },
-      {
-        no: 5,
-        eylem: 'Sonunda sorun: “Hangi sayıdan saymak sana en kolay geldi?”',
-      },
-    ],
-    sorular: [
-      '“Kaçı zaten biliyordun? Oradan devam edebilir misin?”',
-      '“Geri sayarken ileri saymaktan farkı var mı?”',
-      '“89’dan 100’e kaç adım atman gerekiyor?”',
-    ],
-    dikkatler: [
-      'Her seferinde 1’den başlatmayın — üzerine sayma becerisini öldürür.',
-      'Geri sayma ilk seferde zorlanabilir — normal, ısrarla devam edin.',
-    ],
-    sesAlt: 'Arabalar yoksa: parmaklar, taşlar veya yüksek sesle adım atarak sayın.',
-    onKosul: 'sb-sayma1',
-  },
+  { id:'sb-beslik', bolum:'birlestirme', sira:7, emoji:'🖐️', baslik:'Beşlik kart', siniflar:[OO, S1], sure:10, once:'sb-sayma1',
+    hedef:'5’i oluşturan bütün ikilileri bulmak.', gerekli:['Yan yana 5 kare', 'İki renkten beşer düğme'], yoksa:'Kareleri kâğıda çizin. Düğme yerine kapak olur.', pdf:null,
+    adim:[['Karelere 3 kırmızı düğme koysun. “5 olması için kaç tane daha?” deyin.'], ['Boş kareleri sarıyla doldursun. “3 ile 2, 5 eder.”'], ['Şimdi 5 düğmeyi iki tabağa ayırsın. “Başka nasıl ayrılır?” deyin.'], ['Tabağın birini kapatın. “Burada 3 var, altında kaç var?” deyin.']],
+    sorular:['Kaç kare boş kaldı?', 'Renkler yer değişse kaç tane olur?'], kacin:['Bütün ikilileri aynı gün istemek'] },
 
-  {
-    id: 'sb-subitizing',
-    bolum: SB_BOLUM.BAKIS,
-    sira: 1,
-    emoji: '⚡',
-    baslik: 'Bir Bakışta Kaç?',
-    altBaslik: 'Sayı örüntülerini tek bakışta tanıma',
-    siniflar: [SB_SINIF.OO, SB_SINIF.S1],
-    sure: 10,
-    hedef: 'Küçük miktarları (1–6) tek bakışta, saymadan tanıma; sayı örüntüsü farkındalığı.',
-    araclar: {
-      zorunlu: ['Noktalı kâğıt tabaklar (3 adet) veya zar'],
-      evYapimi: 'Tabak yoksa: kâğıda 3–6 nokta basın (farklı düzenlerde). Etiket işaretçi veya kalemle 2 saniyede yapılır.',
-    },
-    adimlar: [
-      {
-        no: 1,
-        eylem: '3 noktalı kartı 2–3 saniye gösterip gizleyin. “Kaç tane gördün?” sorun.',
-        ipucu: 'Hemen söyleyemezse süreyi uzatın. Amaç saydırmadan tanıtmak.',
-      },
-      {
-        no: 2,
-        eylem: '“Nasıl gördün?” diye sorun. “2 ve 1” mi gördü, yoksa “3” mü? Her ikisi de doğru.',
-        ipucu: 'Farklı görme biçimleri olduğunu vurgulayın — tek doğru yol yok.',
-      },
-      {
-        no: 3,
-        eylem: 'Zarla oynayın: atan kişi zarı hızla kapatır. Diğeri kaç geldiğini söyler.',
-      },
-      {
-        no: 4,
-        eylem: '5’ten büyük örüntülere geçin. İki farklı renk kullanın: “3 kırmızı ve 4 siyah — kaç tane?”',
-        ipucu: '“Nasıl parçalara ayırdın?” sorusu matematiksel düşünmeyi açığa çıkarır.',
-      },
-      {
-        no: 5,
-        eylem: 'Sonunda sorun: “Sana en kolay hangi sayı geldi?”',
-      },
-    ],
-    sorular: [
-      '“Kaçını saymadan gördün?”',
-      '“Başka nasıl görebilirdin?”',
-      '“Zarı atmadan önce kaç geleceğini tahmin edebilir misin?”',
-    ],
-    dikkatler: [
-      'Çocuğun saymak istediğini görürseniz süreyi kısaltın.',
-      '7’nin üzerindeki sayılarla başlamayın.',
-    ],
-    sesAlt: 'Kart ve zar yoksa: bir avuç fasulye masaya saçın — kaç tane gördün?',
-    onKosul: 'sb-sayma1',
-  },
+  { id:'sb-onluk', bolum:'birlestirme', sira:8, emoji:'🔟', baslik:'Onluk kart', siniflar:[S1, S2], sure:10, once:'sb-beslik',
+    hedef:'10’u oluşturan bütün ikilileri bulmak.', gerekli:['Onluk kart', '10 düğme'], yoksa:'10 gözlü yumurta kutusu da olur.', pdf:'onluk-kart',
+    adim:[['“7 yap” deyin. Önce üst sıra dolsun, sonra alt sıra.', 'Başka türlü dizerse “Hangisinde kolay görülüyor?” deyin.'], ['“7 olduğunu nasıl gördün?” deyin.', '7 için “5 ile 2” de “10’dan 3 eksik” de diyebilir.'], ['“10 olması için kaç tane lazım?” Boş kareleri doldursun.'], ['Aynısını 9, 8, 6 ve 5 için yapsın. İkilileri yazın: 9 ile 1, 8 ile 2.']],
+    sorular:['8’in yanına kaç gelirse 10 olur?', '3 kare boşsa kaç düğme var?'], kacin:['Süre tutmak', 'İkilileri düğmesiz ezberletmek'] },
 
-  // ╔══════════════════════════════════════════════════════════╗
-  // ║  BÖLÜM 2 — MATEMATİK ARAÇLARI                          ║
-  // ╚══════════════════════════════════════════════════════════╝
-  {
-    id: 'sb-beslik',
-    bolum: SB_BOLUM.BIRLESTIRME,
-    sira: 7,
-    emoji: '5️⃣',
-    baslik: 'Beşlik Kart (5-Çerçeve)',
-    altBaslik: '5’i parçalama, 5 uzmanı olma',
-    siniflar: [SB_SINIF.OO, SB_SINIF.S1],
-    sure: 12,
-    hedef: '5’i oluşturan tüm sayı çiftlerini keşfetmek; 5’i köprü olarak kullanma becerisini geliştirme.',
-    araclar: {
-      zorunlu: ['5 kutucuklu ızgara (çizilmiş veya banttan yapılmış)', '~10 sayaç (2 farklı renk)'],
-      evYapimi: 'Kâğıda 5 kare çizin. Sayaç yoksa: 5 kırmızı düğme + 5 beyaz düğme. Ya da her iki tarafı farklı renk olan bozuk paralar.',
-    },
-    adimlar: [
-      {
-        no: 1,
-        eylem: 'Çocuğunuza 5 kutucuklu ızgarayı gösterin. “Buraya soldan başlayarak sayaçları koy” deyin.',
-      },
-      {
-        no: 2,
-        eylem: '3 kırmızı koymasını isteyin. “Kaç tane daha koyarsam 5 olur?” sorun.',
-        ipucu: 'Saydırmadan önce tahmin yaptırın: “Sence kaç tane eksik?”',
-      },
-      {
-        no: 3,
-        eylem: 'Tüm kombinasyonları keşfettirin: 0 + 5, 1 + 4, 2 + 3, 3 + 2, 4 + 1, 5 + 0.',
-      },
-      {
-        no: 4,
-        eylem: 'Çerçeveyi kapatın. “5’i kaç farklı şekilde yapabiliriz?” diye sorun — ezberden değil, düşünerek söylesin.',
-      },
-      {
-        no: 5,
-        eylem: 'Sonunda sorun: “Hangi ikili sana en çabuk geldi?”',
-      },
-    ],
-    sorular: [
-      '“Sence 5’i kaç farklı şekilde yapabiliriz?”',
-      '“2 kırmızı koydun — daha kaç tane lazım?”',
-      '“Renkleri değiştirirsek sayı değişir mi?”',
-    ],
-    dikkatler: [
-      'Önce soldan sağa dizmeyi gösterin; kendi dizilişini denemek isterse sonra onu da konuşun.',
-      'Tüm kombinasyonlara ulaşması için acele etmeyin.',
-    ],
-    sesAlt: 'Banttan 5 kutu zemine yapıştırın. Sayaç yerine küçük taşlar veya kapaklar kullanın.',
-    onKosul: 'sb-sayma1',
-  },
+  { id:'sb-basamak1', bolum:'birlestirme', sira:9, emoji:'🥛', baslik:'Onluk ve birlik: 20’ye kadar', siniflar:[OO, S1], sure:10, once:'sb-sayma2',
+    hedef:'11–20 arasındaki sayıları bir onluk ve birlikler olarak görmek.', gerekli:['20 fasulye', 'Bir bardak'], yoksa:'Fasulye yerine makarna ya da kapak olur.', pdf:null,
+    adim:[['Masaya 13 fasulye sayıp koysun.'], ['“10 tanesini bardağa koy. Dışarıda kaç kaldı?” deyin.'], ['Kâğıda 13 yazın. “1 hangisi, 3 hangisi?” Masada göstersin.', 'Hemen söylemeyin, göstermesini bekleyin.'], ['Aynısını 15 ve 18 için yapsın.']],
+    sorular:['Bardağa neden 10 koyduk?', '16’da dışarıda kaç kalır?'], kacin:['Fasulyesiz, yalnız rakamla anlatmak'] },
 
-  {
-    id: 'sb-onluk',
-    bolum: SB_BOLUM.BIRLESTIRME,
-    sira: 8,
-    emoji: '🔟',
-    baslik: 'Onluk Kart (10-Çerçeve)',
-    altBaslik: '10’u parçalama, 10 uzmanı olma',
-    siniflar: [SB_SINIF.S1, SB_SINIF.S2],
-    sure: 15,
-    hedef: '10’u oluşturan tüm çiftleri öğrenmek; 10’u köprü/çıpa olarak kullanma.',
-    araclar: {
-      zorunlu: ['10 kutucuklu ızgara (2 satır × 5)', '~20 sayaç (2 farklı renk)'],
-      evYapimi: 'Beşlik kartın altına 5 kutu daha ekleyin. Sayaç: lego, şeker, bozuk para.',
-    },
-    adimlar: [
-      {
-        no: 1,
-        eylem: '“7’yi kur” deyin. Üst satırı önce dolduracak, sonra alta geçecek.',
-        ipucu: 'Yanlış başlarsa: “5’i önce bitirmeyi denedin mi?”',
-      },
-      {
-        no: 2,
-        eylem: '“Bu nasıl 7?” diye sorun. Cevap: “5 ve 2 daha”, “10’dan 3 eksik” vb.',
-      },
-      {
-        no: 3,
-        eylem: '“Aynı 7’yi başka renkle göster.” Kombinasyonları çoğaltın.',
-      },
-      {
-        no: 4,
-        eylem: '10’luk gerçekleri: 10 adet çerçeve yazdırın/çizin. Tüm 10’lu gerçekleri (1 + 9, 2 + 8...) bu çerçevelerle keşfettirin.',
-        ipucu: 'Çerçeveleri yan yana koyun — görsel örüntü çok güçlü.',
-      },
-      {
-        no: 5,
-        eylem: 'Sonunda sorun: “Hangi ikili kafana en çabuk geldi?”',
-      },
-    ],
-    sorular: [
-      '“8’i gördüğünde 10’a kaç var?”',
-      '“Başka nasıl yapabilirdin?”',
-      '“Neden önce üstü doldurdun?”',
-    ],
-    dikkatler: [
-      'Önce üst satırı doldurmayı deneyin; başka türlü dizerse “Hangisinde görmek daha kolay?” diye sorun.',
-      'Sayıları yazmadan, sayarak keşfettirin.',
-    ],
-    sesAlt: 'Çerçeve yerine: yumurta kutusunun 10 gözü. Sayaç: misket, fasulye.',
-    onKosul: 'sb-beslik',
-  },
+  { id:'sb-on-islem', bolum:'toplama_cikarma', sira:10, emoji:'🔢', baslik:'10’a kadar toplama, çıkarma', siniflar:[OO, S1], sure:10, once:'sb-beslik',
+    hedef:'10’a kadar toplama ve çıkarmayı nesneyle yapmak.', gerekli:['10 düğme'], yoksa:'Boncuk, fasulye, oyuncak da olur.', pdf:null,
+    adim:[['“4 düğme ver” deyin. 1 tane daha ekleyin: “Kaç oldu?”'], ['Birlikte söyleyin: “4 ile 1, 5 eder.”', 'Okulda “4 artı 1 eşittir 5” derler.'], ['Şimdi 7 düğmenin 3’ünü kapatın. “Kaç tane görünüyor?” deyin.'], ['Hikâyesini anlatın: “7 kuş vardı, 3’ü uçtu.” Düğmeyle göstersin.']],
+    sorular:['Arttı mı, azaldı mı?', '7’yi başka nasıl ayırırız?'], kacin:['İşlemi yazmasını beklemek; göstermesi yeter'] },
 
-  {
-    id: 'sb-yuzluk',
-    bolum: SB_BOLUM.SAYMA,
-    sira: 4,
-    emoji: '💯',
-    baslik: 'Yüzlük Tablo (100 Kart)',
-    altBaslik: 'Sayılar arası örüntüler ve ilişkiler',
-    siniflar: [SB_SINIF.S1, SB_SINIF.S2],
-    sure: 15,
-    hedef: '100’e kadar sayı örüntülerini keşfetmek; onluk sistemi görsel olarak anlamak.',
-    araclar: {
-      zorunlu: ['Yüzlük tablo (basılı veya çizilmiş)', 'İşaret parçası (kapak veya düğme)'],
-      evYapimi: 'A4 kâğıda 10 × 10 kare çizin, içlerine 1–100 yazın. 10 dakika sürer, bir kez çizin.',
-    },
-    adimlar: [
-      {
-        no: 1,
-        eylem: 'Tablonun sadece 1–30 kısmını gösterin. “Bunları sayar mısın?” — tek tek sayın.',
-      },
-      {
-        no: 2,
-        eylem: '“25’in altında ne var?” sorun. 35. “35, 25’ten kaç büyük?”',
-        ipucu: 'Tablo üzerinde hareket edin: bir aşağı = 10 fazla. Bunu keşfettirin.',
-      },
-      {
-        no: 3,
-        eylem: '“Hangi sütundaki sayılar 5 ile bitiyor?” — örüntü bulmak.',
-      },
-      {
-        no: 4,
-        eylem: '“64’e işaret koy. Oradan 10 ileri git — kaçtasın?” Tabloda hareket ettirin.',
-      },
-      {
-        no: 5,
-        eylem: 'Sonunda sorun: “Tabloda seni şaşırtan bir şey fark ettin mi?”',
-      },
-    ],
-    sorular: [
-      '“Bu sütundaki sayıların ortak özelliği ne?”',
-      '“10 artırınca her zaman ne değişiyor, ne aynı kalıyor?”',
-      '“Kaçtasın? Bir satır aşağıya gidersen?”',
-    ],
-    dikkatler: [
-      'Tüm tabloyu baştan vermeyin — kısım kısım açın.',
-      'Ezber yaptırmayın, örüntü buldurturun.',
-    ],
-    sesAlt: 'Tablo yoksa: not kâğıtlarına 1–100 yazıp zemine dizi yapın.',
-    onKosul: 'sb-sayma2',
-  },
+  { id:'sb-yirmi', bolum:'toplama_cikarma', sira:11, emoji:'🙌', baslik:'20’ye kadar toplama', siniflar:[S1, S2], sure:10, once:'sb-on-islem',
+    hedef:'10’u aşan toplamalarda beşlerden yararlanmak.', gerekli:['İki onluk kart', '20 düğme'], yoksa:'10 gözlü iki yumurta kutusu da olur.', pdf:'onluk-kart',
+    adim:[['“7 ile 8 kaç eder, tahmin et” deyin.'], ['Bir karta 7, öbürüne 8 düğme koysun. Önce üst sıralar dolsun.'], ['“İki üst sırada kaç düğme var?” 5 ile 5, 10 eder.'], ['“Altta kaç kaldı?” 2 ile 3, 5 eder. Hepsi 15.'], ['Aynı yolla 6 + 7’yi bulsun.', '6 + 7’de üst sıralar 10 eder, altta 1 ile 2 kalır. Hepsi 13.']],
+    sorular:['Tahminine yakın mı çıktı?', 'Başka nasıl toplardın?'], kacin:['Yanıtı düğmeler dizilmeden söylemek'] },
 
-  {
-    id: 'sb-onceson',
-    bolum: SB_BOLUM.KARSILASTIRMA,
-    sira: 6,
-    emoji: '📏',
-    baslik: 'Açık Sayı Doğrusu',
-    altBaslik: 'Sayıların konumu ve ilişkisi',
-    siniflar: [SB_SINIF.OO, SB_SINIF.S1, SB_SINIF.S2],
-    sure: 12,
-    hedef: 'Sayıların birbirine göre konumunu ve aralarındaki ilişkiyi görsel olarak anlamak.',
-    araclar: {
-      zorunlu: ['İp veya şerit', 'Not kâğıtları veya mandal'],
-      evYapimi: 'Bir sicim gerin, rakam yazdığınız kâğıtları ataçla asın. Ya da masaya bant uzatın.',
-    },
-    adimlar: [
-      {
-        no: 1,
-        eylem: 'Boş bir çizgi çizin. 0 ve 10’u uçlara koyun. “5 nereye gitmeli?” sorun.',
-        ipucu: 'Tam ortaya koymasını beklemeden “Neden orası?” sorusunu sorun.',
-      },
-      {
-        no: 2,
-        eylem: '0, 5 ve 10 varken: “3 nereye gider?” — konumu tartışın.',
-      },
-      {
-        no: 3,
-        eylem: 'Kaldırım tebeşiriyle büyük sayı doğrusu çizin. Çocuğu üstünde yürütün.',
-      },
-      {
-        no: 4,
-        eylem: '“46’dan 20 ileri git.” Sayı doğrusunda atlama yapın.',
-      },
-      {
-        no: 5,
-        eylem: 'Sonunda sorun: “Sayı doğrusu sana neyi gösterdi?”',
-      },
-    ],
-    sorular: [
-      '“5 burada neden tam ortada?”',
-      '“7 ile 10 arasında kaç sayı var?”',
-      '“46’dan 10 ileri gidersem neredeyim?”',
-    ],
-    dikkatler: [
-      'Sayı doğrusunu çok erken rakamla doldurmayın.',
-      'Çocuğun tahminini söylemeden önce düşünme süresi tanıyın.',
-    ],
-    sesAlt: 'İp yoksa: zemine bant yapıştırın veya tebeşirle çizin.',
-    onKosul: 'sb-sayma2',
-  },
+  { id:'sb-cikarma1', bolum:'toplama_cikarma', sira:12, emoji:'➖', baslik:'Nesneyle çıkarma', siniflar:[S1, S2], sure:10, once:'sb-yirmi',
+    hedef:'Çıkarmanın iki anlamını görmek: eksiltme ve fark bulma.', gerekli:['12 düğme'], yoksa:'Fasulye ya da kapak da olur.', pdf:null,
+    adim:[['Masaya 12 düğme koysun, 5’ini alsın. “Kaç kaldı?” deyin.'], ['Şimdi 5’ten 12’ye saysın. Kaç sayı ilerledi?', '5’ten 12’ye: altı, yedi… on iki. 7 sayı ilerledi.'], ['“İkisinde de 7 çıktı, neden?” deyin.'], ['Denetlesin: 7 ile 5’i toplasın.', 'Toplama, çıkarmanın tersidir.'], ['Bir de 11 − 3 ve 11 − 9’u yapsın. “Hangisinde hangi yol kolay?” deyin.']],
+    sorular:['Kaç kaldı, nasıl buldun?', 'Toplayarak denetler misin?'], kacin:['Çıkarmayı yalnız “azalma” diye anlatmak'] },
 
-  // ╔══════════════════════════════════════════════════════════╗
-  // ║  BÖLÜM 3 — BASAMAK DEĞERİ                               ║
-  // ╚══════════════════════════════════════════════════════════╝
-  {
-    id: 'sb-basamak1',
-    bolum: SB_BOLUM.BIRLESTIRME,
-    sira: 9,
-    emoji: '🏗️',
-    baslik: 'Basamak Değeri — 20’ye Kadar',
-    altBaslik: 'Onluk ve birlikler, sayıları parçalama',
-    siniflar: [SB_SINIF.OO, SB_SINIF.S1],
-    sure: 15,
-    hedef: '11–20 arası sayıların “bir onluk + birlikler” yapısını somut nesnelerle kavramak.',
-    araclar: {
-      zorunlu: ['20 adet küçük nesne (fasulye)', '1 bardak veya kap (onluğu temsil eder)'],
-      evYapimi: 'Bardak = onluk. İçine tam 10 fasulye. Dışarıda kalanlar = birlikler.',
-    },
-    adimlar: [
-      {
-        no: 1,
-        eylem: '“13 tane fasulye koy.” Çocuk saydıkça bir kaba koyun.',
-        ipucu: '10’a ulaşınca: “Dur — şimdi bardağı dolduralım. Kaç tane koyacağız?”',
-      },
-      {
-        no: 2,
-        eylem: '“Şimdi bardakta kaç var, dışarıda kaç var?” Sorun: “Bu sayıyı nasıl söyleriz?”',
-      },
-      {
-        no: 3,
-        eylem: '“35’e kadar say” diyerek bardaklara devam edin. Üç bardak + birlikler.',
-      },
-      {
-        no: 4,
-        eylem: '“Rakamda hangi sayı onlukları, hangi sayı birlikleri söylüyor?” — 13 → “1” onluk, “3” birlik.',
-        ipucu: 'Çocuğun kendi bulmasını bekleyin. Doğrudan anlatmayın.',
-      },
-      {
-        no: 5,
-        eylem: 'Sonunda sorun: “Bardak neden 10 taşıyor, neden 9 veya 11 değil?”',
-      },
-    ],
-    sorular: [
-      '“Bu sayının onluğu kaç, birliği kaç?”',
-      '“35 dersen — kaç bardak doluyken kaç fasulye dışarıda kalır?”',
-      '“Neden bardağa tam 10 koyduk?”',
-    ],
-    dikkatler: [
-      '“1 onluk + 3 birlik” kuralını baştan söylemeyin — çocuğun keşfetmesini bekleyin.',
-      'Sayıyı önce somut, sonra sembolik (rakamla) gösterin.',
-    ],
-    sesAlt: 'Bardak yoksa: içine 10 kâğıt topu sığan bir kutu. Fasulye yerine taş.',
-    onKosul: 'sb-sayma2',
-  },
+  { id:'sb-cikarma2', bolum:'toplama_cikarma', sira:13, emoji:'🦘', baslik:'Sayı doğrusunda çıkarma', siniflar:[S1, S2], sure:10, once:'sb-cikarma1',
+    hedef:'Çıkarmayı sayı doğrusunda atlayarak yapmak.', gerekli:['Kâğıt, kalem'], yoksa:'Yere tebeşirle çizin, üstünde yürüsün.', pdf:'sayi-dogrusu',
+    adim:[['Bir çizgi çizin, 15’i işaretleyin. 15 − 7’yi bulacak.'], ['Geri atlasın: önce 5, sonra 2. Nereye geldi?', '15’ten 10’a, 10’dan 8’e gelir.'], ['Bir de 7’den ileri gitsin: 10’a 3, 15’e 5. Hepsi 8.'], ['Sıra onda: 13 − 5’i istediği yolla bulsun.']],
+    sorular:['Neden 10’da durdun?', 'Yanıt yaklaşık kaç olur?'], kacin:['Acele ettirmek; önce birer birer atlayabilir'] },
 
-  {
-    id: 'sb-basamak2',
-    bolum: SB_BOLUM.SAYMA,
-    sira: 5,
-    emoji: '🧱',
-    baslik: 'Basamak Değeri — 100’e ve Ötesine',
-    altBaslik: 'Önceden gruplu modeller, 3 basamak',
-    siniflar: [SB_SINIF.S2, SB_SINIF.S3],
-    sure: 20,
-    hedef: 'Onluk bloklarla (hazır gruplu modeller) 100’e kadar ve üç basamaklı sayıları temsil etmek.',
-    araclar: {
-      zorunlu: ['Dil çöpü (popsicle stick) veya kalem', 'Fasulye'],
-      evYapimi: '10 fasulye → dil çöpüne yapıştırın = 1 onluk çubuk. 10 çubuk = 1 yüzlük. Çocukla birlikte yapın!',
-    },
-    adimlar: [
-      {
-        no: 1,
-        eylem: 'Tek fasulye = 1 birlik. Çocuğa saydırın ve “bu nedir?” sorun.',
-      },
-      {
-        no: 2,
-        eylem: '10 fasulyeyi dil çöpüne yapıştırın. “Bu çubuk kaç tanedir? Neden?” — tek tek saydırın.',
-        ipucu: 'Çubuğu yaparken konuşun: “Her çubuk tam 10 — değiştirilebilir birim.”',
-      },
-      {
-        no: 3,
-        eylem: '“34’ü kur.” — 3 çubuk + 4 tekil fasulye.',
-      },
-      {
-        no: 4,
-        eylem: '“100’ü nasıl kurarız?” — 10 çubuk = 100. Birlikte bağlayın.',
-      },
-      {
-        no: 5,
-        eylem: 'Sonunda sorun: “Bu araçları kendin yapmak sana ne öğretti?”',
-      },
-    ],
-    sorular: [
-      '“3 çubuk var — kaç birliğe denk gelir?”',
-      '“Rakamda soldan ikinci basamak ne anlama geliyor?”',
-      '“243’ü kur — kaç çubuk, kaç tekil lazım?”',
-    ],
-    dikkatler: [
-      'Önceden hazır araçtan önce, çocuğun kendisi yapmalı — anlama farkı büyük.',
-      'Çubuğu bağımsız tekil birimlerle karıştırmayın — fiziksel ayrım önemli.',
-    ],
-    sesAlt: 'Dil çöpü yoksa: 10 kâğıt şeridini bantla birleştirin. Birlik = tek kâğıt.',
-    onKosul: 'sb-basamak1',
-  },
+  { id:'sb-buyuk-islem', bolum:'toplama_cikarma', sira:14, emoji:'🚀', baslik:'Sayı doğrusunda büyük sayılar', siniflar:[S2, S3], sure:15, once:'sb-cikarma2',
+    hedef:'Büyük sayıları sayı doğrusunda toplamak, çıkarmak.', gerekli:['Kâğıt, kalem'], yoksa:null, pdf:'sayi-dogrusu',
+    adim:[['Çizgiye 46’yı koysun. 46 + 20 için iki kez 10 atlasın: 56, 66.'], ['Şimdi 46 + 27: 20 atlasın 66, 4 atlasın 70, 3 atlasın 73.'], ['Çıkarmada geri gitsin. 52 − 18: 10 geri 42, 2 geri 40, 6 geri 34.'], ['Daha büyüğünü denesin: 235 + 48.', '235 + 48, 3. sınıf işidir. 40 atlar 275, 5 atlar 280, 3 atlar 283.']],
+    sorular:['Yanıt yaklaşık kaç olur?', 'Önce neden onlukları ekledin?'], kacin:['Hemen alt alta yazdırmak'] },
 
-  // ╔══════════════════════════════════════════════════════════╗
-  // ║  BÖLÜM 4 — TOPLAMA VE ÇIKARMA                           ║
-  // ╚══════════════════════════════════════════════════════════╝
-  {
-    id: 'sb-on-islem',
-    bolum: SB_BOLUM.TOPLAMA_CIKARMA,
-    sira: 10,
-    emoji: '🔢',
-    baslik: '10 İçinde Toplama ve Çıkarma',
-    altBaslik: 'Boncuk rafı ile denklem ailelerini keşfetme',
-    siniflar: [SB_SINIF.OO, SB_SINIF.S1],
-    sure: 15,
-    hedef: '10 içindeki tüm toplama ve çıkarma denklemlerini somut temsille öğrenmek.',
-    araclar: {
-      zorunlu: ['Boncuk rafı (veya ipe geçirilmiş boncuklar, 10 adet)', '2 farklı renk boncuk'],
-      evYapimi: 'İp üzerine 5 kırmızı + 5 beyaz boncuk geçirin. Ya da iki renk fasulye bir çubuğa delin.',
-    },
-    adimlar: [
-      {
-        no: 1,
-        eylem: '“Bana 4 göster.” Çocuk 4 boncuğu sola kaydırır.',
-      },
-      {
-        no: 2,
-        eylem: '“Şimdi 1 tane daha ekle.” 5 oldu. Denklem cümlesi söyleyin: “4 artı 1 eşittir 5.”',
-        ipucu: 'Denklem cümlesini yazma zorunluluğu yok — söz yeterli.',
-      },
-      {
-        no: 3,
-        eylem: '“7’nin tüm parçalarını bul.” 7 + 0, 6 + 1, 5 + 2, 4 + 3 — her kombinasyonu rafla gösterin.',
-      },
-      {
-        no: 4,
-        eylem: 'Çıkarma: 7 boncuktan 3’ü geri kaydırın. Denklem: “7 eksi 3 eşittir 4.”',
-      },
-      {
-        no: 5,
-        eylem: 'Sonunda sorun: “7’yi kaç farklı şekilde parçalayabildik?”',
-      },
-    ],
-    sorular: [
-      '“Kaç tane var? Kaçını çıkardık? Kaç kaldı?”',
-      '“7’yi başka nasıl parçalayabilirdin?”',
-      '“Bu iki denklem birbirine nasıl bağlı?”',
-    ],
-    dikkatler: [
-      'Kâğıt-kalem denklemlerine henüz geçmeyin — somut kalın.',
-      '“Artı” ve “eksi” kelimelerini kullanın, “topla” ve “al götür”ü değil.',
-    ],
-    sesAlt: 'Boncuk yoksa: iki renk düğme veya bozuk para. Raf yerine bir kutu.',
-    onKosul: 'sb-onluk',
-  },
+  { id:'sb-zorlanma', bolum:'toplama_cikarma', sira:15, emoji:'🌉', baslik:'Önce 10’a tamamlama', siniflar:[S1, S2], sure:10, once:'sb-yirmi',
+    hedef:'9 + 6, 8 + 7 gibi toplamalarda önce 10’a tamamlamak.', gerekli:['İki onluk kart', '20 düğme'], yoksa:'10 gözlü iki yumurta kutusu da olur.', pdf:'onluk-kart',
+    adim:[['Bir karta 9, öbürüne 6 düğme koysun.'], ['“9’un 10 olması için kaç tane lazım?” 1 düğme taşısın.'], ['“Şimdi kaç var?” 10 ile 5, 15 eder.'], ['Aynı yolla 8 + 7’yi yapsın.', '8 + 7’de 8’in yanına 2 taşır. 10 ile 5, 15 eder.'], ['Kartsız denesin: 9 + 4.']],
+    sorular:['10’a tamamlamak neden kolaylaştırdı?', '9 + 5’te kaç tane taşırsın?'], kacin:['Hızlı yanıt beklemek; önce yolunu anlatsın'] },
 
-  {
-    id: 'sb-yirmi',
-    bolum: SB_BOLUM.TOPLAMA_CIKARMA,
-    sira: 11,
-    emoji: '➕',
-    baslik: '20 İçinde Toplama',
-    altBaslik: '5’e ve 10’a sabitleme stratejileri',
-    siniflar: [SB_SINIF.S1, SB_SINIF.S2],
-    sure: 15,
-    hedef: '10’u aşan toplama işlemlerinde 5 ve 10’u çıpa/köprü olarak kullanmak.',
-    araclar: {
-      zorunlu: ['İki adet 10-çerçeve', '20 sayaç (2 renk)'],
-      evYapimi: 'İki yumurta kutusu (10 gözlü). Sayaç: misket, düğme, lego.',
-    },
-    adimlar: [
-      {
-        no: 1,
-        eylem: '“7 + 8 nedir?” — önce tahmin yaptırın.',
-      },
-      {
-        no: 2,
-        eylem: 'Bir çerçeveye 7, diğerine 8 koyun. “Birinci çerçeveyi doldurmak için diğerinden kaç alırız?”',
-        ipucu: '7→10 için 3 gerekiyor. 8’den 3 alınca 5 kalıyor. 10 + 5 = 15.',
-      },
-      {
-        no: 3,
-        eylem: '“5’e sabitleme”: 7 + 8 → 5 + 2 ve 5 + 3 → 10 + 5 = 15. Çocuğun gözlemlemesini bekleyin.',
-      },
-      {
-        no: 4,
-        eylem: 'Başka örnekler: 9 + 6, 8 + 5. Çocuk kendi yöntemini bulsun.',
-      },
-      {
-        no: 5,
-        eylem: 'Sonunda sorun: “Hangi yol daha kolay geldi: 5’e mi, 10’a mı?”',
-      },
-    ],
-    sorular: [
-      '“Neden 10’dan geçtik?”',
-      '“8’den kaç alırsak 7’yi 10 yaparız?”',
-      '“Başka nasıl çözebilirdin?”',
-    ],
-    dikkatler: [
-      'Her iki stratejiyi (5’e ve 10’a) zorla öğretmeyin — birini anlaması yeterli.',
-      'Sonucu söylemeden önce çerçevedeki hareketi anlatmasını isteyin.',
-    ],
-    sesAlt: 'Çerçeve yoksa: iki grupta fasulye sayın — 10 olunca bardağa alın.',
-    onKosul: 'sb-on-islem',
-  },
+  { id:'sb-olgular1', bolum:'toplama_cikarma', sira:16, emoji:'🌟', baslik:'Bildiğinden yola çıkma', siniflar:[S1, S2], sure:10, once:'sb-on-islem',
+    hedef:'Toplamaları ezberlemeden, bildiğinden yola çıkarak bulmak.', gerekli:['Kâğıt, kalem'], yoksa:null, pdf:null,
+    adim:[['Bir fazlası: 6 + 1, 8 + 1. “Sonraki sayı kaç?” deyin.'], ['İki katı: 3 + 3, 5 + 5, 6 + 6. Parmakla göstersin.', '6 + 6 için sizin parmaklarınızı da kullansın.'], ['“6 + 6, 12 eder. Öyleyse 6 + 7 kaç?” deyin.'], ['“2 + 9 mu kolay, 9 + 2 mi?” deyin.', 'Sayıların yeri değişince toplam değişmez.']],
+    sorular:['Hangi toplamadan yola çıktın?', 'Bunu bilince başka hangisini bulursun?'], kacin:['Kartlarla hız yarışı yapmak', 'Hepsini aynı gün istemek'] },
 
-  {
-    id: 'sb-cikarma1',
-    bolum: SB_BOLUM.TOPLAMA_CIKARMA,
-    sira: 12,
-    emoji: '➖',
-    baslik: 'Çıkarma — Somut ve 10-Çerçeve',
-    altBaslik: 'Al götür ve fark bulma stratejileri',
-    siniflar: [SB_SINIF.S1, SB_SINIF.S2],
-    sure: 15,
-    hedef: 'Çıkarmanın iki farklı anlamını (al-götür ve fark bulma) somut modellerle kavramak.',
-    araclar: {
-      zorunlu: ['10-çerçeve', '~15 sayaç (2 renk)'],
-      evYapimi: 'Yumurta kutusu ve boncuklar.',
-    },
-    adimlar: [
-      {
-        no: 1,
-        eylem: '“15 sayacı çerçeveye koy.” Sonra: “7’sini al götür.” Kaç kaldı?',
-        ipucu: 'Bu “al götür” tarzı çıkarma.',
-      },
-      {
-        no: 2,
-        eylem: '“Farklı bir yol deneyelim: 7’den başla, 15’e kadar say.” Kaç atladın?',
-        ipucu: 'Bu “fark bulma” — eksiltmeden saymak. İkisi de çıkarma!',
-      },
-      {
-        no: 3,
-        eylem: '“15 − 7 için hangi yol sana daha kolay geldi?” — kendi tercihini bulsun.',
-      },
-      {
-        no: 4,
-        eylem: 'Ek örnekler: 12 − 5, 14 − 6. Her ikisi için de iki yolu gösterin.',
-      },
-      {
-        no: 5,
-        eylem: 'Sonunda sorun: “İki yol arasındaki fark neydi?”',
-      },
-    ],
-    sorular: [
-      '“Hangi yol daha hızlıydı? Neden?”',
-      '“7 ile 15 arasında kaç var? Saydın mı, yoksa hesapladın mı?”',
-    ],
-    dikkatler: [
-      '“Al götür” tek çıkarma yolu değildir — fark bulmayı tanıtın.',
-      '“Borrow” (borç alma) kavramını henüz açıklamayın.',
-    ],
-    sesAlt: 'Çerçeve yerine: yere 15 taş koyun, 7’sini alın.',
-    onKosul: 'sb-yirmi',
-  },
+  { id:'sb-olgular2', bolum:'toplama_cikarma', sira:17, emoji:'🧠', baslik:'Toplamaları hatırlama', siniflar:[S2, S3], sure:10, once:'sb-olgular1',
+    hedef:'Tek basamaklı toplamaları kullana kullana hatırlamak.', gerekli:['Kâğıt', 'Boya kalemi'], yoksa:null, pdf:null,
+    adim:[['Kâğıda 10’a 10 kare çizin, kenarlara 1’den 10’a kadar yazın.'], ['Hemen bildiği toplamaların karesini boyasın.'], ['Boş bir kare seçin. “Bunu hangisinden bulursun?” deyin.'], ['Şu üç sayıyla dört işlem yazsın: 3, 5, 8.', 'Dört işlem: 3 + 5, 5 + 3, 8 − 3, 8 − 5.'], ['Öğrendikçe boyasın. Günde beş dakika yeter.']],
+    sorular:['Tahminin sonuca yakın mı?', 'Bu toplamayı bilince hangi çıkarmayı da bildin?'], kacin:['Süre tutmak', 'Boş kareleri eksik gibi göstermek'] },
 
-  {
-    id: 'sb-cikarma2',
-    bolum: SB_BOLUM.TOPLAMA_CIKARMA,
-    sira: 13,
-    emoji: '📐',
-    baslik: 'Çıkarma — Sayı Doğrusunda',
-    altBaslik: 'Atlayarak çıkarma stratejileri',
-    siniflar: [SB_SINIF.S1, SB_SINIF.S2],
-    sure: 12,
-    hedef: 'Sayı doğrusunu kullanarak çıkarma problemlerini görsel-zihinsel olarak çözmek.',
-    araclar: {
-      zorunlu: ['Kâğıt', 'Kalem'],
-      evYapimi: 'Herhangi bir kâğıt ve kalem yeterli.',
-    },
-    adimlar: [
-      {
-        no: 1,
-        eylem: '“15 − 7” için çizgi çizin. 15’i koyun.',
-      },
-      {
-        no: 2,
-        eylem: '“Al götür” yolu: 15’ten geriye 7 atla. Nereye geldin?',
-      },
-      {
-        no: 3,
-        eylem: '“Fark bulma” yolu: 7’den başla, 15’e atla. Kaç atladın?',
-        ipucu: '7→10: 3 atlama. 10→15: 5 atlama. Toplam: 8.',
-      },
-      {
-        no: 4,
-        eylem: 'Kendi problemini kursun: bir sayı söylesin, bir şey çıkarsın.',
-      },
-      {
-        no: 5,
-        eylem: 'Sonunda sorun: “Çizgi sana ne işe yaradı?”',
-      },
-    ],
-    sorular: [
-      '“Neden 10’da duraksadın?”',
-      '“Kafadan yapabilir misin? Sayı doğrusu olmadan?”',
-    ],
-    dikkatler: [
-      'Sayı doğrusu ömür boyu kullanılacak bir araç değil, köprüdür.',
-      'Hareketi hızlandırmayın — her atlama için düşünme süresi verin.',
-    ],
-    sesAlt: 'Kaldırım tebeşiriyle büyük sayı doğrusu çizin, çocuk üstünde yürüsün.',
-    onKosul: 'sb-cikarma1',
-  },
+  { id:'sb-sozel1', bolum:'toplama_cikarma', sira:18, emoji:'📖', baslik:'Hikâye problemi: parça ve bütün', siniflar:[S1, S2], sure:10, once:'sb-on-islem',
+    hedef:'Hikâyede bilineni ve arananı ayırmak.', gerekli:['10 düğme', 'Kâğıt, kalem'], yoksa:'Düğme yerine kalem de olur.', pdf:null,
+    adim:[['Anlatın: “Ayşe sabah 3, akşam 4 sayfa okudu. Hepsi kaç sayfa?”'], ['“Ne biliyoruz, ne arıyoruz?” deyin. Düğmeyle göstersin.'], ['İki küçük, bir büyük daire çizin. Sayıları yerleştirsin, bilinmeyene ? koysun.', 'Küçük daireler parça, büyük daire bütün.'], ['Değiştirin: “7 sayfa okudu, 3’ü sabah. Akşam kaç?”']],
+    sorular:['Soru işareti parçada mı, bütünde mi?', 'Toplar mısın, çıkarır mısın? Neden?'], kacin:['“Hepsi” deyince topla, “kaldı” deyince çıkar demek'] },
 
-  {
-    id: 'sb-buyuk-islem',
-    bolum: SB_BOLUM.TOPLAMA_CIKARMA,
-    sira: 14,
-    emoji: '🚀',
-    baslik: 'Sayı Doğrusunda Büyük İşlemler',
-    altBaslik: 'İki ve üç basamaklı toplama-çıkarma',
-    siniflar: [SB_SINIF.S2, SB_SINIF.S3],
-    sure: 15,
-    hedef: 'Açık sayı doğrusunu kullanarak 2–3 basamaklı işlemleri zihinsel stratejilerle çözmek.',
-    araclar: {
-      zorunlu: ['Kâğıt', 'Kalem'],
-      evYapimi: null,
-    },
-    adimlar: [
-      {
-        no: 1,
-        eylem: '“46 + 20” — sayı doğrusuna 46 koyun. 2 kez 10 atlayın: 56, 66.',
-        ipucu: 'Tek seferde 20 atlayabilir mi? Denemesini isteyin.',
-      },
-      {
-        no: 2,
-        eylem: '“46 + 27” — önce 20 atlayın (66), sonra 7 daha.',
-        ipucu: '7’yi 4 + 3 şeklinde parçalayabilir mi? 66→70→73.',
-      },
-      {
-        no: 3,
-        eylem: 'Kendi hikaye problemini kursun: “Ahmet’in 46 koşu kartı var, 27 tane daha aldı...”',
-      },
-      {
-        no: 4,
-        eylem: 'Büyük problemler: 235 + 48. Yüzlük, onluk, birlik atlamalar.',
-      },
-      {
-        no: 5,
-        eylem: 'Sonunda sorun: “Hangi atlamayı zihinde yapabiliyorsun artık?”',
-      },
-    ],
-    sorular: [
-      '“Neden önce onları ekledin?”',
-      '“Bir seferde 20 atlamak nasıl mümkün?”',
-      '“Bu stratejiyi zihinden yapabilir misin?”',
-    ],
-    dikkatler: [
-      'Standart algoritmayı göstermeyin — bu önce gelir.',
-      'Kendi hikayesini kurması zoraki değil, önerilen bir alternatif olsun.',
-    ],
-    sesAlt: 'Kâğıt yerine: parmakla havaya çizin veya sesli anlatın.',
-    onKosul: 'sb-cikarma2',
-  },
-
-  {
-    id: 'sb-zorlanma',
-    bolum: SB_BOLUM.TOPLAMA_CIKARMA,
-    sira: 15,
-    emoji: '🌉',
-    baslik: '10’u Köprü Olarak Kullanma',
-    altBaslik: 'Zor toplama olgularını 10 üzerinden çözme',
-    siniflar: [SB_SINIF.S1, SB_SINIF.S2],
-    sure: 12,
-    hedef: '10’u aşan zor olgularda (8 + 7, 9 + 6) 10’u köprü olarak kullanarak çözüm üretmek.',
-    araclar: {
-      zorunlu: ['İki 10-çerçeve', '20 sayaç (2 renk)'],
-      evYapimi: 'İki yumurta kutusu (10 gözlü). Sayaç: düğme, misket.',
-    },
-    adimlar: [
-      {
-        no: 1,
-        eylem: '“9 + 6” — bir çerçeveye 9, diğerine 6 koyun.',
-      },
-      {
-        no: 2,
-        eylem: '“Birinci çerçeveyi 10’a tamamlamak için ne lazım?” — 1 sayaç.',
-        ipucu: '6’dan 1 alın. 10 + 5 = 15.',
-      },
-      {
-        no: 3,
-        eylem: '“8 + 7” deneyin. Çocuğun kendi stratejisini geliştirmesini bekleyin.',
-      },
-      {
-        no: 4,
-        eylem: 'Kafadan denemesini isteyin: “Çerçeve olmadan aynı şeyi yapabilir misin?”',
-      },
-      {
-        no: 5,
-        eylem: 'Sonunda sorun: “10’dan geçmek neden işe yaradı?”',
-      },
-    ],
-    sorular: [
-      '“9’u 10 yapmak için kaç lazım?”',
-      '“Bundan sonra ne kalıyor?”',
-      '“Bu stratejiyi başka hangi problemlerde kullanabilirsin?”',
-    ],
-    dikkatler: [
-      'Tüm olgular ezber gerektirmez — strateji yeterlidir.',
-      'Hızı zorlamayın; doğruluk ve anlama önce gelir.',
-    ],
-    sesAlt: 'Çerçeve yoksa: 10 fasulye bir bardakta, geri kalanı dışarıda.',
-    onKosul: 'sb-yirmi',
-  },
-
-  // ╔══════════════════════════════════════════════════════════╗
-  // ║  BÖLÜM 5 — SAYI OLGULARI                                ║
-  // ╚══════════════════════════════════════════════════════════╝
-  {
-    id: 'sb-olgular1',
-    bolum: SB_BOLUM.TOPLAMA_CIKARMA,
-    sira: 16,
-    emoji: '⚡',
-    baslik: 'Toplama Olguları — Stratejiler',
-    altBaslik: 'Sıfır, bir fazlası, iki fazlası, katlar',
-    siniflar: [SB_SINIF.S1, SB_SINIF.S2],
-    sure: 15,
-    hedef: 'Temel toplama olgularını ezberleme yerine strateji hiyerarşisiyle öğrenmek.',
-    araclar: {
-      zorunlu: ['Kâğıt, kalem (olgular tablosu)', 'Nesneler (isteğe bağlı)'],
-      evYapimi: '10 × 10 olgular tablosunu kâğıda çizin veya yazdırın.',
-    },
-    adimlar: [
-      {
-        no: 1,
-        eylem: '“Sıfır olguları”: 5 + 0 = ? Her sayıya sıfır ekleyince ne oluyor? Neden?',
-        ipucu: 'Sıfır eklemek hiçbir şey değiştirmez — ama neden? Düşündürün.',
-      },
-      {
-        no: 2,
-        eylem: '“Bir fazlası”: 6 + 1 = ? 8 + 1 = ? Sayı sayımında bir ileri gitmekle aynı.',
-      },
-      {
-        no: 3,
-        eylem: '“Katlar”: 6 + 6 = ? Ellerini gösterin — her el 5. Fırsatları gösterin.',
-      },
-      {
-        no: 4,
-        eylem: '“Komşu katlar”: 6 + 7 = 6 + 6 + 1 = 12 + 1 = 13. Katları köprü olarak kullanın.',
-      },
-      {
-        no: 5,
-        eylem: 'Sonunda sorun: “Hangi yolu daha önce hiç düşünmemiştin?”',
-      },
-    ],
-    sorular: [
-      '“Bunu nasıl çözdün?”',
-      '“Daha hızlı bir yol var mı?”',
-      '“6 + 7’yi 6 + 6 kullanarak nasıl bulursun?”',
-    ],
-    dikkatler: [
-      'Flaş kart ile hız yarışı başlatmayın — strateji önce, hız sonra.',
-      'Tüm olguları aynı anda öğretmeye çalışmayın.',
-    ],
-    sesAlt: null,
-    onKosul: 'sb-on-islem',
-  },
-
-  {
-    id: 'sb-olgular2',
-    bolum: SB_BOLUM.TOPLAMA_CIKARMA,
-    sira: 17,
-    emoji: '🧠',
-    baslik: 'Toplama Olguları — Uzmanlaşma',
-    altBaslik: 'Olgu ailesi sırası ve kalıcı bellek',
-    siniflar: [SB_SINIF.S2, SB_SINIF.S3],
-    sure: 12,
-    hedef: 'Tüm tek basamaklı toplama olgularını strateji ve tekrar yoluyla uzun süreli belleğe taşımak.',
-    araclar: {
-      zorunlu: ['Olgular tablosu (basılı)'],
-      evYapimi: '10 × 10 tablo. Öğrenilenleri renkli boyayın — görsel ilerleme motivasyonu.',
-    },
-    adimlar: [
-      {
-        no: 1,
-        eylem: 'Tabloda renksiz kalan olguları belirleyin. Bunlar “zor” olguları.',
-      },
-      {
-        no: 2,
-        eylem: '“Olgu ailesi”: 3, 5, 8 sayılarından kaç farklı denklem çıkar? (3 + 5, 5 + 3, 8 − 3, 8 − 5)',
-        ipucu: 'Aile kavramı ezber ihtiyacını yarıya indirir.',
-      },
-      {
-        no: 3,
-        eylem: 'Günde 5–10 dakika, zor olguları stratejilerle çalışın. Saat tutmayın.',
-      },
-      {
-        no: 4,
-        eylem: 'Her hafta tabloyu boyayın — ilerlemeyi birlikte görün.',
-      },
-      {
-        no: 5,
-        eylem: 'Sonunda sorun: “Geçen hafta boyasız olan hangi işlemler şimdi renkli?”',
-      },
-    ],
-    sorular: [
-      '“Bu 3 sayıdan kaç farklı denklem yapabiliriz?”',
-      '“Hangi olgu hâlâ zor geliyor? Stratejin ne?”',
-    ],
-    dikkatler: [
-      'Olguları günlük hayattan bağımsız soyut egzersizlerle pekiştirmeyin.',
-      'Hata yapınca “yanlış” değil, “hadi birlikte bakalım” deyin.',
-    ],
-    sesAlt: null,
-    onKosul: 'sb-olgular1',
-  },
-
-  // ╔══════════════════════════════════════════════════════════╗
-  // ║  BÖLÜM 6 — SÖZEL PROBLEMLER                             ║
-  // ╚══════════════════════════════════════════════════════════╝
-  {
-    id: 'sb-sozel1',
-    bolum: SB_BOLUM.TOPLAMA_CIKARMA,
-    sira: 18,
-    emoji: '📖',
-    baslik: 'Sözel Problem — Parça-Parça-Bütün',
-    altBaslik: 'Problemi görselleştirme ve düzenleme',
-    siniflar: [SB_SINIF.S1, SB_SINIF.S2],
-    sure: 12,
-    hedef: 'Sözel problemlerdeki bilineni ve bilinmeyeni organize etmek; parça-bütün ilişkisini kavramak.',
-    araclar: {
-      zorunlu: ['Küçük nesneler (2 türlü — farklı renk düğme)', 'Kâğıt'],
-      evYapimi: 'Kâğıda büyük bir daire çizin: ortada “bütün”, yanlarda “parça” yazan 2 küçük daire.',
-    },
-    adimlar: [
-      {
-        no: 1,
-        eylem: 'Hikâye okuyun: “Ayşe sabah 3, öğleden sonra 4 kitap okudu. Toplam kaç kitap?” İki eli gösterin: sol = sabah, sağ = öğleden sonra.',
-      },
-      {
-        no: 2,
-        eylem: 'Elleri birleştirin: “Bu toplam.” Soru işaretini nereye koyacak?',
-        ipucu: 'Soru işaretini bulmak cevaptan daha önemli — nerede olduğunu önce sorun.',
-      },
-      {
-        no: 3,
-        eylem: 'Parça-bütün şemasına sayaçları koydurun. Bilinmeyen nerede?',
-      },
-      {
-        no: 4,
-        eylem: 'Kendi hikayesini kursun: “3 ve 5 sayılarını kullanarak bir hikaye yaz.”',
-      },
-      {
-        no: 5,
-        eylem: 'Sonunda sorun: “Soru işaretini nereye koydun? Neden?”',
-      },
-    ],
-    sorular: [
-      '“Ne biliyoruz? Ne bulmamız lazım?”',
-      '“Soru işareti nerede — parçada mı, bütünde mi?”',
-      '“Bu problemde toplama mı yoksa çıkarma mı kullandın?”',
-    ],
-    dikkatler: [
-      'Sayıları hemen toplarsa “Hikâyede ne oluyor? Çizerek gösterir misin?” diye sorun.',
-      '“Al götür” yerine “ayır”, “toplam” yerine “birleştir” deyin.',
-    ],
-    sesAlt: 'Şema yoksa: iki avuca sayaç koyun, birleştirin.',
-    onKosul: 'sb-on-islem',
-  },
-
-  {
-    id: 'sb-sozel2',
-    bolum: SB_BOLUM.TOPLAMA_CIKARMA,
-    sira: 19,
-    emoji: '✏️',
-    baslik: 'Sözel Problem — Modelleme ve Kurma',
-    altBaslik: 'Problem kurma, olgu aileleri, karşılaştırma',
-    siniflar: [SB_SINIF.S2, SB_SINIF.S3],
-    sure: 15,
-    hedef: 'Kendi sözel problemini kurmak; karşılaştırma problemlerini modellerle çözmek.',
-    araclar: {
-      zorunlu: ['İki tür küçük nesne (farklı renk)'],
-      evYapimi: null,
-    },
-    adimlar: [
-      {
-        no: 1,
-        eylem: '“5, 4 ve 9” sayılarını verin: “Bu sayıları kullanarak bir hikaye kur.”',
-        ipucu: 'İlk cümle için çok bekletmeyin ama ilk sözcüğü siz söylemeyin.',
-      },
-      {
-        no: 2,
-        eylem: 'Karşılaştırma problemi: “Ali’nin 8 kalemi var, Ayşe’nin 5. Fark ne?” İki grup nesne yan yana koyun.',
-      },
-      {
-        no: 3,
-        eylem: '“Al götür” kelimesi olmasa da çıkarma sorusu mu? Tartışın.',
-        ipucu: '“Kaç tane daha fazla” = çıkarma, ama nesneleri kimse almıyor!',
-      },
-      {
-        no: 4,
-        eylem: 'Daha büyük olgu aileleri: 14, 6 ve 8 — kaç farklı denklem çıkar?',
-      },
-      {
-        no: 5,
-        eylem: 'Sonunda sorun: “Kendi kurduğun problemde en zor neydi?”',
-      },
-    ],
-    sorular: [
-      '“Bu bir toplama mı çıkarma mı problemi?”',
-      '“Nasıl anladın?”',
-      '“Başka bir hikaye kurabilir misin — cevabı aynı, hikayesi farklı?”',
-    ],
-    dikkatler: [
-      '“Take away” yerine “fark”, “compare” yerine “karşılaştır” deyin.',
-      'Problemin cevabından önce kurulumunu (neyi biliyoruz, neyi bilmiyoruz) sorun.',
-    ],
-    sesAlt: null,
-    onKosul: 'sb-sozel1',
-  },
-
+  { id:'sb-sozel2', bolum:'toplama_cikarma', sira:19, emoji:'✏️', baslik:'Hikâye problemi kurma', siniflar:[S2, S3], sure:10, once:'sb-sozel1',
+    hedef:'Kendi hikâyesini kurmak, iki miktarı karşılaştırmak.', gerekli:['Kâğıt, kalem'], yoksa:null, pdf:null,
+    adim:[['“5, 4 ve 9 ile bir hikâye kur” deyin.', 'Başlayamazsa evden bir şey gösterin: tabak, çorap, kitap.'], ['Hikâyesini size sorsun, siz çözün.'], ['Karşılaştırma sorun: “Ali’nin 8 kalemi var, Ayşe’nin 5. Kaç fazla?”'], ['İki işlemli bir hikâye kursun. “Önce ne bulunur?” deyin.', 'İki işlemli hikâye 3. sınıf işidir.']],
+    sorular:['Yanıt yaklaşık kaç olur?', 'Aynı yanıtı veren başka bir hikâye olur mu?'], kacin:['Hikâyesini hemen düzeltmek; çözerken kendisi görsün'] },
 ]);
-
-export { SB_BOLUM, SB_SINIF, SB_ARAC, SB_BOLUM_META, SB_MODULLER };

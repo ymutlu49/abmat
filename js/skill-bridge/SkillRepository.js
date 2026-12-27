@@ -32,7 +32,7 @@ class SkillRepository {
     const completedSet = new Set(completedIds);
     return this.#modules.find(m =>
       !completedSet.has(m.id) &&
-      (!m.onKosul || completedSet.has(m.onKosul))
+      (!m.once || completedSet.has(m.once))
     ) ?? null;
   }
 

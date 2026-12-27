@@ -11,7 +11,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   t('kolay ve zor hâller formda', P.filter((p) => p.tur === 'etkinlik').every((p) => p.M.every((m) => /Zor gelirse/.test(m.govde) && /Kolay gelirse/.test(m.govde))));
   t('boş alan yok', P.every((p) => p.M.every((m) => m.bas && !/undefined|null|\[object/.test(m.bas + m.govde))));
   const b = await chromium.launch(), c = await b.newContext({ viewport:{ width:360, height:780 } }), p = await c.newPage(); p.on('pageerror', (e) => hata.push(e.message)); p.on('dialog', (d) => d.accept());
-  await p.goto(H + '/ogretmenler.html'); await p.getByRole('link', { name:'Okuma formunu aç' }).click(); await p.waitForURL(/okuma/); t('liste', await p.locator('.ok-satir').count() === P.length); await p.screenshot({ path:EK + '1.png' });
+  await p.goto(H + '/ogretmenler.html'); await p.locator('#okuma > summary').click(); await p.getByRole('link', { name:'Okuma formunu aç' }).click(); await p.waitForURL(/okuma/); t('liste', await p.locator('.ok-satir').count() === P.length); await p.screenshot({ path:EK + '1.png' });
   const Q = P.find((x) => x.tur === 'yanlis' && x.s === '3'); const git = () => p.goto(`${H}/ogretmenler/okuma/${Q.slug}.html`); await git();
   const M = p.locator('.ok-madde'), metin = () => p.locator('.ok-metin').inputValue(); t('madde sayısı', await M.count() === Q.M.length); t('noindex', await p.locator('meta[content="noindex"]').count() === 1);
   await M.nth(0).getByText('Uygun', { exact:true }).click(); t('sorun kutusu kapalı', await M.nth(0).locator('.ok-sorun').isHidden());

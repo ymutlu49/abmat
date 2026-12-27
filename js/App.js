@@ -64,7 +64,7 @@ import { A11ySettingsView } from './views/A11ySettingsView.js';
 import { KidsModeView } from './views/KidsModeView.js';
 import { AdminPanelView } from './views/AdminPanelView.js';
 import { AboutView } from './views/AboutView.js';
-import { KITAPLAR, HER_KITAP } from './data/kitaplar.js';
+import { KITAPLAR, HER_KITAP, kitapAlt } from './data/kitaplar.js';
 import { ICERIK_PROG } from './data/icerik-curriculum.js';
 import { OyunView } from './views/OyunView.js';
 import { OYUN } from './data/oyunlar.js';
@@ -701,6 +701,7 @@ class MatEvdeApp {
     if(location.hash === '#diskalkuli'){ history.replaceState(history.state, '', location.pathname + location.search); this.show('dyscalculia'); return; }
     if(location.hash === '#okusay'){ history.replaceState(history.state, '', location.pathname + location.search); this.show('okusay'); return; }
     if(location.hash === '#birinci-sinif'){ history.replaceState(history.state, '', location.pathname + location.search); this.show('birinci'); return; }
+    if(location.hash === '#beceri'){ history.replaceState(history.state, '', location.pathname + location.search); this.show('skill'); return; }
     const ar = /^#ara(?:=(.{1,60}))?$/.exec(location.hash);
     if(ar){ history.replaceState(history.state, '', location.pathname + location.search); let q = ''; try { q = decodeURIComponent(ar[1] || ''); } catch {} this._araAc(q); return; }
     const r = /^#rehber(?:=([a-z]+))?$/.exec(location.hash);
@@ -1214,7 +1215,7 @@ class MatEvdeApp {
     this._renderBreadcrumb('books-body', [{label:'Akademi',view:'learn'},{label:'Kitaplar'}]);
     const el = document.getElementById('books-body'); if(!el) return;
     const child = this._getChild(), uyar = (b) => hepsi || !child || b.ageGroups.includes(child.ageGroup), L = this._bookLibrary.filter(uyar), eksik = L.length < this._bookLibrary.length;
-    const kart = (b) => `<details class="bolum kitap"><summary><span class="kapak" aria-hidden="true">${b.cover ? `<img src="${b.cover}" alt="" loading="lazy" data-e="${b.emoji}" onerror="this.parentNode.textContent=this.dataset.e">` : b.emoji}</span><span>${b.title}<small>${b.author}</small></span></summary><div>
+    const kart = (b) => `<details class="bolum kitap"><summary><span class="kapak" aria-hidden="true">${b.cover ? `<img src="${b.cover}" alt="" loading="lazy" data-e="${b.emoji}" onerror="this.parentNode.textContent=this.dataset.e">` : b.emoji}</span><span>${b.title}<small>${kitapAlt(b)}</small></span></summary><div>
         <p><strong>${(b.mathConcepts || []).join(' · ')}</strong></p>${b.tip ? `<p>${b.tip}</p>` : ''}
         ${(b.mathQuestions || []).length ? `<h3>Okurken sorun</h3><ul class="sorular">${b.mathQuestions.map((q) => `<li>${q}</li>`).join('')}</ul>` : ''}
         ${b.forParents ? '' : ProgramView.bag(this, ICERIK_PROG[b.id])}

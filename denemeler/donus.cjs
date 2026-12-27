@@ -48,7 +48,7 @@ const uyg = (p, v) => p.waitForFunction((v) => window.App?._activeView === v, v)
         await p.evaluate((e) => { App._rehber = null; App.show('learn'); App.show(e); }, ekran); await p.locator(liste).first().click(); t(ad + ' açılır', await p.locator(ic).count() === 1);
         await p.click(G); t(ad + ': önce liste', await v() === ekran && await p.locator(liste).count() > 0 && await p.locator(ic).count() === 0); await p.click(G); t(ad + ': sonra geldiği ekran', await v() === 'learn');
         if(dogrudan){ await p.evaluate(dogrudan); t(ad + ' doğrudan', await p.locator(ic).count() === 1); await p.click(G); t(ad + ' doğrudan: geldiği ekran', await v() === 'learn'); } }
-      await p.evaluate(() => App.show('skill')); await p.evaluate(() => { document.querySelectorAll('#skill-body details').forEach((d) => { d.open = true; }); }); await p.locator('#skill-body .sb-card:has-text("Bir Bakışta Kaç?")').click(); await p.locator('#skill-body [data-sb-open]:has-text("Önce:")').click(); t('önceki adım açılır', /Sayma/.test(await p.innerText('#skill-body h2')));
+      await p.evaluate(() => App.show('skill')); await p.evaluate(() => { document.querySelectorAll('#skill-body details').forEach((d) => { d.open = true; }); }); await p.locator('#skill-body .sb-card:has-text("Onluk kart")').click(); await p.locator('#skill-body [data-sb-open]:has-text("Önce:")').click(); t('önceki adım açılır', /Beşlik kart/.test(await p.innerText('#skill-body h2')));
     })(),
     (async () => { // etkinlikte yaşa göre, büyük yazı
       const p = await yeni(b, 640, 400, kayit('preschool', '48-60')); await p.goto(HOST + '/app/'); await uyg(p, 'dashboard');

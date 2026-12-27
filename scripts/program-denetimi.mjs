@@ -12,6 +12,7 @@ import { MATH_TALK_EXTENDED } from '../js/data/math-talk-extended.js';
 import { bilesenListesi } from '../js/core/tymm.js';
 import { MASA, YOLLAR } from '../js/data/masa.js';
 import { VELI_DILI, VELI_DILI_YAS } from '../js/data/tymm-veli-dili.js';
+import { MALZEME } from '../js/data/malzeme.js';
 
 /** İçerik bağını (icerik-curriculum yazımı) denetler; hata listesi döner. */
 export function bagHatasi(ad, p){
@@ -78,7 +79,13 @@ export function programDenetimi(){
     }
   };
   bag('basamak konusu', Object.keys(HOME_TRAJ.trajectories), TRAJ_PROG);
-  for(const m of SB_MODULLER) if(ICERIK_PROG[m.id] === undefined) hata.push(`Beceri Köprüsü ${m.id}: program bağı yok`);
+  for(const m of SB_MODULLER){ const y = (ne) => hata.push(`Beceri Köprüsü ${m.id}: ${ne}`);
+    if(ICERIK_PROG[m.id] === undefined) y('program bağı yok');
+    if(m.once && !SB_MODULLER.some((x) => x.id === m.once)) y(`önceki adım yok: ${m.once}`);
+    if(m.pdf && !MALZEME[m.pdf]) y(`malzeme yok: ${m.pdf}`);
+    if(m.adim.length < 4 || m.adim.length > 5) y(`${m.adim.length} adımı var; dört ya da beş olmalı`);
+    for(const [is] of m.adim) if(/^\d/.test(is) || is.length > 90) y(`adım rakamla başlıyor ya da uzun: ${is}`);
+  }
   const icerik = [...Object.entries(ICERIK_PROG), ...MATH_TALK_EXTENDED.map((t) => [`soru “${t.soru}”`, t.prog || '?']),
     ...Object.entries(MASA).map(([k, x]) => ['masa ' + k, x.prog]), ...Object.entries(YOLLAR).map(([k, x]) => ['Sayı Yolu ' + k, x.prog])];
   for(const [ad, p] of icerik) hata.push(...bagHatasi(ad, p));

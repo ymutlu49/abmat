@@ -2,6 +2,14 @@
 
 import { ICERIK_PROG, bagCoz, bilesenListesi, veliDili } from '../core/tymm.js';
 import { acilir } from '../core/sade.js';
+import { basamakDikkat } from '../data/basamak.js';
+import { MALZEME, MALZEME_YOL } from '../data/malzeme.js';
+
+/** 'Yüzlük tablo, bir düğme' */
+export const sbGereken = (mod) => mod.gerekli.map((x, i) => i ? x[0].toLocaleLowerCase('tr') + x.slice(1) : x).join(', ');
+/** Malzeme ve adımlardan çıkan güvenlik satırı */
+export const sbDikkat = (mod) => basamakDikkat({ t:mod.gerekli.join(' '), adim:mod.adim.map(([is]) => is), soyle:mod.yoksa || '' });
+const liste = (L) => `<ul class="sorular">${L.map((x) => `<li>${x}</li>`).join('')}</ul>`;
 
 class SkillBridgeView {
   #container;
@@ -113,20 +121,22 @@ class SkillBridgeView {
   }
 
   #renderLockNotice(mod) {
-    const once = this.#repo.byId(mod.onKosul);
+    const once = this.#repo.byId(mod.once);
     return `
-      <button class="baglanti" data-sb-open="${mod.onKosul}">Önce: ${once?.baslik ?? mod.onKosul} →</button>
+      <button class="baglanti" data-sb-open="${mod.once}">Önce: ${once?.baslik ?? mod.once} →</button>
     `;
   }
 
   #renderDetailBody(mod, completed, note) {
+    const dikkat = sbDikkat(mod), ipucu = [...mod.adim.map((x) => x[1]), mod.yoksa && `<strong>Malzeme yoksa:</strong> ${mod.yoksa}`].filter(Boolean);
     return `
-      ${mod.araclar.zorunlu.length ? `<p class="gerekli"><strong>Gerekenler:</strong> ${mod.araclar.zorunlu.join(', ')}</p>` : ''}
-      <ol class="adimlar">${mod.adimlar.map(s => `<li>${s.eylem}</li>`).join('')}</ol>
-      ${acilir('💬', 'Sorabilecekleriniz', `<ul>${mod.sorular.map(q => `<li>${q}</li>`).join('')}</ul>`)}
-      ${mod.adimlar.some(s => s.ipucu) ? acilir('💡', 'İpuçları', `<ul>${mod.adimlar.filter(s => s.ipucu).map(s => `<li>${s.ipucu}</li>`).join('')}</ul>`) : ''}
-      ${mod.sesAlt || mod.araclar.evYapimi ? acilir('♻️', 'Malzeme yoksa', [mod.araclar.evYapimi, mod.sesAlt].filter(Boolean).map(m => `<p>${m}</p>`).join('')) : ''}
-      ${acilir('🎯', 'Neden bu adım?', `<p>${mod.hedef}</p>${mod.dikkatler.length ? `<h4>Bunlardan kaçının</h4><ul>${mod.dikkatler.map(d => `<li>${d}</li>`).join('')}</ul>` : ''}`)}
+      ${mod.gerekli.length ? `<p class="gerekli"><span aria-hidden="true">🧺</span><span><span class="sr-only">Gerekenler: </span>${sbGereken(mod)}</span></p>` : ''}
+      ${mod.pdf ? `<div class="mlz-satir"><span aria-hidden="true">🖨️</span><a href="${MALZEME_YOL}${mod.pdf}.pdf" target="_blank" rel="noopener">${MALZEME[mod.pdf].ad}</a></div>` : ''}
+      ${dikkat ? `<p class="dikkat"><strong>Dikkat:</strong> ${dikkat}</p>` : ''}
+      <ol class="adimlar" aria-label="Nasıl yapılır?">${mod.adim.map(([is]) => `<li>${is}</li>`).join('')}</ol>
+      ${acilir('💬', 'Sorabilecekleriniz', liste(mod.sorular.map((q) => `“${q}”`)))}
+      ${ipucu.length ? acilir('💡', 'İpuçları', liste(ipucu)) : ''}
+      ${acilir('🎯', 'Neden bu adım?', `<p>${mod.hedef}</p><h3>Bunlardan kaçının</h3>${liste(mod.kacin)}`)}
       ${this.#renderProgram(mod.id)}
 
       <!-- Gözlem Notu -->
@@ -160,7 +170,7 @@ class SkillBridgeView {
             ${harf.length ? `<span class="sb-muted" style="display:block;font-size:var(--t-xs)">${bilesenListesi(kod, yas).filter((b) => harf.includes(b.harf)).map((b) => `${b.harf}) ${b.metin}`).join('<br>')}</span>` : ''}
             <button class="sb-btn sb-btn-ghost" style="margin:.35rem 0 .6rem" onclick="App._okulOyunu('${kod}'${yas ? `,'${yas}'` : ''})">🎮 Oyunu aç</button></li>`).join('')}
         </ul>
-        <p class="sb-muted" style="font-size:var(--t-xs);margin-top:.4rem">Maarif Modeli programları (MEB, 2026). Bağı ABMATO ekibi kurmuştur.</p>
+        <p class="sb-muted" style="font-size:var(--t-xs);margin-top:.4rem">Maarif Modeli programları (MEB, 2026). Bağı ABMATO kurdu; MEB onayı değildir.</p>
       </div></details>
     `;
   }

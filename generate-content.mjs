@@ -20,6 +20,7 @@ import { malzemeDuzeyi, aramaMetni } from './js/core/etkinlik-suz.js';
 import { writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ETK_CIZIM, altYazi } from './js/data/etkinlik-cizim.js';
+import { KITAPLAR, HER_KITAP, kitapAlt } from './js/data/kitaplar.js';
 import { AKADEMI, AKADEMI_BOLUM, OYKULER, okumaHtml, oykuHtml } from './js/data/akademi.js';
 import { MALZEME, malzemeler } from './js/data/malzeme.js';
 import { KAGIT_OYUN } from './js/data/kagit-oyun.js';
@@ -42,6 +43,7 @@ import { mesajlar, HATIRLATMA, ATOLYE, SIRA } from './ogretmen-icerik.mjs';
 import { okumaPaketleri, okumaHub, okumaSayfa } from './okuma-formu.mjs';
 import { SINIF_TUR } from './js/data/problem.js';
 import { SB_MODULLER, SB_BOLUM_META } from './js/skill-bridge/data.js';
+import { sbDikkat, sbGereken } from './js/skill-bridge/SkillBridgeView.js';
 import { MATH_TALK_CONTEXTS, MATH_TALK_EXTENDED } from './js/data/math-talk-extended.js';
 import { HOME_TRAJ } from './js/data/home-trajectory.js';
 import { ACT_TRAJ } from './js/data/activity-trajectory.js';
@@ -75,7 +77,6 @@ const CAT = {
   nature:        { ad: 'Doğa & Açık Hava',    emoji: '🌿' },
 };
 const AGE = { preschool: 'Okul Öncesi', grade_1: '1. Sınıf', grade_2: '2. Sınıf', grade_3: '3. Sınıf', grade_4: '4. Sınıf' };
-const DIFF = { easy: 'Kolay', medium: 'Orta', hard: 'Zor' };
 
 const escH = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const escA = (s) => escH(s).replace(/"/g, '&quot;');
@@ -103,6 +104,22 @@ ${body}
 </body>
 </html>`);
 }
+
+/** Kapalı bölüm: simge, ad, içerik. Sitede yazı böyle durur; ekranda yalnız başlıklar görünür. */
+const acc = (ikon, ad, ic, { id = '', h = 'h2', kisa = '', sinif = '' } = {}) => `<details class="acc"${id ? ` id="${id}"` : ''}><summary><${h}><span aria-hidden="true">${ikon}</span> ${ad}${kisa ? ` <small>${kisa}</small>` : ''}</${h}></summary><div class="acc-body${sinif ? ' ' + sinif : ''}">${ic}</div></details>`;
+/** Simge ve kısa ad kutuları: [simge, ad, adres, küçük yazı] */
+const kutular = (L) => `<div class="kutular${L.length === 5 ? ' kutular--5' : ''}">${L.map(([i, x, h, k]) => `<a class="kutucuk" href="${h}"><span aria-hidden="true">${i}</span><strong>${x}</strong>${k ? `<small>${k}</small>` : ''}</a>`).join('')}</div>`;
+const TEMA_IKON = { 1:'🔢', 2:'➕', 3:'🔺', 4:'📊' }, SINIF_IKON = { 0:'🧸', 1:'1️⃣', 2:'2️⃣', 3:'3️⃣', 4:'4️⃣' };
+/** Sayfa üstü: yer, başlık, tek cümle */
+const sayfaUst = (yer, h1, lead, ek = '') => `
+  <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)"><div class="container container--narrow">
+    <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › ${yer}</nav>
+    <div class="section-head" style="margin:1rem 0 0"><h1>${h1}</h1><p class="lead">${lead}</p></div>${ek}
+  </div></section>`;
+/** Sayfa bölümlerini kapalı başlıklara çevirir: her <h2> ile onu izleyen içerik bir açılır kutu olur. */
+const katlaH2 = (html, ikon = []) => { let n = 0; return html.split(/(?=<h2\b)/).map((x) => { const m = /^<h2([^>]*)>([\s\S]*?)<\/h2>([\s\S]*)$/.exec(x); if (!m) return x; const id = /id="([^"]+)"/.exec(m[1]), i = ikon[n++]; return `<details class="acc"${id ? ` id="${id[1]}"` : ''}><summary><h2>${i ? `<span aria-hidden="true">${i}</span> ` : ''}${m[2]}</h2></summary><div class="acc-body">${m[3]}</div></details>`; }).join(''); };
+/** Sondaki “Neye dayanıyor?” kutusu bölümlerin dışında kalır. */
+const kanitAyir = (html) => { const i = html.indexOf('<details class="rhb-kanit">'); return i < 0 ? [html, ''] : [html.slice(0, i), html.slice(i)]; };
 
 /** ['grade_1','grade_2'] → "1–2. sınıf"; ardışık olmayanlar tek tek yazılır */
 const yasOzet = (gs) => {
@@ -277,7 +294,7 @@ const PROG_SAYFA = [
 ];
 const ciktiHref = (code, y = '60-72') => code.startsWith('MAB')
   ? `/maarif-modeli/okul-oncesi#${code}-${y}` : `/maarif-modeli/${code[4]}-sinif#${code}`;
-const PROG_NOT = `<p class="muted mt-3" style="font-size:.9rem">Resmî metinler: MEB, <a href="https://tegm.meb.gov.tr/meb_iys_dosyalar/2026_09/6aa835279ca66960762489_Okul_%C3%96ncesi_EP_TTKB.pdf" rel="noopener">Okul Öncesi Eğitim Programı (2026)</a> ve <a href="https://tymm.meb.gov.tr/assets/pdf/ilkokul-matematik-dersi_20260902_111356_122.pdf" rel="noopener">İlkokul Matematik Dersi Öğretim Programı (2026)</a>. Aile diliyle yazılan anlatımlar ve etkinliklerle kurulan bağ ABMATO ekibine aittir; MEB onayı değildir.</p>`;
+const PROG_NOT = `<p class="muted mt-3" style="font-size:.9rem">Resmî metinler: <a href="https://tegm.meb.gov.tr/meb_iys_dosyalar/2026_09/6aa835279ca66960762489_Okul_%C3%96ncesi_EP_TTKB.pdf" rel="noopener">Okul Öncesi Eğitim Programı</a>, <a href="https://tymm.meb.gov.tr/assets/pdf/ilkokul-matematik-dersi_20260902_111356_122.pdf" rel="noopener">İlkokul Matematik Dersi Öğretim Programı</a> (MEB, 2026). Anlatım ve etkinlik bağları ABMATO’nundur; MEB onayı değildir.</p>`;
 const etkLink = (id) => { const a = ACT_BY_ID.get(id); return `<a class="tag" href="/etkinlikler/${id}" style="text-decoration:none;font-size:.88rem;padding:.4rem .7rem">${a.emoji} ${escH(a.title)}</a>`; };
 
 const oyunHref = (code, y) => `/app/#oyun=${code}${y ? '@' + y : ''}`;
@@ -289,7 +306,7 @@ const oykuLink = (x, sinif = '', oz = '') => `<a${sinif ? ` class="${sinif}"` : 
 function cikti(o, y) {
   const acts = activitiesForOutcome(o.code, y), B = bilesenListesi(o.code, y);
   const harf = new Map(acts.map((x) => [x.id, etkinlikHarfleri(x.id, o.code, y)])), oyku = oykuler(o.code, y);
-  return `<details class="acc" id="${o.code}${y ? '-' + y : ''}"><summary><span>${escH(veliDili(o.code, y))} <span class="muted" style="font-weight:600">· ${acts.length} etkinlik, 1 oyun</span></span></summary>
+  return `<details class="acc" id="${o.code}${y ? '-' + y : ''}"><summary><h3>${escH(veliDili(o.code, y))}</h3></summary>
       <div class="acc-body">
         <p class="flex wrap gap">${oyunLink(o.code, y)}${y || !DRN.derinVar(o.code) ? '' : `<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="/derine-inme/${o.code[4]}-sinif#${o.code}">🐳 Derine inme soruları</a>`}</p>
         ${anlatKutu(o.code, masaLink)}
@@ -304,23 +321,23 @@ const bagListe = (prog) => `<ul class="prose">${bagCoz(prog).map(({ kod, yas, ha
 function maarifSayfa(p) {
   const nav = PROG_SAYFA.map((x) => `<a class="btn ${x === p ? 'btn-primary' : 'btn-ghost'}" href="/maarif-modeli/${x.slug}"${x === p ? ' aria-current="page"' : ''}>${x.ad}</a>`).join('');
   const bolumler = p.g
-    ? unitsByGrade(p.g).map((u) => `<div class="mt-4"><h2 style="font-size:1.35rem">${u.no}. ${u.ad} <span class="muted" style="font-size:.95rem;font-weight:600">· ${u.saat} ders saati</span></h2><div class="mt-2">${u.outcomes.map((o) => cikti(o)).join('')}</div></div>`).join('')
-    : OO_YASLAR.map((y) => `<div class="mt-4"><h2 style="font-size:1.35rem">${yasAd(y)}</h2><div class="mt-2">${getOutcomesByAge(y).map((o) => cikti(o, y)).join('')}</div></div>`).join('');
+    ? unitsByGrade(p.g).map((u) => acc(TEMA_IKON[u.outcomes[0].code[6]], u.ad, u.outcomes.map((o) => cikti(o)).join(''), { kisa:`${u.saat} ders saati` })).join('')
+    : OO_YASLAR.map((y) => acc('🧸', yasAd(y), getOutcomesByAge(y).map((o) => cikti(o, y)).join(''))).join('');
   const n = p.g ? getOutcomesByGrade(p.g).length : 13;
   const body = `
   <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)">
     <div class="container container--narrow">
       <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/maarif-modeli">Maarif Modeli</a> › ${p.ad}</nav>
       <div class="section-head" style="margin:1rem 0 0">
-        <h1>${p.ad} matematik programı ve evde destek</h1>
-        <p class="lead">${n} öğrenme çıktısı, aile diliyle. Birini açın; programdaki metni ve evde yapabileceğiniz etkinlikleri ve oyununu görün.</p>
+        <h1>${p.ad} matematik: okulda ne öğreniliyor?</h1>
+        <p class="lead">Konuyu açın, evde bir oyun ya da etkinlik seçin.</p>
       </div>
       <nav class="flex wrap gap mt-3" aria-label="Yaş ve sınıf">${nav}</nav>
     </div>
   </section>
-  <section class="section" style="padding-block:1.2rem 2.4rem"><div class="container container--narrow">
-    <p class="muted">${p.g ? 'Temalar programdaki işleniş sırasındadır; öğretmeniniz farklı bir sıra izleyebilir.' : 'Her çocuk kendi hızında ilerler. Bunlar bir sınav listesi değildir.'}</p>
+  <section class="section" style="padding-block:1.6rem 2.4rem"><div class="container container--narrow">
     ${bolumler}
+    <p class="muted mt-3">${p.g ? 'Öğretmeniniz farklı bir sıra izleyebilir.' : 'Her çocuk kendi hızında ilerler. Bu bir sınav listesi değildir.'}</p>
     ${PROG_NOT}
   </div></section>`;
   return page({
@@ -331,26 +348,11 @@ function maarifSayfa(p) {
   });
 }
 function maarifHub() {
-  const kart = PROG_SAYFA.map((p) => {
-    const n = p.g ? getOutcomesByGrade(p.g).length : 13;
-    const e = ACTIVITIES.filter((a) => a.ageGroups.includes(p.g ? `grade_${p.g}` : 'preschool')).length;
-    return `<a class="card card-hover" href="/maarif-modeli/${p.slug}"><h2 style="font-size:1.3rem">${p.ad}</h2><p>${n} öğrenme çıktısı, her biri için bir oyun · ${e} etkinlik</p><p class="muted">${p.g ? unitsByGrade(p.g).length + ' bölüm, işleniş sırasıyla' : '36–48, 48–60 ve 60–72 ay ayrı ayrı'}</p></a>`;
-  }).join('\n');
-  const body = `
-  <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)">
-    <div class="container">
-      <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › Maarif Modeli</nav>
-      <div class="section-head" style="margin:1rem 0 0;max-width:820px">
-        <h1>Okulda ne öğreniliyor, evde ne yapabilirsiniz?</h1>
-        <p class="lead">Türkiye Yüzyılı Maarif Modeli’nin okul öncesi ve ilkokul matematik programları, aile diliyle. Her öğrenme çıktısının yanında evde yapılacak etkinlikler ve kısa bir oyun var.</p>
-      </div>
-    </div>
-  </section>
-  <section class="section"><div class="container">
-    <div class="grid grid-3">${kart}</div>
-    <div class="note note--green mt-4" style="max-width:820px"><span class="ni" aria-hidden="true">🧭</span><div><strong>Nasıl kullanılır?</strong> Sınıfı açın, okulda işlenen temayı bulun, bir etkinlik seçin. Ayrıntısını sınıf öğretmeninize sorabilirsiniz.</div></div>
-    <p class="mt-3" style="max-width:820px">Program, o yaşta ya da sınıfta beklenen öğrenmeyi anlatır. <a href="/evde-destek">Evde Destek</a> ise çocuğun şu an hangi basamakta olduğunu anlamaya yarar. Çocuğunuz zorlanıyorsa sınıf düzeyinden değil, bulunduğu basamaktan başlayın.</p>
-    <div style="max-width:820px">${PROG_NOT}</div>
+  const body = `${sayfaUst('<a href="/icerik">İçerik</a> › Maarif Modeli', 'Okulda ne öğreniliyor?', 'Maarif Modeli matematik programları, aile diliyle.')}
+  <section class="section" style="padding-block:1.6rem 2.4rem"><div class="container container--narrow">
+    ${kutular(PROG_SAYFA.map((p) => [SINIF_IKON[p.g || 0], p.ad, `/maarif-modeli/${p.slug}`]))}
+    <p class="mt-4">Çocuğunuz zorlanıyorsa sınıfından değil, <a href="/evde-destek">bulunduğu basamaktan</a> başlayın.</p>
+    ${PROG_NOT}
   </div></section>`;
   return page({
     title: 'Maarif Modeli Matematik Programı ve Ev Etkinlikleri | ABMATO',
@@ -417,25 +419,18 @@ function etkinlikProgram(a) {
       + l.kopru.filter((k) => k.sinif === s).map(({ code }) => { const h = getOutcomeByCode(code).grade; return li(code, ` <span class="muted">(${h}. sınıf konusu${h > s ? 'na hazırlık' : 'nun tekrarı'})</span>`); }).join('');
     if (html) satirlar.push([`${s}. sınıf`, html]);
   }
-  return `<div class="card mt-4"><h3>Okuldaki karşılığı</h3>
-        ${satirlar.map(([ad, html]) => `<details class="mt-2"${satirlar.length < 3 ? ' open' : ''}><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:800;color:var(--green-d)">${ad} ▾</summary><ul class="prose">${html}</ul></details>`).join('')}
-        <p class="muted mt-2" style="font-size:.85rem"><a href="/maarif-modeli">Maarif Modeli programları</a> (MEB, 2026). Bağı ABMATO ekibi kurmuştur; MEB onayı değildir.</p></div>`;
+  return `${satirlar.map(([ad, html]) => `<details class="mt-2"${satirlar.length < 3 ? ' open' : ''}><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:800;color:var(--green-d)">${ad} ▾</summary><ul class="prose">${html}</ul></details>`).join('')}
+        <p class="muted mt-2" style="font-size:.85rem"><a href="/maarif-modeli">Maarif Modeli programları</a> (MEB, 2026). Bağı ABMATO kurdu; MEB onayı değildir.</p>`;
 }
 
 /* ── ETKİNLİK DETAY ──────────────────────────────────────────── */
 function activityDetail(a, prev, next) {
-  const c = CAT[a.category] || { ad: a.category, emoji: '' };
-  const chips = [
-    `<span class="pill">${c.emoji} ${escH(c.ad)}</span>`,
-    `<span class="pill">${yasOzet(a.ageGroups)}</span>`,
-    `<span class="pill">${a.dur} dakika</span>`,
-    a.difficulty ? `<span class="pill">Zorluk: ${(DIFF[a.difficulty] || a.difficulty).toLocaleLowerCase('tr-TR')}</span>` : '',
-  ].filter(Boolean).join(' ');
+  const yas = yasaGore(programLink(a.id)?.uyarla), duzey = ETK_DUZEY[a.id];
 
   const steps = a.steps.map((s, i) => `<div class="step"><div class="step__n">${i + 1}</div><div><p>${escH(s)}</p></div></div>`).join('\n');
   const materials = (a.materials || []).map((m) => `<li>${escH(m)}</li>`).join('');
   const at = ACT_TRAJ[a.id];
-  const trajSection = at ? `<div class="note mt-3"><span class="ni" aria-hidden="true">🎯</span><div><strong>Hangi konuda işe yarar?</strong> ${at.traj.map((t) => `<a href="/evde-destek/${t.traj}" style="font-weight:600;">${escH(BASAMAK[t.traj][1])}, ${lvlLabel(t.levels)}</a>`).join(' · ')}. Kolay ya da zor gelirse <a href="/evde-destek/${at.primary}">bir önceki, bir sonraki basamağa bakın →</a></div></div>` : '';
+  const trajSection = at ? `<p class="mt-3"><strong>Hangi basamakta?</strong> ${at.traj.map((t) => `<a href="/evde-destek/${t.traj}" style="font-weight:600;">${escH(BASAMAK[t.traj][1])}, ${lvlLabel(t.levels)}</a>`).join(' · ')}</p>` : '';
 
   const jsonld = JSON.stringify({
     '@context': 'https://schema.org',
@@ -455,17 +450,15 @@ function activityDetail(a, prev, next) {
       <div style="font-size:3.4rem;margin:1rem 0 .3rem" aria-hidden="true">${a.emoji}</div>
       <h1>${escH(a.title)}</h1>
       <p class="lead mt-2">${escH(a.desc)}</p>
-      <div class="flex wrap gap mt-3">${chips}</div>
+      <p class="muted mt-2">${yasOzet(a.ageGroups)} · ${a.dur} dakika</p>
       <div class="bunu-sor mt-3"><small>Bunu sorun</small><p>${escH(sorulacak(a))}</p></div>
 
-      ${((L) => L.length ? `<div class="card mt-4 yasa-gore"><h2 style="font-size:1.1rem">Yaşa göre</h2>${L.map((x) => `<p class="mt-2">${x.et ? `<strong>${escH(x.et)}:</strong> ` : ''}${escH(x.metin)}</p>`).join('')}</div>` : '')(yasaGore(programLink(a.id)?.uyarla))}
       <div class="grid grid-2 mt-4" style="align-items:start">
         <div class="card">
           <h2 class="h3">Gerekenler</h2>
-          ${materials ? `<ul class="prose mt-2">${materials}</ul>` : '<p class="muted mt-2">Özel malzeme gerekmez.</p>'}
-          ${ETK_DIKKAT[a.id] ? `<p class="note note--amber mt-2"><b>Dikkat:</b> ${escH(ETK_DIKKAT[a.id])}</p>` : ''}
-          ${a.sesAlt ? `<div class="note note--green mt-3"><span class="ni" aria-hidden="true">♻️</span><div><strong>Şöyle de olur:</strong> ${escH(a.sesAlt)}</div></div>` : ''}
-          ${malzemeler(a.id).length ? `<p class="mt-3" style="font-weight:700">Yazdırıp kullanın</p><ul class="prose">${malzemeler(a.id).map((k) => `<li><a href="/malzemeler/${k}.pdf">${MALZEME[k].ikon} ${MALZEME[k].ad} (PDF)</a></li>`).join('')}</ul>` : ''}
+          ${materials ? '' : '<p class="muted mt-2">Özel malzeme gerekmez.</p>'}
+          ${materials || malzemeler(a.id).length ? `<ul class="prose mt-2">${materials}${malzemeler(a.id).map((k) => `<li><a href="/malzemeler/${k}.pdf">${MALZEME[k].ikon} ${MALZEME[k].ad} (PDF)</a></li>`).join('')}</ul>` : ''}
+          ${ETK_DIKKAT[a.id] ? `<p class="note note--amber mt-2"><span><b>Dikkat:</b> ${escH(ETK_DIKKAT[a.id])}</span></p>` : ''}
         </div>
         <div class="card">
           <h2 class="h3">Nasıl yapılır?</h2>
@@ -474,22 +467,18 @@ function activityDetail(a, prev, next) {
         </div>
       </div>
 
-      <div class="note note--amber mt-4"><span class="ni" aria-hidden="true">💡</span><div><strong>İpucu:</strong> ${escH(a.tip)}</div></div>
-
-      ${ETK_DUZEY[a.id] ? `<div class="grid grid-2 mt-3"><div class="card"><h2 style="font-size:1.1rem">Zor geldiyse</h2><p class="mt-2">${escH(ETK_DUZEY[a.id][0])}</p></div><div class="card"><h2 style="font-size:1.1rem">Kolay geldiyse</h2><p class="mt-2">${escH(ETK_DUZEY[a.id][1])}</p></div></div>` : ''}
-
-      <div class="card mt-3"><h2 style="font-size:1.1rem">Yanıt verince</h2><ul class="prose mt-2">${yanitRehberi(a.ageGroups.every((g) => g === 'preschool')).map(([ne, soz, not]) => `<li><strong>${ne}</strong> “${soz}” ${not}</li>`).join('')}</ul></div>
-
-      ${etkinlikProgram(a)}
-      ${trajSection}
-
       <div class="hero-cta mt-4">
-        <a class="btn btn-ghost btn-lg" href="/etkinlikler/${a.id}.pdf" download><span aria-hidden="true">⬇</span> PDF olarak indir</a>
         <a class="btn btn-primary btn-lg" href="/app/#etkinlik=${a.id}">Uygulamada aç →</a>
-        <a class="btn btn-ghost btn-lg" href="/etkinlikler" data-liste>← Tüm etkinlikler</a>
+        <a class="btn btn-ghost btn-lg" href="/etkinlikler/${a.id}.pdf" download><span aria-hidden="true">⬇</span> Yazdır (PDF)</a>
       </div>
-      <p class="muted mt-2" style="font-size:.85rem">Yazdırılabilir A4 etkinlik kartı — malzeme, adımlar ve ipucu tek sayfada.</p>
-      ${ETK_KAYNAK[a.id] ? `<p class="muted mt-2" style="font-size:.85rem;overflow-wrap:anywhere">Etkinliğin kaynağı: ${escH(ETK_KAYNAK[a.id])}</p>` : ''}
+
+      <div class="mt-4">
+        ${acc('💡', 'İpucu', `<p>${escH(a.tip)}</p>${a.sesAlt ? `<p><strong>Şöyle de olur:</strong> ${escH(a.sesAlt)}</p>` : ''}`, { sinif:'prose' })}
+        ${duzey || yas.length ? acc('🎚️', 'Zor ya da kolay geldiyse', `${duzey ? `<p><strong>Zor geldiyse:</strong> ${escH(duzey[0])}</p><p><strong>Kolay geldiyse:</strong> ${escH(duzey[1])}</p>` : ''}${yas.map((x) => `<p>${x.et ? `<strong>${escH(x.et)}:</strong> ` : ''}${escH(x.metin)}</p>`).join('')}`, { sinif:'prose' }) : ''}
+        ${acc('💬', 'Yanıt verince', `<ul>${yanitRehberi(a.ageGroups.every((g) => g === 'preschool')).map(([ne, soz, not]) => `<li><strong>${ne}</strong> “${soz}” ${not}</li>`).join('')}</ul>`, { sinif:'prose' })}
+        ${acc('🎓', 'Okuldaki karşılığı', `${etkinlikProgram(a)}${trajSection}${ETK_KAYNAK[a.id] ? `<p class="muted mt-2" style="font-size:.85rem;overflow-wrap:anywhere">Etkinliğin kaynağı: ${escH(ETK_KAYNAK[a.id])}</p>` : ''}`)}
+      </div>
+      <p class="mt-3"><a href="/etkinlikler" data-liste>← Tüm etkinlikler</a></p>
 
       <nav class="prevnext mt-4" aria-label="Etkinlikler arası gezinme">
         ${prev ? `<a href="/etkinlikler/${prev.id}" class="pn"><span class="muted">← Önceki</span><strong>${prev.emoji} ${escH(prev.title)}</strong></a>` : '<span></span>'}
@@ -500,7 +489,7 @@ function activityDetail(a, prev, next) {
 
   return page({
     title: `${a.title} — Evde Matematik Etkinliği | ABMATO`,
-    desc: `${a.desc} ${a.ageGroups.map((g) => AGE[g]).join(', ')} için, ${a.dur} dakika. Malzemeler, adım adım yönerge ve koçluk ipucu.`,
+    desc: `${a.desc} ${a.ageGroups.map((g) => AGE[g]).join(', ')} için, ${a.dur} dakika. Malzemesi, adımları ve ipucu.`,
     canonical: `${SITE}/etkinlikler/${a.id}`,
     body,
     jsonld,
@@ -514,60 +503,23 @@ function skillBridge() {
   const byBolum = {};
   for (const m of SB_MODULLER) (byBolum[m.bolum] = byBolum[m.bolum] || []).push(m);
 
-  const sections = Object.entries(SB_BOLUM_META).map(([key, meta]) => {
-    const mods = (byBolum[key] || []).sort((a, b) => a.sira - b.sira);
-    if (!mods.length) return '';
-    const cards = mods.map((m) => {
-      const adimlar = (m.adimlar || []).map((s) => `<div class="step"><div class="step__n">${s.no}</div><div><p>${escH(s.eylem)}</p></div></div>`).join('');
-      const sorular = (m.sorular || []).map((q) => `<li>${escH(q)}</li>`).join('');
-      const dikkat = (m.dikkatler || []).map((d) => `<li>${escH(d)}</li>`).join('');
-      const zorunlu = (m.araclar?.zorunlu || []).map((x) => `<li>${escH(x)}</li>`).join('');
-      return `<details class="acc">
-        <summary><span>${m.emoji} ${escH(m.baslik)} <span class="muted" style="font-weight:600">· ${escH(m.altBaslik || '')}</span></span></summary>
-        <div class="acc-body">
-          <div class="flex wrap gap" style="margin-bottom:.8rem">
-            <span class="pill">${(m.siniflar || []).join(', ')}</span>
-            <span class="pill pill--amber">⏱ ${m.sure} dk</span>
-            ${m.onKosul ? `<span class="pill pill--blue">Ön koşul gerektirir</span>` : ''}
-          </div>
-          <p><strong>Hedef:</strong> ${escH(m.hedef)}</p>
-          ${zorunlu ? `<p class="mt-2"><strong>Malzemeler:</strong></p><ul class="prose">${zorunlu}</ul>` : ''}
-          ${m.araclar?.evYapimi ? `<div class="note note--green mt-2"><span class="ni" aria-hidden="true">♻️</span><div><strong>Ev yapımı:</strong> ${escH(m.araclar.evYapimi)}</div></div>` : ''}
-          ${adimlar ? `<p class="mt-3"><strong>Adımlar:</strong></p><div class="steps mt-1">${adimlar}</div>` : ''}
-          ${sorular ? `<p class="mt-3"><strong>Sorabileceğiniz sorular:</strong></p><ul class="prose">${sorular}</ul>` : ''}
-          ${dikkat ? `<p class="mt-3"><strong>Dikkat:</strong></p><ul class="prose">${dikkat}</ul>` : ''}
-          ${sbProgram(m.id)}
-        </div>
-      </details>`;
-    }).join('\n');
-    return `<section class="section" style="padding-block:1rem">
-      <div class="container container--narrow">
-        <div class="sb-sec">
-          <h2>${escH(meta.ad)}</h2>
-        </div>
-        <div class="mt-3">${cards}</div>
-      </div>
-    </section>`;
-  }).join('\n');
-
-  const body = `
-  <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)">
-    <div class="container">
-      <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Beceri Köprüsü</nav>
-      <div class="section-head" style="margin:1rem 0 0;max-width:820px">
-        <h1>Beceri Köprüsü</h1>
-        <p class="lead">Öğrenme güçlüğü olan öğrencilerde işlem becerileri için kanıta dayalı kabul edilen öğretim sırası: önce <strong>somut</strong> (elle tutulur), sonra <strong>yarı-somut</strong> (resim), en son <strong>soyut</strong> (sembol). Her modül ev yapımı malzeme alternatifleriyle.</p>
-      </div>
-    </div>
-  </section>
-  ${sections}
-  <section class="section section--raised">
-    <div class="container cta-band"><div class="card">
-      <h2>Uygulamada kaldığınız yeri kaydedin</h2>
-      <p class="mt-2">Uygulamada ilerleme kaydı, sıradaki adım önerisi de var.</p>
-      <div class="hero-cta jcc mt-3"><a class="btn btn-ondark btn-lg" href="/app/">Uygulamayı Aç →</a><a class="btn btn-outline-dark btn-lg" href="/etkinlikler">Etkinlikler</a></div>
-    </div></div>
-  </section>`;
+  const ul = (L) => `<ul>${L.map((x) => `<li>${escH(x)}</li>`).join('')}</ul>`;
+  const modul = (m, h) => acc(m.emoji, escH(m.baslik), `<p>${escH(m.hedef)}</p>
+      <p class="muted">${m.siniflar.length > 1 ? `${m.siniflar[0]} – ${m.siniflar.at(-1)}` : m.siniflar[0]} · ${m.sure} dk</p>
+      ${m.gerekli.length ? `<p><strong>Gerekenler:</strong> ${escH(sbGereken(m))}${m.pdf ? ` · <a href="/malzemeler/${m.pdf}.pdf" aria-label="Yazdır (PDF): ${escH(MALZEME[m.pdf].ad)}">Yazdır (PDF)</a>` : ''}</p>` : ''}
+      ${m.yoksa ? `<p><strong>Malzeme yoksa:</strong> ${escH(m.yoksa)}</p>` : ''}
+      ${sbDikkat(m) ? `<p class="note note--amber"><span><b>Dikkat:</b> ${escH(sbDikkat(m))}</span></p>` : ''}
+      <ol>${m.adim.map(([is, ip]) => `<li>${escH(is)}${ip ? `<br><span class="muted">${escH(ip)}</span>` : ''}</li>`).join('')}</ol>
+      <p><strong>Sorun:</strong></p>${ul(m.sorular.map((q) => `“${q}”`))}
+      <p><strong>Bunlardan kaçının:</strong></p>${ul(m.kacin)}
+      ${sbProgram(m.id)}`, { h, sinif:'prose' });
+  const bolumler = Object.entries(SB_BOLUM_META).map(([key, meta]) => {
+    const M = (byBolum[key] || []).sort((x, y) => x.sira - y.sira);
+    return M.length < 2 ? M.map((m) => modul(m, 'h2')).join('') : acc(meta.emoji, escH(meta.ad), M.map((m) => modul(m, 'h3')).join(''), { kisa:`${M.length} adım` });
+  }).join('');
+  const body = `${sayfaUst('<a href="/icerik">İçerik</a> › Beceri Köprüsü', 'Beceri Köprüsü', 'Önce nesneyle, sonra çizerek, en son sayıyla.')}
+  <section class="section" style="padding-block:1.6rem 2.6rem"><div class="container container--narrow">${bolumler}
+    <p class="mt-4"><a class="btn btn-primary btn-lg" href="/app/#beceri">Uygulamada aç →</a></p></div></section>`;
 
   return page({
     title: 'Beceri Köprüsü — 20 küçük adım, somuttan soyuta | ABMATO',
@@ -624,50 +576,39 @@ function ogretmenHub() {
     title: 'Öğretmenler İçin: Haftalık Aile Mesajları ve Aile Atölyesi | ABMATO',
     desc: 'Sınıf ve okul öncesi öğretmenleri için hazır haftalık aile mesajları, kısa hatırlatmalar ve 40 dakikalık aile matematik atölyesi planı. Ücretsiz, giriş gerekmez.',
     canonical: SITE + '/ogretmenler',
-    body: `${ogretmenUst('', 'Aileye haftada iki kısa mesaj', 'Sınıfta hangi konuyu işliyorsanız mesajı hazır: evde bir etkinlik, bir oyun, bir akşam öyküsü. Kopyalayın, okulunuzun kullandığı iletişim yolundan gönderin.')}
-  <section class="section"><div class="container container--narrow">
-    <h2>1. Haftanın mesajı</h2>
-    <p class="mt-2">Hafta başında gönderin. Sınıfınızı seçin, işlediğiniz konuyu bulun.</p>
-    <nav class="flex wrap gap mt-3" aria-label="Yaş ve sınıf">${PROG_SAYFA.map((x) => `<a class="btn btn-primary" href="/ogretmenler/${x.slug}">${x.ad}</a>`).join('')}</nav>
-    <h2 class="mt-4">2. Hafta ortası hatırlatması</h2>
-    <p class="mt-2">Kısa olsun, tek bir şey istesin. Her hafta birini gönderin.</p>
-    <div class="mesajlar mt-3">${HATIRLATMA.map(mesajKutu).join('')}</div>
-    <h2 class="mt-4">3. Aile atölyesi</h2>
-    <p class="mt-2">Dönem başında bir kez, 40 dakika. Planı, masa kartları ve davet metni hazır.</p>
-    <p class="mt-3"><a class="btn btn-primary" href="/ogretmenler/aile-atolyesi">Atölye planını aç</a></p>
-    <h2 class="mt-4">4. Okula geçiş yaprağı</h2>
-    <p class="mt-2">1. sınıfa geçecek ya da yeni başlayan çocukların aileleri için tek yaprak: önünde sekiz küçük oyun, arkasında yılın sırası. Veli toplantısında dağıtabilirsiniz.</p>
-    <p class="flex wrap gap mt-3"><a class="btn btn-primary" href="/birinci-sinifa-baslarken.pdf"><span aria-hidden="true">⬇</span> Yazdır (PDF)</a><a class="btn btn-ghost" href="/birinci-sinifa-baslarken">Sayfasını aç</a></p>
-    <h2 class="mt-4">5. Çabuk bitiren öğrenci için soru kartları</h2>
-    <p class="mt-2">1–4. sınıfın her öğrenme çıktısı için ikişer soru. Üst sınıfın konusuna geçmez; programdaki “zenginleştirme” ilkesine göre yazıldı. Kartı kesikli çizgiden arkaya katlayın; öğrenci yalnız soruyu görür. Kutuya koyabilir ya da eve gönderebilirsiniz.</p>
-    <p class="flex wrap gap mt-3">${DRN.DERIN_SINIF.map(([g, ad]) => `<a class="btn btn-ghost" href="/derine-inme/${g}-sinif.pdf"><span aria-hidden="true">⬇</span> ${ad} kartları (PDF)</a>`).join('')}<a class="btn btn-ghost" href="/derine-inme">Sayfasını aç</a></p>
-    <h2 class="mt-4">6. Konuyu hangi sırayla?</h2>
-    <p class="mt-2">Eşit işareti, okul öncesinde ölçme ve hikâye problemi türleri: adım adım sıra, örnek soru ve etkinlikler. Kaynakları künyeleriyle yazılı.</p>
-    <p class="mt-3"><a class="btn btn-ghost" href="/ogretmenler/konu-sirasi">Sayfasını aç</a></p>
-    <h2 class="mt-4">7. Birlikte düzeltelim</h2>
-    <p class="mt-2">ABMATO’nun metinlerini sınıfı bilen bir göz okusun. Bir bölüm seçin, 20 dakikada okuyup işaretleyin.</p>
-    <p class="mt-3"><a class="btn btn-ghost" href="/ogretmenler/okuma">Okuma formunu aç</a></p>
-    <div class="note note--green mt-4"><span class="ni" aria-hidden="true">🔎</span><div><strong>Neden iki mesaj?</strong> 758 okul öncesi çocukla yapılan bir araştırmada, yalnız malzeme verilen ailelerin çocuklarında fark görülmedi. Malzemeye hatırlatma eklenince altı ay sonunda çocukların matematik puanı daha yüksekti; sonuç istatistiksel olarak sınırdaydı (<a href="https://bfi.uchicago.edu/working-paper/boosting-parent-child-math-engagement-and-preschool-childrens-math-skills-evidence-from-an-rct-with-low-income-families/" rel="noopener">MPACT çalışması</a>). ABMATO’nun mesajları henüz bir araştırmayla sınanmadı.</div></div>
-    <div class="note note--amber mt-3"><span class="ni" aria-hidden="true">✋</span><div><strong>Göndermeden önce</strong> MEB’in ve okulunuzun veli iletişimi kurallarına bakın; mesajı resmî kanaldan paylaşın. Bunlar ödev değildir: yapan yapmayan listesi tutmayın, çocuk adı ya da fotoğrafı istemeyin.</div></div>
-    <p class="muted mt-3" style="font-size:.92rem">Mesajı siz gönderirsiniz; ABMATO kimsenin telefon numarasını istemez ve görmez.</p>
+    body: `${ogretmenUst('', 'Aileye haftada iki kısa mesaj', 'Konuyu seçin, hazır mesajı kopyalayıp gönderin.')}
+  <section class="section" style="padding-block:1.6rem 2.6rem"><div class="container container--narrow">
+    <h2 class="kutular-ad">Haftanın mesajı</h2>
+    ${kutular(PROG_SAYFA.map((x) => [SINIF_IKON[x.g || 0], x.ad, `/ogretmenler/${x.slug}`]))}
+    <p class="note note--amber mt-3"><span><strong>Göndermeden önce</strong> okulunuzun veli iletişimi kurallarına bakın. Bunlar ödev değildir: yapan yapmayan listesi tutmayın, çocuk adı ya da fotoğrafı istemeyin.</span></p>
+    <h2 class="kutular-ad">Başka neler var?</h2>
+    ${acc('⏰', 'Hafta ortası hatırlatması', `<p>Her hafta birini gönderin.</p><div class="mesajlar mt-3">${HATIRLATMA.map(mesajKutu).join('')}</div>`, { id:'hatirlatma' })}
+    ${acc('👪', 'Aile atölyesi', '<p>Dönem başında bir kez, 40 dakika. Planı, masa kartları ve davet metni hazır.</p><p class="mt-3"><a class="btn btn-primary" href="/ogretmenler/aile-atolyesi">Atölye planını aç</a></p>', { id:'atolye' })}
+    ${acc('🎒', '1. sınıfa geçiş yaprağı', '<p>Veli toplantısında dağıtmak için tek yaprak: önünde sekiz küçük oyun, arkasında yılın sırası.</p><p class="flex wrap gap mt-3"><a class="btn btn-primary" href="/birinci-sinifa-baslarken.pdf"><span aria-hidden="true">⬇</span> Yazdır (PDF)</a><a class="btn btn-ghost" href="/birinci-sinifa-baslarken">Sayfasını aç</a></p>', { id:'gecis' })}
+    ${acc('🐳', 'Çabuk bitiren öğrenciye soru kartları', `<p>Her öğrenme çıktısı için iki soru. Üst sınıfın konusuna geçmez. Kartı arkaya katlayın; öğrenci yalnız soruyu görür.</p><p class="flex wrap gap mt-3">${DRN.DERIN_SINIF.map(([g, ad]) => `<a class="btn btn-ghost" href="/derine-inme/${g}-sinif.pdf"><span aria-hidden="true">⬇</span> ${ad} (PDF)</a>`).join('')}<a class="btn btn-ghost" href="/derine-inme">Sayfasını aç</a></p>`, { id:'kartlar' })}
+    ${acc('🪜', 'Konuyu hangi sırayla?', '<p>Eşit işareti, okul öncesinde ölçme ve hikâye problemi türleri: adım adım sıra ve örnek sorular.</p><p class="mt-3"><a class="btn btn-ghost" href="/ogretmenler/konu-sirasi">Sayfasını aç</a></p>', { id:'sira' })}
+    ${acc('✏️', 'Okuyun, birlikte düzeltelim', '<p>ABMATO’nun metinlerini sınıfı bilen bir göz okusun. Bir bölüm 20 dakika sürer.</p><p class="mt-3"><a class="btn btn-ghost" href="/ogretmenler/okuma">Okuma formunu aç</a></p>', { id:'okuma' })}
+    ${acc('🔎', 'Neden iki mesaj?', '<p>758 okul öncesi çocukla yapılan bir araştırmada, yalnız malzeme verilen ailelerin çocuklarında fark görülmedi. Malzemeye hatırlatma eklenince altı ay sonunda matematik puanı daha yüksekti; sonuç istatistiksel olarak sınırdaydı (<a href="https://bfi.uchicago.edu/working-paper/boosting-parent-child-math-engagement-and-preschool-childrens-math-skills-evidence-from-an-rct-with-low-income-families/" rel="noopener">MPACT çalışması</a>).</p><p>ABMATO’nun mesajları henüz bir araştırmayla sınanmadı.</p>', { id:'neden', sinif:'prose' })}
+    <p class="muted mt-3" style="font-size:.92rem">Mesajı siz gönderirsiniz; ABMATO telefon numarası istemez.</p>
   </div></section>`,
   });
 }
 function ogretmenSayfa(p) {
   const nav = `<nav class="flex wrap gap mt-3" aria-label="Yaş ve sınıf">${PROG_SAYFA.map((x) => `<a class="btn ${x === p ? 'btn-primary' : 'btn-ghost'}" href="/ogretmenler/${x.slug}"${x === p ? ' aria-current="page"' : ''}>${x.ad}</a>`).join('')}</nav>`;
-  const bolum = (ad, ek, L, y) => `<div class="mt-4"><h2 style="font-size:1.35rem">${ad}${ek}</h2><div class="mt-2">${L.map((m) => `<details class="acc" id="${m.kod}${y ? '-' + y : ''}"><summary><span>${escH(m.ad)}</span></summary><div class="acc-body">${mesajKutu(m.metin)}<p class="muted" style="font-size:.88rem"><a href="${ciktiHref(m.kod, y)}">${m.kod}</a></p></div></details>`).join('')}</div></div>`;
+  const bolum = (ikon, ad, L, y) => acc(ikon, ad, L.map((m) => `<details class="acc" id="${m.kod}${y ? '-' + y : ''}"><summary><h3>${escH(m.ad)}</h3></summary><div class="acc-body">${mesajKutu(m.metin)}<p class="muted" style="font-size:.88rem"><a href="${ciktiHref(m.kod, y)}">${m.kod}</a></p></div></details>`).join(''));
   let govde;
   if (p.g) {
     const M = new Map(mesajlar(unitsByGrade(p.g).flatMap((u) => u.outcomes)).map((m) => [m.kod, m]));
-    govde = unitsByGrade(p.g).map((u) => bolum(`${u.no}. ${u.ad}`, ` <span class="muted" style="font-size:.95rem;font-weight:600">· ${u.saat} ders saati</span>`, u.outcomes.map((o) => M.get(o.code)))).join('');
-  } else govde = OO_YASLAR.map((y) => bolum(yasAd(y), '', mesajlar(getOutcomesByAge(y), y), y)).join('');
+    govde = unitsByGrade(p.g).map((u) => bolum(TEMA_IKON[u.outcomes[0].code[6]], u.ad, u.outcomes.map((o) => M.get(o.code)))).join('');
+  } else govde = OO_YASLAR.map((y) => bolum('🧸', yasAd(y), mesajlar(getOutcomesByAge(y), y), y)).join('');
   return page({
     title: `${p.ad} Matematik: Haftalık Aile Mesajları | ABMATO`,
     desc: `${p.ad} matematik konuları için ailelere gönderilecek hazır mesajlar: evde bir etkinlik, birlikte bir oyun, bir akşam öyküsü.`,
     canonical: `${SITE}/ogretmenler/${p.slug}`,
-    body: `${ogretmenUst(p.ad, `${p.ad}: haftanın mesajı`, 'İşlediğiniz konuyu açın, mesajı kopyalayıp gönderin. Bir konu iki hafta sürüyorsa ikinci hafta yalnız hatırlatma gönderin.', nav)}
+    body: `${ogretmenUst(p.ad, `${p.ad}: haftanın mesajı`, 'Konuyu açın, mesajı kopyalayıp gönderin.', nav)}
   <section class="section" style="padding-block:1.2rem 2.4rem"><div class="container container--narrow">${govde}
-    <p class="muted mt-4" style="font-size:.9rem">Konuların etkinliklerle bağını ABMATO ekibi kurmuştur; MEB onayı değildir.</p></div></section>`,
+    <p class="mt-3">Konu iki hafta sürüyorsa ikinci hafta yalnız <a href="/ogretmenler#hatirlatma">hatırlatma</a> gönderin.</p>
+    <p class="muted" style="font-size:.9rem">Etkinlik bağlarını ABMATO kurdu; MEB onayı değildir.</p></div></section>`,
   });
 }
 function siraSayfa() {
@@ -853,13 +794,11 @@ function derinSayfa() {
     body: `
   <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)"><div class="container container--narrow">
     <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Derine inme</nav>
-    <div class="section-head" style="margin:1rem 0 0"><h1>Derine inme soruları</h1><p class="lead">${DRN.GIRIS} ${DRN.NEDEN}</p></div>
+    <div class="section-head" style="margin:1rem 0 0"><h1>Derine inme soruları</h1><p class="lead">${DRN.GIRIS}</p></div>
     <div class="grid grid-2 mt-3">${DRN.DERIN_SINIF.map(([g, ad]) => `<a class="card card-hover yatay" href="/derine-inme/${g}-sinif"><div class="card__icon" aria-hidden="true">🐳</div><div><h2>${ad}</h2><p>${getOutcomesByGrade(+g).length} konu, ${DRN.derinHepsi(g).length} soru</p></div></a>`).join('')}</div>
   </div></section>
   <section class="section rhb-ic" style="padding-block:1.2rem 2.4rem"><div class="container container--narrow">
-    ${DRN.derinNasil('h2')}
-    <h2 id="turler">Altı tür soru</h2><p>Her türden birer örnek:</p>
-    ${Object.keys(DRN.TUR).map((t) => { const s = DRN.derinSoru(ornek[t]); if (s.tur !== t) throw new Error('Derine inme örneği yanlış türde: ' + t); return DRN.derinKutu(ornek[t], { konu: `${s.kod[4]}. sınıf` }); }).join('')}
+    ${katlaH2(DRN.derinNasil('h2') + '<h2 id="turler">Altı tür soru</h2>' + Object.keys(DRN.TUR).map((t) => { const s = DRN.derinSoru(ornek[t]); if (s.tur !== t) throw new Error('Derine inme örneği yanlış türde: ' + t); return DRN.derinKutu(ornek[t], { konu: `${s.kod[4]}. sınıf` }); }).join(''), ['💬', '🧩'])}
     ${DRN.derinKanit()}</div></section>`,
   });
 }
@@ -871,15 +810,39 @@ function derinSinifSayfa(g, ad) {
     body: `
   <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)"><div class="container container--narrow">
     <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/derine-inme">Derine inme</a> › ${ad}</nav>
-    <div class="section-head" style="margin:1rem 0 0"><h1>${ad}: derine inme soruları</h1><p class="lead">${DRN.GIRIS} Bir akşam, bir soru yeter.</p></div>
+    <div class="section-head" style="margin:1rem 0 0"><h1>${ad}: derine inme soruları</h1><p class="lead">Bir akşam, bir soru yeter.</p></div>
     <div class="flex wrap gap mt-3">${derinDugme(g)}</div>
     <nav class="flex wrap gap mt-3" aria-label="Sınıf">${DRN.DERIN_SINIF.map(([x, a]) => `<a class="btn ${x === g ? 'btn-primary' : 'btn-ghost'}" href="/derine-inme/${x}-sinif"${x === g ? ' aria-current="page"' : ''}>${a}</a>`).join('')}</nav>
   </div></section>
   <section class="section rhb-ic" style="padding-block:1.2rem 2.4rem"><div class="container container--narrow">
-    <p><a href="/derine-inme#nasil">Nasıl sorulur?</a> Sorun, bekleyin, “Nereden biliyorsun?” deyin.</p>
-    ${unitsByGrade(+g).map((u) => `<h2>${u.ad}</h2>${u.outcomes.map(({ code }) => `<details class="rhb" id="${code}"><summary><span>${OYUN[code].ikon} ${escH(veliDili(code))}</span></summary><div>${DRN.DERIN[code].map((_, i) => DRN.derinKutu(`${code}:${i}`)).join('')}
-      <div class="rhb-dug">${oyunLink(code)}<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="${ciktiHref(code)}">Programdaki yeri</a></div></div></details>`).join('')}`).join('')}
-    ${DRN.derinKanit()}</div></section>`,
+    ${unitsByGrade(+g).map((u) => acc(TEMA_IKON[u.outcomes[0].code[6]], u.ad, u.outcomes.map(({ code }) => `<details class="rhb" id="${code}"><summary><span>${OYUN[code].ikon} ${escH(veliDili(code))}</span></summary><div>${DRN.DERIN[code].map((_, i) => DRN.derinKutu(`${code}:${i}`)).join('')}
+      <div class="rhb-dug">${oyunLink(code)}<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="${ciktiHref(code)}">Programdaki yeri</a></div></div></details>`).join(''))).join('')}
+    <div class="mt-3"><a href="/derine-inme#nasil">Nasıl sorulur?</a></div>${DRN.derinKanit()}</div></section>`,
+  });
+}
+
+/* ── KİTAPLAR: uygulamadaki listeyle aynı kaynaktan (js/data/kitaplar.js) ── */
+function kitapSayfa() {
+  const satir = (b) => `<details class="acc"><summary><h3><span aria-hidden="true">${b.emoji}</span> ${escH(b.title)} <small>${escH(b.forParents ? kitapAlt(b) : `${b.author} · ${yasOzet(b.ageGroups)}`)}</small></h3></summary><div class="acc-body prose">
+      <p>${escH(b.tip)}</p>${b.mathQuestions?.length ? `<p><strong>Okurken sorun</strong></p><ul>${b.mathQuestions.map((q) => `<li>${escH(q)}</li>`).join('')}</ul>` : ''}
+      ${b.forParents || !ICERIK_PROG[b.id] ? '' : sbProgram(b.id)}
+      <p class="mt-3"><a class="btn btn-ghost" href="${escA(b.link)}" target="_blank" rel="noopener nofollow">${b.linkLabel || 'Yayınevinin sayfası'} ↗</a></p></div></details>`;
+  const L = KITAPLAR.filter((b) => !b.forParents), A = KITAPLAR.filter((b) => b.forParents);
+  return page({
+    title: 'Matematik Kitapları: Resimli Kitaplar ve Ücretsiz Rehberler | ABMATO',
+    desc: `Çocuğunuzla okuyabileceğiniz ${L.length} resimli kitap, okurken sorulacak sorular ve aileler için ücretsiz rehber kitaplar.`,
+    canonical: SITE + '/kaynaklar',
+    body: `
+  <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)"><div class="container container--narrow">
+    <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Kitaplar</nav>
+    <div class="section-head" style="margin:1rem 0 0"><h1>Kitaplar</h1><p class="lead">Birlikte okuyun, okurken bir soru sorun.</p></div>
+  </div></section>
+  <section class="section" style="padding-block:1.6rem 2.6rem"><div class="container container--narrow">
+    <details class="acc"><summary><h2><span aria-hidden="true">💬</span> Her kitapta sorabilecekleriniz</h2></summary><div class="acc-body prose"><ul>${HER_KITAP.map((q) => `<li>${escH(q)}</li>`).join('')}</ul></div></details>
+    <h2 class="kutular-ad">Çocuğunuzla okuyun</h2>${L.map(satir).join('')}
+    <p class="mt-3"><a class="btn btn-ghost" href="/okusay">📖 OkuSay öyküleri</a></p>
+    <h2 class="kutular-ad">Sizin için</h2>${A.map(satir).join('')}
+    <p class="muted mt-3" style="font-size:.9rem">Bağlantılar başka siteleri açar.</p></div></section>`,
   });
 }
 
@@ -888,6 +851,7 @@ function birinciSayfa() {
   const kart = (x) => `<details class="rhb"><summary><span>${x.ikon} ${x.ad}</span></summary><div><p><b>Oynayın:</b> ${x.yap}</p><p><b>Bakın:</b> ${x.bak}</p>
       <p class="rhb-de"><b>Kolay geldiyse:</b> ${x.k}</p><p class="rhb-de"><b>Yardımla yaptıysa:</b> ${YARDIMLA}</p><p class="rhb-de"><b>Henüz değilse:</b> ${x.h}</p>
       <div class="rhb-dug">${[['Kolay', 'k'], ['Yardımla', 'y'], ['Henüz', 'h']].map(([ad, d]) => `<a class="btn btn-ghost" style="font-size:.92rem;padding:.55rem .9rem;min-height:44px" href="${oyunHref(...x.o[d])}">🎮 ${ad}: ${escH(OYUN[x.o[d][0]].ad)}</a>`).join('')}${etkLink(x.e)}</div></div></details>`;
+  const [alt, kanit] = kanitAyir(birinciAlt('h2', `<div class="rhb-kutu"><h3>Öğretmene not</h3><p>${NOT}</p></div>`));
   return page({
     title: '1. Sınıfa Başlarken Matematik: Ne Beklemeli, Ne Oynamalı? | ABMATO',
     desc: '1. sınıfa başlayacak çocuğun toplama bilmesi gerekmez. Okul nereden başlar, evde hangi oyunlar oynanır, ilk haftalarda ne sorulur? Yazdırılabilir kısa aile rehberi.',
@@ -899,10 +863,9 @@ function birinciSayfa() {
     <div class="hero-cta mt-3"><a class="btn btn-primary btn-lg" href="/app/#birinci-sinif">Uygulamada aç →</a><a class="btn btn-ghost btn-lg" href="/birinci-sinifa-baslarken.pdf"><span aria-hidden="true">⬇</span> Yazdır (PDF)</a></div>
   </div></section>
   <section class="section rhb-ic" style="padding-block:1.2rem 2.4rem"><div class="container container--narrow">
-    ${birinciUst('h2')}
-    <h2 id="oyunlar">Birlikte bakın: sekiz küçük oyun</h2><p>${OYNA}</p>${BAK.map(kart).join('')}
-    ${birinciAlt('h2', `<div class="rhb-kutu"><h3>Öğretmene not</h3><p>${NOT}</p></div>`)}
-    <p class="mt-4">Okul açılmadan önce daha çok oyun için: <a href="/yaz-plani/okul-oncesi">1. sınıfa başlayacaklar için yaz planı</a>.</p></div></section>`,
+    ${katlaH2(birinciUst('h2') + `<h2 id="oyunlar">Sekiz küçük oyun</h2><p>${OYNA}</p>${BAK.map(kart).join('')}` + alt, ['🙂', '🎈', '🗓️', '🏫', '🧭'])}
+    ${kanit}
+    <p class="mt-4"><a href="/yaz-plani/okul-oncesi">Okul açılana kadar: yaz planı</a></p></div></section>`,
   });
 }
 
@@ -923,13 +886,13 @@ function diskalkuliSayfa() {
     <div class="hero-cta mt-3"><a class="btn btn-primary btn-lg" href="/app/#diskalkuli">Uygulamada aç →</a><a class="btn btn-ghost btn-lg" href="#ram">Kime başvurayım?</a></div>
   </div></section>
   <section class="section rhb-ic" style="padding-block:1.2rem 2.4rem"><div class="container container--narrow">
-    <h2>Diskalkuli nedir?</h2><p>${DK.NEDIR}</p>
+    ${katlaH2(`<h2>Diskalkuli nedir?</h2><p>${DK.NEDIR}</p>
     <h2 id="yas">Bu yaşta olağan mı?</h2><p>${DK.OLCU} Çocuğunuzun sınıfını açın.</p>
     ${DK.YAS_SIRA.map((g) => { const [ad, gir, o, n] = DK.YAS[g]; return `<details class="rhb"><summary><span>${ad}</span></summary><div><p>${gir}</p><h3>Sık görülür, endişelenmeyin</h3>${ul(o)}<h3>Aylardır sürüyorsa not alın</h3>${ul(n)}<p>Notunuzu bir örnekle öğretmenine gösterin.</p></div></details>`; }).join('')}
     <h2>Başka ne olabilir?</h2><p>Diskalkuliye benzeyen başka durumlar da vardır.</p>${iki(DK.NEDEN)}
     <h2>En çok nerede zorlanıyor?</h2>${DK.ALAN.map(([i, a, g, y]) => `<div class="rhb-kutu"><h3>${i} ${a}</h3><p>${g}</p><p class="rhb-de"><b>Ne yapın?</b> ${y}</p></div>`).join('')}
     <h2>Evde ne yapabilirim?</h2>${iki(DK.EVDE.map((x) => x.slice(1)))}<p>${DK.EVDE_SINIR}</p>
-    <h2 id="ram">Kime başvurayım?</h2><ol class="rhb-basamak">${DK.KIME.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ol><p>${DK.RAM}</p>
+    <h2 id="ram">Kime başvurayım?</h2><ol class="rhb-basamak">${DK.KIME.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ol><p>${DK.RAM}</p>`, ['❓', '🌱', '🔎', '🧭', '🏠', '🏛️'])}
     ${DK.dkKanit()}
     <p class="mt-4"><a href="/kaynaklar.html">Ücretsiz rehber kitaplar</a> · <a href="/takildiginizda">Takıldığınızda ne diyeceksiniz?</a></p></div></section>`,
   });
@@ -942,23 +905,21 @@ const yazUst = (yer, h1, lead, ek = '') => `
     <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › ${yer ? '<a href="/yaz-plani">Yaz planı</a> › ' + yer : '<a href="/icerik">İçerik</a> › Yaz planı'}</nav>
     <div class="section-head" style="margin:1rem 0 0"><h1>${h1}</h1><p class="lead">${lead}</p></div>${ek}
   </div></section>`;
-const yazNav = (s) => `<nav class="flex wrap gap mt-3" aria-label="Çocuğunuzun bitirdiği sınıf">${YAZ_SINIF.map((x) => `<a class="btn ${s && x !== s ? 'btn-ghost' : 'btn-primary'}" href="/yaz-plani/${x.slug}"${x === s ? ' aria-current="page"' : ''}>${x.ad}</a>`).join('')}</nav>`;
+const yazNav = (s) => `<nav class="flex wrap gap mt-3" aria-label="Çocuğunuzun bitirdiği sınıf">${YAZ_SINIF.map((x) => `<a class="btn ${x !== s ? 'btn-ghost' : 'btn-primary'}" href="/yaz-plani/${x.slug}"${x === s ? ' aria-current="page"' : ''}>${x.ad}</a>`).join('')}</nav>`;
 function yazHub() {
   return page({
     title: 'Yaz Planı: Sekiz Hafta, Günde 10 Dakika Matematik | ABMATO',
     desc: 'Okul öncesi ve 1–4. sınıf için sekiz haftalık yaz matematik planı. Haftada üç gün, günde yaklaşık 10 dakika: bir etkinlik, bir oyun, yolda ya da sofrada bir küçük iş. Ücretsiz, yazdırılabilir.',
     canonical: SITE + '/yaz-plani',
-    body: `${yazUst('', 'Sekiz haftalık yaz planı', 'Haftada üç gün, günde yaklaşık 10 dakika. Çocuğunuzun bitirdiği sınıfı seçin.', yazNav())}
-  <section class="section"><div class="container container--narrow">
-    <h2>Bir hafta nasıl geçer?</h2>
-    <div class="steps mt-3">
-      <div class="step"><div class="step__n">1</div><div><h3>Elle</h3><p>Evdeki eşyalarla kısa bir etkinlik. Adımları hazır.</p></div></div>
-      <div class="step"><div class="step__n">2</div><div><h3>Oyunla</h3><p>Aynı konunun oyununu telefonda birlikte oynarsınız.</p></div></div>
-      <div class="step"><div class="step__n">3</div><div><h3>Yazın içinde</h3><p>Yolda, sofrada, parkta küçük bir iş. Çocuğunuza soracağınız cümle yazılı.</p></div></div>
+    body: `${yazUst('', 'Sekiz haftalık yaz planı', 'Haftada üç gün, günde yaklaşık 10 dakika. Çocuğunuzun bitirdiği sınıfı seçin.')}
+  <section class="section" style="padding-block:1.4rem 2.4rem"><div class="container container--narrow">
+    <nav aria-label="Çocuğunuzun bitirdiği sınıf">${kutular(YAZ_SINIF.map((x, i) => [SINIF_IKON[i], x.ad, `/yaz-plani/${x.slug}`]))}</nav>
+    <div class="mt-4">
+    ${acc('🗓️', 'Bir hafta nasıl geçer?', '<ol><li><strong>Elle:</strong> Evdeki eşyalarla kısa bir etkinlik.</li><li><strong>Oyunla:</strong> Aynı konunun oyunu, telefonda birlikte.</li><li><strong>Yazın içinde:</strong> Yolda, sofrada, parkta küçük bir iş.</li></ol>', { sinif:'prose' })}
+    ${acc('🌱', 'Aklınızda olsun', '<ul><li>Kâğıt ödevi yok, tatile gitmek de gerekmez.</li><li>Günlerin sırası sizin. Kaçan günü telafi etmeyin.</li><li>Yanlış bulursa önce “Nasıl buldun?” deyin.</li></ul>', { sinif:'prose' })}
+    ${acc('🔎', 'Neden böyle bir plan?', `<p>${YAZ_DAYANAK} <a href="https://doi.org/10.3102/0162373716662339" rel="noopener">Araştırmanın künyesi</a></p>`, { sinif:'prose' })}
     </div>
-    <h2 class="mt-4">Aklınızda olsun</h2>
-    <ul class="prose mt-2"><li>Kâğıt ödevi yok, tatile gitmek de gerekmez.</li><li>Günlerin sırası sizin. Kaçırdığınız günü telafi etmeyin, kaldığınız yerden sürdürün.</li><li>Yanlış bulursa önce “Nasıl buldun?” deyin.</li><li>Yarıyıl tatili için ayrı bir plan var: <a href="/yariyil-plani">iki haftalık yarıyıl planı</a>.</li></ul>
-    <div class="note note--green mt-4"><span class="ni" aria-hidden="true">🔎</span><div><strong>Neden böyle bir plan?</strong> ${YAZ_DAYANAK} <a href="https://doi.org/10.3102/0162373716662339" rel="noopener">Araştırmanın künyesi</a></div></div>
+    <p class="mt-4">Yarıyıl tatili için: <a href="/yariyil-plani">iki haftalık yarıyıl planı</a>.</p>
   </div></section>`,
   });
 }
@@ -981,7 +942,7 @@ function yazSayfa(s) {
     canonical: `${SITE}/yaz-plani/${s.slug}`,
     body: `${yazUst(s.ad, `Yaz planı: ${yazBaslik(s)}`, 'Haftada üç gün, günde yaklaşık 10 dakika. Kâğıt ödevi yok.', `<div class="hero-cta mt-3"><a class="btn btn-primary btn-lg" href="/app/#yaz-plani=${s.k}">Uygulamada aç →</a><a class="btn btn-ghost btn-lg" href="/yaz-plani/${s.slug}.pdf"><span aria-hidden="true">⬇</span> Yazdır (PDF)</a></div>`)}
   <section class="section" style="padding-block:1.2rem 2.4rem"><div class="container container--narrow">
-    ${s.k === 'oo' ? '<div class="note note--green"><span class="ni" aria-hidden="true">🌱</span><div>Bu plan 60–72 aylık, 1. sınıfa başlayacak çocuğa göre. Çocuğunuz daha küçükse haftada yalnız “Elle” gününü yapın. Ne beklemeli? <a href="/birinci-sinifa-baslarken">1. sınıfa başlarken</a></div></div>' : ''}
+    ${s.k === 'oo' ? '<p>Çocuğunuz 60 aydan küçükse haftada yalnız “Elle” gününü yapın. Okula başlıyorsa: <a href="/birinci-sinifa-baslarken">1. sınıfa başlarken</a></p>' : ''}
     <div class="mt-3">${YAZ[s.k].map(tatilHafta(TATIL.yaz, s.k, true)).join('')}</div>
     <p class="mt-4">Kaçan günü telafi etmeyin, kaldığınız yerden sürdürün.</p>
     <h2 class="mt-4" style="font-size:1.2rem">Başka bir sınıf</h2>${yazNav(s)}
@@ -1015,7 +976,7 @@ function yariyilSayfa() {
 
 /* ── İÇERİK MERKEZİ (hub) ────────────────────────────────────── */
 function hub() {
-  const grup = (ad, L) => `<h2 class="kutular-ad">${ad}</h2><div class="kutular">${L.map(([i, x, h]) => `<a class="kutucuk" href="${h}"><span aria-hidden="true">${i}</span><strong>${x}</strong></a>`).join('')}</div>`;
+  const grup = (ad, L) => `<h2 class="kutular-ad">${ad}</h2>${kutular(L)}`;
   const body = `
   <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)">
     <div class="container">
@@ -1030,7 +991,7 @@ function hub() {
     <div class="container">
       ${grup('Yapın, oynayın', [['📚', `${ACTIVITIES.length} etkinlik`, '/etkinlikler'], ['📖', 'OkuSay öyküleri', '/okusay'], ['⏳', 'Günün anı', '/gunun-ani'], ['💬', 'Sayı sohbeti', '/sayi-sohbeti'], ['🌙', 'Akşam soruları', '/aksam-sorulari'], ['🐳', 'Derine inme', '/derine-inme'], ['❄️', 'Yarıyıl planı', '/yariyil-plani'], ['☀️', 'Yaz planı', '/yaz-plani'], ['🖨️', 'Yazdır, kes, oyna', '/malzemeler']])}
       ${grup('Okulda ve ödevde', [['🎓', 'Okulda ne öğreniliyor?', '/maarif-modeli'], ['🛟', 'Takıldığınızda', '/takildiginizda'], ['🪜', 'Hangi basamakta?', '/evde-destek'], ['🎒', '1. sınıfa başlarken', '/birinci-sinifa-baslarken'], ['🧱', 'Beceri Köprüsü', '/beceri-koprusu'], ['🔍', 'Diskalkuli rehberi', '/diskalkuli']])}
-      ${grup('Okuyun', [['🌱', 'Ebeveyn akademisi', '/akademi'], ['🌟', 'Aile öyküleri', '/hikayeler'], ['👪', 'Ebeveynler için', '/ebeveyn'], ['📕', 'Kaynaklar, kitaplar', '/kaynaklar'], ['🔬', 'Araştırmalar', '/bilim'], ['🧭', 'Uygulamada neler var?', '/ozellikler']])}
+      ${grup('Okuyun', [['🌱', 'Ebeveyn akademisi', '/akademi'], ['🌟', 'Aile öyküleri', '/hikayeler'], ['👪', 'Ebeveynler için', '/ebeveyn'], ['📕', 'Kitaplar', '/kaynaklar'], ['🔬', 'Araştırmalar', '/bilim'], ['🧭', 'Uygulamada neler var?', '/ozellikler']])}
     </div>
   </section>`;
 
@@ -1048,41 +1009,10 @@ const OKUMA = AKADEMI.filter((m) => !m.isSpecial);
 /* ── EBEVEYN AKADEMİSİ sayfası ───────────────────────────────── */
 function academy() {
   const dug = ([ad, , url]) => (url ? `<a class="btn btn-soft btn-sm" href="${url}">${escH(ad)} →</a>` : '');
-  const sections = AKADEMI_BOLUM.map((ad, i) => `<section class="section" style="padding-block:1.6rem"><div class="container container--narrow">
-      <div class="sb-sec"><h2>${ad}</h2></div>
-      <div class="mt-3">${OKUMA.filter((m) => m.bolum === i).map((m) => `<details class="acc" id="${m.id}">
-        <summary><span><span aria-hidden="true">${m.emoji}</span> ${escH(m.title)} <span class="muted" style="font-weight:600">· ${escH(m.sub)}</span></span></summary>
-        <div class="acc-body">${okumaHtml(m, dug)}</div></details>`).join('\n')}</div></div></section>`).join('\n');
-
-  const body = `
-  <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)">
-    <div class="container">
-      <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Ebeveyn Akademisi</nav>
-      <div class="section-head" style="margin:1rem 0 0;max-width:820px">
-        <h1>Ebeveyn Akademisi</h1>
-        <p class="lead">Bir dakikalık ${OKUMA.length} okuma. Her birinin sonunda yapılacak tek bir iş var.</p>
-      </div>
-    </div>
-  </section>
-  ${sections}
-  <section class="section">
-    <div class="container container--narrow">
-      <div class="section-head"><h2>İlgili bölümler</h2></div>
-      <div class="grid grid-3">
-        <a class="card card-hover yatay" href="/diskalkuli"><div class="card__icon" aria-hidden="true">🔍</div><div><h3>Diskalkuli Rehberi</h3><p>Nelere dikkat edilir, kime başvurulur?</p></div></a>
-        <a class="card card-hover yatay" href="/gunun-ani"><div class="card__icon" aria-hidden="true">⏳</div><div><h3>Günün Anı</h3><p>Sofrada, yolda, markette: malzemesiz, en çok ${AN_SURE} dakikalık sorular.</p></div></a>
-        <a class="card card-hover yatay" href="/sayi-sohbeti"><div class="card__icon" aria-hidden="true">💬</div><div><h3>Sayı Sohbeti</h3><p>Günlük hayatta hazır sorular.</p></div></a>
-        <a class="card card-hover yatay" href="/hikayeler"><div class="card__icon" aria-hidden="true">🌟</div><div><h3>Aile Öyküleri</h3><p>Farklı koşullardan kurgusal örnekler.</p></div></a>
-      </div>
-    </div>
-  </section>
-  <section class="section section--raised">
-    <div class="container cta-band"><div class="card">
-      <h2>Okuduğunuzu bu akşam deneyin</h2>
-      <p class="mt-2">Uygulama çocuğunuzun yaşına göre tek bir soru önerir. Kayıt istemez.</p>
-      <div class="hero-cta jcc mt-3"><a class="btn btn-ondark btn-lg" href="/app/">Uygulamayı Aç →</a><a class="btn btn-outline-dark btn-lg" href="/ebeveyn">Pratik rehber</a></div>
-    </div></div>
-  </section>`;
+  const body = `${sayfaUst('<a href="/icerik">İçerik</a> › Ebeveyn akademisi', 'Ebeveyn akademisi', 'Bir dakikalık okumalar. Her birinin sonunda tek bir iş var.')}
+  <section class="section" style="padding-block:1.6rem 2.6rem"><div class="container container--narrow">
+    ${AKADEMI_BOLUM.map((ad, i) => `<h2 class="kutular-ad">${ad}</h2>${OKUMA.filter((m) => m.bolum === i).map((m) => acc(m.emoji, escH(m.title), okumaHtml(m, dug), { id:m.id, h:'h3' })).join('')}`).join('')}
+  </div></section>`;
 
   return page({
     title: 'Ebeveyn Akademisi — Evde Matematik İçin Kısa Okumalar | ABMATO',
@@ -1094,28 +1024,20 @@ function academy() {
 
 /* ── BAŞARI HİKAYELERİ sayfası ───────────────────────────────── */
 function storiesPage() {
-  const cards = OYKULER.map((x) => oykuHtml(x, 2)).join('\n');
+  const cards = OYKULER.map((x) => `<details class="acc"><summary><h2><span aria-hidden="true">${x.emoji}</span> ${escH(x.label)} <small>${escH([x.yer, x.yas].join(' · '))}</small></h2></summary><div class="acc-body rhb-ic">${oykuHtml(x, 0)}</div></details>`).join('\n');
 
   const body = `
   <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)">
-    <div class="container">
-      <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Aile Öyküleri</nav>
-      <div class="section-head" style="margin:1rem 0 0;max-width:820px">
+    <div class="container container--narrow">
+      <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Aile öyküleri</nav>
+      <div class="section-head" style="margin:1rem 0 0">
         <h1>Aile öyküleri</h1>
-        <p class="lead">Sofrada, durakta, bahçede bir soru nasıl sorulur, nasıl beklenir? Sekiz kısa konuşma.</p>
+        <p class="lead">Bir soru nasıl sorulur, nasıl beklenir? Sekiz kısa, <strong>kurgusal</strong> konuşma.</p>
       </div>
-      <div class="note note--amber" style="max-width:820px"><span class="ni" aria-hidden="true">📌</span><div>Bu öyküler <strong>kurgusaldır</strong>; gerçek kişileri anlatmaz.</div></div>
     </div>
   </section>
-  <section class="section">
-    <div class="container"><div class="grid grid-3">${cards}</div></div>
-  </section>
-  <section class="section section--green">
-    <div class="container container--narrow text-center">
-      <h2>Sıradaki öykü sizin evden</h2>
-      <p class="lead" style="margin-inline:auto">Şu an ne yapıyorsunuz? O işin içinden bir soru seçin.</p>
-      <div class="hero-cta jcc mt-3"><a class="btn btn-ondark btn-lg" href="/gunun-ani">Bir soru seçin →</a><a class="btn btn-outline-dark btn-lg" href="/app/">Uygulamayı Aç</a></div>
-    </div>
+  <section class="section" style="padding-block:1.6rem 2.6rem"><div class="container container--narrow">${cards}
+    <p class="mt-4"><a class="btn btn-primary" href="/gunun-ani">Sıra sizde: bir soru seçin</a></p></div>
   </section>`;
 
   return page({
@@ -1195,28 +1117,11 @@ function evdeDestekTrajectory(key) {
 }
 
 function evdeDestek() {
-  const sections = BASAMAK_TEMA.map(([tema, konular]) => {
-    const cards = konular.map((key) => `<a class="card ht-card" href="/evde-destek/${key}" style="display:block;text-decoration:none">
-        <h3 style="margin:.2rem 0">${BASAMAK[key][0]} ${escH(BASAMAK[key][1])}</h3>
-        <p class="muted" style="margin:0">${escH(BASAMAK[key][2])} · ${HOME_TRAJ.trajectories[key].levels.length} basamak</p>
-      </a>`).join('\n');
-    return `<section class="section" style="padding-block:1.4rem"><div class="container">
-      <div class="sb-sec"><h2>${escH(temaAdi(`MAT.1.${tema}`))}</h2></div>
-      <div class="grid grid-3 mt-3">${cards}</div>
-    </div></section>`;
-  }).join('\n');
-  const body = `
-  <section class="section section--tint" style="padding-block:clamp(2.2rem,5vw,3.2rem)">
-    <div class="container">
-      <nav class="crumb" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/icerik">İçerik</a> › Evde Destek</nav>
-      <div class="section-head" style="margin:1rem 0 0;max-width:860px">
-        <h1>Çocuğum hangi basamakta?</h1>
-        <p class="lead">20 konu, 223 basamak. Konuyu açın, çocuğunuzun rahat yaptığı son basamağı bulun, bir sonrakini deneyin.</p>
-      </div>
-    </div>
-  </section>
-  ${sections}
-  <section class="section" style="padding-block:1.4rem 2.4rem"><div class="container"><div class="note" style="max-width:820px"><span class="ni" aria-hidden="true">🏫</span><div><strong>Okulla bağı.</strong> Konular, Maarif Modeli matematik programlarının temalarına göre sıralandı. Her basamağın içinde bağlı olduğu öğrenme çıktısı yazar; bağı ABMATO ekibi kurdu, MEB onayı değildir. Basamakların sırası çocuk gelişimi araştırmalarından uyarlandı (Clements ve Sarama).</div></div></div></section>`;
+  const body = `${sayfaUst('<a href="/icerik">İçerik</a> › Hangi basamakta?', 'Çocuğum hangi basamakta?', 'Konuyu açın. Rahat yaptığı son basamağı bulun, bir sonrakini deneyin.')}
+  <section class="section" style="padding-block:1.6rem 2.6rem"><div class="container container--narrow">
+    ${BASAMAK_TEMA.map(([tema, konular]) => `<h2 class="kutular-ad">${escH(temaAdi(`MAT.1.${tema}`))}</h2>${kutular(konular.map((k) => [BASAMAK[k][0], escH(BASAMAK[k][1]), `/evde-destek/${k}`]))}`).join('')}
+    <div class="rhb-ic mt-3"><details class="rhb-kanit"><summary>Neye dayanıyor?</summary><p>Her basamağın içinde bağlı olduğu öğrenme çıktısı yazar. Bağı ABMATO kurdu; MEB onayı değildir.</p><p>Basamakların sırası çocuk gelişimi araştırmalarından uyarlandı (Clements ve Sarama).</p></details></div>
+  </div></section>`;
   return page({
     title: 'Evde Destek — 20 konuda, 223 basamakta ev etkinlikleri | ABMATO',
     desc: 'Çocuğunuz hangi basamakta? 20 konu, 223 basamak. Her basamakta günlük hayatta, oyunla ve masa başında yapılacak kısa ev etkinlikleri.',
@@ -1247,6 +1152,7 @@ export async function generateContent(DIST) {
   for (const [g, ad] of DRN.DERIN_SINIF) { await write(`derine-inme/${g}-sinif.html`, derinSinifSayfa(g, ad)); routes.push(`/derine-inme/${g}-sinif`); }
   await write('birinci-sinifa-baslarken.html', birinciSayfa());
   routes.push('/birinci-sinifa-baslarken');
+  await write('kaynaklar.html', kitapSayfa());
   await write('diskalkuli.html', diskalkuliSayfa()); // adresi site haritasının sabit listesinde
   await write('aksam-sorulari.html', aksamSorulari());
   routes.push('/aksam-sorulari');
