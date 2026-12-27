@@ -1390,7 +1390,12 @@ class MatEvdeApp {
   /** “Yaşa göre” notu: çocuğun satırı adımlardan önce, öbürleri “Zor ya da kolay” düğmesinin altında. */
   _yasaGore(id, benim){
     const c = this._getChild(), L = yasaGore(programLink(id)?.uyarla, c?.ageGroup, c?.programYas).filter((x) => !!x.benim === benim);
-    return L.length ? `<div class="yasa-gore">${benim ? '' : '<h3>Yaşa göre</h3>'}${L.map((x) => `<p${x.benim ? ' class="benim" data-oku=""' : ''}>${x.et ? `<b>${this._esc(x.benim && x.et.includes(' ay') ? this._sinifAd(c) : x.et)}:</b> ` : ''}${this._esc(x.metin)}</p>`).join('')}</div>` : '';
+    return L.length ? `<div class="yasa-gore${benim ? ' tek' : ''}">${benim ? '' : '<h3>Yaşa göre</h3>'}${L.map((x) => `<p${x.benim ? ' class="benim" data-oku=""' : ''}>${x.et ? `<b>${this._esc(x.benim && x.et.includes(' ay') ? this._sinifAd(c) : x.et)}:</b> ` : ''}${this._esc(x.metin)}</p>`).join('')}</div>` : '';
+  }
+  /** Bu etkinlik geçen sefer zor ya da kolay geldiyse uygun hâli baştan görünür; yeni etkinlikte son yanıtların eğilimine bakılır. */
+  _duzeyNotu(id){
+    const d = ETK_DUZEY[id], f = this._getChild() && this._adaptEng.getFeedback()[id]?.difficulty, k = f || this._adaptEng.egilim(); if(!d || !this._getChild() || !['hard', 'easy'].includes(k)) return '';
+    return `<p class="hal-not" data-oku=""><b>${k === 'hard' ? (f ? 'Geçen sefer zordu. Şöyle deneyin:' : 'Kolayından başlayın:') : (f ? 'Geçen sefer kolaydı. Şöyle deneyin:' : 'Biraz daha zoru:')}</b> ${d[k === 'hard' ? 0 : 1]}</p>`;
   }
   /** Adımların altındaki küçük düğmeler: açıklama isteyene açılır, aynı anda biri. */
   _etkEk(k){
@@ -1423,7 +1428,7 @@ class MatEvdeApp {
       ${malzemeler(id).length ? `<div class="mlz-satir"><span aria-hidden="true">🖨️</span>${malzemeler(id).map(k=>`<a href="${MALZEME_YOL}${k}.pdf" target="_blank" rel="noopener">${MALZEME[k].ad}</a>`).join('')}</div>` : ''}
       ${ETK_DIKKAT[id] ? `<p class="dikkat" data-oku=""><strong>Dikkat:</strong> ${ETK_DIKKAT[id]}</p>` : ''}
       ${ETK_CIZIM[id] ? (([ciz, y])=>`<figure class="etk-cizim">${ciz}<figcaption>${altYazi(y)}</figcaption></figure>`)(ETK_CIZIM[id]()) : ''}
-      ${this._yasaGore(id, true)}
+      ${this._yasaGore(id, true)}${birlikte ? '' : this._duzeyNotu(id)}
       <ol class="adimlar" aria-label="Nasıl yapılır?">${adimlar(a.steps, c?.ageGroup, c?.programYas).map((s,i)=>`<li data-oku="${i+1}. adım.">${s}</li>`).join('')}</ol>
       ${birlikte ? iki : ''}
       <div class="etk-ekler" role="group" aria-label="Daha fazlası">${EK.map(([k, ad]) => `<button class="sec-dugme" data-ek="${k}" aria-expanded="false" aria-controls="etk-ek" onclick="App._etkEk('${k}')">${ad}</button>`).join('')}</div>
@@ -1536,8 +1541,9 @@ class MatEvdeApp {
     const kr = iki && p.children.find(x=>x.id===iki && !(x.completedActivities||[]).includes(id));
     if(kr){ kr.completedActivities = [...(kr.completedActivities||[]), id]; this._storage.set('parent', p); }
     if((child.completedActivities||[]).includes(id)){ // yeniden yapılan etkinlik de haftaya sayılır
-      this._bugunIsle('etkinlik', id); this._closeModal(); this._toast('Yeniden yaptınız, haftanıza eklendi ✓','ok');
+      this._bugunIsle('etkinlik', id); this._closeModal();
       if(this._activeView==='dashboard') this._renderDash(); else if(this._activeView==='progress') this.show('progress');
+      if(!this._nasildi(id)) this._toast('Yeniden yaptınız, haftanıza eklendi ✓','ok');
       return;
     }
 
@@ -1561,21 +1567,11 @@ class MatEvdeApp {
 
     this._closeModal();
 
-    if(newBadges.length){
-      this._confetti();
-      setTimeout(()=>this._badgeModal(newBadges[0]), 350);
-    } else if(rhythm.thisWeekCount >= rhythm.goal){
-      this._toast(`🌟 Bu haftaki hedefinize ulaştınız (${rhythm.thisWeekCount} gün)`, 'ok');
-    } else if(rhythm.thisWeekCount === rhythm.goal - 1){
-      this._toast(`Etkinlik tamamlandı 🎉`, 'ok');
-    } else {
-      this._toast(`Etkinlik tamamlandı 🎉 (bu hafta ${rhythm.thisWeekCount} gün)`, 'ok');
-    }
-
-    // Zorluk geri bildirimi iste (3. etkinlikten sonra, her 3'te bir)
-    const totalDone = updChild.completedActivities.length;
-    if(totalDone >= 2 && totalDone % 3 === 0){
-      setTimeout(()=>this._askDifficulty(id), 1200);
+    if(newBadges.length) this._confetti();
+    const hedef = rhythm.thisWeekCount >= rhythm.goal;
+    if(!this._nasildi(id, newBadges[0], hedef)){
+      if(newBadges.length) setTimeout(()=>this._badgeModal(newBadges[0]), 350);
+      else this._toast(hedef ? `🌟 Bu haftaki hedefinize ulaştınız (${rhythm.thisWeekCount} gün)` : 'Etkinlik tamamlandı 🎉', 'ok');
     }
 
     if(this._activeView==='dashboard') this._renderDash();
@@ -1583,19 +1579,20 @@ class MatEvdeApp {
     if(this._activeView==='progress') this._renderProgress();
   }
 
-  _askDifficulty(actId){
-    this._openModal(`<h2>Bu etkinlik nasıldı?</h2>${izgara([['easy', '😊', 'Kolaydı'], ['ok', '👍', 'Tam uygundu'], ['hard', '😅', 'Zorlandık']].map(([k, ikon, ad]) => kutu(ikon, ad, `App._saveDifficulty('${actId}','${k}')`)))}`);
+  /** Etkinlik bitince tek dokunuşluk soru. Üç kez yanıtsız kapatılırsa seyrekleşir (üç etkinlikte bir). Döner: soruldu mu? */
+  _nasildi(id, rozet, hedef){
+    const s = this._storage.get('nasildi') || { n:0, y:0 }; s.n++;
+    const sor = s.y < 3 || s.n % 3 === 0; if(sor) s.y++; this._storage.set('nasildi', s); if(!sor) return false;
+    const ad = this._getChild().name;
+    this._openModal(`<div class="nasildi">${rozet ? `<p class="nas-rozet"><span aria-hidden="true">${rozet.emoji}</span> Yeni rozetiniz: <b>${rozet.label}</b></p>` : ''}
+      <h2>${ad === 'Çocuğum' ? 'Çocuğunuz' : this._esc(ad)} için nasıldı?</h2>${izgara([['easy', '😊', 'Kolay'], ['ok', '👍', 'Tam yerinde'], ['hard', '😅', 'Zor']].map(([k, ikon, x]) => kutu(ikon, x, `App._nasildiYanit('${id}','${k}')`)))}
+      <p class="muted">${hedef ? '🌟 Bu haftaki hedefinize ulaştınız.' : '✓ Haftanıza eklendi.'}</p></div>`);
+    return true;
   }
-
-  _saveDifficulty(actId, difficulty){
-    this._adaptEng.recordFeedback(actId, difficulty);
-    this._closeModal();
-    const msgs = {
-      easy:'Anladık! Bir sonraki önerimiz daha zorlayıcı olacak 💪',
-      ok:'Mükemmel denge! Aynı seviyeye devam 🎯',
-      hard:'Tamam, tempo biraz düşürelim 🌱',
-    };
-    this._toast(msgs[difficulty]||'Kaydedildi ✓','ok');
+  _nasildiYanit(id, k){
+    this._adaptEng.recordFeedback(id, k); this._storage.set('nasildi', { n:0, y:0 });
+    const d = ETK_DUZEY[id]; if(k === 'ok' || !d){ this._closeModal(); this._toast('Kaydedildi ✓', 'ok'); return; }
+    this._openModal(`<div class="nasildi"><h2>Bir dahaki sefere</h2><p class="hal-not">${d[k === 'hard' ? 0 : 1]}</p><button class="btn btn-primary btn-block" onclick="App._closeModal()">Tamam</button></div>`);
   }
 
   /* ══════════════════════════════════════════════

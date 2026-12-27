@@ -165,6 +165,7 @@ Güç: ●●● birden çok deneme ya da meta-analiz · ●● tek iyi deneme y
 
 **C. İçerik boşlukları**
 - [ ] Eşitlik: akşam sorularına altı denge öyküsü eklendi; elle yapılan bir terazi etkinliği ve malzemesi de olsun (MAT.1.2.3, 2.2.6, 3.2.8, 4.2.9).
+- [x] Etkinlik bitince tek dokunuşluk “nasıldı?”: zor ya da kolay gelene, yazılı kolay ve zor hâli hemen ve bir dahaki açılışta gösterilir; zor gelen üç günden sonra bir kez daha önerilir.
 - [x] Oyun sonunda takıldığı soruların benzeri (en çok üç soru; kayda girmez, çoğunda zorlanana önerilmez), veliye takıldığı soruların dökümü; sekiz ve daha çok soruluk oyunda bir mola.
 - [x] Matematik Masası (sekiz araç) ve Sayı Yolu (2–4 kişilik kutu oyunu).
 - [x] Masadaki sayı doğrusuna 0–1 ve 0–2 aralığı; sayı doğrusu oyunu: 0–10, 0–20, 0–100, 0–1, 0–2; her tahminden sonra doğru yer gösterilsin.

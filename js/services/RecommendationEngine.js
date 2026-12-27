@@ -50,9 +50,8 @@ class RecommendationEngine {
       if (a.category === Category.DAILY)       s += 6;
     }
 
-    // Adaptif zorluk (Vygotsky ZPD — yakınsak gelişim alanı)
+    // Yeni başlayana ve zorlanana kısa iş
     if (diffLevel === 'easy' && a.dur <= 10) s += 12;
-    if (diffLevel === 'hard' && a.dur >= 15) s += 12;
 
     return s;
   }

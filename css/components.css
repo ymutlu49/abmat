@@ -408,6 +408,14 @@
 .prog-kutu details>ul>li{margin-bottom:.7rem;font-size:var(--t-sm);line-height:1.45}
 .prog-kutu .prog-resmi{margin-top:.2rem}
 .yasa-gore{border:1px solid var(--border2);border-radius:var(--r-md);padding:.75rem .95rem;margin-bottom:1rem;font-size:var(--t-md);line-height:1.5}
+.yasa-gore.tek{border:0;padding:0}
+.yasa-gore.tek p.benim{margin:0;padding:.65rem .9rem;border-radius:var(--r-md)}
+.hal-not{border-left:4px solid var(--teal);background:var(--raised);border-radius:var(--r-md);padding:.65rem .9rem;margin-bottom:1rem;font-size:var(--t-md);line-height:1.5}
+.nasildi{text-align:center}
+.nasildi h2{margin:.2rem 2.4rem 1rem}
+.nasildi .hal-not{text-align:left}
+.nas-rozet{font-weight:700;margin:.2rem 2.4rem .9rem}
+.nasildi .muted{margin-top:.9rem;font-size:var(--t-md)}
 .yasa-gore h3{font-size:var(--t-md);margin-bottom:.25rem}
 .yasa-gore p{padding:.15rem 0}
 .yasa-gore p.benim{background:var(--teal-a);border-radius:var(--r-sm);padding:.35rem .6rem;margin:.15rem -.6rem}

@@ -25,7 +25,8 @@ export class BugunView extends BaseView {
     if(d?.yas === c.ageGroup) [['etkinlik', d.e], ['oyun', d.o && this.#ad(d.o)]].forEach(([tur, k]) => { if(d.yap.includes(tur)) delete pas[k]; else gec(k); });
     Object.keys(pas).slice(0, -12).forEach((k) => delete pas[k]); // eskiler yeniden önerilebilir
     const L = YolService.oneriler(app, 8).filter((x) => x.etkinlik ? !(pas[x.etkinlik] > 1) : !(pas[this.#ad(x)] > 2)), done = new Set(c.completedActivities || []);
-    const e = L.find((x) => x.etkinlik)?.etkinlik
+    const uygun = new Set(app._repo.byAgeGroup(c.ageGroup).map((a) => a.id)), yine = app._adaptEng.yeniden().find((id) => uygun.has(id) && !(pas[id] > 1));
+    const e = L.find((x) => x.etkinlik)?.etkinlik || yine
       || app._recEngine.recommend(app._parent, c, 24, app._adaptEng, (a) => ProgramView.yakinlik(c, a), ProgramView.yasindan(c, app._repo.byAgeGroup(c.ageGroup))).find((a) => !done.has(a.id) && !(pas[a.id] > 1))?.id || app._getDailyProblem()?.id;
     d = { gun:gunAd(), yas:c.ageGroup, e, o:this.#oyun(app, c, L, pas), yap:[], pas };
     app._storage.set('bugun', { ...K, [c.id]:d });
@@ -67,7 +68,7 @@ export class BugunView extends BaseView {
     const a = app._repo.byId(d.e), o = d.o, saat = new Date().getHours(), ak = saat >= 17 || saat < 4, oy = OYUN[o.kod];
     const arg = `'${o.kod}'${o.yas ? `,'${o.yas}'` : ''}`;
     const S = {
-      etkinlik:a && { ust:`${a.dur} dk`, ikon:a.emoji, ad:a.title, alt:a.desc, is:`App._openActivity('${a.id}')`, dug:'Birlikte yapalım' },
+      etkinlik:a && { ust:`${a.dur} dk${!d.yap.includes('etkinlik') && app._adaptEng.yeniden().includes(a.id) ? ' · kolay hâliyle' : ''}`, ikon:a.emoji, ad:a.title, alt:a.desc, is:`App._openActivity('${a.id}')`, dug:'Birlikte yapalım' },
       oyun:o.tur === 'basla' ? { ust:'5 dk', ikon:'🧭', ad:'Nereden başlayalım?', alt:'8 kısa soruyla çocuğunuza uygun ilk konuları bulun.', is:'App._baslangic()', dug:'Birlikte oynayalım' }
         : o.tur === 'yol' ? { ust:'Oyun', ikon:'🎲', ad:'Sayı Yolu', alt:'', is:"App.show('sayiyolu')", dug:'Birlikte oynayalım' }
         : o.tur === 'kagit' && KAGIT_OYUN[o.id] ? { ust:'Kâğıt oyunu', ikon:'✏️', ad:KAGIT_OYUN[o.id].ad, alt:'', is:`App._kagitAc('${o.id}')`, dug:'Birlikte oynayalım' }

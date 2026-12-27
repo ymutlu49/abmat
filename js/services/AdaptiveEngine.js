@@ -7,22 +7,21 @@ class AdaptiveEngine {
 
   recordFeedback(activityId, difficulty){ // 'easy' | 'ok' | 'hard'
     const fb = this.getFeedback();
-    fb[activityId] = { difficulty, date: new Date().toISOString() };
+    fb[activityId] = { difficulty, date: new Date().toISOString(), zor:(fb[activityId]?.zor || 0) + (difficulty === 'hard' ? 1 : 0) };
     this._s.set('activity_feedback', fb);
   }
 
-  getDifficultyLevel(parent, child){
-    // Birikmiş geri bildirimlere bakarak tercih edilen zorluk seviyesini tahmin et
-    const fb = this.getFeedback();
-    const completedCount = (child.completedActivities||[]).length;
-    if(completedCount < 3) return 'easy';     // Yeni başlayan: kolay başla
-    const recentFbs = Object.values(fb).slice(-5);
-    const hardCount = recentFbs.filter(f=>f.difficulty==='hard').length;
-    const easyCount = recentFbs.filter(f=>f.difficulty==='easy').length;
-    if(hardCount >= 3) return 'easy';          // Çok zorlanıyor: geri çekil
-    if(easyCount >= 3) return 'hard';          // Çok kolay: zorlaştır
-    return 'ok';
+  /** Son beş yanıtın en az üçü aynıysa eğilim: 'hard' | 'easy' | null */
+  egilim(){
+    const L = Object.values(this.getFeedback()).sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(-5).map((f) => f.difficulty);
+    return ['hard', 'easy'].find((k) => L.filter((x) => x === k).length >= 3) || null;
   }
+  /** Zor gelen etkinlik üç günden sonra, üç hafta içinde bir kez daha önerilir; ikinci kez zor gelirse bırakılır. */
+  yeniden(){
+    return Object.entries(this.getFeedback()).filter(([, f]) => { const g = (Date.now() - Date.parse(f.date)) / 864e5; return f.difficulty === 'hard' && (f.zor || 1) < 2 && g >= 3 && g <= 21; }).sort(([, a], [, b]) => a.date.localeCompare(b.date)).map(([id]) => id);
+  }
+  /** Yeni başlayana ve zorlanana kısa etkinlik önerilir. Kolay gelene uzun etkinlik değil, etkinliğin zor hâli gösterilir (App._duzeyNotu). */
+  getDifficultyLevel(parent, child){ return (child.completedActivities || []).length < 3 || this.egilim() === 'hard' ? 'easy' : 'ok'; }
 }
 
 export { AdaptiveEngine };
