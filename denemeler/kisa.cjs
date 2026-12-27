@@ -28,8 +28,8 @@ const YARGI = /undefined|\bNaN\b|%|pratik gerek|harika|süper|mükemmel|hızlı|
       x = await p.innerText('#mag-question'); t(ad('büyük bitiş ' + x), x.includes('Doğru: 9 / 10') && !YARGI.test(x)); }
     // Bir Bakışta Kaç
     for(const kip of ['dice', 'frame', 'finger', 'domino', 'mix']){ await p.evaluate((k) => { App._openStructSub(); App._ssubReset(); App._ssubMode(k); }, kip); await p.locator('#ssub-start').click(); const N = await p.evaluate(() => App._ssub.total);
-      for(let i = 0; i < N; i++){ await p.waitForFunction(() => App._ssub.current && !App._ssub.bekle); const n = await p.evaluate(() => App._ssub.current.n);
-        if(y === 'preschool') t(ad('küçük sayı ' + n), n <= (kip === 'domino' ? 6 : 5)); const c = await p.evaluate(() => App._ssub.current.mode);
+      for(let i = 0; i < N; i++){ await p.waitForFunction(() => App._ssub.current && !App._ssub.bekle); const { n, mode:c } = await p.evaluate(() => App._ssub.current);
+        if(y === 'preschool') t(ad(`küçük sayı ${c} ${n}`), n <= (c === 'domino' ? 6 : 5)); // karışıkta da sorunun kendi türüne bakılır
         const cizili = await p.evaluate((c) => { const K = document.getElementById('ssub-canvas'), say = (f) => [...K.querySelectorAll('div')].filter(f).length; return c === 'finger' ? say((d) => d.style.height === '50px') : c === 'frame' ? null : say((d) => /50%/.test(d.style.borderRadius) && /translate/.test(d.style.transform)); }, c); if(cizili !== null) t(ad(`${c} çizim ${cizili}/${n}`), cizili === n);
         await p.evaluate((n) => App._ssubAnswer(n), i < 2 ? n : n + 1); await sirada().click(); }
       x = await p.innerText('#ssub-canvas'); t(ad(`${kip} bitiş ${x}`), x.includes(`Doğru: 2 / ${N}`) && !YARGI.test(x)); }

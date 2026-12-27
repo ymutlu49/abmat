@@ -42,13 +42,15 @@ export const V = {
     return svg(Math.max(40, x + 2), 28, s, `çetele, ${n} çizgi`);
   },
   /** yüzlük tabla, onluk çubuk, birlik küp */
-  blok(n){
-    const y = Math.floor(n / 100), o = Math.floor(n / 10) % 10, b = n % 10; let s = '', x = 2;
+  blok(n){ return V.bloklar(Math.floor(n / 100), Math.floor(n / 10) % 10, n % 10); },
+  /** y yüzlük, o onluk, b birlik; onluk ve birlik 10’dan çok olabilir (bozulmuş ya da toplanmamış) */
+  bloklar(y, o, b){
+    let s = '', x = 2;
     for(let i = 0; i < y; i++){ s += kare(x, 2, 44, 44, 'og-a'); for(let j = 1; j < 10; j++) s += cizgi(x + j * 4.4, 2, x + j * 4.4, 46, 'og-i') + cizgi(x, 2 + j * 4.4, x + 44, 2 + j * 4.4, 'og-i'); x += 48; }
     for(let i = 0; i < o; i++){ s += kare(x, 2, 5, 44, 'og-b', 1); for(let j = 1; j < 10; j++) s += cizgi(x, 2 + j * 4.4, x + 5, 2 + j * 4.4, 'og-i'); x += 8; }
     x += 3;
     for(let i = 0; i < b; i++) s += kare(x + Math.floor(i / 5) * 9, 2 + (i % 5) * 9, 7, 7, 'og-m', 1);
-    return svg(x + (b > 5 ? 20 : 11), 48, s, 'onluk taban blokları');
+    return svg(x + Math.max(1, Math.ceil(b / 5)) * 9 + 2, 48, s, [[y, 'yüzlük'], [o, 'onluk'], [b, 'birlik']].filter(([n]) => n).map((q) => q.join(' ')).join(', '));
   },
   /** basamak tablosu */
   basamak(n){
@@ -225,6 +227,32 @@ export const V = {
     for(let i = 0; i <= N; i++){ const b = i % p === 0; s += cizgi(x(i), u + (b ? 25 : 29), x(i), u + (b ? 43 : 39)) + (b ? yazi(x(i), u + 55, i / p, 15) : yaz ? kesirYazi(x(i), u + 57, i, p, 11) : ''); }
     for(let i = 0; i < Math.abs(atla); i++){ const y = Math.sign(atla), q = x(a + i * y), w = x(a + (i + 1) * y); s += `<path class="og-atla" d="M${q} ${u - 1}Q${(q + w) / 2} ${u - 26} ${w} ${u - 1}"/>`; }
     return svg(300, u + (yaz ? 72 : 64), s + (a ? daire(x(a), u + 34, 7, 'og-b og-k1') : ''), `0 ile ${m} arası sayı doğrusu; ${m > 1 ? 'her bütün' : 'bütün'} ${p} eş parça${a ? `, işaret 0’dan ${a} parça sonra` : ''}${atla ? `, oradan ${Math.abs(atla)} parça ${atla > 0 ? 'ileri' : 'geri'}` : ''}`);
+  },
+  /** iki renkle dolan onluk kartlar: önce a, sonra b tane */
+  onlukIki(a, b){ let i = 0; return V.onluk(a + b).replace(/class="og-a"/g, () => i++ < a ? 'class="og-a"' : 'class="og-b"').replace('onluk kart', `onluk kartta iki renk: ${a} ve ${b}`); },
+  /** yan yana küçük tabaklar: her biri [a, b] iki renkten nesne (en çok 6) */
+  tabaklar(...L){
+    return svg(L.length * 74, 70, L.map(([a, b = 0], j) => { const n = a + b, x = j * 74 + 37, u = n > 3 ? Math.ceil(n / 2) : n; return daire(x, 35, 33, 'og-bos') + Array.from({ length:n }, (_, i) => { const alt = i >= u, m = alt ? n - u : u; return daire(x + ((alt ? i - u : i) - (m - 1) / 2) * 17, n > 3 ? (alt ? 44 : 26) : 35, 7, i < a ? 'og-a' : 'og-b'); }).join(''); }).join(''), L.map(([a, b = 0]) => `${a + b} nesneli tabak${b && a ? `, ${b} tanesi öbür renkte` : ''}`).join('; '));
+  },
+  /** üstte a, altta b nokta; eşleşenler çizgiyle bağlı */
+  esle(a, b){
+    const n = Math.max(a, b), L = [...Array(n).keys()];
+    return svg(n * 24 + 4, 62, L.slice(0, Math.min(a, b)).map((i) => cizgi(14 + i * 24, 12, 14 + i * 24, 50)).join('') + L.map((i) => (i < a ? daire(14 + i * 24, 12, 8) : '') + (i < b ? daire(14 + i * 24, 50, 8, 'og-b') : '')).join(''), `üstte ${a}, altta ${b} nokta, birer birer eşlenmiş`);
+  },
+  /** alt alta şeritler, tek ölçekte: her satır [[boy, yazı], …]; yazı “?” ise aranan parça */
+  bolmeler(...S){
+    const T = Math.max(...S.map((L) => L.reduce((t, [n]) => t + n, 0))), W = 276;
+    return svg(280, S.length * 38 - 2, S.map((L, j) => { let x = 2; return L.map(([n, y = n], i) => { const w = n / T * W, c = kare(x, 3 + j * 38, w, 30, (y === '?' ? 'og-ara' : 'og-s' + (i % 2 + 1)) + ' og-k1', 0) + yazi(x + w / 2, 18.5 + j * 38, y, 13, 'og-ys'); x += w; return c; }).join(''); }).join(''), S.map((L) => L.map(([n, y = n]) => y === '?' ? 'aranan' : y || n).join(' ile ')).join('; altında '));
+  },
+  /** kutudan kutuya okla giden adımlar: [sayı, işlem, sayı, işlem, …] */
+  akis(L){
+    const K = L.filter((_, i) => i % 2 === 0), O = L.filter((_, i) => i % 2), w = Math.max(...K.map((k) => String(k).length)) * 8.5 + 14, u = Math.max(...O.map((o) => String(o).length)) * 6.5 + 12, W = K.length * w + O.length * u;
+    return svg(W + 4, 44, K.map((k, i) => { const x = 2 + i * (w + u); return kare(x, 12, w, 28, 'og-bos og-k1', 5) + yazi(x + w / 2, 26.5, k, 14, 'og-ys') + (i < O.length ? cizgi(x + w + 2, 26, x + w + u - 7, 26) + `<path d="M${x + w + u - 9} 21.5v9l7-4.5z" fill="var(--og-cizgi)"/>` + yazi(x + w + u / 2 - 1, 13, O[i], 11) : ''); }).join(''), K.map((k, i) => k + (O[i] ? `, ${O[i]}` : '')).join(', '));
+  },
+  /** köşeleri verilen şekil, istenirse kenar yazılarıyla: [[x, y], …], ['20 cm', …] (i. yazı i. köşeden sonrakine giden kenarın) */
+  cokgen(K, Y = [], ad = 'şekil', eksen = []){
+    const X = K.map((k) => k[0]), Z = K.map((k) => k[1]), p = Y.length ? 26 : 6, x0 = Math.min(...X) - p, y0 = Math.min(...Z) - (Y.length ? 16 : 6), W = Math.max(...X) + p - x0, H = Math.max(...Z) + (Y.length ? 16 : 6) - y0, mx = (Math.min(...X) + Math.max(...X)) / 2, my = (Math.min(...Z) + Math.max(...Z)) / 2;
+    return svg(W, H, `<g transform="translate(${-x0} ${-y0})"><polygon class="${eksen.length ? 'og-bos' : 'og-a'} og-k1" points="${K.map((k) => k.join(',')).join(' ')}"/>` + eksen.map(([a, b, c, d]) => cizgi(a, b, c, d, 'og-eksen')).join('') + Y.map((y, i) => { const [a, b] = K[i], [c, d] = K[(i + 1) % K.length], q = (a + c) / 2, r = (b + d) / 2; return yazi(q + Math.sign(Math.round(q - mx)) * 15, r + (Math.abs(q - mx) < 2 ? Math.sign(r - my) * 9 : 0), y, 11); }).join('') + '</g>', ad);
   },
   /** Problem şeridi. x: aranan yer (boşsa hepsi yazılır).
       parca {b, p, q} bütün üstte, iki parça altta · kiyas {X:[ad,n], Y:[ad,n], f} · es {n, k, t} eş gruplar · kat {X, Y, c} */

@@ -217,3 +217,10 @@ Kodu yazmayan bir inceleyici gecenin değişikliklerini denedi. On üç bulgunun
 - Yedi yanlışa eksik olan “yanlışı bul” sorusu eklendi. Bir sonraki sorunun yanıtını söyleyen açıklamalar değişti.
 - **Site:** Bazı bölümler betik yüklenene kadar görünmüyordu; yazdırınca boş çıkıyordu. Geçiş kaldırıldı. Yazdırma düzeni eklendi: menü, düğme ve alt bilgi çıkmıyor.
 - Ölçüm: işlemci altı kat yavaşken en geç dokunma yanıtı 80 ms, ekran geçişi en çok 180 ms. Burada iş yok.
+
+### 30. tur (05.50–06.00) — “Okulda nasıl öğretiliyor?” kartlarına resim
+- Kartların 63’ünün hiçbirinde, sonradan eklenen kartlarda da resim yoktu; yöntem yalnız yazıyla anlatılıyordu. 123 karttan 110’una yöntemin resmi kondu: 52 − 27 için bozulan onluk, 38 + 25 için sayı doğrusunda iki sıçrama, 24 × 3 için iki renkli kareler, 403 − 158 için iki aşamalı bozma.
+- Kalan 13 kart (tahmin, süre, problem yazma gibi) resimle anlatılmıyor; süs olsun diye resim konmadı.
+- Hepsi 360 piksel genişlikte tek tek görüldü; 9’u düzeltildi. Yeni denetim: her resim tam bir karta uymalı, alt yazıdaki eşitlikler doğru olmalı.
+- **Dayanak:** Üretken çizim yerine hazır ve sade gösterim seçildi; amaç aileye yöntemi göstermek. Ailelerde sınanmadı.
+- “Bir Bakışta Kaç” denemesindeki ara sıra düşen madde uygulamanın değil, denemenin yanlışıydı (karışık kipte domino sorusu 6 olabilir).
