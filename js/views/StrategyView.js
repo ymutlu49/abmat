@@ -170,19 +170,17 @@ export class StrategyView extends BaseView {
     const s = STRATEGIES.find(x => x.id === id);
     const el = document.getElementById('strategies-body');
     if(!s || !el) return;
-    const ttsBtn = app._a11y ? app._a11y.ttsButton(s.title + '. ' + s.why, { label:'🔊' }) : '';
+    const ttsBtn = app._a11y ? app._a11y.ttsButton([s.title, s.why, ...s.steps.map((x) => x.eylem)].join('. '), { label:'🔊' }) : '';
     el.innerHTML = islemBag(`
-      <button class="btn btn-ghost btn-sm" onclick="App._strategyClose()" style="margin-bottom:.6rem">← Geri</button>
       <div class="card">
         <div class="card-body">
           <div class="str-bas"><span aria-hidden="true">${s.emoji}</span><h2 tabindex="-1">${s.title}</h2>${ttsBtn}</div>
-          <p>${s.why}</p>
           ${cizimKutu(YOL_CIZIM[s.id]?.())}
           <ol class="adimlar">${s.steps.map(st => `<li>${st.eylem}</li>`).join('')}</ol>
           ${s.practice ? `<h3>Deneyin</h3><div class="str-dene">${s.practice.items.map((x) => `<span class="chip">${x}</span>`).join('')}</div>` : ''}
           ${/nohut|fasulye|düğme/i.test(s.steps.map((x) => x.eylem).join()) ? '<p class="dikkat"><strong>Dikkat:</strong> Küçük parçaları üç yaşından küçük kardeşten uzak tutun.</p>' : ''}
           ${MASADA[s.id] ? `<button class="btn btn-soft btn-block" onclick="App._masaKisa('${MASADA[s.id]}')">🧮 Masada göster</button>` : ''}
-          ${acilir('💡', 'İpuçları', `<ol>${s.steps.map((st, i) => st.ipucu ? `<li value="${i + 1}">${st.ipucu}</li>` : '').join('')}</ol><p>${s.parentTip}</p>`)}
+          ${acilir('💡', 'Neden ve ipuçları', `<p>${s.why}</p><ol>${s.steps.map((st, i) => st.ipucu ? `<li value="${i + 1}">${st.ipucu}</li>` : '').join('')}</ol><p>${s.parentTip}</p>`)}
           ${ProgramView.bag(app, ICERIK_PROG['str-' + s.id])}
           <details class="rhb-kanit"><summary>Neye dayanıyor?</summary><p style="font-size:var(--t-sm);line-height:1.6">${KAYNAK.reduce((m, [ad, u]) => m.replace(ad, `<a href="${u}" rel="noopener" target="_blank">${ad}</a>`), s.evidence)}</p></details>
           <button class="btn btn-primary btn-block" style="margin-top:.85rem" onclick="App._strategyComplete('${s.id}')">Bu yolu denedik ✓</button>

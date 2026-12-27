@@ -382,7 +382,6 @@
 .cat-chip.sel,.cat-chip.cur{background:var(--dolgu);color:#fff;border-color:transparent}
 
 /* ── Likert ──────────────────────────────────────────────── */
-.likert{display:flex;gap:.35rem;margin:.5rem 0}
 
 /* ── Beceri Köprüsü ──────────────────────────────────────── */
 .sb-root{width:100%;padding:.5rem .875rem calc(5rem + env(safe-area-inset-bottom));flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}

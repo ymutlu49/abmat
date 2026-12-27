@@ -13,7 +13,7 @@ const uyg = (p, v) => p.waitForFunction((v) => window.App?._activeView === v, v)
       const p = await yeni(b, 360, 740); await p.goto(HOST + '/');
       const O = []; for(let i = 0; i < 5; i++){ await p.keyboard.press('Tab'); O.push(await p.evaluate(() => !!document.activeElement.closest('.nav-links'))); }
       t('kapalı menü odak almaz', !O.some(Boolean));
-      await p.click('.nav-toggle'); await p.waitForTimeout(350); t('menü açılır', await p.locator('.drop a').first().isVisible());
+      await p.click('.nav-toggle'); await p.waitForTimeout(350); t('menü açılır', await p.locator('.nav-links a').first().isVisible() && await p.locator('.nav-links a').count() <= 7);
       await p.keyboard.press('Escape'); t('Esc kapatır', await p.getAttribute('.nav', 'data-open') === 'false' && await p.evaluate(() => document.activeElement.className === 'nav-toggle'));
     })(),
     (async () => { // bir hafta sonra: kaldığı yer görünür, kırmızı nokta ve suçlama yok
@@ -31,16 +31,24 @@ const uyg = (p, v) => p.waitForFunction((v) => window.App?._activeView === v, v)
       await p.goto(HOST + '/etkinlikler' + U + '?yas=yok&konu=%3Cb%3E&yol=yok&n=x'); t('bozuk adres', /262/.test(await p.innerText('#ac-count')));
     })(),
     (async () => { // rehber → masa → geri
-      const p = await yeni(b, 360, 740); await p.goto(HOST + '/takildiginizda' + U);
+      const p = await yeni(b, 360, 740); await p.goto(HOST + '/takildiginizda' + U); t('altı başlık kapalı durur', await p.locator('details.acc.rhb-ic').count() === 6 && await p.locator('details.acc[open]').count() === 0); await p.click('#okul > summary'); await p.click('#yanlis > summary');
       t('tek sınıf görünür', await p.locator('#okul [data-rs]:visible').count() === 1 && await p.locator('#yanlis [data-rs]:visible').count() === 1);
       await p.click('#okul [data-rs-sec="4"]'); t('iki bölüm birden', await p.locator('#yanlis [data-rs="4"]').isVisible());
       const d = p.locator('#okul details:visible').filter({ has:p.locator('summary', { hasText:'Kesirlerle toplama' }) }); await d.locator('summary').click(); await d.locator('a:has-text("Masada göster")').click(); await uyg(p, 'masa');
       await p.goBack(); await p.waitForURL(/takildiginizda/); await p.waitForTimeout(250);
       t('telefon geri tuşu', await p.locator('#okul [data-rs="4"] details[open]').isVisible() && await p.evaluate(() => scrollY) > 500);
       await d.locator('a:has-text("Masada göster")').click(); await uyg(p, 'masa'); await p.click('.view.active button[aria-label="Geri"]'); await p.waitForURL(/takildiginizda/); t('ekrandaki geri', true);
-      await p.goto(HOST + '/takildiginizda' + U + '#yanlis-3'); await p.waitForTimeout(150); t('adresten sınıf', await p.locator('#yanlis [data-rs="3"]').isVisible());
+      await p.goto(HOST + '/takildiginizda' + U + '#yanlis-3'); await p.waitForTimeout(150); t('adresten sınıf', await p.locator('#yanlis [data-rs="3"]').isVisible()); if(!await p.locator('#yanlis [data-rs="3"] summary').first().isVisible()) kaldi.push('adresten açılmadı');
       await p.click('#yanlis [data-rs="3"] summary >> nth=0'); await p.click('#yanlis [data-rs="3"] a:has-text("Beş soruyla")'); await uyg(p, 'oyun'); await p.goBack(); await p.waitForURL(/takildiginizda/); t('beş sorudan dönüş', true);
       await p.goto(HOST + '/app/#masa=saat:3'); await uyg(p, 'masa'); await p.goBack(); await p.waitForTimeout(300); t('doğrudan gelen uygulamada kalır', await p.evaluate(() => window.App ? App._activeView === 'splash' : true));
+    })(),
+    (async () => { // üstteki geri oku: ayrıntıdan listeye, listeden geldiği ekrana; doğrudan açılan ayrıntıdan geldiği ekrana
+      const p = await yeni(b, 390, 844, kayit('grade_2')); await p.goto(HOST + '/app/'); await uyg(p, 'dashboard'); const G = '.view.active button[aria-label="Geri"]', v = () => p.evaluate(() => App._activeView);
+      for(const [ad, ekran, liste, ic, dogrudan] of [['hesap yolu', 'strategies', '#strategies-body .oyun-kutu', '#strategies-body .str-bas', "App._hesapYolu('make10')"], ['beceri adımı', 'skill', '#skill-body .sb-next-card', '#skill-body .sb-detail', ''], ['rehber', 'rehber', '#rehber-body .oyun-kutu', '#rehber-body .rhb-ic', "App._rehberAc('odev')"]]){
+        await p.evaluate((e) => { App._rehber = null; App.show('learn'); App.show(e); }, ekran); await p.locator(liste).first().click(); t(ad + ' açılır', await p.locator(ic).count() === 1);
+        await p.click(G); t(ad + ': önce liste', await v() === ekran && await p.locator(liste).count() > 0 && await p.locator(ic).count() === 0); await p.click(G); t(ad + ': sonra geldiği ekran', await v() === 'learn');
+        if(dogrudan){ await p.evaluate(dogrudan); t(ad + ' doğrudan', await p.locator(ic).count() === 1); await p.click(G); t(ad + ' doğrudan: geldiği ekran', await v() === 'learn'); } }
+      await p.evaluate(() => App.show('skill')); await p.evaluate(() => { document.querySelectorAll('#skill-body details').forEach((d) => { d.open = true; }); }); await p.locator('#skill-body .sb-card:has-text("Bir Bakışta Kaç?")').click(); await p.locator('#skill-body [data-sb-open]:has-text("Önce:")').click(); t('önceki adım açılır', /Sayma/.test(await p.innerText('#skill-body h2')));
     })(),
     (async () => { // etkinlikte yaşa göre, büyük yazı
       const p = await yeni(b, 640, 400, kayit('preschool', '48-60')); await p.goto(HOST + '/app/'); await uyg(p, 'dashboard');

@@ -8,16 +8,12 @@ class SkillBridgeView {
   #progressSvc;
   #repo;
   #bolumMeta;
-  #onOpen;    // (moduleId) => void
-  #onClose;   // () => void
 
-  constructor({ container, progressSvc, repo, bolumMeta, onOpen, onClose }) {
+  constructor({ container, progressSvc, repo, bolumMeta }) {
     this.#container  = container;
     this.#progressSvc = progressSvc;
     this.#repo       = repo;
     this.#bolumMeta  = bolumMeta;
-    this.#onOpen     = onOpen;
-    this.#onClose    = onClose;
   }
 
   // ── Liste görünümü ──────────────────────────────────────────
@@ -30,11 +26,6 @@ class SkillBridgeView {
       ${next ? this.#renderNextCard(next) : ''}
       ${gruplar.map(([bl, l]) => l.length < 2 ? this.#renderModuleCard(l[0]) : acilir(this.#bolumMeta[bl].emoji, `${this.#bolumMeta[bl].ad}<small>${l.filter(m => this.#progressSvc.isCompleted(m.id)).length} / ${l.length}</small>`, `<div class="sb-module-list">${l.map(m => this.#renderModuleCard(m)).join('')}</div>`)).join('')}
     `;
-
-    // Event delegation — tek listener, sınıf tabanlı
-    this.#container.querySelectorAll('[data-sb-open]').forEach(el => {
-      el.addEventListener('click', () => this.#onOpen(el.dataset.sbOpen));
-    });
   }
 
   // ── Modül detay görünümü ────────────────────────────────────
@@ -61,10 +52,6 @@ class SkillBridgeView {
         this.#progressSvc.saveNote(moduleId, e.target.value)
       );
     }
-
-    // Geri butonu
-    this.#container.querySelector('[data-sb-back]')
-      ?.addEventListener('click', () => this.#onClose());
 
     // Tamamlandı butonu
     this.#container.querySelector('[data-sb-complete]')
@@ -116,12 +103,11 @@ class SkillBridgeView {
   #renderDetailHeader(mod, completed) {
     return `
       <div class="sb-detail-header">
-        <button class="baglanti" data-sb-back>← Tüm adımlar</button>
         <div style="display:flex;gap:.9rem;align-items:center;margin:.3rem 0 .6rem">
           <span style="font-size:2.4rem;line-height:1" aria-hidden="true">${mod.emoji}</span>
           <h2 style="font-size:var(--t-2xl)">${mod.baslik}</h2>
         </div>
-        <p class="sb-progress-text">${SkillBridgeView.#sinifAd(mod)} · ${mod.sure} dk${completed ? ' · <span style="color:var(--teal-d)">✓ Bitti</span>' : ''}</p>
+        <p class="sb-progress-text">${mod.sure} dk${completed ? ' · <span style="color:var(--teal-d)">✓ Bitti</span>' : ''}</p>
       </div>
     `;
   }

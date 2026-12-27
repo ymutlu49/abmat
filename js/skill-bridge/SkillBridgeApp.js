@@ -42,11 +42,6 @@ class SkillBridgeApp {
     c.querySelectorAll('[data-sb-open]').forEach(el => {
       el.addEventListener('click', () => this.openModule(el.dataset.sbOpen));
     });
-
-    // Geri
-    c.querySelectorAll('[data-sb-back]').forEach(el => {
-      el.addEventListener('click', () => this.back());
-    });
   }
 }
 

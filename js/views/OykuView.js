@@ -9,7 +9,7 @@ import { ACIK, OYKU, oykuAdres, oykuler } from '../data/okusay.js';
 const SINIF = { preschool:'oo', grade_1:'1', grade_2:'2', grade_3:'3', grade_4:'4' };
 const AD = { oo:'Okul öncesi', 1:'1. sınıf', 2:'2. sınıf', 3:'3. sınıf', 4:'4. sınıf' };
 const arg = (x) => `'${x.kod}'${x.yas ? `,'${x.yas}'` : ''}`;
-const bag = (x, sinif, ic, oz = '') => `<a class="${sinif}" href="${oykuAdres(x)}" target="_blank" rel="noopener noreferrer" onclick="return App._openExternal('${oykuAdres(x)}',event)"${oz}>${ic}</a>`;
+const bag = (x, sinif, ic, oz = '') => `<a class="${sinif}" href="${oykuAdres(x)}" target="_blank" rel="noopener noreferrer"${oz}>${ic}</a>`;
 
 export class OykuView extends BaseView {
   /** Konu kartında ve program ekranında tek satır */

@@ -117,6 +117,7 @@ body.a11y-contrast.a11y-dark{--og-a:#3F9A4C;--og-b:#FFB48A;--og-m:#FFF8D6;--og-s
 .oy-kutular.uc button{padding:.6rem .35rem;font-size:var(--t-md)}
 body.a11y-xlarge .oy-kutular.uc{grid-template-columns:1fr}
 body.a11y-xlarge .oy-kutular button{min-height:84px}
+@media(max-width:374px){body.a11y-xlarge .oy-kutular{grid-template-columns:1fr}}
 .oy-son > .oy-son-metin + .kutu{margin-top:1rem}
 .oy-bil-ac summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:var(--t-sm);font-weight:700;color:var(--teal-d)}
 .oy-kutular span{display:flex;flex-wrap:wrap;gap:.3rem;justify-content:center;font-size:var(--t-sm);font-weight:600}
@@ -186,7 +187,7 @@ body.a11y-xlarge .oy-kutular button{min-height:84px}
 .oy-son .kutu,.oy-son .prog-baslik,.oy-son .prog-etk,.oy-son .bolum,.oy-son .rhb{text-align:left}
 .oy-son h2+.oyun-izgara{margin:1rem 0}
 .oy-bil{list-style:none;padding:0;margin:.6rem 0}
-.oy-bil li{display:flex;justify-content:space-between;gap:.8rem;padding:.5rem 0;border-top:1px solid var(--border);font-size:var(--t-sm);line-height:1.45}
+.oy-bil li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.8rem;padding:.5rem 0;border-top:1px solid var(--border);font-size:var(--t-sm);line-height:1.45}
 .oy-bil small{flex:0 0 auto;font-weight:700;color:var(--teal-d);max-width:7rem;text-align:right}
 .prog-etk.oyun{background:var(--teal-a);border:1px solid var(--teal)}
 .prog-etk.oyun span:last-child{color:var(--teal-d);font-weight:800}
@@ -504,17 +505,12 @@ a.arac{text-decoration:none;color:inherit}
 .prof-ust>div{flex:1;min-width:0}
 .kaygi{display:grid;gap:.9rem;line-height:1.5}
 .kaygi h2{outline:0}
-.kaygi fieldset{border:1px solid var(--border);border-radius:var(--r-md);padding:.85rem;margin:0;min-width:0}
-.kaygi legend{float:left;width:100%;margin-bottom:.6rem;padding:0;font-size:var(--t-md);font-weight:700}
-.kaygi .likert{clear:both}
-.kaygi .likert label{flex:1;position:relative}
-.kaygi .likert input{position:absolute;opacity:0;width:1px;height:1px}
-.kaygi .likert span{display:grid;place-items:center;min-height:48px;border:1px solid var(--border2);border-radius:var(--r-sm);font-weight:800;cursor:pointer}
-.kaygi .likert input:checked+span{background:var(--dolgu);border-color:var(--dolgu);color:#fff}
-.kaygi .likert input:focus-visible+span{outline:3px solid var(--orange);outline-offset:2px}
-.kaygi-uc{display:flex;justify-content:space-between;gap:.8rem;font-size:var(--t-sm);color:var(--text2)}
-.kaygi .takvim-uyari{color:var(--danger);font-weight:700}
-.kaygi .takvim-uyari:empty{display:none}
+.kaygi h2{font-size:var(--t-xl);line-height:1.4}
+.kaygi-no{font-weight:800;color:var(--teal-d)}
+.kaygi-sec{display:grid;gap:.55rem}
+.kaygi-sec button{min-height:52px;padding:.7rem 1rem;border:1px solid var(--border2);border-radius:var(--r-md);background:var(--surface);color:var(--text);font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.kaygi-sec button[aria-pressed]{background:var(--teal-l);border-color:var(--teal)}
+.kaygi-alt{font-size:var(--t-sm);color:var(--text2)}
 .oy-surdur{margin-bottom:.6rem}
 .yol-say{display:inline-block;min-width:1.3em;margin-left:.2rem;padding:0 .3em;border-radius:99px;background:var(--teal-a);color:var(--teal-d);font-size:.8em;font-weight:800}
 [aria-pressed="true"]>.yol-say{background:rgba(255,255,255,.22);color:inherit}

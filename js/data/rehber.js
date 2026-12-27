@@ -107,10 +107,10 @@ export const ODEV = {
   giris:'Ödev çocuğunuzun işi. Sizin işiniz yanında durmak ve soru sormak.',
   basamak:[
     ['Bekleyin', 'Biraz düşün, ben buradayım.'],
-    ['Anlattırın', 'Soru senden ne istiyor? Kendi cümlenle söyle.'],
-    ['Gösterttirin', 'Bunu çizebilir misin? Fasulyeyle de olur.'],
-    ['Küçültün', 'Sayılar küçük olsaydı? 48 ÷ 4 yerine: 8 cevizi 4 kişiye nasıl paylaştırırsın?'],
-    ['İşaretleyip bırakın', 'Yanına soru işareti koyalım, öğretmenine soralım.'],
+    ['Anlattırın', 'Soru ne istiyor? Kendi cümlenle söyle.'],
+    ['Gösterttirin', 'Bunu çizebilir misin?'],
+    ['Küçültün', '48 ÷ 4 zorsa önce 8 ÷ 4’ü bulalım.'],
+    ['İşaretleyip bırakın', 'Soru işareti koyalım, öğretmenine soralım.'],
   ],
   konusma:{ soru:'34 + 28', cevap:'512', satir:[
     ['siz', 'Aşağı yukarı kaç olmalı? 30 ile 30 kaç eder?'], ['çocuk', '60.'], ['siz', '512, 60’a yakın mı?'], ['çocuk', 'Değil.'],
@@ -127,8 +127,8 @@ export const ODEV = {
 export const TABLO = {
   giris:'Tablo bir günde ezberlenmez; bilinenden türetilir. Günde 5 dakika yeter.',
   yol:[
-    ['2, 5 ve 10', 'İkiye katla; onar say. 5 katı, 10 katının yarısıdır.', '10 × 6 = 60, 5 × 6 = 30', 2],
-    ['Yerini değiştir', 'Birini bilen ötekini de bilir. Öğrenilecek işlem sayısı yarıya yaklaşır.', '3 × 8 = 8 × 3', 2],
+    ['2, 5 ve 10', 'İkiye katla, onar say. 5 katı, 10 katının yarısıdır.', '10 × 6 = 60, 5 × 6 = 30', 2],
+    ['Yerini değiştir', 'Birini bilen ötekini de bilir.', '3 × 8 = 8 × 3', 2],
     ['4 katı', 'İki kez ikiye katla.', '2 × 7 = 14, 4 × 7 = 28', 2],
     ['3 katı', 'İki katına bir kat daha ekle.', '2 × 6 + 6 = 18', 2],
     ['9 katı', '10 katından bir kat geri al.', '10 × 7 − 7 = 63', 3],

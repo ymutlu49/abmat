@@ -15,6 +15,11 @@ const buyuk = (x) => x.charAt(0).toLocaleUpperCase('tr') + x.slice(1);
 /** Çocuk o basamağı yapınca ne görülür? */
 export const gorulen = (l, k) => buyuk((l.gunluk?.isaret || l.oyun?.isaret || '').replace(/^Çocuk /, '')) + (ORNEK[k]?.[l.order] ? ' ' + ORNEK[k][l.order] : '');
 
+/* “Söyleyin” sözü adımlardaki tırnaklı sözün aynısıysa ikinci kez yazılmaz */
+const SAYI = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz', 'on'];
+const kelime = (s) => (s.toLocaleLowerCase('tr').match(/[a-zçğıöşü\d]+/g) || []).map((w) => SAYI.includes(w) ? '' + SAYI.indexOf(w) : w);
+const yineler = (x) => { const A = new Set(kelime((x.adim.join(' ').match(/“[^”]+”/g) || []).join(' '))), S = kelime(x.soyle); return S.filter((w) => A.has(w)).length >= S.length * .7; };
+
 export class BasamakView extends BaseView {
   static #durum(app){ const c = app._getChild(); return (c ? c.basamak : app._basamakSecim) || {}; }
   static #sinif(app){ return SINIF[app._getChild()?.ageGroup] || ''; }
@@ -66,7 +71,7 @@ export class BasamakView extends BaseView {
     return IS.filter(([t]) => l[t]).map(([t, ikon, ad], i) => { const x = l[t], dk = basamakDikkat(x); return `<details class="rhb bsm-is" name="bsm-is"${i ? '' : ' open'}><summary><span>${ikon} ${ad}</span></summary><div data-oku-kap>
       <div class="kg-ust"><h3 data-oku="">${x.t}</h3>${window.App?._a11y?.dinleButton?.('', true) || ''}</div>
       <ol class="kg-adim">${x.adim.map((a) => `<li data-oku="">${a}</li>`).join('')}</ol>
-      <p data-oku=""><b>Söyleyin:</b> ${x.soyle}</p>${x.isaret === hedef ? '' : `<p data-oku=""><b>Oldu mu?</b> ${buyuk(x.isaret.replace(/^Çocuk /, ''))}</p>`}${dk ? `<p class="dikkat" data-oku=""><strong>Dikkat:</strong> ${dk}</p>` : ''}</div></details>`; }).join('');
+      ${yineler(x) ? '' : `<p data-oku=""><b>Söyleyin:</b> ${x.soyle}</p>`}${x.isaret === hedef ? '' : `<p data-oku=""><b>Oldu mu?</b> ${buyuk(x.isaret.replace(/^Çocuk /, ''))}</p>`}${dk ? `<p class="dikkat" data-oku=""><strong>Dikkat:</strong> ${dk}</p>` : ''}</div></details>`; }).join('');
   }
   static #konu(app, el, k){
     const L = VERI.yol[k].levels, D = this.#durum(app), n = D[k], c = app._getChild(), ad = c ? app._esc(c.name) : 'Çocuğunuz', son = n >= L.length, sec = n == null || app._basamakDegis;

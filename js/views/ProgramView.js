@@ -22,6 +22,8 @@ import { bagCoz } from '../data/icerik-curriculum.js';
 const GRADE = { grade_1:1, grade_2:2, grade_3:3, grade_4:4 };
 const yasAd = (y) => y.replace('-', '–') + ' ay';
 const KOLAY = { easy:0, medium:1, hard:2 };
+/** Okul öncesi programının beş alan becerisi, aile diliyle (resmî adları: core/tymm.js OO_BECERI) */
+const ALAN = [['MAB6', '🔢', 'Sayma'], ['MAB1', '⚖️', 'Karşılaştırma ve örüntü'], ['MAB2', '💡', 'Problem çözme'], ['MAB3', '🔷', 'Şekiller ve çizim'], ['MAB4', '📊', 'Bilgi toplama']];
 
 export class ProgramView extends BaseView {
 
@@ -38,7 +40,8 @@ export class ProgramView extends BaseView {
 
   static #okulOncesi(app, yas){
     const L = getOutcomesByAge(yas);
-    return `<div class="prog-liste">${L.map((o) => this.#cikti(app, o, yas)).join('')}</div>`;
+    return ALAN.map(([k, ikon, ad]) => [ikon, ad, L.filter((o) => o.skill === k)]).filter((x) => x[2].length)
+      .map(([ikon, ad, S]) => acilir(ikon, ad, `<div class="prog-liste">${S.map((o) => this.#cikti(app, o, yas)).join('')}</div>`, { sinif:'prog-unite' })).join('');
   }
 
   static #sinif(app, g, c){

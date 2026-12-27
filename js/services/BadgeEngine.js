@@ -12,7 +12,7 @@ class BadgeEngine {
     { id:'week1',    emoji:'🌿', label:'Haftanın Ritmi',  desc:'Bir haftada hedef kadar gün etkinlik',cond:()=>BadgeEngine._goalWeeks()>=1 },
     { id:'week4',    emoji:'🌳', label:'Dört İyi Hafta',  desc:'Toplam dört hafta hedefe ulaşıldı (art arda olması gerekmez)', cond:()=>BadgeEngine._goalWeeks()>=4 },
     { id:'spatial',  emoji:'🧭', label:'Uzamsal Gezgin',  desc:'İlk uzamsal etkinlik tamamlandı', cond:(p,c)=>BadgeEngine._hasSpatial(c) },
-    { id:'dysc',     emoji:'💙', label:'Anlayışlı Ebeveyn',desc:'Diskalkuli modülü tamamlandı',   cond:(p,c)=>p.dyscModuleDone },
+    { id:'dysc',     emoji:'💙', label:'Anlayışlı Ebeveyn',desc:'Diskalkuli rehberi okundu',   cond:(p,c)=>p.dyscModuleDone },
     { id:'teacher',  emoji:'🤝', label:'Köprü Kurucu',    desc:'Öğretmenle görüşme için not yazdı',      cond:(p,c)=>p.teacherMessages?.length>0 },
     { id:'planner',  emoji:'📅', label:'Planlı Ebeveyn',  desc:'Haftalık plan oluşturuldu',       cond:(p,c)=>p.weeklyPlans?.length>0 },
     { id:'calm',     emoji:'🧘', label:'Sakin Zihin',     desc:'Kaygı seansını tamamladı',        cond:(p,c)=>p.breathingDone },

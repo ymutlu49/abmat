@@ -8,7 +8,7 @@
 export const MATH_TALK_CONTEXTS = Object.freeze([
   { id: 'kitchen', emoji: '🍳', ad: 'Mutfakta' },
   { id: 'bath',    emoji: '🛁', ad: 'Banyoda',  renk: '#06B6D4' },
-  { id: 'bedtime', emoji: '🌙', ad: 'Yatmadan' },
+  { id: 'bedtime', emoji: '🌙', ad: 'Yatmadan önce' },
   { id: 'commute', emoji: '🚗', ad: 'Yolda',    renk: '#10B981' },
   { id: 'market',  emoji: '🛒', ad: 'Markette' },
   { id: 'play',    emoji: '🎲', ad: 'Oyunda',   renk: '#0D9488' },

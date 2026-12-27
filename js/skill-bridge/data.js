@@ -145,7 +145,7 @@ const SB_MODULLER = Object.freeze([
       },
       {
         no: 5,
-        eylem: 'Yansıtma: “Bugün ne keşfettin?” diye sorun. Dinleyin.',
+        eylem: 'Sonunda “Bugün ne keşfettin?” diye sorun. Dinleyin.',
       },
     ],
     sorular: [
@@ -199,7 +199,7 @@ const SB_MODULLER = Object.freeze([
       },
       {
         no: 5,
-        eylem: 'Yansıtma: “Hangi sayıdan saymak sana en kolay geldi?”',
+        eylem: 'Sonunda sorun: “Hangi sayıdan saymak sana en kolay geldi?”',
       },
     ],
     sorular: [
@@ -251,7 +251,7 @@ const SB_MODULLER = Object.freeze([
       },
       {
         no: 5,
-        eylem: 'Yansıtma: “Sana en kolay hangi sayı geldi?”',
+        eylem: 'Sonunda sorun: “Sana en kolay hangi sayı geldi?”',
       },
     ],
     sorular: [
@@ -304,7 +304,7 @@ const SB_MODULLER = Object.freeze([
       },
       {
         no: 5,
-        eylem: 'Yansıtma: “Hangi ikili sana en çabuk geldi?”',
+        eylem: 'Sonunda sorun: “Hangi ikili sana en çabuk geldi?”',
       },
     ],
     sorular: [
@@ -355,7 +355,7 @@ const SB_MODULLER = Object.freeze([
       },
       {
         no: 5,
-        eylem: 'Yansıtma: “Hangi ikili kafana en çabuk geldi?”',
+        eylem: 'Sonunda sorun: “Hangi ikili kafana en çabuk geldi?”',
       },
     ],
     sorular: [
@@ -405,7 +405,7 @@ const SB_MODULLER = Object.freeze([
       },
       {
         no: 5,
-        eylem: 'Yansıtma: “Tabloda seni şaşırtan bir şey fark ettin mi?”',
+        eylem: 'Sonunda sorun: “Tabloda seni şaşırtan bir şey fark ettin mi?”',
       },
     ],
     sorular: [
@@ -455,7 +455,7 @@ const SB_MODULLER = Object.freeze([
       },
       {
         no: 5,
-        eylem: 'Yansıtma: “Sayı doğrusu sana neyi gösterdi?”',
+        eylem: 'Sonunda sorun: “Sayı doğrusu sana neyi gösterdi?”',
       },
     ],
     sorular: [
@@ -509,7 +509,7 @@ const SB_MODULLER = Object.freeze([
       },
       {
         no: 5,
-        eylem: 'Yansıtma: “Bardak neden 10 taşıyor, neden 9 veya 11 değil?”',
+        eylem: 'Sonunda sorun: “Bardak neden 10 taşıyor, neden 9 veya 11 değil?”',
       },
     ],
     sorular: [
@@ -559,7 +559,7 @@ const SB_MODULLER = Object.freeze([
       },
       {
         no: 5,
-        eylem: 'Yansıtma: “Bu araçları kendin yapmak sana ne öğretti?”',
+        eylem: 'Sonunda sorun: “Bu araçları kendin yapmak sana ne öğretti?”',
       },
     ],
     sorular: [
@@ -612,7 +612,7 @@ const SB_MODULLER = Object.freeze([
       },
       {
         no: 5,
-        eylem: 'Yansıtma: “7’yi kaç farklı şekilde parçalayabildik?”',
+        eylem: 'Sonunda sorun: “7’yi kaç farklı şekilde parçalayabildik?”',
       },
     ],
     sorular: [
@@ -662,7 +662,7 @@ const SB_MODULLER = Object.freeze([
       },
       {
         no: 5,
-        eylem: 'Yansıtma: “Hangi strateji sana daha kolay geldi — 5’e mi 10’a mı?”',
+        eylem: 'Sonunda sorun: “Hangi yol daha kolay geldi: 5’e mi, 10’a mı?”',
       },
     ],
     sorular: [
@@ -713,7 +713,7 @@ const SB_MODULLER = Object.freeze([
       },
       {
         no: 5,
-        eylem: 'Yansıtma: “İki yol arasındaki fark neydi?”',
+        eylem: 'Sonunda sorun: “İki yol arasındaki fark neydi?”',
       },
     ],
     sorular: [
@@ -762,7 +762,7 @@ const SB_MODULLER = Object.freeze([
       },
       {
         no: 5,
-        eylem: 'Yansıtma: “Çizgi sana ne işe yaradı?”',
+        eylem: 'Sonunda sorun: “Çizgi sana ne işe yaradı?”',
       },
     ],
     sorular: [
@@ -812,7 +812,7 @@ const SB_MODULLER = Object.freeze([
       },
       {
         no: 5,
-        eylem: 'Yansıtma: “Hangi atlamayı zihinde yapabiliyorsun artık?”',
+        eylem: 'Sonunda sorun: “Hangi atlamayı zihinde yapabiliyorsun artık?”',
       },
     ],
     sorular: [
@@ -862,7 +862,7 @@ const SB_MODULLER = Object.freeze([
       },
       {
         no: 5,
-        eylem: 'Yansıtma: “10’dan geçmek neden işe yaradı?”',
+        eylem: 'Sonunda sorun: “10’dan geçmek neden işe yaradı?”',
       },
     ],
     sorular: [
@@ -915,7 +915,7 @@ const SB_MODULLER = Object.freeze([
       },
       {
         no: 5,
-        eylem: 'Yansıtma: “Hangi stratejiyi daha önce hiç düşünmemiştin?”',
+        eylem: 'Sonunda sorun: “Hangi yolu daha önce hiç düşünmemiştin?”',
       },
     ],
     sorular: [
@@ -965,7 +965,7 @@ const SB_MODULLER = Object.freeze([
       },
       {
         no: 5,
-        eylem: 'Yansıtma: “Geçen hafta boyasız olan hangi olgular şimdi renkli?”',
+        eylem: 'Sonunda sorun: “Geçen hafta boyasız olan hangi işlemler şimdi renkli?”',
       },
     ],
     sorular: [
@@ -1000,7 +1000,7 @@ const SB_MODULLER = Object.freeze([
     adimlar: [
       {
         no: 1,
-        eylem: 'Hikaye okuyun: “Ayşe sabah 3, öğleden sonra 4 kitap okudu. Toplam kaç kitap?” İki eli gösterin: sol = sabah, sağ = öğleden sonra.',
+        eylem: 'Hikâye okuyun: “Ayşe sabah 3, öğleden sonra 4 kitap okudu. Toplam kaç kitap?” İki eli gösterin: sol = sabah, sağ = öğleden sonra.',
       },
       {
         no: 2,
@@ -1017,7 +1017,7 @@ const SB_MODULLER = Object.freeze([
       },
       {
         no: 5,
-        eylem: 'Yansıtma: “Soru işaretini nereye koydun? Neden?”',
+        eylem: 'Sonunda sorun: “Soru işaretini nereye koydun? Neden?”',
       },
     ],
     sorular: [
@@ -1068,7 +1068,7 @@ const SB_MODULLER = Object.freeze([
       },
       {
         no: 5,
-        eylem: 'Yansıtma: “Kendi kurduğun problemde en zor neydi?”',
+        eylem: 'Sonunda sorun: “Kendi kurduğun problemde en zor neydi?”',
       },
     ],
     sorular: [

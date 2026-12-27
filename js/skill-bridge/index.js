@@ -18,8 +18,6 @@ export function createSkillBridge({ containerEl, storage = localStorage, namespa
     progressSvc,
     repo,
     bolumMeta:   SB_BOLUM_META,
-    onOpen:      id => app.openModule(id),
-    onClose:     ()  => app.back(),
   });
 
   // view.container'ı ayarla (render metodları içinde kullanmak için)

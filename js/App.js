@@ -715,10 +715,13 @@ class MatEvdeApp {
     this._okulOyunu(m[1], m[2]);
   }
   _rehberAc(id = null){
+    this._rehberListeden = this._activeView === 'rehber' && !!id && !this._rehber;
     this._rehber = id;
     this.show('rehber');
     document.getElementById('rehber-body')?.scrollTo?.(0, 0);
   }
+  /** Geri: konudan (listeden açıldıysa) listeye, listeden geldiği ekrana. */
+  _rehberGeri(){ this._rehber && this._rehberListeden ? this._rehberAc() : this.back(); }
   _rehberSinifSec(s){ this._rehberSinif = s; RehberView.render(this); document.querySelector('#rehber-body .yas-sec summary')?.focus(); }
   async _rehberKopya(b){
     try { await navigator.clipboard.writeText(b.closest('.page').querySelector('[data-kopya]').textContent); this._toast('Not kopyalandı', 'ok'); }
@@ -850,32 +853,29 @@ class MatEvdeApp {
     if(!a || a.assessed===false || !(a.assessed || a.assessedAt)) return { assessed:false };
     const m = {
       [AnxietyLevel.LOW]:   { label:'Rahat',  emoji:'😌', color:'var(--success)', text:'Matematikle aranız rahat görünüyor.' },
-      [AnxietyLevel.MEDIUM]:{ label:'Bazen gergin', emoji:'🤔', color:'var(--amber)', text:'Bazı durumlarda gerildiğinizi belirttiniz. Kısa ve oyunlu etkinlikler iyi bir başlangıçtır.' },
-      [AnxietyLevel.HIGH]:  { label:'Sık gergin', emoji:'💚', color:'var(--purple)', text:'Sık gerildiğinizi belirttiniz. Bu, çocuğunuza zarar vereceğiniz anlamına gelmez; kısa tutun, gerilince ara verin.' },
+      [AnxietyLevel.MEDIUM]:{ label:'Bazen gergin', emoji:'🤔', color:'var(--amber)', text:'Bazen gerildiğinizi belirttiniz. Kısa ve oyunlu etkinliklerle başlayın.' },
+      [AnxietyLevel.HIGH]:  { label:'Sık gergin', emoji:'💚', color:'var(--purple)', text:'Sık gerildiğinizi belirttiniz. Kısa tutun, gerilince ara verin.' },
     }[a.level] || null;
     return m ? { assessed:true, ...m } : { assessed:false };
   }
 
-  _openAnxAssessment(){
-    const K = ['Hiç katılmıyorum','Katılmıyorum','Kararsızım','Katılıyorum','Tamamen katılıyorum'];
+  /** Sorular tek tek gelir; yanıta dokununca sıradaki açılır. */
+  _openAnxAssessment(){ this._anx = { i:0, y:[] }; this._anxSor(); }
+  _anxSor(){
+    const { i, y } = this._anx, n = this._anxQs.length;
     this._openModal(`<div class="kaygi">
-      <h2>Matematikle aranız</h2>
-      <p>Yanıtlar bu cihazda kalır. Bu bir ölçek değildir, tanı koymaz.</p>
-      <p class="kaygi-uc"><span>1: hiç katılmıyorum</span><span>5: tamamen katılıyorum</span></p>
-      ${this._anxQs.map((q,i)=>`<fieldset><legend>${i+1}. ${q.text}</legend><div class="likert">${K.map((ad,v)=>`<label><input type="radio" name="anx-${q.id}" value="${v+1}" aria-label="${ad}"><span aria-hidden="true">${v+1}</span></label>`).join('')}</div></fieldset>`).join('')}
-      <p class="takvim-uyari" id="anx-uyari" role="alert"></p></div>`,
-    `<div class="modal-footer-row"><button class="btn btn-ghost" onclick="App._closeModal()">Sonra</button><button class="btn btn-primary" onclick="App._submitAnxAssessment()">Bitti</button></div>`);
+      <p class="kaygi-no">${i + 1} / ${n}</p>
+      <h2 tabindex="-1">${this._anxQs[i].text}</h2>
+      <div class="kaygi-sec">${['Hiç katılmıyorum','Katılmıyorum','Kararsızım','Katılıyorum','Tamamen katılıyorum'].map((ad, v) => `<button${y[i] === v + 1 ? ' aria-pressed="true"' : ''} onclick="App._anxYanit(${v + 1})">${ad}</button>`).join('')}</div>
+      <p class="kaygi-alt">Yanıtlar bu cihazda kalır. Bu bir ölçek değildir, tanı koymaz.</p></div>`,
+    i ? '<div class="modal-footer-row"><button class="btn btn-ghost" onclick="App._anxGeri()">← Önceki soru</button></div>' : '');
+    document.querySelector('.kaygi h2').focus({ preventScroll:true });
   }
-
-  _submitAnxAssessment(){
-    const Y = this._anxQs.map(q=>({ q, v:+document.querySelector(`[name="anx-${q.id}"]:checked`)?.value }));
-    const bos = Y.find(y=>!y.v);
-    if(bos){
-      document.getElementById('anx-uyari').textContent = 'Yanıtlanmamış soru var; oraya götürdük.';
-      const e = document.querySelector(`[name="anx-${bos.q.id}"]`); e.focus({ preventScroll:true }); e.closest('fieldset').scrollIntoView({ block:'center' });
-      return;
-    }
-    const pct = Math.round(Y.reduce((s,y)=>s + (y.q.rev ? 6 - y.v : y.v), 0) / (Y.length*5) * 100);
+  _anxGeri(){ this._anx.i--; this._anxSor(); }
+  _anxYanit(v){
+    const x = this._anx, n = this._anxQs.length; x.y[x.i] = v;
+    if(x.i < n - 1){ x.i++; return this._anxSor(); }
+    const pct = Math.round(this._anxQs.reduce((s, q, k) => s + (q.rev ? 6 - x.y[k] : x.y[k]), 0) / (n * 5) * 100);
     const level = pct<35 ? AnxietyLevel.LOW : pct<65 ? AnxietyLevel.MEDIUM : AnxietyLevel.HIGH;
     this._parent = { ...this._parent, anxietyProfile:{ level, score:pct, assessedAt:new Date(), assessed:true } };
     this._storage.set('parent', this._parent);
@@ -883,10 +883,11 @@ class MatEvdeApp {
     const gergin = level !== AnxietyLevel.LOW, a = gergin && BugunView.kolaylastir(this);
     this._openModal(`<div class="kaygi"><h2 tabindex="-1">Teşekkürler</h2>
       <p>${this._anxInfo().text}</p>
-      <p>${gergin ? 'Doğru yanıtı bilmeniz gerekmez. “Bunu birlikte bulalım” demeniz yeter. Zorlandığınız yerde bırakın; yarın sürdürürsünüz.' : 'Siz de yanıldığınızda bunu sesli söyleyin: “Bir daha bakayım.” Çocuğunuz yanılmanın olağan olduğunu görür.'}</p>
+      <p>${gergin ? 'Doğru yanıtı bilmeniz gerekmez: “Bunu birlikte bulalım” demeniz yeter.' : 'Yanıldığınızda sesli söyleyin: “Bir daha bakayım.”'}</p>
       ${a ? `<button class="satir" onclick="App._closeModal();App._openActivity('${a.id}')"><span aria-hidden="true">${a.emoji}</span><span><small>Bugün için · ${a.dur} dk</small><strong>${this._esc(a.title)}</strong></span></button>` : ''}
       ${gergin ? `<button class="satir" onclick="App._closeModal();App.show('breathing')"><span aria-hidden="true">🌿</span><span><small>Gerilince</small><strong>Nefes molası</strong></span></button>` : ''}</div>`,
     `<div class="modal-footer-row"><button class="btn btn-primary" onclick="App._closeModal()">Tamam</button></div>`);
+    document.querySelector('.kaygi h2').focus({ preventScroll:true });
     if(this._activeView==='dashboard') this._renderDash(); else if(this._activeView==='progress') this._renderProgress(); else if(this._activeView==='profile') this._renderProfile();
   }
 
@@ -1218,7 +1219,7 @@ class MatEvdeApp {
         ${(b.mathQuestions || []).length ? `<h3>Okurken sorun</h3><ul class="sorular">${b.mathQuestions.map((q) => `<li>${q}</li>`).join('')}</ul>` : ''}
         ${b.forParents ? '' : ProgramView.bag(this, ICERIK_PROG[b.id])}
         ${b.publisher ? `<p class="prog-not">${b.publisher}${b.year ? ' · ' + b.year : ''}</p>` : ''}
-        ${b.link ? `<a href="${b.link}" target="_blank" rel="noopener noreferrer" class="btn btn-soft btn-block" onclick="return App._openExternal('${b.link}', event)">${b.linkLabel || '📖 Yayınevinin sayfası'}</a>` : ''}
+        ${b.link ? `<a href="${b.link}" target="_blank" rel="noopener noreferrer" class="btn btn-soft btn-block">${b.linkLabel || '📖 Yayınevinin sayfası'}</a>` : ''}
         ${this._editBar(b.id, 'book')}</div></details>`;
     const bolum = (ad, l) => l.length ? `<div class="baslik-satir"><h2>${ad}</h2></div>${l.map(kart).join('')}` : '';
     el.innerHTML = islemBag(`${acilir('💬', 'Her kitapta sorabilecekleriniz', `<ul class="sorular">${HER_KITAP.map((q) => `<li>${q}</li>`).join('')}</ul>`)}
@@ -1249,7 +1250,7 @@ class MatEvdeApp {
         return;
       }
     }
-    this._toast('Harika! Sayı Sohbeti başladı 💬','ok');
+    this._toast('Kaydedildi ✓','ok');
   }
 
   /* ══════════════════════════════════════════════
@@ -1801,7 +1802,7 @@ class MatEvdeApp {
   _dkYas(g){ this._dkSinif = g; DiskalkuliView.render(this); const d = document.querySelector('#dysc-body .rhb-sinif').closest('details'); d.open = true; d.querySelector('[aria-pressed="true"]')?.focus(); }
   _dkSec(){ DiskalkuliView.sec(this); }
   _dkEkle(){ DiskalkuliView.ekle(this); }
-  _hesapYolu(id){ this.show('strategies'); this._strategyOpen(id); }
+  _hesapYolu(id){ this.show('strategies'); this._strategyOpen(id, true); }
 
   /* ══════════════════════════════════════════════
      DİJİTAL SUBİTİZİNG OYUNU (Dehaene Number Race ilhamlı)
@@ -1998,7 +1999,7 @@ class MatEvdeApp {
     this._storage.set('parent', this._parent);
     const badges = this._badgeEng.evaluate(this._parent, this._getChild());
     if(badges.length){ this._parent={...this._parent,badges:[...(this._parent.badges||[]),...badges]}; this._storage.set('parent',this._parent); this._badgeModal(badges[0]); }
-    else this._toast('Diskalkuli modülü tamamlandı! 💙','ok');
+    else this._toast('Rehber okundu ✓','ok');
   }
 
   /* ══════════════════════════════════════════════
@@ -2584,31 +2585,7 @@ ${this._canEdit()?`
       }
       this._updateInstallButton();
     } else {
-      this._toast('Tarayıcı henüz hazır değil; birkaç saniye sonra tekrar dene','err');
-    }
-  }
-  /**
-   * Dış linki güvenli şekilde aç — PWA standalone modda
-   * <a target="_blank"> bazı tarayıcılarda sessizce engelleniyor.
-   * Üç katmanlı fallback: window.open → location.href → kullanıcıya kopya
-   */
-  _openExternal(url, ev){
-    try { ev?.preventDefault?.(); } catch {}
-    try {
-      const w = window.open(url, '_blank', 'noopener,noreferrer');
-      if(w){ try { w.opener = null; } catch {} return false; }
-      // popup engellendi — aynı sekmede aç (PDF için tarayıcı viewer açar)
-      window.location.href = url;
-      return false;
-    } catch(e){
-      // En son çare: prompt ile URL'yi kopyalanabilir göster
-      try {
-        navigator.clipboard?.writeText?.(url);
-        this._toast?.('Bağlantı kopyalandı; tarayıcıya yapıştırın','ok');
-      } catch {
-        prompt('Bu bağlantıyı kopyalayıp tarayıcınıza yapıştırın:', url);
-      }
-      return false;
+      this._toast('Tarayıcı henüz hazır değil. Birazdan yeniden deneyin.','err');
     }
   }
 
@@ -3078,7 +3055,7 @@ ${this._canEdit()?`
     if(!this._stories) this._stories=[];
     var s=this._stories[parseInt(idx)]; if(!s) return;
     this._openModal(
-      '<h3 style="margin-bottom:.9rem">✏️ Hikaye Düzenle</h3>'
+      '<h3 style="margin-bottom:.9rem">✏️ Hikâye Düzenle</h3>'
       +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem">'
       +this._eF('Emoji',this._eI('emoji',s.emoji||'🌟'))
       +this._eF('Etiket',this._eI('label',s.label||''))+'</div>'
@@ -3086,7 +3063,7 @@ ${this._canEdit()?`
       +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem">'
       +this._eF('Yaş Grubu',this._eI('age',s.age||''))
       +this._eF('Konu',this._eI('tag',s.tag||''))+'</div>'
-      +this._eF('Hikaye Metni',this._eT('story',s.story||'',90))
+      +this._eF('Hikâye Metni',this._eT('story',s.story||'',90))
       +this._eF('Ders / Mesaj',this._eI('lesson',s.lesson||''))
       +this._eBtns('App._saveStory('+idx+')')
     );
@@ -3097,7 +3074,7 @@ ${this._canEdit()?`
     s.family=this._ef('family'); s.age=this._ef('age');
     s.story=this._ef('story'); s.lesson=this._ef('lesson'); s.tag=this._ef('tag');
     this._persistContent('stories');
-    this._closeModal(); this.show(this._activeView); this._toast('Hikaye güncellendi ✓','ok');
+    this._closeModal(); this.show(this._activeView); this._toast('Hikâye güncellendi ✓','ok');
   }
 
   /* ── Sayı Sohbeti Kartı ─────────────────────────────── */
@@ -3394,8 +3371,10 @@ ${this._canEdit()?`
   _openFact(){ this.show('fact'); }
 
   // ─── Hesap yolları ────────────────────────────────────────
-  _strategyOpen(id){ StrategyView.renderDetail(this, id); const e = document.getElementById('strategies-body'); e?.scrollTo?.(0, 0); e?.querySelector('h2')?.focus({ preventScroll:true }); }
-  _strategyClose(){ StrategyView.render(this); }
+  _strategyOpen(id, dogrudan){ this._yolDogrudan = !!dogrudan; StrategyView.renderDetail(this, id); const e = document.getElementById('strategies-body'); e?.scrollTo?.(0, 0); e?.querySelector('h2')?.focus({ preventScroll:true }); }
+  /** Geri: yoldan listeye (başka ekrandan doğrudan açıldıysa o ekrana), listeden geldiği ekrana. */
+  _strategyGeri(){ document.querySelector('#strategies-body .str-bas') && !this._yolDogrudan ? StrategyView.render(this) : this.back(); }
+  _skillGeri(){ document.querySelector('#skill-body .sb-detail') ? this._skillApp.back() : this.back(); }
   _strategyComplete(id){
     const done = this._storage.get('strategies_done', []);
     if(!done.includes(id)){ done.push(id); this._storage.set('strategies_done', done); }
@@ -3444,7 +3423,7 @@ ${this._canEdit()?`
     const csv = this._exportSvc.activitiesCsv(this._parent, this._getChild());
     const today = new Date().toISOString().slice(0,10);
     this._exportSvc.download(`abmat-etkinlikler-${today}.csv`, csv);
-    this._toast('CSV indirildi 📥','ok');
+    this._toast('Tablo indirildi ✓','ok');
   }
   _exportSummary(){
     if(this._exportSvc.printableReport(this._parent, this._getChild())){
@@ -3463,7 +3442,7 @@ ${this._canEdit()?`
   _a11yReset(){
     this._a11y.reset();
     A11ySettingsView.render(this);
-    this._toast('Erişilebilirlik ayarları sıfırlandı','ok');
+    this._toast('Görünüm ayarları sıfırlandı','ok');
   }
 
   // ─── Çocuk modu ─────────────────────────────────────────
@@ -3738,14 +3717,14 @@ ${this._canEdit()?`
       +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem">'
       +this._eF('Yaş Grubu',this._eI('age',''))
       +this._eF('Konu',this._eI('tag',''))+'</div>'
-      +this._eF('Hikaye Metni *',this._eT('story','',90))
+      +this._eF('Hikâye Metni *',this._eT('story','',90))
       +this._eF('Ders / Mesaj',this._eI('lesson',''))
       +this._eBtns('App._saveNewStory()')
     );
   }
   _saveNewStory(){
     const story = this._ef('story');
-    if(!story){ this._toast('Hikaye metni zorunlu','err'); return; }
+    if(!story){ this._toast('Hikâye metni zorunlu','err'); return; }
     const item = {
       emoji: this._ef('emoji') || '🌟',
       label: this._ef('label'),
@@ -3762,7 +3741,7 @@ ${this._canEdit()?`
     this._closeModal();
     if(this._activeView === 'admin') AdminPanelView.render(this);
     else this.show(this._activeView);
-    this._toast('Hikaye eklendi ✓','ok');
+    this._toast('Hikâye eklendi ✓','ok');
   }
 
   /* ── Yeni Sayı Sohbeti Kartı ────────────────────────────── */

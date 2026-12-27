@@ -13,7 +13,7 @@ const TABS = [
   { id: 'activities', icon: '🎯', ad: 'Etkinlikler',  addLabel: '+ Etkinlik' },
   { id: 'learn',      icon: '📚', ad: 'Akademi',      addLabel: '+ Modül' },
   { id: 'books',      icon: '📖', ad: 'Kitaplar',     addLabel: '+ Kitap' },
-  { id: 'stories',    icon: '🌟', ad: 'Hikayeler',    addLabel: '+ Hikaye' },
+  { id: 'stories',    icon: '🌟', ad: 'Hikâyeler',    addLabel: '+ Hikâye' },
   { id: 'mt',         icon: '💬', ad: 'Sohbet',       addLabel: '+ Kart' },
 ];
 
