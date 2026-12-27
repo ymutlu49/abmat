@@ -151,8 +151,8 @@ body.a11y-xlarge .oy-kutular button{min-height:84px}
 .oy-kontrol{margin-top:.9rem}
 .oy-izgara,.oy-harita{position:relative;display:grid;grid-template-columns:repeat(var(--w),1fr);width:min(100%,calc(var(--w) * 50px));margin:0 auto;border:1px solid var(--og-cizgi)}
 .oy-izgara button{aspect-ratio:1;min-width:0;padding:0;border:.5px solid var(--og-cizgi);border-radius:0;background:var(--og-bos);color:var(--text);font-size:clamp(.72rem,3.4vw,1rem);font-weight:700;cursor:pointer}
-.oy-izgara button[aria-pressed="true"]{background:var(--og-b);color:var(--og-bos)}
-.oy-izgara .sabit[aria-pressed="true"]{background:var(--og-a)}
+.oy-izgara button[aria-pressed="true"]{background:var(--og-b);color:#18211B} /* iki görünümde de turuncu açık renk: üstündeki yazı koyu */
+.oy-izgara .sabit[aria-pressed="true"]{background:var(--og-a);color:var(--og-bos)}
 .eksen-d::after,.eksen-y::after{content:"";position:absolute;pointer-events:none;background:var(--og-m);outline:1px solid var(--og-cizgi)}
 .eksen-d::after{left:50%;top:-6px;bottom:-6px;width:4px;margin-left:-2px}
 .eksen-y::after{top:50%;left:-6px;right:-6px;height:4px;margin-top:-2px}
@@ -328,7 +328,7 @@ a.arac{text-decoration:none;color:inherit}
 .yol-im{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:2px solid var(--border2);background:var(--surface);color:var(--text);font-style:normal;font-size:.85rem;line-height:1}
 .yol-im.rahat{border-color:var(--teal);background:var(--teal-a);color:var(--teal-d)}
 .yol-im.surer{border-color:var(--og-m);background:var(--amber-a)}
-.yol-im.zor{border-color:var(--og-b);background:var(--surface);color:var(--og-b)}
+.yol-im.zor{border-color:var(--og-b);background:var(--surface);color:var(--orange-d)}
 .yol-tema{margin:1.1rem 0 .5rem;font-size:var(--t-md);color:var(--text2)}
 .yol-harita{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:.55rem}
 .yol-tas{position:relative;display:flex;flex-direction:column;align-items:center;gap:.3rem;min-height:104px;padding:.75rem .35rem .6rem;border:2px solid var(--border);border-radius:var(--r-lg);background:var(--surface);color:var(--text);font-family:inherit;text-align:center;cursor:pointer}

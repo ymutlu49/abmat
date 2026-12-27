@@ -35,7 +35,7 @@ const para = (ad, x, yy, w, h, i) => /kuruş|^1 TL/.test(ad)
 const saatYuzu = (cx, cy, r) => [d(cx, cy, r, { l:2, d:'#FFFFFF' }),
   ...say(60, (i) => { const a = i * Math.PI / 30, q = i % 5 ? .95 : .9; return c(cx + r * q * Math.cos(a), cy + r * q * Math.sin(a), cx + r * Math.cos(a), cy + r * Math.sin(a), { l:i % 5 ? .8 : 2 }); }),
   ...say(12, (i) => { const a = (i - 2) * Math.PI / 6; return y(cx + r * .76 * Math.cos(a), cy + r * .76 * Math.sin(a), i + 1, 26, { k:1 }); }),
-  ...say(12, (i) => { const a = (i - 2) * Math.PI / 6; return y(cx + r * 1.08 * Math.cos(a), cy + r * 1.08 * Math.sin(a), (i + 1) * 5 % 60 || '00', 10, { d:TUR }); }),
+  ...say(12, (i) => { const a = (i - 2) * Math.PI / 6; return y(cx + r * 1.08 * Math.cos(a), cy + r * 1.08 * Math.sin(a), (i + 1) * 5 % 60 || '00', 11, { d:'#95501F' }); }),
   d(cx, cy, 3, { d:KOYU })];
 
 const dogru = (yy, L, b = 11) => { const x0 = ML + 24, w = W - 48, n = L.length - 1; return [c(x0 - 10, yy, x0 + w + 10, yy, { l:1.6 }), ...L.flatMap((v, i) => { const x = x0 + i * w / n; return [c(x, yy - (v === '' ? 5 : 9), x, yy + (v === '' ? 5 : 9), { l:1.2 }), ...(v === '' ? [] : [y(x, yy + 21, v, b, { k:1 })])]; })]; };

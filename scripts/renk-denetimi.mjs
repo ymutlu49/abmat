@@ -20,6 +20,7 @@ export function renkDenetimi(){
     if(!a || !b || !m || !zemin){ hata.push(`${ad}: çizim renkleri bulunamadı`); continue; }
     for(const goz of Object.keys(GOZ)) for(const [n, x, y] of [['yeşil ile turuncu', a, b], ['turuncu ile sarı', b, m]]){ const f = renkFarki(x, y, goz); if(f < 17) hata.push(`${ad}, ${goz} görüş: ${n} ayrılmıyor (fark ${f.toFixed(0)})`); }
     if(cizgi) for(const [n, x] of [['yeşil', a], ['turuncu', b]]) if(karsitlik(x, cizgi) < 2.4) hata.push(`${ad}: çizgi ${n} karelerin üstünde seçilmiyor (${karsitlik(x, cizgi).toFixed(2)})`);
+    if(cizgi) for(const [n, yazi, x] of [['yeşilin', zemin, a], ['turuncunun', '#18211B', b]]) if(karsitlik(yazi, x) < 4.5) hata.push(`${ad}: ${n} üstündeki yazı okunmuyor (${karsitlik(yazi, x).toFixed(2)})`);
     for(const [n, x] of [['yeşil', a], ['turuncu', b]]) if(karsitlik(x, zemin) < 3) hata.push(`${ad}: ${n} zeminden ayrılmıyor (${karsitlik(x, zemin).toFixed(2)})`);
   }
   return hata;

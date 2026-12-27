@@ -243,5 +243,6 @@ Kodu yazmayan bir inceleyici gecenin değişikliklerini denedi. On üç bulgunun
 - Yeni denetim `scripts/renk-denetimi.mjs`: iki yaygın renk körlüğü türünü hesapla canlandırıyor, renkler yaklaşırsa derlemeyi durduruyor. Eski renklerle çalıştırınca hata verdi.
 - **Eşleştirme oyunları:** Bulunan çiftler yalnız çerçeve renginden belli oluyordu. Artık her çiftte aynı harf var (A, B, C); ekran okuyucu da söylüyor. Önce rakam denendi, sayı kartlarıyla karıştığı için bırakıldı.
 - Örüntü sorusunda yanlış seçenek kırmızının yanına konan yeşil toptu; yerine çiçek geldi.
+- Turuncu açılınca üç yerde üstündeki ya da içindeki yazı soluk kaldı: yüzlük tabloda boyanan kareler, haritadaki “Biraz zorladı” işareti, kâğıt saatin dakika rakamları. Üçü de düzeldi. 1.170 soru ekranı dokunulmuş hâliyle, açık ve koyu görünümde tarandı; soluk yazı kalmadı.
 - İki deneme düştü, ikisinde de uygulama doğruydu: `taze` ekranın açılış hareketi bitmeden, `yer` bölüm yüklenmeden ölçüyordu. Eşikler değişmedi, bekleme koşulu eklendi.
 - **Bilmediğimiz:** Hesap, gerçek bir renk körü çocuğun yerini tutmaz.
