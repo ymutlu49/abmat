@@ -49,7 +49,7 @@ Sayılarla zorlanan çocuk için yardım vardır, ama **tanı konmaz**. Uzmana y
 
 ## 4. Dil
 
-- **Az yazı.** Çok metin aileyi ürkütür. Bir ekranın bir işi ve bir asıl düğmesi olur. Ekranda simge ve kısa ad durur; açıklama, neden, kaynak ve okuldaki karşılığı kapalı başlıkta bekler, dokununca açılır. Yeni bir cümle eklemeden önce var olanı kısalt ya da kapat.
+- **Az yazı.** Çok metin aileyi ürkütür. Bir ekranın bir işi ve bir asıl düğmesi olur. Ekranda simge ve kısa ad durur; açıklama, neden, kaynak ve okuldaki karşılığı kapalı başlıkta bekler, dokununca açılır. Yeni bir cümle eklemeden önce var olanı kısalt ya da kapat. Pencereler de aynı ölçüye girer. Alttan çıkan çubuk (kurulum, yeni sürüm) menüyü kapatmaz, oyunda ve çocuk modunda çıkmaz.
 - Kapatılmayanlar: güvenlik notu, çocuğa sorulacak soru, “tanı koymaz” uyarısı. Bunlar kısa yazılır ama her zaman görünür.
 - Ebeveyne "siz", çocuğa "sen". Öneri cümlesi emir gibi değil, sahne gibi: "Masaya 9 fasulye koyun. ‘13 olsun istiyoruz, kaç tane gerek?’ diye sorun."
 - Cümle 10–12 sözcüğü geçmesin. Bir cümlede bir iş.
