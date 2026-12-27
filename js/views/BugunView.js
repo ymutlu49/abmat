@@ -4,6 +4,7 @@ import { KAGIT_OYUN } from '../data/kagit-oyun.js';
 import { BaseView } from './BaseView.js';
 import { AksamView } from './AksamView.js';
 import { AnView } from './AnView.js';
+import { BasamakView } from './BasamakView.js';
 import { OyunView } from './OyunView.js';
 import { ProgramView } from './ProgramView.js';
 import { YolService } from '../services/YolService.js';
@@ -73,6 +74,6 @@ export class BugunView extends BaseView {
       <div class="baslik-satir"><h2>Bugün</h2><span>${n ? (kalan.length ? 'Bugün için yeter; isterseniz sürdürün.' : 'Hepsi tamam!') : 'Biri yeter.'}</span></div>
       ${buyuk ? `<div class="${ilk === 'aksam' ? 'aksam-kart' : 'gunun'}" data-bugun="${ilk}" data-oku-kap><small data-oku="Bugün için öneri:">${buyuk.ust}</small><div><span aria-hidden="true">${buyuk.ikon}</span><div><h2 data-oku="">${app._esc(buyuk.ad)}</h2><p data-oku="">${app._esc(buyuk.alt)}</p></div></div><div class="bgn-dug"><button class="btn btn-block" onclick="${buyuk.is}">${buyuk.dug}</button>${app._a11y?.dinleButton?.('', true) || ''}</div></div>` : ''}
       ${yarim ? `<button class="satir oy-surdur" onclick="App._okulOyunu('${yarim.kod}'${yarim.yas ? `,'${yarim.yas}'` : ''})"><span aria-hidden="true">${OYUN[yarim.kod].ikon}</span><span><small>Yarım kaldı · ${yarim.i + 1}. sorudasınız</small><strong>${OYUN[yarim.kod].ad}</strong></span></button>` : ''}
-      <div class="etk-liste">${sira.filter((k) => k !== ilk).map((k) => `<button class="satir${d.yap.includes(k) ? ' tamam' : ''}" data-bugun="${k}" onclick="${S[k].is}"><span aria-hidden="true">${S[k].ikon}</span><span><small>${S[k].ust}</small><strong>${app._esc(S[k].ad)}</strong></span>${d.yap.includes(k) ? '<b class="oy-ok" aria-label="Yapıldı">✓</b>' : ''}</button>`).join('')}</div></section>`;
+      <div class="etk-liste">${sira.filter((k) => k !== ilk).map((k) => `<button class="satir${d.yap.includes(k) ? ' tamam' : ''}" data-bugun="${k}" onclick="${S[k].is}"><span aria-hidden="true">${S[k].ikon}</span><span><small>${S[k].ust}</small><strong>${app._esc(S[k].ad)}</strong></span>${d.yap.includes(k) ? '<b class="oy-ok" aria-label="Yapıldı">✓</b>' : ''}</button>`).join('')}${BasamakView.bugun(app)}</div></section>`;
   }
 }

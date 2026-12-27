@@ -1,6 +1,6 @@
 /* ABMATO — BasamakView (Çocuğum hangi basamakta?)
    Konu seçilir; aile çocuğun rahat yaptığı son satıra dokunur; sıradaki basamağın üç kısa işi açılır. Puan ve yaş karşılaştırması yok.
-   Seçim çocuğun kaydında durur: c.basamak = { add:5 } (0: en baştan). Kaydı olmayan ailede yalnız açık ekranda.
+   Seçim çocuğun kaydında durur: c.basamak = { add:5 } (0: en baştan); c.basamakSon son çalışılan konudur (Bugün’de tek satır). Kaydı olmayan ailede yalnız açık ekranda.
    Basamak metinleri büyük olduğundan ekran açılınca iner; service worker çevrimdışı kullanım için saklar. */
 import { BaseView } from './BaseView.js';
 import { BASAMAK, basamakKonusu, basamakSinif, basamakOyun, basamakDikkat } from '../data/basamak.js';
@@ -26,6 +26,8 @@ export class BasamakView extends BaseView {
   static kart(){ return `<button class="satir" onclick="App._basamakAc()"><span aria-hidden="true">🪜</span><span><strong>Çocuğum hangi basamakta?</strong><small>20 konu. Bir satır seçin, sıradaki küçük işi görün</small></span></button>`; }
   /** Bir öğrenme çıktısından basamak listesine geçiş (oyun bitişi, konu ayrıntısı). */
   static bag(app, kod, ek = 'Basamak basamak: sıradaki küçük iş'){ const k = basamakKonusu(kod); return k ? `<div class="etk-liste" style="margin-top:.6rem">${this.satir(app, k, ek)}</div>` : ''; }
+  /** Bugün: en son bakılan konunun sıradaki işi. Hiç basamak seçmemiş ailede görünmez. */
+  static bugun(app){ const k = app._getChild()?.basamakSon; return BASAMAK[k] ? `<button class="satir" data-bugun="basamak" onclick="App._basamakAc('${k}')"><span aria-hidden="true">${BASAMAK[k][0]}</span><span><small>Kaldığınız basamak</small><strong>${BASAMAK[k][1]}: sıradaki küçük iş</strong></span></button>` : ''; }
   /** Gelişim ekranı: işaretlenen konular */
   static gelisim(app){
     const L = Object.keys(this.#durum(app)).filter((k) => BASAMAK[k]);
@@ -85,9 +87,9 @@ export class BasamakView extends BaseView {
       <button class="baglanti" style="margin-top:1rem" onclick="App._basamakAc()">← Öteki konular</button>`);
   }
   static #yaz(app, k, n){
-    const c = app._getChild(), D = { ...this.#durum(app), [k]:n };
+    const c = app._getChild(), D = { ...this.#durum(app), [k]:n }, son = n < VERI.yol[k].levels.length ? k : null; // konu bittiyse Bugün’de anılmaz
     if(c){
-      app._parent = { ...app._parent, children:app._parent.children.map((x) => x.id === c.id ? { ...x, basamak:D } : x) };
+      app._parent = { ...app._parent, children:app._parent.children.map((x) => x.id === c.id ? { ...x, basamak:D, basamakSon:son } : x) };
       app._storage.set('parent', app._parent);
     } else app._basamakSecim = D;
   }

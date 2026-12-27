@@ -34,8 +34,9 @@ const HOST = process.argv[2] || 'http://localhost:8123';
       await p.click('#prog-body [data-konu=add]'); await p.waitForSelector('.bsm-hedef'); t(ad('gelişimden geri'), (await p.innerText('.bsm-hedef b')) === '6');
       if(ag !== 'preschool') t(ad('okul oyunu'), await p.locator('#basamak-body .satir').count() >= 1);
     }
+    if(ag){ await p.evaluate(() => App.show('dashboard')); await p.waitForTimeout(250); const s = p.locator('[data-bugun=basamak]'); t(ad('bugünde kaldığı konu'), await s.count() === 1 && /Toplama ve çıkarma/.test(await s.innerText())); if(ag === 'grade_2') await p.screenshot({ path:'/tmp/abmato-ekran/bsm-bugun.png' }); await s.click(); await p.waitForSelector('.bsm-hedef'); t(ad('bugünden basamağa'), (await p.innerText('.bsm-hedef b')) === '6'); }
     await p.click('text=Değiştir'); await p.waitForSelector('.bsm-s'); t(ad('değiştir seçili gösterir'), await p.locator('.bsm-s[aria-pressed=true][data-n="5"]').count() === 1);
-    await p.click('.bsm-s[data-n="12"]'); await p.waitForSelector('text=Bu konunun son basamağı'); t(ad('son basamak'), !(await p.locator('.bsm-is').count()));
+    await p.click('.bsm-s[data-n="12"]'); await p.waitForSelector('text=Bu konunun son basamağı'); t(ad('son basamak'), !(await p.locator('.bsm-is').count())); if(ag){ await p.evaluate(() => App.show('dashboard')); await p.waitForTimeout(200); t(ad('biten konu bugünde yok'), !(await p.locator('[data-bugun=basamak]').count())); await p.evaluate(() => App._basamakAc('add')); await p.waitForSelector('text=Bu konunun son basamağı'); }
     await p.click('text=Değiştir'); await p.click('.bsm-s[data-n="0"]'); await p.waitForSelector('.bsm-hedef'); await p.click('text=Zor geldi'); await p.waitForTimeout(150); t(ad('ilk basamakta geri yok'), (await p.innerText('.bsm-hedef b')) === '1' && /acelesi yok/.test(await p.innerText('.bsm-soz')));
     await p.click('text=← Öteki konular'); await p.waitForTimeout(150); t(ad('listeye dönüş'), await p.locator('#basamak-body .satir').count() === 20);
     t(ad('dış istek ' + dis.slice(0, 2)), !dis.length); await S.close();
