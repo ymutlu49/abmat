@@ -26,6 +26,7 @@ import { programDenetimi } from './scripts/program-denetimi.mjs';
 import { oyunDenetimi } from './scripts/oyun-denetimi.mjs';
 import { problemDenetimi } from './scripts/problem-denetimi.mjs';
 import { duzeyDenetimi } from './scripts/duzey-denetimi.mjs';
+import { eskiCss } from './scripts/eski-css.mjs';
 import { denetleBasamak } from './scripts/basamak-denetimi.mjs';
 import { yazDenetimi } from './scripts/yaz-denetimi.mjs';
 import { birinciDenetimi } from './scripts/birinci-denetimi.mjs';
@@ -126,6 +127,10 @@ async function main() {
   const og = (await readFile(join(ROOT, 'css/oyun.css'), 'utf8')).split('\n').filter((l) => /^(:root\{--og|\.og[-{ >]|\.etk-cizim|\.rhb)/.test(l));
   await appendFile(join(DIST, 'assets/css/site.css'), '\n/* css/oyun.css içinden */\n.etk-cizim,.rhb-ic,.rhb-oyku{--text:var(--ink);--text2:var(--ink-2);--ff-body:var(--ff);--border:var(--line);--border2:var(--line-2);--amber-a:var(--amber-soft);--t-xs:.8rem;--t-sm:.95rem;--t-xl:1.3rem;--t-md:1rem;--t-lg:1.1rem;--r-md:14px;--teal:var(--green);--teal-d:var(--green-d);--teal-a:var(--green-50)}\n' + og.join('\n') + '\n.acc[open] .rhb-kanit:not([open]) summary::after{content:"+"}\n.acc .rhb-kanit summary{padding-inline:0}\n.rhb-dene .btn{background:var(--surface);border:1px solid var(--line-2)}\n');
 
+  // Eski telefonlar için kısa CSS adları açılır (uygulamanınki 3. adımda)
+  const cssAc = async (f) => writeFile(f, eskiCss(await readFile(f, 'utf8')), 'utf8');
+  await cssAc(join(DIST, 'assets/css/site.css'));
+
   // 2a) Varlık sürümleme (cache-busting): site.css / site.js → içerik hash'li ad
   // Böylece her içerik değişiminde URL değişir; dosya eskimez (saklama süresi: web/_headers).
   const assetMap = {};
@@ -159,6 +164,7 @@ async function main() {
       .replace(/\{\{ETKINLIK\}\}/g, ACTIVITIES.length)
       .replace(/\{\{OYUN\}\}/g, oyun.oyun).replace(/\{\{AKSAM\}\}/g, duzey.soru);
     for (const [from, to] of Object.entries(assetMap)) html = html.split(from).join(to);
+    html = html.replace(/ style="[^"]*"|<style>[\s\S]*?<\/style>/g, eskiCss);
     await writeFile(file, html, 'utf8');
   }
   const llms = join(DIST, 'llms.txt');
@@ -176,13 +182,16 @@ async function main() {
     await cp(src, join(appOut, item), { recursive: true });
     copied++;
   }
+  for (const f of await readdir(join(appOut, 'css'))) if (f.endsWith('.css')) await cssAc(join(appOut, 'css', f));
   log(`uygulama → dist/app/ kopyalandı (${copied} öğe)`);
 
   // 3a) js modülleri paketlenir. import() ile çağrılan ekranlar ayrı parça olur, gerekince iner.
   //     Yeni bir modül service-worker.js listesine yazılmadıysa derleme durur (liste kaynaktan çalışırken de kullanılır).
   const jsKok = join(appOut, 'js'), swKaynak = await readFile(join(appOut, 'service-worker.js'), 'utf8');
-  const pak = await paketle({ entryPoints:[join(jsKok, 'main.js')], bundle:true, splitting:true, format:'esm', target:'es2020', charset:'utf8', minifyWhitespace:true, minifySyntax:true, outdir:join(appOut, 'paket'), chunkNames:'p-[name]-[hash]', metafile:true, logLevel:'warning' });
+  const pak = await paketle({ entryPoints:[join(jsKok, 'main.js')], bundle:true, splitting:true, format:'esm', target:'es2019', charset:'utf8', minifyWhitespace:true, minifySyntax:true, outdir:join(appOut, 'paket'), chunkNames:'p-[name]-[hash]', metafile:true, logLevel:'warning' });
   for (const g of Object.keys(pak.metafile.inputs)) { const y = '.' + join(process.cwd(), g).slice(appOut.length).replaceAll('\\', '/'); if (!swKaynak.includes(`'${y}'`)) throw new Error(`service-worker.js CORE_ASSETS içinde yok: ${y}`); }
+  // iOS 16.4 öncesi geriye bakan düzenli ifadeyi okuyamaz; bir tane bile olsa uygulama hiç açılmaz.
+  for (const f of await readdir(join(appOut, 'paket'))) if (/\(\?<[=!]/.test(await readFile(join(appOut, 'paket', f), 'utf8'))) throw new Error(`eski iPhone’da açılmaz: ${f} içinde (?<= ya da (?<! var`);
   const cikti = Object.entries(pak.metafile.outputs).map(([k, v]) => ({ ad:k.split('/').pop(), v }));
   const ana = cikti.find((x) => x.ad === 'main.js'), onceden = new Set();
   const izle = (x) => { for (const i of x.v.imports) if (i.kind === 'import-statement') { const ad = i.path.split('/').pop(); if (!onceden.has(ad)) { onceden.add(ad); izle(cikti.find((c) => c.ad === ad)); } } };

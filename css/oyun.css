@@ -45,7 +45,7 @@ body.a11y-contrast.a11y-dark{--og-a:#6CC071;--og-b:#EE9A63;--og-m:#E8C16C;--og-s
 .og-nes{font-size:1.5em}
 .og-buyuk{font-size:1.9rem;font-weight:800;line-height:1.2}
 .og-satir{display:block}
-.og-kroki{position:relative;width:min(100%,230px);aspect-ratio:1.25;margin:0 auto;border:3px solid var(--og-cizgi);border-radius:4px;background:var(--surface);font-size:1.9rem}
+.og-kroki{position:relative;width:min(100%,230px);min-height:140px;aspect-ratio:1.25;margin:0 auto;border:3px solid var(--og-cizgi);border-radius:4px;background:var(--surface);font-size:1.9rem}
 .og-kroki>*{position:absolute;text-align:center;line-height:1.1}
 .og-kroki .u{top:.3rem;left:50%;transform:translateX(-50%)}
 .og-kroki .a{bottom:.3rem;left:50%;transform:translateX(-50%)}
@@ -386,7 +386,7 @@ a.arac{text-decoration:none;color:inherit}
 .rhb-uc .sec-dugme{padding:.4rem .3rem}
 .rhb-gizli{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .rhb-ic *+h2{margin-top:2.2rem}
-.rhb-ic :is(h2,h3)[id]{scroll-margin-top:90px}
+.rhb-ic h2[id],.rhb-ic h3[id]{scroll-margin-top:90px}
 .rhb-kanit a{color:inherit;text-decoration:underline}
 .rhb-oku dl,.rhb-oyku dl{margin:.7rem 0}
 .rhb-oku dl>div{padding:.55rem 0;border-top:1px solid var(--border)}
@@ -396,7 +396,7 @@ a.arac{text-decoration:none;color:inherit}
 .rhb-ic .rhb-dene p{margin:.2rem 0 .6rem}
 .rhb-oku-ad{font-size:var(--t-xl);padding-right:2.6rem;text-wrap:balance}
 .rhb-oyku{border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);padding:1rem 1.1rem;margin:0 0 .9rem;line-height:1.55}
-.rhb-oyku :is(h2,h3){margin:0;font-size:var(--t-lg)}
+.rhb-oyku h2,.rhb-oyku h3{margin:0;font-size:var(--t-lg)}
 .rhb-oyku p{margin:.4rem 0;font-size:var(--t-md)}
 .rhb-oyku .yer{margin:.1rem 0 .5rem;font-size:var(--t-sm);color:var(--text2)}
 .rhb-oyku dl>div{display:flex;gap:.6rem;padding:.2rem 0;font-size:var(--t-md)}
@@ -565,3 +565,4 @@ body.a11y-dark .tts-btn[aria-pressed="true"]{color:#06201d}
 .bsm-hedef{display:flex;align-items:center;gap:.8rem;font-size:var(--t-lg);font-weight:700;line-height:1.4;margin:.2rem 0 .5rem}
 .bsm-soz{margin:0 0 .8rem;padding:.7rem .9rem;border-radius:var(--r-md);background:var(--raised);line-height:1.5}
 .bsm-is h4{margin:0;font-size:var(--t-md)}
+@supports not (aspect-ratio:1){.oy-izgara button{min-height:36px}.oy-harita span{min-height:44px}.ritim b{height:34px}}

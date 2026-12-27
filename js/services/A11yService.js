@@ -66,6 +66,8 @@ class A11yService {
     b.classList.toggle('a11y-contrast', !!p.contrast);
     b.classList.toggle('a11y-dark', !!p.dark);
     b.classList.toggle('a11y-large', !!p.large || !!p.xlarge);
+    document.documentElement.classList.toggle('yazi-buyuk', !!p.large || !!p.xlarge);
+    document.documentElement.classList.toggle('yazi-dev', !!p.xlarge);
     b.classList.toggle('a11y-xlarge', !!p.xlarge);
     b.classList.toggle('a11y-dyslexic', !!p.dyslexic);
     b.classList.toggle('a11y-reduce-motion', !!p.reduceMotion);

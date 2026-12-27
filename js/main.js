@@ -3,6 +3,7 @@
    ES modül olarak yüklenir; DOM hazır olduğunda uygulamayı başlatır.
 ═══════════════════════════════════════════════════════════ */
 
+import './core/eski-tarayici.js'; // ilk sırada kalmalı
 import { MatEvdeApp } from './App.js';
 
 /* Giriş kapısı kaldırıldı: ABMATO hesap istemez.

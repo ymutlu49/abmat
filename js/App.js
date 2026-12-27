@@ -3119,7 +3119,7 @@ ${this._canEdit()?`
           ${footer?`<div class="modal-footer">${footer}</div>`:''}
         </div>
       </div>`;
-    const bas = document.querySelector('#modals .modal-body :is(h1,h2,h3)');
+    const bas = document.querySelector('#modals .modal-body h1, #modals .modal-body h2, #modals .modal-body h3');
     if(bas){ bas.id ||= 'modal-baslik'; const m = document.querySelector('#modals .modal'); m.removeAttribute('aria-label'); m.setAttribute('aria-labelledby', bas.id); }
     this._bekciKoy();
     // Bind escape-to-close and focus trap
@@ -3180,7 +3180,7 @@ ${this._canEdit()?`
     if(!f) return;
     if(f !== document.body && f.isConnected && f.offsetParent) return f.focus({ preventScroll:true });
     setTimeout(() => {
-      const k = document.querySelector('.modal-overlay') || !['BODY', 'HTML'].includes(document.activeElement?.tagName) ? null : document.querySelector('.view.active :is(h1,h2)');
+      const k = document.querySelector('.modal-overlay') || !['BODY', 'HTML'].includes(document.activeElement?.tagName) ? null : document.querySelector('.view.active h1, .view.active h2');
       if(k){ if(!k.hasAttribute('tabindex')) k.tabIndex = -1; k.focus({ preventScroll:true }); }
     }, 0);
   }

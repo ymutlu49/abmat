@@ -33,6 +33,7 @@ const CORE_ASSETS = [
   './js/main.js',
   './js/App.js',
   './js/core/constants.js',
+  './js/core/eski-tarayici.js',
   './js/core/tymm.js',
   './js/core/yasa-gore.js', './js/core/islem.js',
   './js/core/etkinlik-suz.js',

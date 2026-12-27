@@ -137,3 +137,5 @@ body.a11y-dark .sy-kare i{color:#F0C35A}
 .sy-soru h2,.sy-son h2{font-size:1.25rem;line-height:1.35;margin-bottom:.5rem}
 .sy-son .btn{margin-top:.6rem}
 .sy-taslar{display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;margin:1rem 0;font-weight:700}
+/* aspect-ratio bilmeyen eski telefonlar (iOS 14 ve öncesi, Chrome 87 ve öncesi): kareler düzleşmesin */
+@supports not (aspect-ratio:1){.ms-onluk button{height:60px;padding:8px}.ms-alan i::before{content:"";display:block;padding-top:100%}.sy-kare{min-height:52px}.s4 .sy-kare{min-height:46px}.s10 .sy-kare{min-height:32px}}

@@ -90,3 +90,29 @@ Dayanak: `reports/gece-arastirmasi/2-konu-ogretimi.md`.
 - **Yeni yazdırma:** Sayı Yolu tahtası (1–10, 1–20, 1–100, çeyrekler), sayı kâğıtları ve taşlarla. Malzeme sayısı 19.
 - Kâğıt oyunları öğretmen okuma formuna eklendi. Yeni deneme: `kagit` (201 denetim).
 - Site menüsü 1081–1160 piksel genişlikte sağdan taşıyordu; düzeldi.
+
+### 11. tur (02.12–02.28) — Dönen aile, erişilebilirlik, adım adım gezinti
+- Zilde her gün duran kırmızı nokta kalktı: yeni bir şey yokken “bir şey kaçırdınız” diyordu. Bugün’de oyunun neden önerildiği yazıyor.
+- Üç hafta sonra dönen aile, zorlanan çocuk, otobüste ve büyükanne senaryoları tıklanarak gezildi.
+- Otomatik erişilebilirlik taraması: başlık sırası, bağlantı altı çizgisi ve düğme adları düzeltildi. `site` denemesi artık bunları da yakalıyor. **Ekran okuyucu kullanan biri denemedi.**
+
+### 12. tur (02.25–02.46) — Bağımsız denetimler ve kod incelemesi
+- Metinleri yazmayan okuyucular 366 soruyu, 160 metni, 213 etkinliği ve 223 basamağı ayrı ayrı okudu. Bulgular tek tek yeniden hesaplanarak uygulandı; doğrulanmayanlar uygulanmadı.
+- Kod incelemesinde 12 hata düzeltildi. En önemlisi: iOS 16.4’ten eski iPhone’da uygulamanın hiç açılmamasına yol açabilecek bir yazım. Yeni deneme: `hata`. **Gerçek eski iPhone’da denenmedi.**
+
+### 13. tur (02.28–02.36) — “Çocuğum hangi basamakta?”
+- Sitedeki Evde Destek uygulamaya da geldi: 20 konu, 223 basamak, 669 kısa iş. Aile, çocuğun rahat yaptığı son satıra dokunur; sıradaki basamağın üç işi açılır.
+- “Yörünge, D3–D5” gibi sözler “konu, basamak” oldu. Her basamağın altında ne görüleceği yazıyor.
+- Uygulama açıkken gelen bağlantı artık doğru ekranı açıyor.
+- 3.3.5 çıktısının yanlış konuya bağlanması düzeldi.
+
+### 14. tur (02.36–03.01) — Etkinlik ve basamak metinleri
+- 188 etkinlikte yaklaşık 580 alan, Evde Destek’in 20 konusunda yaklaşık 1.200 alan düzeltildi. En çok şunlar vardı: malzemede olmayan eşya, sınıfın üstünde sayı, adımla tutmayan soru, cevabı söyleyen cümle, küçük parça.
+- Çarpma–bölme ve örüntü konularında işler bir basamak kaymıştı; yerine oturdu.
+- Küçük parça, su, ip ve kesme geçen işlerin altında kendiliğinden “Dikkat” satırı çıkıyor (`basamakDikkat`).
+- “Kâğıt üzerinde” başlığı “Masa başında” oldu: içindeki işlerin çoğunda kâğıt yok.
+- Yeni denetim `scripts/basamak-denetimi.mjs` derlemede çalışıyor.
+- **Karar bekliyor:** Basamak adları (örneğin “Hiyerarşik Sınıflayan”) çerçeveden geldiği için değiştirilmedi; aileye ağır gelebilir.
+
+### 15. tur (03.01– ) — Öğretmen formu, ikinci okuma
+- Okuma formuna Evde Destek eklendi: konu konu 23 bölüm. Form şimdi 69 bölüm, toplam yaklaşık 15 saat. Süre kestirimdir.
