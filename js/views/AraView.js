@@ -2,6 +2,8 @@
    Tek kutu: konu yazılırsa bütün içerikten öneriler; işlem yazılırsa (52 − 27) önce sorulacak soru, sonra adımlar.
    Adımlar tek tek açılır: ailenin işi yanıtı vermek değil, bir sonraki soruyu sormaktır. Çocuk modunda bu ekran yoktur. */
 import { islemBag } from '../core/islem.js';
+import { islemCizim } from '../data/islem-cizim.js';
+import { cizimKutu } from '../data/rehber.js';
 import { islemAnlat, islemCoz, islemKonu, islemSinif, islemYaz, benzerIslem } from '../core/islem-anlat.js';
 import { ARA_OBEK, araBul, araDisi } from '../services/AraService.js';
 import { SIK } from '../data/rehber.js';
@@ -43,7 +45,7 @@ export class AraView extends BaseView {
     return `<section class="kutu ara-islem" aria-label="${ad} nasıl anlatılır"><h2>${ad}</h2>
       <p>Önce çocuğunuz denesin. Takılırsa şunu sorun:</p><p class="rhb-de">“${y.sor}”</p>
       ${n ? `<h3>${y.yol}</h3><ol class="ara-adim">${y.adim.slice(0, n).map((a, i) => `<li${i === n - 1 ? ' tabindex="-1" class="son"' : ''}>${a}</li>`).join('')}</ol>` : ''}
-      ${bitti ? `${y.kon ? `<p>${y.kon}</p>` : ''}${y.not ? `<p class="ara-not">${y.not}</p>` : ''}<p class="ara-not">Çocuğunuz başka bir yoldan aynı sonuca varıyorsa o yol da doğrudur.</p>` : ''}
+      ${bitti ? `${cizimKutu(islemCizim(x, y))}${y.kon ? `<p>${y.kon}</p>` : ''}${y.not ? `<p class="ara-not">${y.not}</p>` : ''}<p class="ara-not">Çocuğunuz başka bir yoldan aynı sonuca varıyorsa o yol da doğrudur.</p>` : ''}
       <div class="rhb-dug">${bitti ? '<button class="btn btn-primary btn-sm" onclick="App._araBenzer()">Bir benzerini sorun</button>' : `<button class="btn btn-primary btn-sm" onclick="App._araAdim()">${n ? 'Sonraki adım' : 'İlk adımı göster'} <small>${n + 1}/${y.adim.length}</small></button>`}${y.masa ? `<button class="btn btn-soft btn-sm" onclick="App._masaKisa('${y.masa}')">🧮 Masada göster</button>` : ''}</div></section>`;
   }
   static benzer(app){ const x = islemCoz(app._ara.q); if(x) this.doldur(app, islemYaz(benzerIslem(x)).replace(/\u00A0/g, ' ')); }

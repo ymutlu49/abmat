@@ -77,7 +77,7 @@ const CORE_ASSETS = [
   './js/data/etkinlik-kaynak.js',
   './js/data/oyun-yollari.js',
   './js/data/icerik-curriculum.js',
-  './js/data/oyun-gorsel.js', './js/data/okul-cizim.js',
+  './js/data/oyun-gorsel.js', './js/data/okul-cizim.js', './js/data/islem-cizim.js',
   './js/data/oyun-cekirdek.js',
   './js/data/oyunlar-1-2.js',
   './js/data/oyunlar-3-4.js',

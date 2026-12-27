@@ -224,3 +224,10 @@ Kodu yazmayan bir inceleyici gecenin değişikliklerini denedi. On üç bulgunun
 - Hepsi 360 piksel genişlikte tek tek görüldü; 9’u düzeltildi. Yeni denetim: her resim tam bir karta uymalı, alt yazıdaki eşitlikler doğru olmalı.
 - **Dayanak:** Üretken çizim yerine hazır ve sade gösterim seçildi; amaç aileye yöntemi göstermek. Ailelerde sınanmadı.
 - “Bir Bakışta Kaç” denemesindeki ara sıra düşen madde uygulamanın değil, denemenin yanlışıydı (karışık kipte domino sorusu 6 olabilir).
+
+### 31. tur (06.05–06.20) — Ödevdeki işlemin resmi
+- “Konu ara” ekranına yazılan işlemin adımları bitince, aynı sayılarla yolun resmi de çıkıyor: 52 − 27 için bozulan onluk, 7 × 8 için 5 sıra ile 2 sıra, 24 × 3 için parçalara ayrılmış alan, 347 + 285 için elde satırı. Oyundaki “Adım adım bak” bölümünde de var.
+- Resim, sonucu gösterdiği için ancak son adımdan sonra görünüyor; önce çocuk düşünüyor.
+- Yaklaşık 7.700 işlemin 4.800’üne resim çiziliyor. Kalanlar (0 ile işlem, çok büyük sayı, sıfırları sona bırakma) resimsiz; süs yok.
+- Denetim, boyalı kareleri sayıp işlemle karşılaştırıyor ve elde satırını yeniden hesaplıyor. İlk çalışmasında bir yanlış yakaladı: 96 + 478 işleminin blokları telefona sığmıyordu.
+- **Bilmediğimiz:** Aile resmi kullanıyor mu, yoksa yalnız sonuca mı bakıyor? Sahada görülecek.

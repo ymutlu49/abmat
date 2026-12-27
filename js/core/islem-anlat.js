@@ -73,7 +73,7 @@ function carp(a, b){
     return { yol:'Sıfırları sona bırakma', sor:`${s(a)} × ${s(b)} kaç eder?`, adim:[`Önce sıfırsız çarp: ${s(a)} × ${s(b)} = ${x}.`, `${[a, b].filter((n) => n > 9).map((n) => `${bs(n)} = ${s(n)} × ${bs(n / s(n))}`).join(' ve ')}. Ayırdığın sıfır: ${z}.`, `Çarpımın sonuna ${z} sıfır yaz: ${bs(t)}.`], not:x % 10 ? '' : `${x} sayısının kendi sıfırı ayrıdır. Onu da sayarsanız bir sıfır eksik kalır.` }; }
   const [cok, az] = parca(K).length === 1 && parca(B).length > 1 ? [B, K] : parca(B).length === 1 ? [K, B] : [B, K];
   const bol = tek(az) ? parca(cok).map((x) => [x, az]) : parca(az).map((x) => [cok, x]), L = bol.map(([x, y]) => x * y);
-  return { yol:'Parçalayıp çarpma', sor:'Hangi parçası kolay?', adim:[`${tek(az) ? `${bs(cok)} = ${yaz(parca(cok))}` : `${bs(az)} = ${yaz(parca(az))}`}. Her parçayı ayrı çarp.`, ...bol.map(([x, y], i) => `${bs(x)} × ${bs(y)} = ${bs(L[i])}.`), `Topla: ${yaz(L)} = ${bs(t)}.`], not:'Alt alta yazınca da bu parçalar toplanır.' };
+  return { yol:'Parçalayıp çarpma', sor:'Hangi parçası kolay?', adim:[`${tek(az) ? `${bs(cok)} = ${yaz(parca(cok))}` : `${bs(az)} = ${yaz(parca(az))}`}. Her parçayı ayrı çarp.`, ...bol.map(([x, y], i) => `${bs(x)} × ${bs(y)} = ${bs(L[i])}.`), `Topla: ${yaz(L)} = ${bs(t)}.`], not:'Alt alta yazınca da bu parçalar toplanır.', alan:tek(az) ? [parca(cok), az] : [parca(az), cok] };
 }
 function bol(a, b){
   const q = Math.floor(a / b), k = a % b, sor = `Kaç tane ${bs(b)} bir araya gelince ${bs(a)} olur ya da ona yaklaşır?`;
@@ -83,7 +83,7 @@ function bol(a, b){
   if(q <= 10) return { yol:'Çarpmayı düşünme', sor, adim:[`Çarpmaya çevir: ▢ × ${bs(b)} = ${bs(a)}.`, k ? `En yakını: ${q} × ${bs(b)} = ${bs(q * b)}. Geriye ${bs(a)} − ${bs(q * b)} = ${k} kalır.` : `${q} × ${bs(b)} = ${bs(a)}.`, son], ...(k && { kon, not:'Kalan her zaman bölenden küçüktür.' }) };
   if(ON[b] && !k) return { yol:'İçindeki parçaları sayma', sor:`${bs(a)} içinde kaç tane ${ON[b].toLocaleLowerCase('tr')} var?`, adim:[`${bs(q)} tane ${ON[b].toLocaleLowerCase('tr')}, ${bs(a)} eder.`, `${bs(a)} ÷ ${bs(b)} = ${bs(q)}.`], kon };
   let r = a; const L = parca(q);
-  return { yol:'Parça parça bölme', sor:`Bölüm kaç basamaklı olur? 10 × ${bs(b)}${a >= 100 * b ? ` ve 100 × ${bs(b)}` : ''} kaç eder?`, adim:[...L.map((x) => { const y = `${bs(x)} × ${bs(b)} = ${bs(x * b)}. Geriye ${bs(r)} − ${bs(x * b)} = ${bs(r - x * b)} kalır.`; r -= x * b; return y; }), ...(L.length > 1 ? [`Bölümü topla: ${yaz(L)} = ${bs(q)}.`] : []), ...(k ? [son] : [])], kon, ...(/0/.test(String(q).slice(0, -1)) || q % 10 === 0 ? { not:'Bölümdeki sıfır yerini tutar; atlanırsa sonuç küçülür.' } : {}) };
+  return { yol:'Parça parça bölme', sor:`Bölüm kaç basamaklı olur? 10 × ${bs(b)}${a >= 100 * b ? ` ve 100 × ${bs(b)}` : ''} kaç eder?`, alan:[L, b], adim:[...L.map((x) => { const y = `${bs(x)} × ${bs(b)} = ${bs(x * b)}. Geriye ${bs(r)} − ${bs(x * b)} = ${bs(r - x * b)} kalır.`; r -= x * b; return y; }), ...(L.length > 1 ? [`Bölümü topla: ${yaz(L)} = ${bs(q)}.`] : []), ...(k ? [son] : [])], kon, ...(/0/.test(String(q).slice(0, -1)) || q % 10 === 0 ? { not:'Bölümdeki sıfır yerini tutar; atlanırsa sonuç küçülür.' } : {}) };
 }
 const kesirle = ({ op, a, b, p, q }) => {
   if(!p || !q) return { uyari:'Paydası sıfır olan kesir olmaz. Soruyu yeniden okuyun.' };
@@ -97,7 +97,7 @@ export const islemSinif = ({ op, a, b, p }) => p ? '4' : op === '+' || op === '�
 /** Aynı konunun rehberdeki adını bulmaya yarayan sözcükler */
 export const islemKonu = ({ op, a, b, p }) => p ? ['kesir', op === '+' ? 'toplama' : ''] : op === '+' ? ['toplama', eldeli(a, b) && a + b > 20 ? 'eldeli' : ''] : op === '−' ? ['çıkarma', bozmali(a, b) && a > 20 ? 'bozarak' : ''] : op === '×' ? ['çarpma', ''] : ['bölme', a % b ? 'kalanlı' : ''];
 
-/** → { yol, sor, adim:[…], kon?, not?, masa?, sonuc } ya da { uyari } */
+/** → { yol, sor, adim:[…], kon?, not?, masa?, alan? } ya da { uyari }; alan: çizim için [parçalar, öbür çarpan] */
 export function islemAnlat(x){
   if(x.p !== undefined) return kesirle(x);
   const { op, a, b } = x;

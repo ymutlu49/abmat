@@ -11,7 +11,8 @@ import { sese } from '../core/ses.js';
 import { islemBag } from '../core/islem.js';
 import { BaseView } from './BaseView.js';
 import { OYUN, oyunKur } from '../data/oyunlar.js';
-import { anlatKutu } from '../data/rehber.js';
+import { anlatKutu, cizimKutu } from '../data/rehber.js';
+import { islemCizim } from '../data/islem-cizim.js';
 import { bs, kar } from '../data/oyun-cekirdek.js';
 import { kesirYazi } from '../data/oyun-gorsel.js';
 import { ipucu as konuIpucu, islemOku, yanlisOku } from '../data/oyun-ipucu.js';
@@ -361,7 +362,7 @@ export class OyunView extends BaseView {
   static #adimlar(t, o){
     const x = o.bitti && o.mesajTur === 'goster' && t.tip !== 'yap' && islemOku(t), y = x && islemAnlat(x);
     if(!y?.adim || y.adim.length < 2 || (t.acik?.match(/=/g) || []).length > 1) return '';
-    return `<details class="oy-adim"><summary>Adım adım bak</summary><p>${y.yol}</p><ol>${y.adim.map((a) => `<li>${a}</li>`).join('')}</ol></details>`;
+    return `<details class="oy-adim"><summary>Adım adım bak</summary><p>${y.yol}</p><ol>${y.adim.map((a) => `<li>${a}</li>`).join('')}</ol>${cizimKutu(islemCizim(x, y))}</details>`;
   }
   static #bitir(o, ok){
     const t = o.L[o.i];

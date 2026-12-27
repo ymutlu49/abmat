@@ -197,8 +197,9 @@ const kanit = (m) => `<details class="rhb-kanit"><summary>Neye dayanıyor?</summ
 export const masaDug = (y) => `<button class="btn btn-soft btn-sm" onclick="App._masaKisa('${y}')">🧮 Masada göster</button>`;
 const KUCUK = /düğme|fındık|ceviz|boncuk|nohut|fasulye|kapak|zeytin/i;
 /** Bir anlatım kartının içi */
-const cizim = (c) => c ? `<figure class="etk-cizim">${c[0]}<figcaption>${altYazi(c[1])}</figcaption></figure>` : '';
-const kartIci = (x, oyun, masa) => `<p>${x.sinir}</p><ol>${li(x.adim)}</ol>${cizim(okulCizim(x))}
+/** [çizim, alt yazı] → resim kutusu */
+export const cizimKutu = (c) => c ? `<figure class="etk-cizim">${c[0]}<figcaption>${altYazi(c[1])}</figcaption></figure>` : '';
+const kartIci = (x, oyun, masa) => `<p>${x.sinir}</p><ol>${li(x.adim)}</ol>${cizimKutu(okulCizim(x))}
       <p class="rhb-de"><b>Deyin:</b> “${x.deyin}”</p><p class="rhb-deme"><b>Demeyin:</b> “${x.demeyin}”</p>${x.eski ? `<p class="rhb-eski"><b>Siz böyle öğrenmiş olabilirsiniz:</b> ${x.eski}</p>` : ''}<div class="rhb-dug">${x.masa ? masa(x.masa) : ''}${oyun(x.kod, x.yas)}</div>${KUCUK.test(x.soru + x.adim + x.deyin) ? '<p class="rhb-uyari">Küçük parçalar 3 yaşından küçük kardeş için boğulma tehlikesidir. İş bitince toplayın.</p>' : ''}`;
 /** Bir öğrenme çıktısının anlatım kartları, kapalı kutu olarak: program listesi, öğrenme haritası, oyun sonu ve site */
 export function anlatKutu(kod, masa = masaDug){

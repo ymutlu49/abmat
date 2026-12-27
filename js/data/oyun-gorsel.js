@@ -244,6 +244,11 @@ export const V = {
     const T = Math.max(...S.map((L) => L.reduce((t, [n]) => t + n, 0))), W = 276;
     return svg(280, S.length * 38 - 2, S.map((L, j) => { let x = 2; return L.map(([n, y = n], i) => { const w = n / T * W, c = kare(x, 3 + j * 38, w, 30, (y === '?' ? 'og-ara' : 'og-s' + (i % 2 + 1)) + ' og-k1', 0) + yazi(x + w / 2, 18.5 + j * 38, y, 13, 'og-ys'); x += w; return c; }).join(''); }).join(''), S.map((L) => L.map(([n, y = n]) => y === '?' ? 'aranan' : y || n).join(' ile ')).join('; altında '));
   },
+  /** parçalara ayrılmış alan: üstte parçalar, solda öbür çarpan, içeride çarpımlar (ölçekli değildir; yazı sığsın diye) */
+  alan(P, yan){
+    const bin = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0'), T = P.reduce((t, n) => t + n, 0), sol = bin(yan).length * 8 + 12, W = 276 - sol, en = P.map((n) => Math.max(bin(n * yan).length * 7.6 + 12, 34)), bos = W - en.reduce((t, n) => t + n, 0);
+    let x = sol; return svg(280, 74, yazi(sol / 2, 48, bin(yan), 13, 'og-ys') + P.map((n, i) => { const w = en[i] + Math.max(0, bos) * n / T, c = yazi(x + w / 2, 11, bin(n), 13, 'og-ys') + kare(x, 23, w, 48, `og-s${i % 2 + 1} og-k1`, 0) + yazi(x + w / 2, 47.5, bin(n * yan), 13, 'og-ys'); x += w; return c; }).join(''), P.map((n) => `${n} × ${yan} = ${n * yan}`).join(', '));
+  },
   /** kutudan kutuya okla giden adımlar: [sayı, işlem, sayı, işlem, …] */
   akis(L){
     const K = L.filter((_, i) => i % 2 === 0), O = L.filter((_, i) => i % 2), w = Math.max(...K.map((k) => String(k).length)) * 8.5 + 14, u = Math.max(...O.map((o) => String(o).length)) * 6.5 + 12, W = K.length * w + O.length * u;
