@@ -1,6 +1,7 @@
 /* ABMATO — AnView (Günün anı)
    Aile “sofradayız” der, malzemesiz ve en çok 5 dakikalık tek iş görür: sorulacak soru ve birkaç kısa adım.
    app._an = { k: an, g: yaş grubu (kaydı olmayan ailede), i: kaçıncı soru, son: yapılan etkinlik } */
+import { adimlar } from '../core/yasa-gore.js';
 import { islemBag } from '../core/islem.js';
 import { BaseView } from './BaseView.js';
 import { ANLAR, anListe } from '../data/anlar.js';
@@ -30,8 +31,6 @@ export class AnView extends BaseView {
     if(app._getChild()) app._complete(id);
     this.render(app); this.#odak();
   }
-  /** “2. sınıf: …” diye başlayan adım yalnız o sınıfa görünür. */
-  static #adimlar(a, g){ return a.steps.map((s) => /^([1-4])\. sınıf: (.+)$/s.exec(s) || s).filter((m) => typeof m === 'string' || g === 'grade_' + m[1]).map((m) => typeof m === 'string' ? m : m[2][0].toLocaleUpperCase('tr') + m[2].slice(1)); }
   /** Uygulamaya dönünce günün saatine uyan an */
   static simdi(h = new Date().getHours()){ return h >= 20 || h < 5 ? 'bedtime' : h >= 17 ? 'meal' : h < 10 ? 'commute' : 'waiting'; }
   static #odak(){ const h = document.querySelector('#an-body h2'); if(h){ h.tabIndex = -1; h.focus({ preventScroll:true }); } document.getElementById('an-body')?.closest('.view')?.scrollTo?.(0, 0); window.scrollTo(0, 0); }
@@ -40,7 +39,7 @@ export class AnView extends BaseView {
     const el = document.getElementById('an-body'); if(!el) return;
     if(!app._an) this.ac(app, 'meal');
     if(!app._an.L.length){ el.innerHTML = `<div class="bos"><p>Bu an için etkinlik bulunamadı.</p></div>${this.cipler(app._an.k)}`; return; }
-    const { k, L, i, son } = app._an, x = ANLAR[k], a = app._repo.byId(L[i]), g = this.#grup(app), soru = sorulacak(a, g), [ilk, ...gerisi] = this.#adimlar(a, g);
+    const { k, L, i, son } = app._an, x = ANLAR[k], a = app._repo.byId(L[i]), g = this.#grup(app), soru = sorulacak(a, g), [ilk, ...gerisi] = adimlar(a.steps, g, app._getChild()?.programYas);
     el.innerHTML = islemBag(`${app._getChild() ? '' : `<div class="cip-sira an-grup" role="group" aria-label="Çocuğunuzun sınıfı">${GRUP.map(([y, ad]) => `<button class="sec-dugme" data-g="${y}" aria-pressed="${y === g}" onclick="App._anGrup('${y}')">${ad}</button>`).join('')}</div>`}
       ${son ? `<section class="an-kart bitti"><small>${x.ikon} ${x.ad}</small><h2>Bugünlük bu yeter.</h2>
         <div class="rhb-dug">${app._getChild() ? `<button class="btn btn-primary" onclick="App.show('dashboard')">Ana sayfa</button>` : '<button class="btn btn-primary" onclick="App.beginFree()">Çocuğuma göre başlat</button>'}${L.length > 1 ? '<button class="btn btn-soft" onclick="App._anBaska()">Bir soru daha</button>' : ''}</div></section>`

@@ -49,7 +49,7 @@ import { AksamView } from './views/AksamView.js';
 import { MasaView } from './views/MasaView.js';
 import { SayiYoluView } from './views/SayiYoluView.js';
 import { ProblemView } from './views/ProblemView.js';
-import { yasaGore } from './core/yasa-gore.js';
+import { yasaGore, adimlar } from './core/yasa-gore.js';
 import { programLink } from './core/tymm.js';
 import { SayiDogrusuView } from './views/SayiDogrusuView.js';
 import { BugunView } from './views/BugunView.js';
@@ -1420,7 +1420,7 @@ class MatEvdeApp {
       ${ETK_DIKKAT[id] ? `<p class="dikkat" data-oku=""><strong>Dikkat:</strong> ${ETK_DIKKAT[id]}</p>` : ''}
       ${ETK_CIZIM[id] ? (([ciz, y])=>`<figure class="etk-cizim">${ciz}<figcaption>${altYazi(y)}</figcaption></figure>`)(ETK_CIZIM[id]()) : ''}
       ${this._yasaGore(id, true)}
-      <ol class="adimlar" aria-label="Nasıl yapılır?">${a.steps.map((s,i)=>`<li data-oku="${i+1}. adım.">${s}</li>`).join('')}</ol>
+      <ol class="adimlar" aria-label="Nasıl yapılır?">${adimlar(a.steps, c?.ageGroup, c?.programYas).map((s,i)=>`<li data-oku="${i+1}. adım.">${s}</li>`).join('')}</ol>
       ${birlikte ? iki : ''}
       <div class="etk-ekler" role="group" aria-label="Daha fazlası">${EK.map(([k, ad]) => `<button class="sec-dugme" data-ek="${k}" aria-expanded="false" aria-controls="etk-ek" onclick="App._etkEk('${k}')">${ad}</button>`).join('')}</div>
       <div id="etk-ek">${EK.map(([k, , ic]) => `<div data-ic="${k}" hidden>${ic}</div>`).join('')}</div>
@@ -1757,7 +1757,7 @@ class MatEvdeApp {
     const anx = this._anxInfo();
     const say = {}; done.forEach(id=>{ const k=this._repo.byId(id).category; say[k]=(say[k]||0)+1; });
     const denenen = Object.keys(this._CatLabels).filter(k=>say[k]).sort((a,b)=>say[b]-say[a]);
-    const enCok = Math.max(1, ...Object.values(say));
+    const enCok = Math.max(5, ...Object.values(say)); // tek etkinlik dolu çubuk görünmesin
 
     document.getElementById('prog-body').innerHTML=`
       ${this._renderWeeklyRhythmCard(this._streakSvc.getWeeklyProgress())}
@@ -1765,16 +1765,15 @@ class MatEvdeApp {
       ${izgara([kutu('🧭', 'Öğrenme haritası', 'App._yolAc()'), kutu('🪜', 'Hangi basamakta?', 'App._basamakAc()'), kutu(anx.assessed ? anx.emoji : '📝', 'Matematikle aranız', 'App._openAnxAssessment()', anx.assessed ? anx.label : '8 soru · 2 dk')], 'gelisim')}
 
       <div class="baslik-satir"><h2>${done.length || oynanan.length ? `${this._esc(c.name)} ile: ${this._yapilan(c)}` : 'İlk etkinliğiniz sizi bekliyor'}</h2></div>
-      ${done.length ? `<div class="kutu" style="background:var(--surface);border:1px solid var(--border)">
-          ${denenen.map(k=>`<div class="konu"><span>${this._CatEmoji[k]} ${this._CatLabels[k]}</span><b>${say[k]}</b><i style="width:${Math.round(say[k]/enCok*100)}%"></i></div>`).join('')}
-        </div>` : `<button class="btn btn-primary" onclick="App.show('activities')">Etkinlik seç</button>`}
+      ${done.length ? '' : `<button class="btn btn-primary" onclick="App.show('activities')">Etkinlik seç</button>`}
 
       ${oynanan.length ? `<div class="baslik-satir"><h2>Son oyunlar</h2><button class="baglanti" onclick="App._yolAc()">Harita →</button></div>${izgara(oynanan.slice(0,6).map((x)=>x.h))}` : ''}
 
       ${BasamakView.gelisim(this)}
 
       ${done.length ? `<div class="baslik-satir"><h2>Son etkinlikler</h2></div>
-        ${izgara(done.slice().reverse().slice(0,6).map(id=>{ const e=this._repo.byId(id); return kutu(e.emoji, e.title, `App._openActivity('${id}')`, this._getNote(id) ? '📝 not' : ''); }))}` : ''}
+        ${izgara(done.slice().reverse().slice(0,6).map(id=>{ const e=this._repo.byId(id); return kutu(e.emoji, e.title, `App._openActivity('${id}')`, this._getNote(id) ? '📝 not' : ''); }))}
+        ${acilir('📊', 'Konulara göre', denenen.map(k=>`<div class="konu"><span>${this._CatEmoji[k]} ${this._CatLabels[k]}</span><b>${say[k]}</b><i style="width:${Math.round(say[k]/enCok*100)}%"></i></div>`).join(''))}` : ''}
     `;
   }
 
@@ -2040,7 +2039,7 @@ class MatEvdeApp {
   ══════════════════════════════════════════════ */
 
   _renderNotifs(){
-    const notifs = this._notifSvc.getAll();
+    const notifs = this._notifSvc.getAll().filter((n)=>!n.read || Date.now() - new Date(n.date) < 6048e5); // okunmuş eski bildirim bir hafta sonra düşer
     this._notifSvc.markAllRead();
     this._updateNotifDot();
 

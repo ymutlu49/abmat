@@ -162,16 +162,18 @@ export class OyunView extends BaseView {
     if(o.mesaj) el.querySelector('.oy-geri')?.scrollIntoView({ block:'nearest' });
     if(dur) el.querySelector('.oy-dur').scrollIntoView({ block:'nearest' }); // iki düğmesi de görünsün
   }
+  /** “a; b; c.” — cümle olan seçenekte noktalama ikilenmez. */
+  static #dizi(L){ return `${L.map((x) => x.replace(/\.$/, '')).join('; ')}.`.replace(/([?!])[;.]/g, '$1'); }
   /** Sesli okumaya eklenen seçenek ya da kart metinleri. */
   static #secenekSesi(t, o){
-    const oku = (ad, L) => L.every((x) => /[\p{L}\d]/u.test(x)) ? ` ${ad}: ${L.join('; ')}.` : '';
+    const oku = (ad, L) => L.every((x) => /[\p{L}\d]/u.test(x)) ? ` ${ad}: ${this.#dizi(L)}` : '';
     if(t.tip === 'sira') return oku('Kartlar', o.s.k.map((i) => sese(t.ogeler[i])));
     if(t.tip === 'esle') return oku('Solda', t.cift.map((c) => sese(c[0]))) + oku('Sağda', o.s.sag.map((i) => sese(t.cift[i][1])));
     if(t.tip === 'ayir') return oku('Kutular', t.kutu.map(sese)) + (t.oge[o.s.i] ? oku('Elindeki', [sese(t.oge[o.s.i][0])]) : '');
     if(t.tip !== 'sec' && t.tip !== 'cok') return '';
     const kare = t.secenek.some((x) => / kare$/.test(sese(x)));
-    const L = t.secenek.map(sese).map((x) => SIRA_AD[/^(\d)\.$/.exec(x)?.[1] - 1] || (kare ? x.replace(/^\p{L}+$/u, '$& daire') : x));
-    return L.every((x) => /[\p{L}\d]/u.test(x) && x !== 'artı') && new Set(L).size === L.length ? ' Seçenekler: ' + L.join('; ') + '.' : '';
+    const L = t.secenek.map(sese).map((x) => SIRA_AD[/^(\d)\.$/.exec(x)?.[1] - 1] || (kare ? x.replace(/^(?:kırmızı|mavi|sarı|yeşil)$/, '$& daire') : x));
+    return L.every((x) => /[\p{L}\d]/u.test(x) && x !== 'artı') && new Set(L).size === L.length ? ' Seçenekler: ' + this.#dizi(L) : '';
   }
   /** Problemin şerit resmi: istenince ya da ilk yanlıştan sonra açılır, soru bitince cevapla dolar. */
   static #serit(t, o){

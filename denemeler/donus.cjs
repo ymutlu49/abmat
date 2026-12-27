@@ -62,6 +62,17 @@ const uyg = (p, v) => p.waitForFunction((v) => window.App?._activeView === v, v)
       await p.setViewportSize({ width:360, height:740 }); await p.evaluate(async () => { App._okulOyunu('MAT.4.4.1'); for(let i = 0; i < 40 && App._oyun.L[App._oyun.i].tip !== 'ayir'; i++) App._okulOyunu('MAT.4.4.1', undefined, true); }); await p.waitForTimeout(300);
       t('kutu adı taşmaz', await p.evaluate(() => [...document.querySelectorAll('.oy-kutular strong')].every((e) => e.scrollWidth <= e.closest('button').clientWidth))); await p.screenshot({ path:'/tmp/abmato-ekran/donus-kutu.png' });
     })(),
+    (async () => { // Yapılmadan geçilen öneri sırasını başkasına verir
+      const p = await (await b.newContext({ viewport:{ width:390, height:844 }, serviceWorkers:'block' })).newPage(); p.on('pageerror', (e) => hata.push(e.message)); await p.clock.install({ time:new Date('2027-01-04T18:10:00') }); await p.goto(HOST + '/app/'); await p.waitForFunction(() => window.App);
+      await p.evaluate(() => { App._parent = { id:'p', name:'', onboardingComplete:true, badges:[], children:[{ id:'c', name:'Deniz', ageGroup:'grade_2', completedActivities:[], observations:[] }] }; App._childId = 'c'; });
+      const L = []; for(let i = 0; i < 14; i++){ await p.clock.setSystemTime(new Date(2027, 0, 4 + i, 18, 10)); L.push(await p.evaluate(() => { App.show('dashboard'); const d = App._storage.get('bugun').c; return { e:d.e, o:d.o.kod || d.o.tur }; })); }
+      const say = (k) => Math.max(...Object.values(L.reduce((T, x) => ({ ...T, [x[k]]:(T[x[k]] || 0) + 1 }), {}))); t('aynı etkinlik en çok iki gün', say('e') <= 2); t('aynı oyun en çok üç gün', say('o') <= 3); t('gün içinde öneri değişmez', await p.evaluate(() => { const a = App._storage.get('bugun').c.e; App.show('games'); App.show('dashboard'); return App._storage.get('bugun').c.e === a; }));
+      await p.evaluate(() => { App._getChild().completedActivities = ['a05']; App.show('progress'); }); t('konular kapalı gelir', await p.locator('#prog-body .konu').count() === 1 && !await p.locator('#prog-body .konu').isVisible());
+      const adim = (g, id, y) => p.evaluate(([g, id, y]) => { Object.assign(App._getChild(), { ageGroup:g, programYas:y }); App._openActivity(id); return document.querySelector('.modal .adimlar').innerText; }, [g, id, y]);
+      t('başka sınıfın adımı görünmez', !/yedişer/.test(await adim('grade_2', 'y10')) && /Altışar ya da yedişer/.test(await adim('grade_3', 'y10')));
+      const u = await adim('grade_4', 'y16'); t('iki sınıflı adımda yalnız kendi satırı', /mililitre/.test(u) && !/sınıf|Yarım litreden/.test(u));
+      t('5 yaş satırı 3 yaşta çıkmaz', /geriye sayın/.test(await adim('preschool', 'y22', '60-72')) && !/geriye sayın|sınıf/.test(await adim('preschool', 'y22', '36-48'))); await p.context().close();
+    })(),
   ]);
   await b.close(); console.log('geçti', gecti, 'kaldı', kaldi, 'hata', hata); process.exit(kaldi.length || hata.length ? 1 : 0);
 })();

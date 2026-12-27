@@ -23,3 +23,14 @@ export function yasaGore(not, sinif, yas){
   if(bas(P[0]) > 0) L.unshift({ et:'', metin:not.slice(0, bas(P[0])).trim() });
   return L.map((x) => ({ ...x, metin:x.metin.charAt(0).toLocaleUpperCase('tr') + x.metin.slice(1), benim:!!sinif && !!x.et && etiketUyar(x.et, sinif, yas) }));
 }
+/** Adımlar: “2. sınıf: …” ya da “3. ve 4. sınıfta …” diye başlayan yalnız o çocuğa görünür, etiketi düşer. Çocuk yoksa hepsi olduğu gibi. */
+export function adimlar(steps, sinif, yas){
+  if(!sinif) return steps;
+  const buyut = (s) => s.charAt(0).toLocaleUpperCase('tr') + s.slice(1);
+  return steps.map((s) => {
+    const m = /^((?:\d\. ve )?\d\. sınıf)ta (.+)$/s.exec(s);
+    if(m && !m[2].includes('sınıf')) return etiketUyar(m[1], sinif, yas) ? buyut(m[2]) : '';
+    const L = yasaGore(s, sinif, yas);
+    return L.some((x) => x.et) ? L.filter((x) => !x.et || x.benim).map((x) => x.metin).join(' ') : s;
+  }).filter(Boolean);
+}

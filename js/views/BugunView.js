@@ -20,17 +20,22 @@ export class BugunView extends BaseView {
     const c = app._getChild(); if(!c) return null;
     const K = app._storage.get('bugun') || {}; let d = K[c.id];
     if(d?.gun === gunAd() && d.yas === c.ageGroup && app._repo.byId(d.e)) return d;
-    const L = YolService.oneriler(app, 8), done = new Set(c.completedActivities || []);
+    // Yapılmadan geçilen öneri her gün yeniden çıkmaz: etkinlik iki, oyun üç ayrı günden sonra sırasını verir.
+    const pas = { ...d?.pas }, gec = (k) => { if(k){ const n = (pas[k] || 0) + 1; delete pas[k]; pas[k] = n; } };
+    if(d?.yas === c.ageGroup) [['etkinlik', d.e], ['oyun', d.o && this.#ad(d.o)]].forEach(([tur, k]) => { if(d.yap.includes(tur)) delete pas[k]; else gec(k); });
+    Object.keys(pas).slice(0, -12).forEach((k) => delete pas[k]); // eskiler yeniden önerilebilir
+    const L = YolService.oneriler(app, 8).filter((x) => x.etkinlik ? !(pas[x.etkinlik] > 1) : !(pas[this.#ad(x)] > 2)), done = new Set(c.completedActivities || []);
     const e = L.find((x) => x.etkinlik)?.etkinlik
-      || app._recEngine.recommend(app._parent, c, 9, app._adaptEng, (a) => ProgramView.yakinlik(c, a)).find((a) => !done.has(a.id))?.id || app._getDailyProblem()?.id;
-    d = { gun:gunAd(), yas:c.ageGroup, e, o:this.#oyun(app, c, L), yap:[] };
+      || app._recEngine.recommend(app._parent, c, 24, app._adaptEng, (a) => ProgramView.yakinlik(c, a)).find((a) => !done.has(a.id) && !(pas[a.id] > 1))?.id || app._getDailyProblem()?.id;
+    d = { gun:gunAd(), yas:c.ageGroup, e, o:this.#oyun(app, c, L, pas), yap:[], pas };
     app._storage.set('bugun', { ...K, [c.id]:d });
     return d;
   }
-  static #oyun(app, c, L){
+  static #ad(o){ return (o.kod || o.tur) + (o.yas ? '@' + o.yas : ''); }
+  static #oyun(app, c, L, pas){
     const x = L.find((y) => !y.etkinlik); if(x) return { tur:x.tur, kod:x.kod, yas:x.yas, neden:x.neden, konular:x.konular };
-    if(!c.baslangic && !YolService.oynadi(c)) return { tur:'basla' };
-    const s = this.siradakiOyunlar(app, 1)[0]; return { tur:'yeni', kod:s.kod, yas:s.yas };
+    if(!c.baslangic && !YolService.oynadi(c) && !(pas.basla > 2)) return { tur:'basla' };
+    const S = this.siradakiOyunlar(app, 12), s = S.find((x) => !(pas[this.#ad(x)] > 2)) || S[0]; return { tur:'yeni', kod:s.kod, yas:s.yas };
   }
   /** Sınıfın henüz oynanmamış oyunları; hepsi oynandıysa baştan. */
   static siradakiOyunlar(app, n){

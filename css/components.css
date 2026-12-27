@@ -521,6 +521,7 @@
 .bilgi li:first-child{border-top:0}
 /* Yaş ya da sınıf: yalnız seçili olan görünür */
 .yas-sec{margin-bottom:.9rem}
+.oyun-izgara+.yas-sec{margin-top:.9rem}
 .yas-sec>summary{display:inline-flex;align-items:center;gap:.6rem;min-height:44px;padding:.35rem 1rem;border:1px solid var(--border2);border-radius:var(--r-full);background:var(--surface);font-size:var(--t-md);font-weight:800;list-style:none;cursor:pointer}
 .yas-sec>summary::-webkit-details-marker{display:none}
 .yas-sec>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin-top:-4px}
