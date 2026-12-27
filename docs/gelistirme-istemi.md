@@ -49,6 +49,8 @@ Sayılarla zorlanan çocuk için yardım vardır, ama **tanı konmaz**. Uzmana y
 
 ## 4. Dil
 
+- **Az yazı.** Çok metin aileyi ürkütür. Bir ekranın bir işi ve bir asıl düğmesi olur. Ekranda simge ve kısa ad durur; açıklama, neden, kaynak ve okuldaki karşılığı kapalı başlıkta bekler, dokununca açılır. Yeni bir cümle eklemeden önce var olanı kısalt ya da kapat.
+- Kapatılmayanlar: güvenlik notu, çocuğa sorulacak soru, “tanı koymaz” uyarısı. Bunlar kısa yazılır ama her zaman görünür.
 - Ebeveyne "siz", çocuğa "sen". Öneri cümlesi emir gibi değil, sahne gibi: "Masaya 9 fasulye koyun. ‘13 olsun istiyoruz, kaç tane gerek?’ diye sorun."
 - Cümle 10–12 sözcüğü geçmesin. Bir cümlede bir iş.
 - Uzmanlık sözcüğü (subitizing, scaffolding, ilişkisel düşünme) ekranda geçmez; gerekiyorsa gündelik karşılığı yazılır.
@@ -72,6 +74,9 @@ Sayılarla zorlanan çocuk için yardım vardır, ama **tanı konmaz**. Uzmana y
 | Öğrenme yolu | Başlangıç oyunu, sıradaki konu, karışık tekrar, gerekçeli öneri | `js/services/YolService.js`, `js/views/YolView.js` |
 | Yaz planı (5 × 8 hafta) | Bitirdiği sınıfa göre; haftada bir etkinlik, bir oyun, bir “yazın içinde” işi (40 özgün iş). Gün sayacı yok, atlanan haftaya dönülmez; dört sayfalık PDF | `js/data/yaz.js`, `js/views/YazView.js`, `scripts/yaz-denetimi.mjs`, `denemeler/yaz.cjs`, `/yaz-plani` |
 | Yarıyıl planı (5 × 2 hafta) | Okuduğu sınıfa göre; konular programın ilk iki temasından (ders saatinin %38–42’si), 10 özgün iş. Aynı sınıfın yaz planıyla çakışmaz; denetim bunu zorlar. Ana sayfada 18 Ocak–10 Şubat arasında görünür. Tek yapraklık PDF | `js/data/yariyil.js`, `js/data/tatil.js` (iki planın ortak ayarları), `js/views/YazView.js`, `denemeler/yariyil.cjs`, `/yariyil-plani` |
+| Beceri Köprüsü (20 adım) | Önce nesneyle, sonra çizerek, en son sayıyla; her modül dört beş kısa adım, iki soru, güvenlik satırı ve varsa yazdırılabilen malzeme | `js/skill-bridge/`, `/beceri-koprusu` |
+| Yanlış yanıtı okuma | Konu ara’ya yazılan “52 − 27 = 35” için çocuğun ne düşünmüş olabileceği, ne sorulacağı ve ayırt eden benzer soru | `js/core/islem-yanlis.js`, `js/views/AraView.js`, `scripts/yanit-denetimi.mjs` |
+| OkuSay bağı (89 konu) | Bir öğrenme çıktısından OkuSay öyküsüne ya da kitaplığına tek satırlık bağlantı. Ortak anahtar resmî çıktı kodudur; bağlantıda çocuk bilgisi taşınmaz. OkuSay’ın okuyacağı eşleme `/data/konu-baglari.json` | `js/data/okusay.js`, `js/views/OykuView.js`, `denemeler/okusay.cjs`, `/okusay` |
 | Akşam sorusu (48) | Öykü ve üç düzeyde soru | `js/data/aksam-sorulari.js` |
 | Takıldığınızda | Ödev, anlaşılmayan problem, okulun yolu, sık yanlışlar, çarpım tablosu, "sevmiyorum" | `js/data/rehber.js`, `js/views/RehberView.js`, `/takildiginizda` |
 | 1. sınıfa başlarken | Ne beklenmez, sekiz küçük oyun, programdan hesaplanan yıl sırası, ilk haftalar, öğretmene not. Oyunlar 1. sınıf programındaki “Temel Kabuller”den çıkarıldı. Aile “kolay / yardımla / henüz” der; puan yok, en çok iki oyun önerilir. Ana sayfada 60–72 aylıkta hep, öbür okul öncesinde nisan–eylül, 1. sınıfta ağustos–ekim arasında görünür. Tek yapraklık PDF | `js/data/birinci.js`, `js/views/BirinciView.js`, `scripts/birinci-denetimi.mjs`, `denemeler/birinci.cjs`, `/birinci-sinifa-baslarken` |
@@ -94,6 +99,8 @@ Sayılarla zorlanan çocuk için yardım vardır, ama **tanı konmaz**. Uzmana y
 **Oyun sorusu.** Tek doğru yanıt · yanlış seçenekler gerçek yanılgılardan gelir · resim ile sayı uyuşur · yanıt resimde ya da sesli okumada ele verilmez · ilk yanlışta soruya özgü ipucu, ikincide yanıt ve nedeni · sonraki soruya çocuk geçer, süre geçirmez · okumayan çocuk da oynar.
 
 **Rehber metni.** Önce ne yapılacağı, sonra neden · hazır cümle · bir "yapmayın" · kanıtın sınırı yazılı.
+
+**Sadelik.** Hiçbir yere dokunmadan, ilk bakışta en çok 62, ekranın tamamında en çok 100 sözcük (sitede 64 ve 110) · giriş paragrafı yok · liste 3–9 satır, fazlası kapalı · daha geniş sınır ancak yazı azaltılamıyorsa ve `denemeler/sade.cjs` içinde adıyla yazılarak verilir; yeni ekran `denemeler/ekranlar.cjs`, yeni sayfa `sade.cjs` içindeki `SITE` listesine eklenir.
 
 **Ekran.** 320 px'te yatay taşma yok · en büyük yazıda düğme ve metin kesilmez · dokunma alanı en az 44 px, çocuk oyununda daha büyük · kontrast en az 4,5 · koyu görünüm aynı bilgiyi verir · klavye ve ekran okuyucu ile kullanılır · odak kaybolmaz · tarayıcının geri tuşu beklenen yere götürür.
 

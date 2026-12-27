@@ -213,7 +213,7 @@ export const V = {
   para(L){ return `<div class="og-para">${[].concat(L).map((p) => `<span class="${/kuruş|^1 TL/.test(p) ? 'maden' : ''}">${p}</span>`).join('')}</div>`; },
   /** satırlı grafik: [[ad, n], …]; sayısı olmayan satır küme başlığıdır (iki grafiğin başı aynı hizada kalır) */
   grafik(L, isaret = '●'){ return `<table class="og-grafik">${L.map(([a, n]) => n === undefined ? `<tr><th class="og-grup" colspan="2">${a}</th></tr>` : `<tr><th>${a}</th><td>${isaret.repeat(n)}</td></tr>`).join('')}</table>`; },
-  tablo(bas, L){ return `<table class="og-tablo${bas.length < 5 ? ' az' : ''}"><tr>${bas.map((b) => `<th>${b}</th>`).join('')}</tr>${L.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`; },
+  tablo(bas, L){ return `<table class="og-tablo${bas.length < 5 ? ' az' : ''}"><tr>${bas.map((b) => b === '' ? '<td></td>' : `<th>${b}</th>`).join('')}</tr>${L.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`; },
   /** nesneleri ikişer eşle */
   ikili(n){
     const c = Math.ceil(n / 2);
