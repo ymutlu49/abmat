@@ -26,7 +26,7 @@ const benim = await new Promise((ok) => { sunucu.once('error', () => ok(false));
 if(!benim) console.log(`${PORT} zaten açık; oradaki sürüm deneniyor.`);
 /* web.cjs: Google doğrulama dosyasında künye bulunmaması beklenir */
 const temiz = (c) => c.replace(/sorun 1 \[ '\/google[^\]]*\]/, 'sorun 0');
-const kotu = (c) => /HATA|kaldı \[\s*'|hata \[\s*'|kırık \[\s*'|sorun [1-9]|TimeoutError|✗|Error:/.test(temiz(c));
+const kotu = (c) => /HATA|kaldı \[\s*[^\]\s]|hata \[\s*[^\]\s]|kırık \[\s*[^\]\s]|sorun [1-9]|TimeoutError|✗|Error:/.test(temiz(c));
 const sec = process.argv.slice(2), L = Object.entries(DENEME).filter(([k]) => !sec.length || sec.includes(k));
 const bir = ([ad, [dosya, ...arg]]) => new Promise((ok) => {
   let c = ''; const p = spawn(process.execPath, [join(BURA, dosya), ...arg], { cwd:BURA }), z = setTimeout(() => { c += '\nHATA süre doldu'; p.kill(); }, 150000);
