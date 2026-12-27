@@ -42,7 +42,7 @@ export class KidsModeView extends BaseView {
   static bugunkuOyunlar(app){
     const c = app._getChild(); if(!c) return BugunView.siradakiOyunlar(app, 6);
     const K = app._storage.get('cocuk_oyun') || {}, ne = `${yerelGun()} ${OyunView.varsayilan(app)}`;
-    if(K[c.id]?.ne !== ne || !K[c.id].L.every((x) => OYUN[x.kod])){ K[c.id] = { ne, L:BugunView.siradakiOyunlar(app, 6) }; app._storage.set('cocuk_oyun', K); }
+    if(K[c.id]?.ne !== ne || !K[c.id].L?.every?.((x) => OYUN[x.kod])){ K[c.id] = { ne, L:BugunView.siradakiOyunlar(app, 6) }; app._storage.set('cocuk_oyun', K); }
     return K[c.id].L;
   }
   static #renk(kod){ let t = 0; for(const h of kod) t = (t * 31 + h.charCodeAt(0)) % 997; return RENK[t % RENK.length]; }
@@ -60,7 +60,7 @@ export class KidsModeView extends BaseView {
     document.getElementById('kapi-g')?.focus();
   }
   static kapiAc(app){
-    const k = app._kapi, v = (document.getElementById('kapi-g')?.value || '').replace(/\s/g, ''); if(!k) return false;
+    const k = app._kapi, v = (document.getElementById('kapi-g')?.value || '').replace(/[\s.,]/g, ''); if(!k) return false; // “15.681” da yazılır
     if(k.pin ? app._kidsMode.verifyPin(v) : +v === k.n && v){ if(k.unuttum) app._kidsMode.removePin(); app._kapi = null; return true; }
     document.getElementById('kapi-not').textContent = k.pin ? 'PIN bu değil.' : 'Sayı bu değil.'; const g = document.getElementById('kapi-g'); g.value = ''; g.focus(); return false;
   }
@@ -77,7 +77,7 @@ export class KidsModeView extends BaseView {
   static pinKaydet(app, kaldir){
     const M = app._kidsMode, al = (id) => document.getElementById(id)?.value.trim() || '', de = (m) => { document.getElementById('kapi-not').textContent = m; };
     if(M.hasPin() && !M.verifyPin(al('pin-eski'))) return de('Şimdiki PIN bu değil.');
-    if(kaldir) M.removePin(); else { if(!/^\d{4,6}$/.test(al('pin-yeni'))) return de('PIN 4, 5 ya da 6 rakam olmalı.'); M.setPin(al('pin-yeni')); }
+    if(kaldir) M.removePin(); else { if(!/^\d{4,6}$/.test(al('pin-yeni'))) return de('PIN 4, 5 ya da 6 rakam olmalı.'); M.setPin(al('pin-yeni')); if(!M.hasPin() || !M.verifyPin(al('pin-yeni'))) return de('PIN kaydedilemedi. Telefonda yer kalmamış olabilir.'); }
     app._closeModal(); app._toast(kaldir ? 'PIN kaldırıldı' : 'PIN kaydedildi', 'ok'); if(app._activeView === 'profile') app._renderProfile();
   }
 }

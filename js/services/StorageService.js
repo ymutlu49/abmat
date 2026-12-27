@@ -3,12 +3,12 @@
 // Yedeğe girmeyen ve yedekten geri yüklenmeyen anahtarlar: hesap/şifre özetleri ve çocuk kilidi
 const PRIVATE_KEYS = /^(auth:|kids_pin$|kids_mode$|yarim$)/; // yarim: içinde hazır HTML var, dosyadan alınmaz
 
-/** Yedek dosyası elden ele gezer: içindeki yazı ekranda kod olarak çalışamaz. Etiket açan “<” sökülür; oyun kayıtlarında yalnız sayı, tarih ve bilinen biçimde anahtar kalır. */
+/** Yedek dosyası elden ele gezer: içindeki yazı ekranda kod olarak çalışamaz. Etiket açan “<” ile düz tırnaklar sökülür (tırnak, düğmenin içindeki yazıdan taşmasın), “&#…” çözülmez; oyun kayıtlarında yalnız sayı, tarih ve bilinen biçimde anahtar kalır. */
 const KIMLIK = /^[\p{L}\p{N}_.:@-]{1,80}$/u;
-const sok = (v) => typeof v === 'string' ? v.replace(/<(?=[a-z!?/])/gi, '‹') : Array.isArray(v) ? v.map(sok) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([k]) => !/[<>"'`\\]/.test(k) && k !== '__proto__').map(([k, x]) => [k, sok(x)])) : v;
+const sok = (v) => typeof v === 'string' ? v.replace(/<(?=[a-z!?/])/gi, '‹').replace(/(^|[\s(])"/g, '$1“').replace(/"/g, '”').replace(/'/g, '’').replace(/`/g, '’').replace(/&(?=[#a-z])/gi, '& ') : Array.isArray(v) ? v.map(sok) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([k]) => !/[<>"'`\\]/.test(k) && k !== '__proto__').map(([k, x]) => [k, sok(x)])) : v;
 const kayit = (v) => typeof v === 'number' || typeof v === 'boolean' || v === null ? v : typeof v === 'string' ? (KIMLIK.test(v) ? v : '') : Array.isArray(v) ? v.map(kayit) : Object.fromEntries(Object.entries(v || {}).filter(([k]) => KIMLIK.test(k)).map(([k, x]) => [k, k === 'n' ? +x || 0 : kayit(x)]));
 const temizle = (data) => {
-  const d = sok(data);
+  const d = sok(data); delete d.bugun; delete d.cocuk_oyun; // günlük öneriler açılışta yeniden kurulur
   for(const c of d.parent.children){ if(!KIMLIK.test(c.id)) throw new Error('dosyadaki çocuk kaydı tanınmadı'); for(const k of ['ciktiOyun', 'problem', 'calis', 'baslangic', 'completedActivities', 'basamak']) if(c[k] && typeof c[k] === 'object') c[k] = kayit(c[k]); }
   return d;
 };

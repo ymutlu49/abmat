@@ -19,7 +19,7 @@ export class AksamView extends BaseView {
   static bugunId(){ return Q[this.bugun()].id; }
   static baslik(){ const q = Q[this.bugun()]; return `Bu akşamın öyküsü: ${q.ad}`; }
   /** Okunan öykü biliniyorsa o; yoksa günün öyküsü */
-  static ozet(id){ const q = Q.find((x) => x.id === id) || Q[this.bugun()]; return { ikon:q.ikon, ad:q.ad, alt:q.oyku }; }
+  static ozet(id){ const q = Q.find((x) => x.id === id) || Q[this.bugun()]; return { ikon:q.ikon, ad:q.ad, alt:q.oyku, is:`App._aksamAc('${q.id}')` }; }
   static ac(app, id){
     const i = id ? Q.findIndex((q) => q.id === id) : this.bugun();
     app._aksam = i < 0 ? this.bugun() : i;

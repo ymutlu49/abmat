@@ -11,7 +11,7 @@ export class CocukDepo {
     const y = `${k}@${a.id}`;
     // Eski sürüm bütün çocukları tek kayıtta tutuyor, yeniden açılınca da hep ilk çocuğu seçiyordu: eski kayıt ilk çocuğundur.
     // Eskisi silinmez; önceki sürüme dönülürse yerinde durur.
-    if(a.id === a.ilk && this._d.get(y) === null){ const e = this._d.get(k); if(e !== null) this._d.set(y, e); }
+    if(a.id === a.ilk && this._d.get(y) === null){ const e = this._d.get(k); if(e !== null && !this._d.set(y, e)) return k; } // yer yoksa eskisiyle sürer; kayıt gizli kalmaz
     return y;
   }
   get(k, yok = null){ return this._d.get(this._k(k), yok); }

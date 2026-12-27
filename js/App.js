@@ -2515,7 +2515,7 @@ ${this._canEdit()?`
     // Move focus into modal
     setTimeout(() => {
       const modal = document.querySelector('.modal[role="dialog"]');
-      if(modal){
+      if(modal && !modal.contains(document.activeElement)){ // pencere kendi kutusunu odakladıysa yazan kişinin imleci kaymasın
         const focusable = this._getFocusableInside(modal);
         (focusable[0] || modal).focus();
       }
@@ -2979,6 +2979,7 @@ ${this._canEdit()?`
     const removed = p.children[idx];
     p.children.splice(idx, 1);
     this._cocukDepo.sil(id, idx === 0);
+    for(const k of ['bugun', 'cocuk_oyun']){ const K = this._storage.get(k); if(K?.[id]){ delete K[id]; this._storage.set(k, K); } }
     if(this._childId === id) this._cocukSec(p.children[0].id);
     this._storage.set('parent', p);
     this._closeModal();

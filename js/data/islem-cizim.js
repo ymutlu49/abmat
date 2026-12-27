@@ -25,7 +25,7 @@ const CIZ = {
   'Aynı basamaktakileri toplama':({ a, b, t }) => [sigar(t, a, b) && V.bolmeler([[a, bs(a)], [b, bs(b)]], [[t, bs(t)]]), 'İki parça birleşince bütün olur.'],
   'Parçalayıp toplama':({ a, b, t }) => {
     const A = bas(a), B = bas(b), S = A.map((n, i) => n + B[i]), elde = S[1] > 9 || S[2] > 9;
-    if(S[0] * 48 + S[1] * 8 + Math.ceil(S[2] / 5) * 9 < 300 && t < 600) return elde ? [ust(V.bloklar(...S), OK, V.blok(t)), S[2] > 9 && S[1] < 10 ? '10 birlik, 1 onluk oldu. Sayı değişmedi.' : S[2] > 9 ? '10 birlik 1 onluk, 10 onluk 1 yüzlük oldu.' : '10 onluk, 1 yüzlük oldu. Sayı değişmedi.'] : [ust(V.blok(a), '<b aria-hidden="true">+</b>', V.blok(b)), 'Onluklar onluklarla, birlikler birliklerle toplanır.'];
+    if(S[0] * 48 + S[1] * 8 + Math.ceil(S[2] / 5) * 9 < 300 && t < 600) return elde ? [ust(V.bloklar(...S), OK, V.blok(t)), S[2] > 9 && S[1] < 9 ? '10 birlik, 1 onluk oldu. Sayı değişmedi.' : S[2] > 9 ? '10 birlik 1 onluk, 10 onluk 1 yüzlük oldu.' : '10 onluk, 1 yüzlük oldu. Sayı değişmedi.'] : [ust(V.blok(a), '<b aria-hidden="true">+</b>', V.blok(b)), 'Onluklar onluklarla, birlikler birliklerle toplanır.'];
     // elde satırı: k basamağına sağdan 1 gelmişse yazılır
     const E = ilk(String(t).length).reverse().map((k) => k && a % 10 ** k + b % 10 ** k >= 10 ** k ? 1 : ' ').join('');
     return [tablo(t, [...(E.trim() ? [['<small>Elde</small>', E]] : []), ['', a], ['+', b], ['=', t]]), E.trim() ? '10 dolan basamak soldakine 1 verir.' : 'Her basamak kendi altındakiyle toplanır.'];
@@ -43,8 +43,8 @@ const CIZ = {
     if(a > s) L.push(`+${bs(a - s)}`, bs(a));
     return [a < 10000 && yol(L), 'Okların üstündekilerin toplamı aradaki farktır.'];
   },
-  'Onluk sayma':({ a, b }) => { const K = Math.min(a, b); return [V.bloklar(0, K, 0), `${K} tane onluk.`]; },
-  'Eş grupları sayma':({ a, b }) => [V.izg(b, a, ilk(a * b), { ad:`${a} sıra, her sırada ${b} kare` }), `${a} sıra, her sırada ${b} tane.`],
+  'Onluk sayma':({ a, b }) => { const n = a * b / 10; return [n <= 10 && V.bloklar(0, n, 0), `${n} tane onluk.`]; },
+  'Eş grupları sayma':({ a, b }) => { const [n, k] = a > 4 ? [b, a] : [a, b]; return [V.izg(k, n, ilk(a * b), { ad:`${n} sıra, her sırada ${k} kare` }), `${n} sıra, her sırada ${k} tane.`]; }, // adımlarda da küçük sayı grup olur
   '10 katından bir grup eksiltme':({ a, b }) => { const K = Math.min(a, b); return [V.izg(K, 10, ilk(9 * K), { iki:ilk(K, 9 * K), ad:`10 sıra, her sırada ${K} kare; son sıra öbür renkte` }), `10 sıranın sonuncusu fazla. Yeşil 9 sıra kalır, her sırada ${K} tane.`]; },
   '10 katının yarısı':({ a, b }) => { const B = a === 5 ? b : a; return [V.izg(B, 10, ilk(5 * B), { ad:`10 sıra, her sırada ${B} kare; yarısı boyalı` }), `10 sıranın yarısı yeşil: 5 sıra, her sırada ${B} tane.`]; },
   '5 katından yararlanma':({ a, b }) => [V.izg(b, a, ilk(5 * b), { iki:ilk((a - 5) * b, 5 * b), ad:`${a} sıra, her sırada ${b} kare; ilk 5 sıra bir renkte` }), `Yeşil 5 sıra ${5 * b}, turuncu ${a - 5} sıra ${(a - 5) * b} eder.`],
@@ -52,11 +52,12 @@ const CIZ = {
   'Çarpmayı düşünme':({ a, b }) => { const q = Math.floor(a / b), k = a % b; return [b <= 12 && V.izg(b, q + (k ? 1 : 0), ilk(q * b), { iki:ilk(k, q * b), ad:`her sırada ${b} kare, ${q} dolu sıra${k ? `, artan ${k} kare` : ''}` }), `Her sırada ${b} tane: ${q} dolu sıra${k ? `, turuncu ${k} artan` : ''}.`]; },
   'Parça parça bölme':({ a, b, y }) => [y.alan && V.alan(...y.alan), `Üsttekiler toplanınca bölüm çıkar.${a % b ? ` Artan ${a % b} resimde yok.` : ''} Resim ölçekli değildir.`],
 };
+/** y yeşil, t turuncu parça; bütünü aşan parçalar sıradaki şeride geçer */
+const serit = (p, y, t) => { const kac = (n, i) => Math.min(p, Math.max(0, n - i * p)), L = ilk(Math.ceil((y + t) / p)).map((i) => V.ks(p, kac(y, i), 240, kac(y + t, i) - kac(y, i))); return L.length > 1 ? ust(...L) : L[0]; };
 const kesir = ({ op, a, b, p }) => {
-  const s = op === '+' ? a + b : a - b; if(p > 12) return null;
-  if(op === '−') return [V.ks(p, s, 240, b), s ? `Turuncu ${b} parça gitti, yeşil ${s} parça kaldı.` : `Turuncu ${b} parçanın hepsi gitti.`];
-  if(s <= p) return [V.ks(p, a, 240, b), `Yeşil ${a} parça, turuncu ${b} parça: hepsi ${s} parça.`];
-  return [ust(V.ks(p, a, 240, p - a), V.ks(p, 0, 240, s - p)), `Turuncu parçalar önce bütünü doldurdu, ${s - p} parça arttı.`];
+  const s = op === '+' ? a + b : a - b, cok = Math.max(a, s) > p ? ' Her şerit bir bütündür.' : ''; if(p > 12 || Math.max(a, s) > 3 * p) return null;
+  if(op === '−') return [serit(p, s, b), (s ? `Turuncu ${b} parça gitti, yeşil ${s} parça kaldı.` : `Turuncu ${b} parçanın hepsi gitti.`) + cok];
+  return [serit(p, a, b), cok && a < p && s < 2 * p ? `Turuncu parçalar önce bütünü doldurdu, ${s - p} parça arttı.` : `Yeşil ${a} parça, turuncu ${b} parça: hepsi ${s} parça.${cok}`];
 };
 /** x: işlem, y: islemAnlat(x) → [çizim, alt yazı] ya da null */
 export function islemCizim(x, y){

@@ -258,3 +258,13 @@ Kodu yazmayan bir inceleyici gecenin değişikliklerini denedi. On üç bulgunun
 - **Dayanak (hepsi özet düzeyinde okundu):** Problemi yapısına göre öğretmek işe yarıyor (Peltier ve Vannest, 2017). Yalnız anahtar sözcüğe bakmak çoğu kez yanlış işleme götürüyor (Powell ve ark., 2022). **Bu biçimin kendisi sınanmadı;** aynı sayılarla iki hikâye kurmak bizim çıkarımımız.
 - Denetim: her derlemede yüzlerce çift üretilir; iki metindeki sayıların aynı olduğu, işlemin ve yanıtın tuttuğu yeniden hesaplanır.
 - **Bilmediğimiz:** Çocuk iki metni sonuna kadar okuyor mu, yoksa “İkisi de” deyip geçiyor mu?
+
+### 36. tur (06.35–06.47) — Bağımsız kod incelemesi: 13 bulgu, 13 düzeltme
+Gece değişen kodu, benim görüşümü bilmeyen bir inceleme okudu ve denedi. Her bulguyu kaynağında yeniden gördüm, sonra düzelttim.
+- **PIN penceresi kendiliğinden kapanabiliyordu:** Pencere açıldıktan hemen sonra imleç “Kapat” düğmesine kayıyordu; Enter pencereyi kapatıyordu. Bizim denememiz de aynı yerde bir kez takılmıştı; onu “yavaşlık” sanmak kolay olurdu.
+- **Yedek dosyası:** Kötü niyetle hazırlanmış bir yedek, tırnak işaretleri yüzünden uygulamada kod çalıştırabiliyordu. Tırnaklar artık “ ” ve ’ oluyor; günlük öneriler dosyadan hiç alınmıyor.
+- **Resimler:** 24 × 10 resminde 10 onluk görünüyordu (24 olmalı). 5/4 + 2/4 gibi bütünü aşan kesirler eksik parçayla çiziliyordu. 45 + 57 resminde yalnız bir elde söyleniyordu; iki elde var. 7 × 3 resmi adımlardakinin tersiydi. Çok büyük çarpımların resmi telefondan taşıyordu.
+- **Akşam öyküsü kartı** okunan öykünün adını yazıp başka öyküyü açıyordu.
+- Telefonda yer yokken: “PIN kaydedildi” denmiyor artık; eski kayıtlar da gözden kaybolmuyor. “15.681” diye noktalı yazılan sayı kabul ediliyor. Hafıza Blokları’nda yarım kalan sıra yeni oyuna karışmıyor. Silinen çocuğun günlük kaydı da siliniyor.
+- **Denetim:** Derleme artık bütünü aşan kesirleri, iki eldeyi ve × 10’u da sayıyor. Eski çizimle 336 hata veriyor, yenisiyle hiç. Yeni denemeler eski kodda düşüyor, yenisinde geçiyor.
+- “Geri deyince kart yerinde mi?” denemesi yoğun yükte bir geçip bir kalıyordu. Uygulama doğru yere dönüyormuş; deneme kendi kaydırmasını ölçüyormuş. Artık dokunulan andaki yeri ölçüyor.

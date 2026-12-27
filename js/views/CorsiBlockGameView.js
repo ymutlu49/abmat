@@ -13,6 +13,7 @@ export class CorsiBlockGameView extends BaseView {
   static render(app){
     const el = document.getElementById('corsi-body');
     if(!el) return;
+    app._corsi = null; // ekrandan çıkılınca yarım kalan sıra yeni ekrana karışmaz
     el.innerHTML = `
       ${this.giris(app, 'Kutular sırayla yanar; aynı sırayla dokunun. Bu oyun sırayı akılda tutmayı çalıştırır, matematik başarısını tek başına artırmaz.', 'Kutular sırayla yanacak. İyi bak! Sonra sen de aynı sırayla dokun.')}
 
@@ -87,7 +88,7 @@ export class CorsiBlockGameView extends BaseView {
     g.sequence.forEach((idx, i) => {
       setTimeout(() => {
         const b = blocks[idx];
-        if(!b) return;
+        if(!b || app._corsi !== g) return;
         b.style.background = 'var(--purple)';
         b.style.borderColor = 'var(--purple)';
         b.style.transform = 'scale(.96)';
@@ -99,6 +100,7 @@ export class CorsiBlockGameView extends BaseView {
         }, 450);
         if(i === g.sequence.length - 1){
           setTimeout(() => {
+            if(app._corsi !== g) return;
             g.isShowing = false;
             g.startedAt = Date.now();
             document.getElementById('corsi-status').textContent = '👆 Şimdi sen tekrarla';

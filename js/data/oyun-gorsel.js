@@ -254,7 +254,7 @@ export const V = {
   },
   /** parçalara ayrılmış alan: üstte parçalar, solda öbür çarpan, içeride çarpımlar (ölçekli değildir; yazı sığsın diye) */
   alan(P, yan){
-    const bin = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0'), T = P.reduce((t, n) => t + n, 0), sol = bin(yan).length * 8 + 12, W = 276 - sol, en = P.map((n) => Math.max(bin(n * yan).length * 7.6 + 12, 34)), bos = W - en.reduce((t, n) => t + n, 0);
+    const bin = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0'), T = P.reduce((t, n) => t + n, 0), sol = bin(yan).length * 8 + 12, W = 276 - sol, en = P.map((n) => Math.max(bin(n * yan).length * 7.6 + 12, 34)), bos = W - en.reduce((t, n) => t + n, 0); if(bos < 0) return ''; // çok büyük sayılar telefona sığmaz
     let x = sol; return svg(280, 74, yazi(sol / 2, 48, bin(yan), 13, 'og-ys') + P.map((n, i) => { const w = en[i] + Math.max(0, bos) * n / T, c = yazi(x + w / 2, 11, bin(n), 13, 'og-ys') + kare(x, 23, w, 48, `og-s${i % 2 + 1} og-k1`, 0) + yazi(x + w / 2, 47.5, bin(n * yan), 13, 'og-ys'); x += w; return c; }).join(''), P.map((n) => `${n} × ${yan} = ${n * yan}`).join(', '));
   },
   /** kutudan kutuya okla giden adımlar: [sayı, işlem, sayı, işlem, …] */

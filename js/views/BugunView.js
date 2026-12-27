@@ -69,7 +69,7 @@ export class BugunView extends BaseView {
         : o.tur === 'yanlis' ? { ust:'Oyun · 3 dk', ikon:'🔍', ad:'Beş soruyla çalış', alt:'', is:"App._rehberAc('yanlis')", dug:'Birlikte oynayalım' }
         : o.tur === 'karisik' ? { ust:'Oyun · 3–5 dk', ikon:'🔀', ad:'Karışık tekrar', alt:o.neden || '', is:'App._bugunKarisik()', dug:'Birlikte oynayalım' }
         : { ust:`Oyun · 3–5 dk${{ tekrar:' · kısa tekrar', ileri:' · bir adım ilerisi', bas:' · ilk konu' }[o.tur] || ''}`, ikon:oy.ikon, ad:oy.ad, alt:o.neden || veliDili(o.kod, o.yas), is:`App._okulOyunu(${arg})`, dug:'Birlikte oynayalım' },
-      aksam:{ ust:'Akşam öyküsü · 3 dk', ...AksamView.ozet(d.q), is:'App._aksamAc()', dug:'Soruyu aç' },
+      aksam:{ ust:'Akşam öyküsü · 3 dk', ...AksamView.ozet(d.q), dug:'Soruyu aç' },
     };
     const sira = (ak ? ['aksam', 'etkinlik', 'oyun'] : ['etkinlik', 'oyun', 'aksam']).filter((k) => S[k]), kalan = sira.filter((k) => !d.yap.includes(k)), ilk = kalan[0];
     const buyuk = ilk && S[ilk], n = d.yap.length, yarim = OyunView.yarim(app);
