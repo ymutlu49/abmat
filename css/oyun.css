@@ -565,3 +565,7 @@ body.a11y-dark .tts-btn[aria-pressed="true"]{color:#06201d}
 .bsm-hedef{display:flex;align-items:center;gap:.8rem;font-size:var(--t-lg);font-weight:700;line-height:1.4;margin:.2rem 0 .5rem}
 .bsm-soz{margin:0 0 .8rem;padding:.7rem .9rem;border-radius:var(--r-md);background:var(--raised);line-height:1.5}
 @supports not (aspect-ratio:1){.oy-izgara button{min-height:36px}.oy-harita span{min-height:44px}.ritim b{height:34px}}
+.oy-adim{margin:.6rem 0 .2rem;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface)}
+.oy-adim summary{min-height:44px;padding:.65rem .9rem;font-weight:700;color:var(--teal-d);cursor:pointer}
+.oy-adim p{margin:0;padding:0 .9rem;color:var(--text2)}
+.oy-adim ol{margin:.4rem 0 .9rem;padding:0 .9rem 0 2.1rem;display:grid;gap:.4rem}

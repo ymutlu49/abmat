@@ -300,9 +300,9 @@ const say = (x) => Number(String(x).replace(/\s/g, '')), rakam = (n, k) => Math.
 export function islemOku(t){
   const s = t.isl || duz(t.soru), c = t.tip === 'sec' ? say(duz(t.secenek[t.dogru])) : t.cevap;
   if((s.match(/[+−×÷]/g) || []).length !== 1 || /= ?\d/.test(s)) return null; // sonucu yazılı olan soruda hesap sorulmaz
-  const m = /(\d(?:\s?\d)*) ([+−×]) (\d(?:\s?\d)*)/.exec(s); if(!m) return null;
+  const m = /(\d(?:\s?\d)*) ([+−×÷]) (\d(?:\s?\d)*)/.exec(s); if(!m) return null;
   const a = say(m[1]), b = say(m[3]), op = m[2];
-  return (op === '+' ? a + b : op === '−' ? a - b : a * b) === c ? { a, op, b, c } : null;
+  return (op === '+' ? a + b : op === '−' ? a - b : op === '×' ? a * b : Math.floor(a / b)) === c ? { a, op, b, c } : null;
 }
 export function yanlisOku(t, y){
   const i = Number.isFinite(y) && islemOku(t); if(!i || y === i.c) return '';
@@ -316,6 +316,7 @@ export function yanlisOku(t, y){
     const k = B.find((n) => rakam(a, n) + rakam(b, n) > 9), L = String(Math.max(a, b)).length;
     if(k !== undefined && k < 3 && k + 1 < Math.max(L, 2) && (y === topla((x, z) => (x + z) % 10) || y === c - 10 ** (k + 1) || String(y) === B.slice(0, L).reverse().map((n) => rakam(a, n) + rakam(b, n)).join(''))) return c <= 20 ? (Math.max(a, b) < 10 ? 'Önce 10’a tamamla, sonra kalanı ekle.' : '') : ELDE[k];
   }
+  if(op === '÷') return '';
   if(op === '×') return y === a * (b - 1) || y === a * (b + 1) || y === b * (a - 1) || y === b * (a + 1) ? 'Çok yaklaştın. Bir grup eksik ya da fazla saymış olabilirsin.' : '';
   if(y - c === (op === '+' ? -1 : 1) && Math.min(a, b) <= 10 && y !== a && y !== b) return 'Çok yaklaştın. Sayarak bulduysan başladığın sayıyı sayma.';
   return Math.abs(y - c) === 10 && Math.max(a, b) > 10 ? 'Birlikler doğru. Şimdi onluklara yeniden bak.' : '';

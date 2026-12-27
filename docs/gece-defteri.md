@@ -153,3 +153,23 @@ Uygulamayı bilmeyen bir okuyucu dört aile gibi gezdi. Bulguların 24’ü düz
 - Derine inme kartlarında yanıt sorunun altında duruyordu; artık kesikli çizgiden arkaya katlanıyor.
 - 320 piksel ve çok büyük yazıda üst üste binen düğme, gün adı ve kareler ayrıldı; yanlıştan sonra “Tamam” ekranda kalıyor.
 - Yeni deneme: `taze` (216). Yazarken bir hatayı yakaladı: kurulumdan önceki oyun kayda geçerken uygulama duruyordu. Bunun üzerine bütün kod tanımsız ad için tarandı: başka yok.
+
+### 21. tur (04.12–04.25) — Sık yapılan yanlışlar
+- “Bu yanlış ne anlatıyor?” bölümüne yedi yanlış eklendi (25 → 32): sayıyı ters yazma, geri sayarken baştaki sayıyı da sayma, eldeyi unutma, kalanı yanıta katmama, saatte 60 dakika, denk kesir, çarpımda sıfır sayma. Her birinin beş soruluk oyunu var.
+- Kullanılmayan kod parçaları temizlendi.
+
+### 22. tur (04.25–04.36) — “Konu ara”
+- **Sorun:** Uygulamadaki tek arama yalnız etkinliklere bakıyordu. “Kalanlı bölme” yazan aile anlatım kartını, sık yapılan yanlışı ve oyunu bulamıyordu.
+- **Şimdi** tek kutu bütün içeriğe bakıyor (537 kayıt): anlatım, sık yanlış, oyun, etkinlik, okuma. “Kerrat cetveli”, “kesır”, “çocuğum toplama yapamıyor” gibi yazımlar da yerini buluyor. Çocuğun sınıfı önde geliyor.
+- **Ödevdeki işlem yazılınca** (52 − 27) önce çocuğa sorulacak soru çıkıyor; adımlar tek tek açılıyor; sonunda kontrol ve benzer bir soru var. Ailenin işi yanıtı vermek değil, bir sonraki soruyu sormak.
+- İlkokul programında geçmeyen konular (ondalık sayı, yüzde hesabı, payda eşitleme) boşuna aranmasın diye söyleniyor.
+- Yeni denetim `scripts/islem-denetimi.mjs`: derlemede yaklaşık 7.700 işlemin her adımını yeniden hesaplıyor. Yeni deneme: `ara` (572).
+
+### 23. tur (04.36–04.42) — Bağımsız kod incelemesi: 13 bulgu
+Kodu yazmayan bir inceleyici gecenin değişikliklerini denedi. On üç bulgunun hepsi doğrulandı ve düzeldi:
+- **Kayıt karışması:** yeni eklenen çocuk seçili görünüyordu ama uygulama yeniden açılınca eski çocuk seçiliyordu; oyunlar kardeşin kaydına yazılıyordu.
+- **Yanlış yanıta yanlış söz:** 7007 − 3418’de olmayan yüzlüğü bozdurma, 57 + 13’te “10’u geçti” deme gibi dört durum. Artık 40.000 rastgele çıkarmada, bozulacağı söylenen basamağın gerçekten var olduğu deneniyor.
+- Başkasından gelen yedek dosyasındaki yazı ekranda kod olarak çalışabiliyordu; artık çalışmıyor.
+- Kayıtsız ziyaretçinin Diskalkuli sayfasında işe yaramayan üç düğme kalktı. Gün, telefonun saatine göre sayılıyor. Yenilenen ekranda klavye odağı kaybolmuyor.
+- Oyunda iki kez bulamayan çocuk, isterse **“Adım adım bak”** ile yolu görüyor. Kendiliğinden açılmıyor.
+- Yeni deneme: `kayit` (40).

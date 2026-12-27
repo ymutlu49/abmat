@@ -13,7 +13,8 @@ import { BaseView } from './BaseView.js';
 import { OYUN, oyunKur } from '../data/oyunlar.js';
 import { bs, kar } from '../data/oyun-cekirdek.js';
 import { kesirYazi } from '../data/oyun-gorsel.js';
-import { ipucu as konuIpucu, yanlisOku } from '../data/oyun-ipucu.js';
+import { ipucu as konuIpucu, islemOku, yanlisOku } from '../data/oyun-ipucu.js';
+import { islemAnlat } from '../core/islem-anlat.js';
 import { YolService } from '../services/YolService.js';
 import { YolView } from './YolView.js';
 import { ProblemView } from './ProblemView.js';
@@ -149,6 +150,7 @@ export class OyunView extends BaseView {
       ${t.gorsel ? `<div class="oy-gorsel">${t.gorsel}</div>` : ''}
       ${t.serit ? this.#serit(t, o) : ''}
       ${ustte ? geri : ''}<div class="oy-alan">${this.#alan(t, o)}</div>${ustte ? '' : geri}
+      ${this.#adimlar(t, o)}
       ${dur ? `<section class="oy-dur" aria-labelledby="oy-dur-ad"><p id="oy-dur-ad">Büyüğün sana sorsun</p><div><strong>${o.durSoru}</strong>${app._a11y?.ttsButton?.(o.durSoru, { label:'🔊' }) || ''}</div><small>Büyükler: Cevabı bekleyin, düzeltmeyin.</small>
         <button class="btn btn-primary btn-block oy-devam" onclick="App._oy('konustuk')">Konuştuk</button><button class="btn btn-soft btn-block" onclick="App._oy('tek')">Tek başıma oynuyorum</button></section>`
       : o.bitti ? `<button class="btn btn-primary btn-block oy-devam" onclick="App._oy('ileri')">${o.i + 1 === kac ? 'Bitir' : 'Sıradaki'}</button>` : o.basla ? `<button class="baglanti oy-gec" onclick="App._oy('gec')">Bunu geçelim</button>` : ''}
@@ -351,6 +353,12 @@ export class OyunView extends BaseView {
     if(t.tip === 'boya') return (t.say ? s.sec.length === t.say : ayni(s.sec, t.hedef)) ? dogru()
       : yanlis(t.say ? 'Boyadığın kareleri say; istenen kadar mı?' : t.hedef.length > s.sec.length ? 'Eksik kare var.' : 'Bir ya da birkaç kare yerinde değil.', '.oy-izgara button:not(:disabled)', { goster:() => { s.sec = t.say ? Array.from({ length:t.say }, (_, i) => i) : [...t.hedef]; } });
     if(t.tip === 'tahmin'){ s.asama = 1; return ciz('.oy-sec button'); }
+  }
+  /** Tek işlemli soruyu bulamayan çocuk isterse yolu da görür; kendiliğinden açılmaz. */
+  static #adimlar(t, o){
+    const x = o.bitti && o.mesajTur === 'goster' && t.tip !== 'yap' && islemOku(t), y = x && islemAnlat(x);
+    if(!y?.adim || y.adim.length < 2 || (t.acik?.match(/=/g) || []).length > 1) return '';
+    return `<details class="oy-adim"><summary>Adım adım bak</summary><p>${y.yol}</p><ol>${y.adim.map((a) => `<li>${a}</li>`).join('')}</ol></details>`;
   }
   static #bitir(o, ok){
     const t = o.L[o.i];

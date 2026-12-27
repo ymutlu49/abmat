@@ -44,6 +44,12 @@ const t = (ad, x) => x ? gecti++ : kaldi.push(ad);
     async () => { // Hesap yolları: ayrıntı baştan açılır
       const p = await ac(kayit()); await p.evaluate(() => App.show('strategies')); const s = p.locator('#strategies-body .satir').last(); await s.scrollIntoViewIfNeeded(); await s.click(); await p.waitForTimeout(150); t('yol baştan', await p.evaluate(() => { const r = document.querySelector('#strategies-body h2').getBoundingClientRect(); return r.top > 40 && r.top < 400 && document.activeElement.tagName === 'H2'; }));
     },
+    async () => { // iki kez bulamayan çocuk isterse yolu görür; bulan görmez
+      const p = await ac(kayit()); await p.evaluate(() => App._problemAc('azal'));  await p.waitForSelector('#view-oyun.active .oy-soru, .oy-soru'); await p.evaluate(() => { const t = App._oyun.L[0]; Object.assign(t, { soru:'52 fındığın 27’si yendi. Kaç fındık kaldı?', isl:'52 − 27', tip:'sayi', cevap:25, acik:'52 − 27 = 25' }); App._oyun.s = { y:'' }; delete t.secenek; delete t.gorsel; delete t.serit; delete t.seritTam; App._oy('tus', 9); });
+      for(let i = 0; i < 2; i++){ await p.evaluate(() => { App._oyun.s.y = ''; App._oy('tus', 3); App._oy('tus', 5); }); t(`${i + 1}. denemede adım yok`, await p.locator('.oy-adim').count() === 0); await p.evaluate(() => App._oy('kontrol')); await p.waitForTimeout(120); }
+      t('adımlar kapalı durur', await p.locator('.oy-adim').count() === 1 && !(await p.locator('.oy-adim[open]').count())); await p.click('.oy-adim summary'); const m = await p.innerText('.oy-adim'); t('adımlar', /Bir onluğu boz/.test(m) && /12 − 7 = 5/.test(m.replace(/\u00A0/g, ' ')) && /Sonuç 25/.test(m)); await p.screenshot({ path:'/tmp/abmato-ekran/oy-adim.png' });
+      await p.click('.oy-devam'); t('sıradaki soruda kapanır', await p.locator('.oy-adim').count() === 0);
+    },
     async () => { // Kaç Nokta: okul öncesine beşten çok nokta denmez
       const f = async (g) => { const p = await ac(kayit({}, [{ ageGroup:g }])); return p.evaluate(() => { App.show('subitizing'); let y = ''; const eski = App._kisaBitti; App._kisaBitti = (k, d, n, m) => { y = m; }; App._sub = { correct:5, maxTurns:8 }; App._subFinish(); App._kisaBitti = eski; return y; }); };
       const [o, i] = [await f('preschool'), await f('grade_2')]; t(`okul öncesi sözü (${o})`, /Dört ve beş/.test(o)); t('2. sınıf sözü', /Beşten çok/.test(i));
