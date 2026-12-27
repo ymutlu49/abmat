@@ -47,6 +47,8 @@ export function duzeyDenetimi(){
     }
   };
   for(const [g, L] of Object.entries(OKUL)) for(const x of L){ esit(`okul ${x.ad}`, x.adim.join(' ') + ' ' + x.demeyin); if(!OYUN[x.kod] || x.kod[4] > g) hata.push(`okul ${x.ad}: ${x.kod}`); }
+  // 1–4. sınıfın her öğrenme çıktısının bir anlatım kartı olmalı
+  for(const kod of Object.keys(OYUN)) if(/^MAT\.\d+\.\d+\.\d+$/.test(kod) && !(OKUL[kod[4]] || []).some((x) => x.kod === kod)) hata.push(`okul: ${kod} için kart yok`);
   for(const x of YANLIS){ if(!x.yanlis) esit('yanlış ' + x.gor, x.gor.replace(/sorusu.*/, '')); esit('yanlış ' + x.gor, x.yap); if(!OYUN[x.kod] || (x.s !== 'oo' && x.kod[4] !== x.s)) hata.push(`yanlış ${x.gor}: ${x.kod}`); }
   for(const x of PROBLEM.tur) esit('problem ' + x[0], x[6]);
   for(const x of TABLO.yol) esit('tablo ' + x[0], x[2]);

@@ -3,6 +3,7 @@
    Sınır ve adımlar Maarif Modeli programından; örnekler, “eskiden” satırları ve evde yapılacaklar ABMATO’nundur.
    scripts/duzey-denetimi.mjs içindeki eşitlikleri ve öğrenme çıktısı kodlarını denetler. */
 
+import { KONU, TEMA } from './rehber-konu.js';
 import { V } from './oyun-gorsel.js';
 
 /** Okulda nasıl öğretiliyor? — sınıf → kartlar */
@@ -56,6 +57,9 @@ export const OKUL = {
   ],
 };
 /* Konular programdaki sırayla görünür */
+/** Ailenin en çok sorduğu konular; arama ekranında düğme olarak çıkar */
+export const SIK = Object.fromEntries(Object.entries(OKUL).map(([g, L]) => [g, L.map((x) => x.ad)]));
+for(const g in KONU) OKUL[g].push(...KONU[g]);
 for(const g of [1, 2, 3, 4]) OKUL[g].sort((a, b) => a.kod.localeCompare(b.kod, 'tr', { numeric:true }));
 
 /** Bu yanlış ne anlatıyor? */
@@ -196,8 +200,8 @@ export function rehberHtml(id, sinif, oyun = () => '', masa = () => '', hikaye =
     <div class="rhb-dug">${hikaye}</div>
     <h3>Yapmayın</h3><ul>${li(PROBLEM.yapmayin)}</ul>${kanit(PROBLEM.kanit)}`;
   if(id === 'okul') return `<p class="rhb-giris">${sinif === 'oo' ? 'Okul öncesinde yazılı işlem yoktur. Sayma, ölçme, örüntü ve şekiller oyunla öğrenilir. 1. sınıfa başlarken toplama bilmesi gerekmez. Yaşlar yaklaşıktır; acele etmeyin.' : 'Çocuğunuzun yolu sizinkine benzemeyebilir; ikisi de aynı sonuca varır. Önce onun yolunu dinleyin, kendi yolunuzu sonra gösterin. Öğretmeni başka bir yol da kullanabilir.'}</p>
-    ${(OKUL[sinif] || []).map((x) => `<details class="rhb"><summary><span>${x.ad}</span><b>${x.soru}</b></summary><div><p>${x.sinir}</p><ol>${li(x.adim)}</ol>
-      <p class="rhb-de"><b>Deyin:</b> “${x.deyin}”</p><p class="rhb-deme"><b>Demeyin:</b> “${x.demeyin}”</p><p class="rhb-eski"><b>Siz böyle öğrenmiş olabilirsiniz:</b> ${x.eski}</p><div class="rhb-dug">${x.masa ? masa(x.masa) : ''}${oyun(x.kod, x.yas)}</div><small>${x.kod}</small></div></details>`).join('')}`;
+    ${(OKUL[sinif] || []).map((x, i, L) => `${sinif !== 'oo' && x.kod[6] !== L[i - 1]?.kod[6] ? `<h3 class="rhb-tema">${TEMA[x.kod[6]]}</h3>` : ''}<details class="rhb"><summary><span>${x.ad}</span><b>${x.soru}</b></summary><div><p>${x.sinir}</p><ol>${li(x.adim)}</ol>
+      <p class="rhb-de"><b>Deyin:</b> “${x.deyin}”</p><p class="rhb-deme"><b>Demeyin:</b> “${x.demeyin}”</p>${x.eski ? `<p class="rhb-eski"><b>Siz böyle öğrenmiş olabilirsiniz:</b> ${x.eski}</p>` : ''}<div class="rhb-dug">${x.masa ? masa(x.masa) : ''}${oyun(x.kod, x.yas)}</div><small>${x.kod}</small></div></details>`).join('')}`;
   if(id === 'yanlis') return `<p class="rhb-giris">Tek bir yanlış, yanılgı demek değildir. Aynı yanlış benzer sorularda yineleniyorsa buraya bakın. Birkaç hafta sürüyorsa öğretmeniyle konuşun.</p>
     ${YANLIS.filter((x) => x.s === sinif).map((x) => `<details class="rhb"><summary><span>${x.gor}</span></summary><div><p>${x.dus}</p><p class="rhb-de"><b>Şunu sorun:</b> “${x.sor}”</p><p><b>Birlikte yapın:</b> ${x.yap}</p><div class="rhb-dug">${x.masa ? masa(x.masa) : ''}${oyun(x.kod, x.yas, x.id)}</div><small>${x.kod}</small></div></details>`).join('')}`;
   if(id === 'odev') return `<p class="rhb-giris">${ODEV.giris} Çözüldüğü basamakta durun.</p>

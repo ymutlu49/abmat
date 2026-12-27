@@ -19,6 +19,12 @@ export class RehberView extends BaseView {
   }
   static #satir(b){ return `<button class="satir" onclick="App._rehberAc('${b.id}')"><span aria-hidden="true">${b.ikon}</span><span><strong>${b.ad}</strong><small>${b.alt}</small></span></button>`; }
   static liste(){ return `<div class="etk-liste">${BOLUM.map((b) => this.#satir(b)).join('')}</div>`; }
+  /** Uzun kart listesinde bölüm başlıklarına atlama bağları */
+  static #atla(h){
+    const T = [...h.matchAll(/<h3 class="rhb-tema">(.*?)<\/h3>/g)].map((m) => m[1]);
+    return T.length < 2 ? h : h.replace('<h3 class="rhb-tema">', `<div class="rhb-atla" role="group" aria-label="Bölüme git">${T.map((t, i) => `<button class="baglanti" onclick="App._temaGit(${i})">${t.split(/,| ve /)[0]} ↓</button>`).join('')}</div><h3 class="rhb-tema">`);
+  }
+  static temaGit(i){ const h = document.querySelectorAll('#rehber-body .rhb-tema')[i]; if(h){ h.tabIndex = -1; h.scrollIntoView({ block:'start' }); h.focus({ preventScroll:true }); } }
   static render(app){
     const el = document.getElementById('rehber-body'); if(!el) return;
     const b = BOLUM.find((x) => x.id === app._rehber);
@@ -28,7 +34,7 @@ export class RehberView extends BaseView {
     const masa = (y) => `<button class="btn btn-soft btn-sm" onclick="App._masaKisa('${y}')">🧮 Masada göster</button>`;
     const oyun = (k, yas, id) => id ? `<button class="btn btn-soft btn-sm" onclick="App._yanlisAc('${id}')">🎮 Beş soruyla çalış</button>` : OYUN[k] ? `<button class="btn btn-soft btn-sm" onclick="App._okulOyunu('${k}'${yas ? `,'${yas}'` : ''})">🎮 ${OYUN[k].ad}</button>` : '';
     el.innerHTML = islemBag(`<div class="rhb-ic">${b.sinifli ? `<div class="rhb-sinif" role="group" aria-label="Sınıf seçin">${REHBER_SINIF.map(([k, ad]) => `<button class="btn btn-sm ${k === s ? 'btn-primary' : 'btn-soft'}" aria-pressed="${k === s}" onclick="App._rehberSinifSec('${k}')">${ad}</button>`).join('')}</div>` : ''}
-      ${rehberHtml(b.id, s, oyun, masa, '<button class="btn btn-soft btn-sm" onclick="App.show(\'problem\')">📖 Hikâye Problemleri</button>')}
+      ${this.#atla(rehberHtml(b.id, s, oyun, masa, '<button class="btn btn-soft btn-sm" onclick="App.show(\'problem\')">📖 Hikâye Problemleri</button>'))}
       ${b.id === 'okul' && s === 'oo' ? BirinciView.satir('Yılın sırası ve sekiz küçük oyun') : ''}
       ${b.id === 'odev' ? AraView.kutu() : ''}
       ${b.id === 'odev' ? '<button class="btn btn-soft btn-block" onclick="App._rehberKopya(this)">Notu kopyala</button>' : ''}

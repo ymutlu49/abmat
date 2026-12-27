@@ -725,6 +725,7 @@ class MatEvdeApp {
     this.show('rehber');
     document.getElementById('rehber-body')?.scrollTo?.(0, 0);
   }
+  _temaGit(i){ RehberView.temaGit(i); }
   _rehberSinifSec(s){ this._rehberSinif = s; RehberView.render(this); document.querySelector('.rhb-sinif [aria-pressed="true"]')?.focus(); }
   async _rehberKopya(b){
     try { await navigator.clipboard.writeText(b.closest('.page').querySelector('[data-kopya]').textContent); this._toast('Not kopyalandı', 'ok'); }

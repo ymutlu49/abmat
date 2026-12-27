@@ -4,7 +4,7 @@
 import { islemBag } from '../core/islem.js';
 import { islemAnlat, islemCoz, islemKonu, islemSinif, islemYaz, benzerIslem } from '../core/islem-anlat.js';
 import { ARA_OBEK, araBul, araDisi } from '../services/AraService.js';
-import { OKUL } from '../data/rehber.js';
+import { SIK } from '../data/rehber.js';
 import { BaseView } from './BaseView.js';
 
 const SINIF = { preschool:'oo', grade_1:'1', grade_2:'2', grade_3:'3', grade_4:'4' };
@@ -30,7 +30,7 @@ export class AraView extends BaseView {
     el.innerHTML = islemBag(!q ? this.#bos(app) : islem ? this.#islem(app, islem) + this.#liste(app, islemKonu(islem)[0], islemSinif(islem), [islemKonu(islem)[1]]) : this.#liste(app, q, this.#sinif(app)));
   }
   static #bos(app){
-    const s = this.#sinif(app) || '1', K = [...new Set((OKUL[s] || []).map((x) => x.ad))], or = ORNEK[s];
+    const s = this.#sinif(app) || '1', K = [...new Set(SIK[s] || [])], or = ORNEK[s];
     const dug = (y) => `<button class="btn btn-soft btn-sm" onclick="App._araDoldur('${y}')">${y}</button>`;
     return `<h3 class="prog-baslik">${AD[s]} konuları</h3><div class="ara-cip">${K.map(dug).join('')}</div>
       ${or ? `<h3 class="prog-baslik">Ödevdeki işlemi yazın</h3><p class="ara-not">Önce soracağınız soruyu, sonra adımları gösterir.</p><div class="ara-cip">${dug(or)}</div>` : ''}`;

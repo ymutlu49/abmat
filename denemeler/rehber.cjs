@@ -28,6 +28,22 @@ const kontrast = (p, sec) => p.evaluate((sec) => {
       if(['odev', 'problem', 'tablo'].includes(id) || id === 'okul' && s === '3') await p.waitForTimeout(450), await p.screenshot({ path:`/tmp/abmato-ekran/rehber-${id}-${w}${koyu}.png` });
       if(id !== 'okul' && id !== 'yanlis') break;
     }
+    // Her anlatım kartının oyunu ve masası açılıyor mu; bölüm atlama bağı başlığı görünür yere getiriyor mu
+    if(!koyu && w !== 320) for(const [g, n] of [['oo', 7], ['1', 20], ['2', 27], ['3', 35], ['4', 34]]){
+      const r = await p.evaluate(async ([g]) => {
+        const ac = () => { App._rehberSinif = g; App._rehberAc('okul'); return [...document.querySelectorAll('#rehber-body details.rhb')]; }, bekle = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const N = ac().length, kotu = [];
+        for(let i = 0; i < N; i++) for(const s of ['🎮', '🧮']){
+          const k = ac()[i], b = [...k.querySelectorAll('.btn')].find((x) => x.textContent.includes(s)); if(!b){ if(s === '🎮') kotu.push(k.querySelector('span').textContent + ' oyunsuz'); continue; }
+          const ad = k.querySelector('span').textContent; b.click(); await bekle(5);
+          if(App._activeView !== (s === '🎮' ? 'oyun' : 'masa')) kotu.push(`${ad} ${s} ${App._activeView}`);
+          if(s === '🎮' && !document.querySelector('#view-oyun.active').innerText.trim()) kotu.push(ad + ' boş oyun');
+        }
+        ac(); const A = document.querySelectorAll('.rhb-atla button'); let ust = null; if(A.length){ A[A.length - 1].click(); await bekle(60); const h = [...document.querySelectorAll('.rhb-tema')].pop(); ust = document.activeElement === h && h.getBoundingClientRect().top > 60 && h.getBoundingClientRect().top < innerHeight; }
+        return { N, kotu, A:A.length, ust };
+      }, [g]);
+      t(ad(`okul ${g} kart sayısı ${r.N}`), r.N === n); t(ad(`okul ${g} düğmeler ${r.kotu}`), !r.kotu.length); t(ad(`okul ${g} atlama ${r.A} ${r.ust}`), g === 'oo' ? r.A === 0 : r.A === 4 && r.ust);
+    }
     await p.evaluate(() => { App._rehberSinif = '2'; App._rehberAc('yanlis'); document.querySelector('#rehber-body details').open = true; });
     await p.locator('#rehber-body details[open] .btn:has-text("🎮")').click(); t(ad('oyun açıldı'), await p.evaluate(() => App._activeView) === 'oyun');
     await p.evaluate(() => App.show('strategies')); t(ad('11 yol'), await p.locator('#strategies-body [onclick*="_strategyOpen"]').count() === 11);

@@ -33,7 +33,7 @@ const t = (ad, x) => x ? gecti++ : kaldi.push(ad);
     await yaz('zzzq'); t(ad('bulunamadı'), /bulamadık/.test(await p.innerText('#ara-sonuc')) && await p.locator('.ara-cip button').count() > 6);
     await yaz('<img src=x onerror=alert(1)>'); t(ad('yazılan metin kod olmaz'), await p.locator('#ara-sonuc img').count() === 0); await p.evaluate(() => App.show('dashboard')); await p.evaluate(() => { App._ara = { q:'"><img src=x onerror=alert(1)>' }; App.show('ara'); }); t(ad('kutudaki metin kod olmaz'), await p.locator('#ara-body img').count() === 0);
     // her tür sonuç açılır, geri dönünce arama durur
-    const G = {}; for(const x of D) (G[x.is[0]] ||= []).push(x.is.join('|')); const IS = Object.values(G).flatMap((L) => L.length > 40 ? L.filter((_, i) => i % 19 === 0) : L);
+    const G = {}; for(const x of D) (G[x.is[0]] ||= []).push(x.is.join('|')); const IS = Object.values(G).flatMap((L) => L.length > 40 && L[0][0] !== 'o' ? L.filter((_, i) => i % 19 === 0) : L);
     t(ad('iş türleri'), new Set(IS.map((x) => x.split('|')[0])).size >= 11);
     for(const is of IS){
       await p.evaluate(() => { App._closeModal(); App._ara = { q:'kesir' }; App.show('ara'); }); await p.evaluate((x) => App._araSec(x), is); await p.waitForTimeout(is.startsWith('okuma') ? 60 : 15);

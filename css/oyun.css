@@ -359,7 +359,9 @@ a.arac{text-decoration:none;color:inherit}
 .rhb>summary::after{content:"+";font-size:1.4rem;line-height:1;color:var(--teal-d);flex:none}
 .rhb[open]>summary::after{content:"–"}
 .rhb>summary span{flex:1}
-.rhb>summary b{color:var(--teal-d);white-space:nowrap}
+.rhb>summary b{color:var(--teal-d);max-width:58%;text-align:right;text-wrap:balance}
+.rhb-atla{display:flex;flex-wrap:wrap;gap:0 .9rem;margin:-.3rem 0 .4rem}
+.rhb-atla .baglanti{padding:.2rem 0;min-height:44px}
 .rhb>div{padding:0 1rem .9rem}
 .rhb small{display:block;margin-top:.6rem;color:var(--text2);font-size:var(--t-xs)}
 .rhb-de b{color:var(--teal-d)}
@@ -386,7 +388,7 @@ a.arac{text-decoration:none;color:inherit}
 .rhb-uc .sec-dugme{padding:.4rem .3rem}
 .rhb-gizli{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .rhb-ic *+h2{margin-top:2.2rem}
-.rhb-ic h2[id],.rhb-ic h3[id]{scroll-margin-top:90px}
+.rhb-ic h2[id],.rhb-ic h3[id],.rhb-ic .rhb-tema{scroll-margin-top:90px}
 .rhb-kanit a{color:inherit;text-decoration:underline}
 .rhb-oku dl,.rhb-oyku dl{margin:.7rem 0}
 .rhb-oku dl>div{padding:.55rem 0;border-top:1px solid var(--border)}

@@ -83,7 +83,8 @@ export function araBul(q, { cocuk = null, etk, ek = [] } = {}){
   const D = araDizin(etk), o = araOku(q), hedef = o.sinif || cocuk; if(!o.soz.length && !o.sinif) return { sinif:null, L:[], gevsek:false };
   const soz = o.soz.map(duzelt), EKLER = [...ek, ...o.ek].filter(Boolean), N = ['oo', '1', '2', '3', '4'];
   const kat = (s) => !hedef || !s.length ? 1.5 : [1.5, 1.05, .8, .65, .5][Math.min(...s.map((y) => Math.abs(N.indexOf(y) - N.indexOf(hedef))))];
-  const P = D.filter((x) => !o.sinif || !x.s.length || x.s.includes(o.sinif)).map((x) => { const p = soz.map((w) => sozPuan(x, w)); return { ...x, tam:p.every(Boolean), puan:(p.reduce((a, b) => a + b, 0) + EKLER.reduce((t, w) => t + sozPuan(x, w), 0)) * kat(x.s) }; });
+  const tam = yalin(soz.join(' '));   // adı birebir yazılan konu, adında başka söz de geçenden önce gelir
+  const P = D.filter((x) => !o.sinif || !x.s.length || x.s.includes(o.sinif)).map((x) => { const p = soz.map((w) => sozPuan(x, w)); return { ...x, tam:p.every(Boolean), puan:(yalin(kucuk(x.ad)) === tam ? 5 : 0) + (p.reduce((a, b) => a + b, 0) + EKLER.reduce((t, w) => t + sozPuan(x, w), 0)) * kat(x.s) }; });
   const sirala = (L) => L.sort((a, b) => b.puan - a.puan || a.ad.localeCompare(b.ad, 'tr'));
   if(!soz.length) return { sinif:o.sinif, gevsek:false, L:P.filter((x) => x.s.length && x.g !== 'yap') };
   const L = sirala(P.filter((x) => x.tam)), yan = L.length < 6 && soz.length > 1 ? sirala(P.filter((x) => !x.tam && x.puan >= 2)) : [];
