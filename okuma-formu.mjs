@@ -8,9 +8,15 @@ import { AKSAM_SORULARI } from './js/data/aksam-sorulari.js';
 import { ACTIVITIES } from './js/data/activities.js';
 import { KAGIT_OYUN, kagitListesi } from './js/data/kagit-oyun.js';
 import { MALZEME } from './js/data/malzeme.js';
+import { HOME_TRAJ } from './js/data/home-trajectory.js';
+import { BASAMAK, basamakDikkat } from './js/data/basamak.js';
 import { ETK_DUZEY, ETK_DIKKAT } from './js/data/etkinlik-duzey.js';
 
 export const OKUMA_SINIF = [['oo', 'Okul öncesi', 'okul-oncesi'], ['1', '1. sınıf', '1-sinif'], ['2', '2. sınıf', '2-sinif'], ['3', '3. sınıf', '3-sinif'], ['4', '4. sınıf', '4-sinif']];
+/* Evde Destek konularının yaşı geniş; sınıf yerine konuya göre bölünür. */
+const GRUP = [...OKUMA_SINIF, ['bsm', 'Evde Destek', 'evde-destek']];
+const HT_SLUG = (k) => BASAMAK[k][1].toLocaleLowerCase('tr').replace(/[çğıöşü]/g, (h) => 'cgiosu'['çğıöşü'.indexOf(h)]).replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
+const IS = [['gunluk', 'Günlük hayatta'], ['oyun', 'Oyunla'], ['yaprak', 'Masa başında']];
 const EN_COK = 20;
 const e = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const dl = (L) => `<dl class="ok-dl">${L.filter(([, x]) => x).map(([a, x]) => `<div><dt>${a}</dt><dd>${x}</dd></div>`).join('')}</dl>`;
@@ -37,6 +43,10 @@ const TURLER = {
     bak:['Adımlar evde yapılabilir mi, güvenli mi?', 'Bu yaşa uygun mu?', 'Matematik doğru mu?'],
     al:(s) => ACTIVITIES.filter((a) => (a.ageGroups[0] === 'preschool' ? 'oo' : a.ageGroups[0].slice(6)) === s).map((a) => [`etkinlik ${a.id}`, e(a.title),
       dl([['Amaç', e(a.desc)], ['Malzeme', e(a.materials.join(', '))], ['Bunu sorun', a.sor && `“${e(a.sor)}”`], ['Adımlar', sirali(a.steps)], ['İpucu', e(a.tip)], ['Dikkat', e(Array.isArray(ETK_DIKKAT[a.id]) ? ETK_DIKKAT[a.id].join(' ') : ETK_DIKKAT[a.id])], ['Program', e((a.tymm_ana?.length ? a.tymm_ana : [...(a.tymm_oo || []), ...(a.tymm_outcomes || [])]).join(', '))]])]) },
+  basamak: { pay:.5, ad:'Basamaklar', konu:(m) => m[0].split(' ')[1], konuAd:(k) => BASAMAK[k][1], konuSlug:(k) => HT_SLUG(k), ne:'Bir konunun basamakları ve her basamakta evde yapılacak üç kısa iş.',
+    bak:['Basamakların sırası doğru mu?', 'Üç iş de o basamağı çalıştırıyor mu, evde yapılabilir mi?', '“Oldu mu?” satırı gözlenebilir bir şey mi?'],
+    al:(s) => (s !== 'bsm' ? [] : Object.keys(BASAMAK).flatMap((k) => HOME_TRAJ.trajectories[k].levels.map((l) => [`basamak ${k} ${l.order}`, `${e(BASAMAK[k][1])}, ${l.order}. basamak`,
+      dl([['Basamak', e(l.kazanim)], ...IS.map(([t, ad]) => [ad, `<b>${e(l[t].t)}</b>${sirali(l[t].adim)}<p><b>Söyleyin:</b> ${e(l[t].soyle)}</p><p><b>Oldu mu?</b> ${e(l[t].isaret)}</p>${basamakDikkat(l[t]) ? `<p><b>Dikkat:</b> ${e(basamakDikkat(l[t]))}</p>` : ''}`])])]))) },
 };
 const kelime = (h) => h.replace(/<[^>]+>/g, ' ').trim().split(/\s+/).length;
 const sure = (m, T) => kelime(m[1] + ' ' + m[2]) / 150 + T.pay;
@@ -45,14 +55,21 @@ const oz = (m) => createHash('sha256').update(m[1] + m[2]).digest('hex').slice(0
 
 export function okumaPaketleri(){
   const P = [];
-  for (const [s, sAd, slug] of OKUMA_SINIF) for (const [tur, T] of Object.entries(TURLER)) {
-    const L = T.al(s); if (!L.length) continue;
-    const top = L.reduce((t, m) => t + sure(m, T), 0), n = Math.ceil(top / EN_COK);
-    // Paketler eşit uzunlukta olsun: son pakete iki madde kalmasın.
-    const dilim = Array.from({ length:n }, () => []); let t = 0;
-    for (const m of L) { dilim[Math.min(n - 1, Math.floor(t / (top / n)))].push(m); t += sure(m, T); }
-    dilim.forEach((M, i) => P.push({ s, sAd, tur, T, no:i + 1, n, slug:`${slug}-${tur}${n > 1 ? `-${i + 1}` : ''}`, ad:`${T.ad}${n > 1 ? ` · ${i + 1}. bölüm` : ''}`,
-      dk:Math.max(3, Math.round(M.reduce((a, m) => a + sure(m, T), 0))), M:M.map((m) => ({ kod:m[0], oz:oz(m), bas:m[1], govde:m[2] })) }));
+  for (const [s, sAd, slug] of GRUP) for (const [tur, T] of Object.entries(TURLER)) {
+    const H = T.al(s); if (!H.length) continue;
+    // Basamaklar konu konu bölünür: bir konunun sırası ancak birlikte okununca görülür.
+    const konu = T.konu ? [...new Map(H.map((m) => [T.konu(m), 0])).keys()] : [null];
+    for (const k of konu) {
+      const L = k == null ? H : H.filter((m) => T.konu(m) === k), top = L.reduce((t, m) => t + sure(m, T), 0);
+      // Paketler eşit uzunlukta olsun: son pakete iki madde kalmasın. Madde büyükse pay bir paketi taşırabilir; o zaman bir paket daha açılır.
+      let n = Math.ceil(top / EN_COK), dilim;
+      for (;; n++) { dilim = Array.from({ length:n }, () => []); let t = 0;
+        for (const m of L) { dilim[Math.min(n - 1, Math.floor(t / (top / n)))].push(m); t += sure(m, T); }
+        if (dilim.every((M) => M.reduce((a, m) => a + sure(m, T), 0) <= EN_COK + .4)) break; }
+      const kAd = k == null ? T.ad : T.konuAd(k), kSlug = k == null ? tur : T.konuSlug(k);
+      dilim.forEach((M, i) => P.push({ s, sAd, tur, T, no:i + 1, n, slug:`${slug}-${kSlug}${n > 1 ? `-${i + 1}` : ''}`, ad:`${kAd}${n > 1 ? ` · ${i + 1}. bölüm` : ''}`,
+        dk:Math.max(3, Math.round(M.reduce((a, m) => a + sure(m, T), 0))), M:M.map((m) => ({ kod:m[0], oz:oz(m), bas:m[1], govde:m[2] })) }));
+    }
   }
   return P;
 }
@@ -61,9 +78,9 @@ const SORUN = ['Bilgi yanlış', 'Bu sınıfa uymuyor', 'Dili anlaşılmıyor', 
 export function okumaHub(P, ust){
   return `${ust('Birlikte düzeltelim', 'Bir bölümü okuyun, işaretleyin', 'Metinleri biz yazdık; sınıfı siz biliyorsunuz. Bir bölüm en çok 20 dakika sürer. Kayıt gerekmez.')}
   <section class="section"><div class="container container--narrow">
-    <ol class="ok-yol"><li><b>Seçin.</b> Okuttuğunuz sınıftan bir bölüm açın.</li><li><b>İşaretleyin.</b> Her madde için “Uygun” ya da “Sorun var”.</li><li><b>Gönderin.</b> Sonunda oluşan metni, formu size ileten kişiye gönderin.</li></ol>
+    <ol class="ok-yol"><li><b>Seçin.</b> Okuttuğunuz sınıftan ya da iyi bildiğiniz konudan bir bölüm açın.</li><li><b>İşaretleyin.</b> Her madde için “Uygun” ya da “Sorun var”.</li><li><b>Gönderin.</b> Sonunda oluşan metni, formu size ileten kişiye gönderin.</li></ol>
     <p class="muted mt-2">Yarım bırakabilirsiniz; aynı telefonda kaldığınız yerden sürer. İşaretler yalnız sizin cihazınızda durur, ABMATO’ya kendiliğinden gitmez. Adınızı yazmanız gerekmez.</p>
-    ${OKUMA_SINIF.map(([s, ad]) => `<h2 class="mt-4">${ad}</h2><div class="ok-liste mt-2">${P.filter((p) => p.s === s).map((p) => `<a class="ok-satir" href="/ogretmenler/okuma/${p.slug}"><span><b>${e(p.ad)}</b><small>${p.M.length} madde · yaklaşık ${p.dk} dakika</small></span><em data-okuma-durum="${p.slug}" data-toplam="${p.M.length}" data-oz="${p.M.map((x) => x.oz).join(' ')}"></em></a>`).join('')}</div>`).join('')}
+    ${GRUP.map(([s, ad]) => `<h2 class="mt-4">${ad}</h2><div class="ok-liste mt-2">${P.filter((p) => p.s === s).map((p) => `<a class="ok-satir" href="/ogretmenler/okuma/${p.slug}"><span><b>${e(p.ad)}</b><small>${p.M.length} madde · yaklaşık ${p.dk} dakika</small></span><em data-okuma-durum="${p.slug}" data-toplam="${p.M.length}" data-oz="${p.M.map((x) => x.oz).join(' ')}"></em></a>`).join('')}</div>`).join('')}
   </div></section>`;
 }
 export function okumaSayfa(p, ust){
@@ -71,7 +88,7 @@ export function okumaSayfa(p, ust){
       <div class="ok-sec"><label><input type="radio" name="m${i}" value="uygun"> <span>Uygun</span></label><label><input type="radio" name="m${i}" value="sorun"> <span>Sorun var</span></label></div>
       <div class="ok-sorun" hidden><p>Sorun ne?</p><div class="ok-tur">${SORUN.map((x) => `<label><input type="checkbox" value="${x}"> <span>${x}</span></label>`).join('')}</div>
         <label class="ok-not">Nasıl olmalı? <textarea rows="2" maxlength="600"></textarea></label></div></fieldset>`;
-  return `${ust(e(p.sAd), `${p.sAd}: ${p.T.ad}`, `${p.T.ne} ${p.M.length} madde, yaklaşık ${p.dk} dakika.`)}
+  return `${ust(e(p.sAd), `${p.sAd}: ${e(p.T.konu ? p.ad : p.T.ad)}`, `${p.T.ne} ${p.M.length} madde, yaklaşık ${p.dk} dakika.`)}
   <section class="section" style="padding-block:1.2rem 2.4rem"><div class="container container--narrow">
     <form class="ok-form" data-okuma="${p.slug}" data-baslik="${e(`${p.sAd} · ${p.ad}`)}" onsubmit="return false">
       <div class="note note--green"><span class="ni" aria-hidden="true">🔎</span><div><strong>Neye bakın?</strong><ul>${p.T.bak.map((x) => `<li>${x}</li>`).join('')}</ul></div></div>
