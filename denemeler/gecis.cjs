@@ -34,6 +34,9 @@ const ESKI = 'public, max-age=31536000, immutable';
     }, { sakla })),
     // Canlıda ölçülenden çok daha kötü: ilk 40 istekte her iki dosyadan biri bulunamaz
     dene('karışık geçiş', (y, n, top) => /\.(js|css)$/.test(y) && top < 40 && top % 2 === 1, async (p, s, yuk) => { await p.goto(s.adres + '/app/'); const ac = await acik(p); t(`karışık geçişte açılır (${ac}, ${s.eksik} eksik, ${yuk()} yükleme)`, ac && s.eksik > 3); }, { sakla:ESKI }),
+    // Sayfa eski sürümden, biçemi silinmiş: yenilenince düzelir; hiç gelmezse yenileme döngüsüne girmez
+    dene('biçem geç gelir', (y, n) => y.endsWith('css/oyun.css') && n <= 5, async (p, s, yuk) => { await p.goto(s.adres + '/app/'); await acik(p); await p.waitForTimeout(12000); t(`biçem geç gelir (${yuk()} yükleme)`, yuk() === 2 && await p.evaluate(() => [...document.styleSheets].some((x) => /oyun\.css/.test(x.href) && x.cssRules.length > 20))); }, { sakla:ESKI }),
+    dene('biçem hiç gelmez', (y) => y.endsWith('css/oyun.css'), async (p, s, yuk) => { await p.goto(s.adres + '/app/'); await acik(p); await p.waitForTimeout(24000); t(`biçem hiç gelmezse durur (${yuk()} yükleme)`, yuk() === 3 && await p.evaluate(() => !!window.App?._activeView)); }, { sakla:ESKI }),
     dene('hiç gelmezse', (y) => y.endsWith('js/main.js'), async (p, s, yuk) => {
       await p.goto(s.adres + '/app/'); await p.waitForSelector('#acilis-not'); t('bekleyin der', /birkaç saniye/.test(await p.innerText('#acilis-not')));
       await p.waitForSelector('#acilis-not button', { timeout:45000 }); const y = yuk(); await p.screenshot({ path:'/tmp/abmato-ekran/gecis.png' }); await p.waitForTimeout(3000);

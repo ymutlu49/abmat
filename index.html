@@ -10,8 +10,9 @@
 <meta name="theme-color" content="#1B5E20">
 <meta name="description" content="ABMATO — Anne-Baba Matematik Okulu: Okul öncesi ve ilkokul çocukları için kanıt temelli, kaygı dostu, Maarif Modeli programlarıyla ilişkilendirilmiş matematik etkinlikleri.">
 <title>ABMATO — Anne-Baba Matematik Okulu | Her Çocuk Matematik Öğrenebilir</title>
-<script>/* Biçem dosyası gelmezse üç kez, saklanan yanıtı atlayan bir adresle yeniden istenir */
-addEventListener('error',function(e){var l=e.target,n=l&&l.rel==='stylesheet'?+(l.dataset.n||0):9;if(n<3){l.dataset.n=n+1;setTimeout(function(){l.href=l.href.split('?')[0]+'?y='+(n+1)},700*(n+1))}},true)</script>
+<script>/* Biçem dosyası gelmezse üç kez, saklanan yanıtı atlayan bir adresle yeniden istenir. Yine gelmezse sayfa eski sürümden kalmıştır: en çok iki kez yenilenir */
+addEventListener('error',function(e){var l=e.target,n=l&&l.rel==='stylesheet'?+(l.dataset.n||0):9;if(n<3){l.dataset.n=n+1;setTimeout(function(){l.href=l.href.split('?')[0]+'?y='+Date.now()},700*(n+1))}
+else if(n===3&&!window._bicem){window._bicem=1;try{var k=+sessionStorage.getItem('_bicem')||0;if(k<2){sessionStorage.setItem('_bicem',k+1);setTimeout(function(){location.reload()},1000)}}catch(x){}}},true)</script>
 <link rel="stylesheet" href="./fonts/fonts.css">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/base.css">
