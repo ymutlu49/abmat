@@ -165,6 +165,7 @@ Güç: ●●● birden çok deneme ya da meta-analiz · ●● tek iyi deneme y
 
 **C. İçerik boşlukları**
 - [ ] Eşitlik: akşam sorularına altı denge öyküsü eklendi; elle yapılan bir terazi etkinliği ve malzemesi de olsun (MAT.1.2.3, 2.2.6, 3.2.8, 4.2.9).
+- [x] Site gözden geçirmesi: ana sayfada uygulamadan iki ekran (`scripts/ekran-resmi.cjs` yeniler), gizlilik metni öğretmene yazıyla uyumlu, öğretmen sayfasında “Aileden kısa özet”, malzemeler telefonda kısa. Uygulamada veri ya da paylaşım değişince gizlilik sayfasına da bakılır.
 - [x] İlk gün yolu: başlangıç oyunu sayılır, zor gelen etkinlik aynı gün yeniden önerilmez, harita ve konu penceresi oyun adı yerine konu adı yazar, “Öğretmene yaz” adıyla bulunur.
 - [x] Öğretmene kısa özet: veli satırları seçer, gidecek yazıyı görür, kendisi gönderir. Notlar Gelişim’den açılınca seçili gelmez; yazı hiçbir adrese eklenmez.
 - [x] Gelişim ekranı üç soruya yanıt verir: neyi rahat yapıyor, neyde zorlandı, şimdi ne yapalım? Konular kısa adıyla yazar (`js/data/konu-adi.js`), geçmiş kapalı bölümlerdedir.

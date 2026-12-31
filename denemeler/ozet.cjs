@@ -42,6 +42,13 @@ const OYUN = { 'MAT.2.1.1':D([6, 6, 5], [6, 6, 2]), 'MAT.2.2.1':D([1, 6, 4], [1,
       t('eski not durur', /Eski not/.test(await p.innerText('#teacher-notes')) && /Deniz notu/.test(await p.innerText('#teacher-notes'))); await p.click('button:has-text("Özet gönder")'); t('öğretmen ekranından notlar seçili', /Deniz notu/.test(await yazi(p)));
       await p.evaluate(() => { App._closeModal(); App._setActiveChild('d'); App.show('teacher'); App._ozetAc(true); }); const y = await yazi(p); t('kardeşin özeti kendisinin', /Can ile/.test(y) && !/Deniz|Eski not/.test(y)); await p.context().close();
     })(),
+    (async () => { // site, uygulamanın yaptığını doğru anlatır
+      const p = await ac(DOLU); await p.evaluate(() => App._ozetAc()); const once = await yazi(p); await p.click('.ozet-satir:has-text("Adı yazsın")'); t('işaret kalkınca ad gitmez', /Deniz/.test(once) && !/Deniz/.test(await yazi(p)));
+      await p.goto(HOST + '/gizlilik'); const g = await p.innerText('main'); t('gizlilik sayfası adı söyler', /adı yalnız “Öğretmene yaz” metninde/.test(g) && !/çocuğun adı yoktur/.test(g));
+      await p.goto(HOST + '/ogretmenler#ozet'); await p.waitForTimeout(300); t('öğretmen sayfasında özet açık', await p.locator('#ozet[open]').count() === 1);
+      await p.goto(HOST + '/'); t('ana sayfada iki ekran', await p.evaluate(() => { const L = [...document.querySelectorAll('.hero-ekran img')]; return L.length === 2 && L.every((x) => x.complete && x.naturalWidth); }));
+      await p.goto(HOST + '/malzemeler'); t('malzeme sayfası telefonda kısa', await p.evaluate(() => document.documentElement.scrollHeight) < 7000); t('llms doldu', !/\{\{/.test(await (await p.request.get(HOST + '/llms.txt')).text())); await p.context().close();
+    })(),
     (async () => { const X = '<img src=x onerror="window.__x=1">', p = await ac({ ...DOLU, name:X }); await p.evaluate((x) => { App._teacherSvc.addNote(x); App._ozetAc(true); }, X); await p.click('.ozet summary'); t('kaçışlı', !await p.evaluate(() => window.__x) && !await p.locator('.ozet img').count()); await p.context().close(); })(),
   ]);
   await b.close(); console.log('geçti', gecti, 'kaldı', kaldi, 'hata', hata);

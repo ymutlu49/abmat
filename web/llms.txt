@@ -20,8 +20,16 @@
   yapılacağını söyleyen birer cümle.
 - **{{AKSAM}} akşam sorusu:** Yatmadan önce okunacak kısa öyküler; her birinde üç yaş
   düzeyine birer soru ve yanıtı: https://abmato.com/aksam-sorulari
+- **Takıldığınızda:** Ödevde, problemde ve çarpım tablosunda zorlanınca ne denir, ne sorulur;
+  işlemi yazınca adım adım anlatım: https://abmato.com/takildiginizda
+- **Planlar:** İki haftalık yarıyıl planı https://abmato.com/yariyil-plani ve sekiz haftalık yaz
+  planı https://abmato.com/yaz-plani
+- **1. sınıfa başlarken:** Ne beklemeli, ne oynamalı: https://abmato.com/birinci-sinifa-baslarken
+- **OkuSay öyküleri:** Aynı ekibin matematik öyküleri ve bağlı ev etkinlikleri: https://abmato.com/okusay
+- **Öğretmene yazı:** Aile, evde yaptıklarının kısa özetini kendisi seçip öğretmenine gönderebilir
+  (uygulamada; ölçme sonucu değildir).
 - **Yazdırılabilir malzemeler:** Sayı kartları, onluk kart, yüzlük tablo, kâğıt saat, oyun parası,
-  kesir duvarı, tangram gibi 17 malzeme (PDF) ve yazıcısız yapılışları: https://abmato.com/malzemeler
+  kesir duvarı, tangram gibi {{MALZEME}} malzeme (PDF) ve yazıcısız yapılışları: https://abmato.com/malzemeler
 - **Öğretmenler için:** Her öğrenme çıktısına hazır aile mesajı, kısa hatırlatmalar ve 40
   dakikalık aile atölyesi planı: https://abmato.com/ogretmenler
 - **Çocuğum hangi basamakta?:** 20 konu, 223 küçük basamak; her basamakta üç kısa ev işi ve

@@ -42,6 +42,7 @@ import { okusayDenetimi } from './scripts/okusay-denetimi.mjs';
 import { adresDenetimi, formAdresleri } from './scripts/adres-denetimi.mjs';
 import { ACTIVITIES } from './js/data/activities.js';
 import { HOME_TRAJ } from './js/data/home-trajectory.js';
+import { MALZEME } from './js/data/malzeme.js';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const DIST = join(ROOT, 'dist');
@@ -192,7 +193,7 @@ async function main() {
     await writeFile(file, html, 'utf8');
   }
   const llms = join(DIST, 'llms.txt');
-  await writeFile(llms, (await readFile(llms, 'utf8')).replace(/\{\{ETKINLIK\}\}/g, ACTIVITIES.length).replace(/\{\{OYUN\}\}/g, oyun.oyun).replace(/\{\{AKSAM\}\}/g, duzey.soru), 'utf8');
+  await writeFile(llms, (await readFile(llms, 'utf8')).replace(/\{\{ETKINLIK\}\}/g, ACTIVITIES.length).replace(/\{\{MALZEME\}\}/g, Object.keys(MALZEME).length).replace(/\{\{OYUN\}\}/g, oyun.oyun).replace(/\{\{AKSAM\}\}/g, duzey.soru), 'utf8');
   await rm(partialsDir, { recursive: true, force: true });
   log(htmlFiles.length + ' sayfa: ortak parça + temiz URL');
 

@@ -583,6 +583,7 @@ function ogretmenHub() {
     <p class="note note--amber mt-3"><span><strong>Göndermeden önce</strong> okulunuzun veli iletişimi kurallarına bakın. Bunlar ödev değildir: yapan yapmayan listesi tutmayın, çocuk adı ya da fotoğrafı istemeyin.</span></p>
     <h2 class="kutular-ad">Başka neler var?</h2>
     ${acc('⏰', 'Hafta ortası hatırlatması', `<p>Her hafta birini gönderin.</p><div class="mesajlar mt-3">${HATIRLATMA.map(mesajKutu).join('')}</div>`, { id:'hatirlatma' })}
+    ${acc('✉️', 'Aileden kısa özet', '<p>Aile, uygulamadaki “Öğretmene yaz” ile size kısa bir yazı gönderebilir. Rahat gelen, zorlayan ve evde denenen konular yazar.</p><p class="mt-2">Bu bir ölçme sonucu değildir; not vermek için kullanmayın. İstemek zorunda değilsiniz, aile de göndermek zorunda değil.</p>', { id:'ozet' })}
     ${acc('👪', 'Aile atölyesi', '<p>Dönem başında bir kez, 40 dakika. Planı, masa kartları ve davet metni hazır.</p><p class="mt-3"><a class="btn btn-primary" href="/ogretmenler/aile-atolyesi">Atölye planını aç</a></p>', { id:'atolye' })}
     ${acc('🎒', '1. sınıfa geçiş yaprağı', '<p>Veli toplantısında dağıtmak için tek yaprak: önünde sekiz küçük oyun, arkasında yılın sırası.</p><p class="flex wrap gap mt-3"><a class="btn btn-primary" href="/birinci-sinifa-baslarken.pdf"><span aria-hidden="true">⬇</span> Yazdır (PDF)</a><a class="btn btn-ghost" href="/birinci-sinifa-baslarken">Sayfasını aç</a></p>', { id:'gecis' })}
     ${acc('🐳', 'Çabuk bitiren öğrenciye soru kartları', `<p>Her öğrenme çıktısı için iki soru. Üst sınıfın konusuna geçmez. Kartı arkaya katlayın; öğrenci yalnız soruyu görür.</p><p class="flex wrap gap mt-3">${DRN.DERIN_SINIF.map(([g, ad]) => `<a class="btn btn-ghost" href="/derine-inme/${g}-sinif.pdf"><span aria-hidden="true">⬇</span> ${ad} (PDF)</a>`).join('')}<a class="btn btn-ghost" href="/derine-inme">Sayfasını aç</a></p>`, { id:'kartlar' })}
@@ -658,7 +659,6 @@ function atolyeSayfa() {
 
 /* ── YAZDIR, KES, OYNA ───────────────────────────────────────── */
 function malzemeSayfa() {
-  const yasAd = (y) => y === 'oo' ? 'Okul öncesi' : y + '. sınıf';
   const ACT = Object.fromEntries(ACTIVITIES.map((a) => [a.id, a]));
   return page({
     title: 'Yazdır, Kes, Oyna: Matematik Malzemeleri (PDF) | ABMATO',
@@ -674,11 +674,11 @@ function malzemeSayfa() {
   </div></section>
   <section class="section"><div class="container"><div class="mlz">${Object.entries(MALZEME).map(([k, m]) => `
     <article class="card" id="${k}"><a href="/malzemeler/${k}.pdf" tabindex="-1" aria-hidden="true"><img src="/malzemeler/${k}.svg" alt="" loading="lazy" width="543" height="720"></a>
-      <h2>${m.ad}</h2><p class="muted">${m.yas.map(yasAd).join(' · ')}</p>
+      <h2>${m.ad}</h2><p class="muted">${yasOzet(m.yas.map((y) => y === 'oo' ? 'preschool' : 'grade_' + y))}</p>
+      <p class="mlz-pdf"><a class="btn btn-ghost" href="/malzemeler/${k}.pdf"><span aria-hidden="true">⬇</span> PDF (${SAYFA[k]().length} sayfa)</a></p>
       <details class="mt-2"><summary>Nasıl kullanılır?</summary><p>${escH(m.ne)}</p><p class="mt-2"><strong>Yazıcı yoksa:</strong> ${escH(m.elle)}</p>
       ${Object.values(KAGIT_OYUN).filter((x) => x.mlz === k).map((x) => `<h3>İki kişilik oyun: ${escH(x.ad)}</h3><ol class="prose">${x.adim.map((a) => `<li>${escH(a)}</li>`).join('')}</ol>${x.adim.some((a) => / zar at/.test(a)) ? '<p class="muted">Zar yoksa altı kâğıda 1’den 6’ya kadar yazıp çekin.</p>' : ''}${x.dikkat ? `<p class="muted">${escH(x.dikkat)}</p>` : ''}`).join('')}
-      ${m.etk.length ? `<h3>Kullanıldığı etkinlikler</h3><ul class="prose">${m.etk.map((id) => `<li><a href="/etkinlikler/${id}">${escH(ACT[id].title)}</a></li>`).join('')}</ul>` : '<p class="mt-2"><a href="/app/#sayi-yolu">Telefonda oynayın →</a></p>'}</details>
-      <p class="mt-3"><a class="btn btn-ghost" href="/malzemeler/${k}.pdf"><span aria-hidden="true">⬇</span> PDF (${SAYFA[k]().length} sayfa)</a></p></article>`).join('')}</div>
+      ${m.etk.length ? `<h3>Kullanıldığı etkinlikler</h3><ul class="prose">${m.etk.map((id) => `<li><a href="/etkinlikler/${id}">${escH(ACT[id].title)}</a></li>`).join('')}</ul>` : '<p class="mt-2"><a href="/app/#sayi-yolu">Telefonda oynayın →</a></p>'}</details></article>`).join('')}</div>
     <p class="muted mt-4">Yazdırırken “Gerçek boyut” ya da “%100” seçin.</p>
   </div></section>`,
   });
