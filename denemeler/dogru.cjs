@@ -13,7 +13,7 @@ const veli = (yas) => ({ id:'p', name:'Deneme', onboardingComplete:true, badges:
     const denetle = async (x) => { let r = await tasma(p); t(ad(`${x} taşma ${r}`), !r.length); r = await kucuk(p); t(ad(`${x} küçük ${r}`), !r.length); };
     await p.goto(HOST + '/app/'); await p.waitForFunction(() => window.App?._activeView); await p.addStyleTag({ content:'*{animation:none!important;transition:none!important}' });
     await p.evaluate(([k, d]) => { App._parent = k; App.show('games'); if(d) document.body.classList.add('a11y-contrast', 'a11y-dark'); }, [veli(yas), koyu]);
-    await p.click('#games-body .oyun-kutu[onclick*="_sdAc"]'); t(ad('açıldı'), await p.evaluate(() => App._activeView) === 'sayidogrusu'); t(ad('ilk aralık'), await p.evaluate(() => App._sd.k) === ilk);
+    await p.click('[data-oyna=sayi] > summary'); await p.click('#games-body .oyun-kutu[onclick*="_sdAc"]'); t(ad('açıldı'), await p.evaluate(() => App._activeView) === 'sayidogrusu'); t(ad('ilk aralık'), await p.evaluate(() => App._sd.k) === ilk);
     const kucukCocuk = yas === 'preschool', aralik = kucukCocuk ? ['10', '20'] : ['10', '20', '100', '1', '2']; t(ad('aralıklar yaşa göre'), await p.locator('.sd-sec .prog-sec').count() === aralik.length);
     for(const k of aralik){
       await p.click(`.sd-sec button:text-is("0–${k}")`); t(ad(`${k} seçili`), await p.locator('.sd-sec [aria-pressed="true"]').innerText() === `0–${k}`);

@@ -492,6 +492,7 @@
 /* Etkinlik penceresi: önce soru, sonra adımlar; ekler dokununca */
 .etk-bas{display:flex;align-items:center;gap:.8rem;margin-bottom:.9rem}
 .modal .etk-bas{padding-right:2.6rem}
+.etk-bas>div{flex:1;min-width:0}
 .etk-bas .etk-ikon{font-size:2.4rem;flex:0 0 auto}
 .etk-bas h2{font-size:1.35rem;line-height:1.25}
 .etk-bas p{font-size:var(--t-md);font-weight:700;color:var(--muted);margin-top:.1rem}

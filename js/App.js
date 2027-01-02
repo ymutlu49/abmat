@@ -328,7 +328,7 @@ class MatEvdeApp {
       // PWA install banner — sadece splash/dashboard'da görünmesi gerekir
       this._maybeShowInstallBanner?.();
       // Sayfa başlığını güncelle
-      const titles = {'okusay': 'ABMATO — Öyküler', 'ara': 'ABMATO — Konu Ara', 'basamak': 'ABMATO — Hangi Basamakta?', 'dashboard': 'ABMATO — Bugün', 'activities': 'ABMATO — Etkinlikler', 'learn': 'ABMATO — Akademi', 'progress': 'ABMATO — Gelişim', 'planner': 'ABMATO — Planlayıcı', 'teacher': 'ABMATO — Öğretmen Köprüsü', 'skill': 'ABMATO — Beceri Köprüsü', 'books': 'ABMATO — Kitap & Sayı Sohbeti', 'mathtalk': 'ABMATO — Sayı Sohbeti', 'dyscalculia': 'ABMATO — Diskalkuli Bilgi', 'tymm': 'ABMATO — Okulda Ne Öğreniliyor?', 'games': 'ABMATO — Oyna', 'oyun': 'ABMATO — Okul Oyunları', 'spatial': 'ABMATO — Uzamsal Düşünme', 'breathing': 'ABMATO — Nefes Egzersizi', 'profile': 'ABMATO — Profil', 'sms': 'ABMATO — Haftalık Görev', 'stories': 'ABMATO — Başarı Hikâyeleri', 'notifications': 'ABMATO — Bildirimler', 'magnitude': 'ABMATO — Hangisi Büyük?', 'struct-sub': 'ABMATO — Yapılı Sayma', 'corsi': 'ABMATO — Hafıza Blokları', 'fact': 'ABMATO — Aralıklı Tekrar', 'yol': 'ABMATO — Öğrenme Haritası', 'strategies': 'ABMATO — Hesap Yolları', 'subtype': 'ABMATO — Alt-Tip Profili', 'embodied': 'ABMATO — Yer Sayı Doğrusu', 'mtext': 'ABMATO — Sayı Sohbeti', 'aksam': 'ABMATO — Akşam Sorusu', 'rehber': 'ABMATO — Takıldığınızda', 'birinci': 'ABMATO — 1. Sınıfa Başlarken', 'derin': 'ABMATO — Derine İnme', 'an': 'ABMATO — Günün Anı', 'yaz': 'ABMATO — Tatil Planı', 'masa': 'ABMATO — Matematik Masası', 'sayiyolu': 'ABMATO — Sayı Yolu', 'problem': 'ABMATO — Hikâye Problemleri', 'sayidogrusu': 'ABMATO — Sayı Doğrusu', 'errreport': 'ABMATO — Hata Deseni', 'a11y': 'ABMATO — Erişilebilirlik', 'kids': 'ABMATO — Çocuk Modu', 'admin': 'ABMATO — Yönetici Paneli', 'about': 'ABMATO — Hakkında'};
+      const titles = {'okusay': 'ABMATO — Öyküler', 'ara': 'ABMATO — Konu Ara', 'basamak': 'ABMATO — Hangi Basamakta?', 'dashboard': 'ABMATO — Bugün', 'activities': 'ABMATO — Etkinlikler', 'learn': 'ABMATO — Yardım', 'progress': 'ABMATO — Gelişim', 'planner': 'ABMATO — Planlayıcı', 'teacher': 'ABMATO — Öğretmen Köprüsü', 'skill': 'ABMATO — Beceri Köprüsü', 'books': 'ABMATO — Kitap & Sayı Sohbeti', 'mathtalk': 'ABMATO — Sayı Sohbeti', 'dyscalculia': 'ABMATO — Diskalkuli Bilgi', 'tymm': 'ABMATO — Okulda Ne Öğreniliyor?', 'games': 'ABMATO — Oyna', 'oyun': 'ABMATO — Okul Oyunları', 'spatial': 'ABMATO — Uzamsal Düşünme', 'breathing': 'ABMATO — Nefes Egzersizi', 'profile': 'ABMATO — Profil', 'sms': 'ABMATO — Haftalık Görev', 'stories': 'ABMATO — Başarı Hikâyeleri', 'notifications': 'ABMATO — Bildirimler', 'magnitude': 'ABMATO — Hangisi Büyük?', 'struct-sub': 'ABMATO — Yapılı Sayma', 'corsi': 'ABMATO — Hafıza Blokları', 'fact': 'ABMATO — Aralıklı Tekrar', 'yol': 'ABMATO — Öğrenme Haritası', 'strategies': 'ABMATO — Hesap Yolları', 'subtype': 'ABMATO — Alt-Tip Profili', 'embodied': 'ABMATO — Yer Sayı Doğrusu', 'mtext': 'ABMATO — Sayı Sohbeti', 'aksam': 'ABMATO — Akşam Sorusu', 'rehber': 'ABMATO — Takıldığınızda', 'birinci': 'ABMATO — 1. Sınıfa Başlarken', 'derin': 'ABMATO — Derine İnme', 'an': 'ABMATO — Günün Anı', 'yaz': 'ABMATO — Tatil Planı', 'masa': 'ABMATO — Matematik Masası', 'sayiyolu': 'ABMATO — Sayı Yolu', 'problem': 'ABMATO — Hikâye Problemleri', 'sayidogrusu': 'ABMATO — Sayı Doğrusu', 'errreport': 'ABMATO — Hata Deseni', 'a11y': 'ABMATO — Erişilebilirlik', 'kids': 'ABMATO — Çocuk Modu', 'admin': 'ABMATO — Yönetici Paneli', 'about': 'ABMATO — Hakkında'};
       if(titles[name]) document.title = titles[name];
     }
     const renders = {
@@ -592,12 +592,12 @@ class MatEvdeApp {
       <div class="selam"><h1>${greet}${p.name ? ', ' + this._esc(p.name) : ''}</h1>
         ${(p.children?.length||1) > 1
           ? `<button class="baglanti" onclick="App._openChildSwitcher()" aria-label="Aktif çocuğu değiştir">${cocuk} ▾</button>`
-          : `<p>${cocuk}</p>`}</div>
+          : `<button class="baglanti" onclick="App._cocukDuzenle('${c.id}')" aria-label="${cocuk}: adı ya da sınıfı değiştir">${cocuk} ▾</button>`}</div>
       ${BugunView.donus(this)}${this._takvimSor()}
       ${BugunView.kart(this)}
       ${tatilSimdi() ? YazView.kart(this, tatilSimdi()) : ''}${birinciMi(c) ? BirinciView.satir() : ''}
-      <section class="anlar" aria-labelledby="anlar-ad"><h2 id="anlar-ad">Şu an ne yapıyorsunuz?</h2>${AnView.kutular()}</section>
       ${AraView.kutu(c.ageGroup === AgeGroup.PRESCHOOL ? 'Konu arayın' : 'Ödevde takıldınız mı?')}
+      <section class="anlar" aria-labelledby="anlar-ad"><h2 id="anlar-ad">Şu an ne yapıyorsunuz?</h2>${AnView.kutular()}</section>
       ${acilir('🎒', 'Bu hafta okulda', hafta, { acik:this._okulAcik, sinif:'okul-hafta', oz:' ontoggle="App._okulAcik=this.open"' })}
       ${acilir('🧰', 'Araçlar', izgara([
         kutu('🎲', 'Sayı Yolu', git('sayiyolu')), kutu('🧮', 'Matematik Masası', 'App._masaAc()'), kutu('📖', 'Öyküler', git('okusay')),
@@ -1160,7 +1160,7 @@ class MatEvdeApp {
      BECERİ KÖPRÜSÜ — Koordinatör
   ══════════════════════════════════════════════ */
   _renderSkill(){
-    this._renderBreadcrumb('skill-body', [{label:'Akademi',view:'learn'},{label:'Beceri Köprüsü'}]);
+    this._renderBreadcrumb('skill-body', [{label:'Yardım',view:'learn'},{label:'Beceri Köprüsü'}]);
     const el = document.getElementById('skill-body');
     if (!el) return;
     // SkillBridgeApp yalnızca bir kez oluşturulur
@@ -1195,7 +1195,7 @@ class MatEvdeApp {
   }
 
   _renderStories(){
-    this._renderBreadcrumb('stories-body', [{label:'Akademi',view:'learn'},{label:'Aile Öyküleri'}]);
+    this._renderBreadcrumb('stories-body', [{label:'Yardım',view:'learn'},{label:'Aile Öyküleri'}]);
     const el = document.getElementById('stories-body'); if(!el) return;
     const ek = this._stories || []; // yönetim ekranında eklenenler
     const oyku = (s) => acilir(this._esc(s.emoji), `${this._esc(s.label)}<small>${this._esc([s.yer || s.family, s.yas || s.age].filter(Boolean).join(' · '))}</small>`, oykuHtml(s, 0));
@@ -1218,7 +1218,7 @@ class MatEvdeApp {
   ══════════════════════════════════════════════ */
 
   _renderBooks(hepsi = false){
-    this._renderBreadcrumb('books-body', [{label:'Akademi',view:'learn'},{label:'Kitaplar'}]);
+    this._renderBreadcrumb('books-body', [{label:'Yardım',view:'learn'},{label:'Kitaplar'}]);
     const el = document.getElementById('books-body'); if(!el) return;
     const child = this._getChild(), uyar = (b) => hepsi || !child || b.ageGroups.includes(child.ageGroup), L = this._bookLibrary.filter(uyar), eksik = L.length < this._bookLibrary.length;
     const kart = (b) => `<details class="bolum kitap"><summary><span class="kapak" aria-hidden="true">${b.cover ? `<img src="${b.cover}" alt="" loading="lazy" data-e="${b.emoji}" onerror="this.parentNode.textContent=this.dataset.e">` : b.emoji}</span><span>${b.title}<small>${kitapAlt(b)}</small></span></summary><div>
@@ -1422,8 +1422,8 @@ class MatEvdeApp {
       ['not', not ? '📝 Notunuz' : '📝 Not', `<label for="etk-not" class="sr-only">Gözlem notunuz</label><textarea id="etk-not" class="input" placeholder="Nasıl geçti?" oninput="App._saveNote('${id}',this.value)">${this._esc(not||'')}</textarea>`],
     ].filter(([, , ic]) => ic);
     const body = `
-      <div class="etk-bas"><span class="etk-ikon">${simge(a.emoji)}</span><div><h2>${a.title}</h2><p>${a.dur} dk${done ? ' · <b>✓ Yaptınız</b>' : ''}</p></div></div>
-      <div class="bunu-sor"><div><small>Bunu sorun</small>${this._a11y?.dinleButton?.() || ''}</div><p data-oku="Bunu sorun:">${sorulacak(a, c?.ageGroup)}</p></div>
+      <div class="etk-bas"><span class="etk-ikon">${simge(a.emoji)}</span><div><h2>${a.title}</h2><p>${a.dur} dk${done ? ' · <b>✓ Yaptınız</b>' : ''}</p></div>${this._a11y?.dinleButton?.('', true) || ''}</div>
+      <div class="bunu-sor"><small>Bunu sorun</small><p data-oku="Bunu sorun:">${sorulacak(a, c?.ageGroup)}</p></div>
       ${a.materials.length ? `<p class="gerekli" data-oku="Gerekenler:"><span aria-hidden="true">🧺</span><span><span class="sr-only">Gerekenler: </span>${malzemeYaz(a.materials)}</span></p>` : ''}
       ${malzemeler(id).length ? `<div class="mlz-satir"><span aria-hidden="true">🖨️</span>${malzemeler(id).map(k=>`<a href="${MALZEME_YOL}${k}.pdf" target="_blank" rel="noopener">${MALZEME[k].ad}</a>`).join('')}</div>` : ''}
       ${ETK_DIKKAT[id] ? `<p class="dikkat" data-oku=""><strong>Dikkat:</strong> ${ETK_DIKKAT[id]}</p>` : ''}
@@ -1763,17 +1763,24 @@ class MatEvdeApp {
     const el = document.getElementById('games-body'); if(!el) return;
     const sinif = OyunView.varsayilan(this), kucuk = this._getChild()?.ageGroup === AgeGroup.PRESCHOOL, git = (v) => `App.show('${v}')`;
     const bolum = (ad, L) => `<div class="baslik-satir"><h2>${ad}</h2></div>${izgara(L)}`;
+    const ek = (k) => ({ acik:(this._oynaAcik ??= new Set()).has(k), oz:` data-oyna="${k}" ontoggle="App._oynaAcik[this.open?'add':'delete']('${k}')"` }); // geri dönünce açık kalır
     el.innerHTML = `
       ${this._getChild() ? YolView.oneriler(this) : ''}
       <div class="baslik-satir"><h2>${this._oyunSinifAdi(sinif)} oyunları</h2><button class="baglanti" onclick="App._okulOyunlari('${sinif}')">Hepsi →</button></div>
-      ${izgara(BugunView.siradakiOyunlar(this, 9).map((x)=>OyunView.kutu(this, x.kod, x.yas)))}
+      ${OyunView.konudanSec(this, sinif)}
       ${bolum('Birlikte', [kutu('🎲', 'Sayı Yolu', git('sayiyolu')), kutu('🧮', 'Matematik Masası', 'App._masaAc()'), kucuk ? kutu('🌙', 'Akşam Sorusu', 'App._aksamAc()') : kutu('📖', 'Hikâye Problemleri', git('problem'))])}
-      ${bolum('Sayı duygusu', [kutu('⚖️', 'Hangisi Büyük?', git('magnitude')), kutu('👀', 'Bir Bakışta Kaç?', git('struct-sub')), kutu('🎯', 'Kaç Nokta?', "App._oyunAc('sub')"),
-        kutu('📏', 'Sayı Doğrusu', 'App._sdAc()'), ...(kucuk ? [] : [kutu('🧩', 'İşlem Kartları', git('fact'))]), kutu('🧠', 'Hafıza Blokları', git('corsi'))])}
-      ${bolum('Ekransız', [kutu('✏️', 'Kâğıt oyunları', 'App._kagitListe()'), kutu('🚶', 'Yer Sayı Doğrusu', git('embodied')), ...(kucuk ? [] : [kutu('🛠️', 'Hesap yolları', git('strategies'))])])}
+      ${acilir('🔢', 'Kısa sayı oyunları', izgara([kutu('⚖️', 'Hangisi Büyük?', git('magnitude')), kutu('👀', 'Bir Bakışta Kaç?', git('struct-sub')), kutu('🎯', 'Kaç Nokta?', "App._oyunAc('sub')"),
+        kutu('📏', 'Sayı Doğrusu', 'App._sdAc()'), ...(kucuk ? [] : [kutu('🧩', 'İşlem Kartları', git('fact'))]), kutu('🧠', 'Hafıza Blokları', git('corsi'))]), ek('sayi'))}
+      ${acilir('🚶', 'Ekransız oyunlar', izgara([kutu('✏️', 'Kâğıt oyunları', 'App._kagitListe()'), kutu('🚶', 'Yer Sayı Doğrusu', git('embodied')), ...(kucuk ? [] : [kutu('🛠️', 'Hesap yolları', git('strategies'))])]), ek('ekransiz'))}
       ${acilir('🧭', 'Oyunlardan notlar', izgara([kutu('🧭', 'Nerede takılıyor?', git('subtype')), kutu('🔍', 'Yinelenen yanlışlar', git('errreport'))]))}
       ${acilir('🎓', 'Okuldaki karşılığı', `${[['Hikâye Problemleri','oyun-problem'],['Hangisi Büyük?','oyun-magnitude'],['Bir Bakışta Kaç?','oyun-struct'],['Kaç Nokta?','oyun-sub'],['Sayı Doğrusu','oyun-nl'],['İşlem Kartları','oyun-fact'],['Yer Sayı Doğrusu','yer-dogrusu']].map(([ad,k]) => `<h3 class="bag-ad">${ad}</h3>${ProgramView.bagListe(this, ICERIK_PROG[k])}`).join('')}
         <p class="prog-not">Hafıza Blokları’nın programda doğrudan bir karşılığı yoktur.</p>`)}`;
+  }
+
+  /** Oyna: konuya göre süz. Yalnız ızgara değişir; sayfa yerinden oynamaz. */
+  _oynaTemaSec(t){
+    this._oynaTema = t; const el = document.getElementById('oyna-konu'); if(!el) return;
+    el.outerHTML = OyunView.konudanSec(this, OyunView.varsayilan(this)); document.querySelector('#oyna-konu [aria-pressed="true"]')?.focus({ preventScroll:true });
   }
 
   /** Kaç Nokta: aynı kart hem oyunlar hem çocuk ekranına çizilir. */
@@ -1962,7 +1969,7 @@ class MatEvdeApp {
     document.getElementById('learn-body').innerHTML=`
       ${AraView.kutu()}
       <div class="baslik-satir"><h2>Takıldığınızda</h2></div>${RehberView.liste(this)}
-      <div class="baslik-satir"><h2>Okuyun, bakın</h2></div>
+      <div class="baslik-satir"><h2>Ebeveyn Akademisi</h2></div>
       ${G.map(([ikon, ad, L, ek], i) => acilir(ikon, ad, izgara([...ek, ...L.map((m) => `<div data-lm-id="${m.id}">${kutu(this._esc(m.emoji), this._esc(m.kisa || m.title), `App._openLearn('${m.id}')`)}${this._editBar(m.id,'lm')}</div>`)]), { acik:(this._akademiAcik ??= new Set([0])).has(i), sinif:'akademi', oz:` data-bolum="${i}" ontoggle="App._akademiAcik[this.open?'add':'delete'](${i})"` })).join('')}
       <button class="baglanti" style="margin-top:1.2rem" onclick="App.show('about')">ABMATO hakkında →</button>`;
   }
@@ -2158,9 +2165,9 @@ ${this._canEdit()?`
         svgFill:`<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>`
       },
       {
-        id:'learn', label:'Akademi',
-        svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>`,
-        svgFill:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L1 9l4 2.18V17h14v-5.82L23 9zm6 12H6v-4.73L12 13l6-2.73V15zm1-8.19L12 7.1 5 10.81V9l7-4 7 4z"/></svg>`
+        id:'learn', label:'Yardım',
+        svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.3a2.9 2.9 0 1 1 4.3 2.5c-.9.5-1.5 1.1-1.5 2.1"/><path d="M12 17.2v.1"/></svg>`,
+        svgFill:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="currentColor"/><path d="M9.2 9.3a2.9 2.9 0 1 1 4.3 2.5c-.9.5-1.5 1.1-1.5 2.1M12 17.2v.1" fill="none" style="stroke:var(--surface)" stroke-width="2.1" stroke-linecap="round"/></svg>`
       },
       {
         id:'progress', label:'Gelişim',

@@ -27,7 +27,7 @@ const veli = (yas) => ({ id:'p', name:'Deneme', onboardingComplete:true, badges:
     t(ad('etkinlik işaretli'), /tamam/.test(await p.locator('[data-bugun=etkinlik]').getAttribute('class'))); t(ad('gün içinde aynı'), e1 === await p.evaluate(() => App._storage.get('bugun').c.e));
     t(ad('ritim'), await p.evaluate(() => App._streakSvc.getWeeklyProgress().thisWeekCount) === 1);
     await p.evaluate((e) => { App._openActivity(e); }, e1); await p.click('button:has-text("Yeniden yaptık")'); t(ad('yeniden yapıldı'), await p.evaluate(() => App._parent.children[0].completedActivities.length) === 1); await p.click('.nasildi button:has-text("Tam yerinde")'); await p.evaluate(() => App.show('dashboard'));
-    t(ad('menü'), (await p.locator('#bnav .nav-btn').allInnerTexts()).map((x) => x.trim()).join() === 'Bugün,Oyna,Etkinlikler,Akademi,Gelişim');
+    t(ad('menü'), (await p.locator('#bnav .nav-btn').allInnerTexts()).map((x) => x.trim()).join() === 'Bugün,Oyna,Etkinlikler,Yardım,Gelişim');
     /* Oyna */
     await p.click('#bnav .nav-btn[aria-label="Oyna"]'); { const n = await p.locator('#games-body .oyun-izgara').first().locator('.oyun-kutu').count(); t(ad('oyun ızgarası ' + n), n > 2 && n < 10); } await denetle('oyna');
     await p.locator('#games-body .oyun-kutu').first().click(); t(ad('oyun açıldı'), await p.evaluate(() => App._activeView) === 'oyun');

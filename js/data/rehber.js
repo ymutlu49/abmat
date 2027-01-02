@@ -149,7 +149,7 @@ export const SEVMIYOR = {
     ['“Ben aptalım.”', 'Bir zorluğu kendine yormuş.', '“Bu konu henüz oturmadı. Hangi adıma kadar tamam?”'],
     ['“Çok sıkıcı.”', 'Kolay geliyor olabilir.', 'Etkinliklerin “Kolay geldiyse” hâlini deneyin.'],
     ['Karın ağrısı, ağlama, okula gitmek istememe', 'Kaygı olabilir.', 'Öğretmeni ve okulun rehber öğretmeniyle konuşun.'],
-    ['Uzun süredir her sayı işinde zorlanma', 'Öğrenme güçlüğü olabilir; bunu yalnız uzman söyler.', 'Akademi’deki “Gözlem Listesi”ni açın.'],
+    ['Uzun süredir her sayı işinde zorlanma', 'Öğrenme güçlüğü olabilir; bunu yalnız uzman söyler.', 'Uygulamada, Yardım’daki “Gözlem Listesi”ni açın.'],
   ],
   soz:[
     ['Ben de yapamazdım, bizde yok.', 'Ben de zorlanırdım; gel birlikte bakalım.'],

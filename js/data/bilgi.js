@@ -3,9 +3,9 @@
    Her ekran: kısa cümleler. Güvenlik uyarıları ve “tanı koymaz” sözü buraya taşınmaz, ekranda kalır. */
 export const BILGI = {
   dashboard:['Her gün üç küçük iş çıkar. Biri yeter.', '“Şu an ne yapıyorsunuz?” altından birini seçin; malzemesiz tek bir soru gelir.', 'Ödevdeki işlemi aramaya yazın: 52 − 27. Önce soracağınız soruyu, sonra adımları görürsünüz.'],
-  games:['Yan yana oynayın.', 'Süre tutmayın; sıkılınca bırakın.', 'Sıradaki adımlar, oynadıklarınıza göre gelir.'],
+  games:['Yan yana oynayın.', 'Süre tutmayın; sıkılınca bırakın.', 'Sıradaki adımlar, oynadıklarınıza göre gelir.', 'Aradığınız konu varsa üstteki düğmelerden seçin.'],
   activities:['Okuldaki konulara yakın olanlar önce gelir.', 'Süzgeçten konu, süre ve malzeme seçin.', 'Karar veremezseniz “Birini seç”e dokunun.'],
-  learn:['Bir dakikalık okumalar ve rehberler. İstediğinizden başlayın.'],
+  learn:['Ödevde takılınca üstten arayın ya da size uyan anı seçin.', 'Altta bir dakikalık okumalar var. İstediğinizden başlayın.'],
   progress:['Bu ekran birlikte yaptıklarınızı gösterir; çocuğunuzun düzeyini ölçmez.', '“Rahat geliyor”: Ayrı günlerde soruların çoğu ilk denemede oldu.', 'Haftada iki üç gün yeter.'],
   yol:['Oynadığınız okul konuları burada renklenir.', 'Bir konuya dokunun: oyunu ve evde yapılacaklar açılır.', '“Rahat geliyor” ve “Biraz zorladı” en az iki oyundan sonra çıkar.', 'Harita çocuğunuzun düzeyini ölçmez. Kayıt bu cihazda kalır.'],
   oyun:['Okulda işlenen her konunun kısa bir oyunu var.', 'Yan yana oynayın; süre ve puan yok.', 'Okul öncesinde sorular kendiliğinden okunur.'],

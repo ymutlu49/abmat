@@ -20,13 +20,15 @@ import { ipucu as konuIpucu, islemOku, yanlisOku } from '../data/oyun-ipucu.js';
 import { islemAnlat } from '../core/islem-anlat.js';
 import { YolService } from '../services/YolService.js';
 import { YolView } from './YolView.js';
+import { BugunView } from './BugunView.js';
+import { KONU_ADI } from '../data/konu-adi.js';
 import { ProblemView } from './ProblemView.js';
 import { RehberView } from './RehberView.js';
 import { oyunKomsu } from '../data/oyun-yollari.js';
 import { DerinView } from './DerinView.js';
 import { BasamakView } from './BasamakView.js';
 import {
-  OO_YASLAR, unitsByGrade, getOutcomesByAge, activitiesForOutcome, bilesenListesi, etkinlikHarfleri, veliDili,
+  OO_YASLAR, unitsByGrade, getOutcomesByAge, getOutcomesByGrade, activitiesForOutcome, bilesenListesi, etkinlikHarfleri, veliDili,
 } from '../core/tymm.js';
 
 const GRADE = { grade_1:1, grade_2:2, grade_3:3, grade_4:4 };
@@ -52,6 +54,12 @@ const SOR = {
   yol:['Hangi adımı değiştirebilirdin?', 'Bana bu yolu sözle anlatır mısın?'], tahmin:['Tahmin ederken neye baktın?', 'Bir daha tahmin etsen ne derdin?'],
 };
 
+/** Programın temaları, ailenin diliyle: MAT.sınıf.TEMA.sıra */
+const TEMA = [['', 'Sıradaki'], ['1', 'Sayılar'], ['2', 'İşlemler'], ['3', 'Şekil ve ölçme'], ['4', 'Veri']];
+
+/** “Kuruş ve Lira” oyununun konusu da “Kuruş ve lira”dır; iki kez yazmaz. */
+const ayni = (x, y) => x.toLocaleLowerCase('tr') === y.toLocaleLowerCase('tr');
+
 export class OyunView extends BaseView {
   static render(app){
     const el = document.getElementById('oyun-body');
@@ -67,9 +75,16 @@ export class OyunView extends BaseView {
     return GRADE[c?.ageGroup] ? String(GRADE[c.ageGroup]) : (c?.programYas || '48-60');
   }
   /** Küçük kutu: ikon ve ad */
-  static kutu(app, kod, yas, renk = ''){
+  static kutu(app, kod, yas, renk = '', konu = false){
     const d = app._getChild()?.ciktiOyun?.[oyunAnahtar(kod, yas)];
-    return `<button class="oyun-kutu" ${renk ? `style="background:${renk}"` : ''} onclick="App._okulOyunu('${kod}'${yas ? `,'${yas}'` : ''})">${simge(OYUN[kod].ikon)}<strong>${OYUN[kod].ad}</strong>${d ? '<b aria-label="Oynandı">✓</b>' : ''}</button>`;
+    return `<button class="oyun-kutu" ${renk ? `style="background:${renk}"` : ''} onclick="App._okulOyunu('${kod}'${yas ? `,'${yas}'` : ''})">${simge(OYUN[kod].ikon)}<strong>${OYUN[kod].ad}</strong>${konu && !ayni(OYUN[kod].ad, KONU_ADI[kod]) ? `<small>${KONU_ADI[kod]}</small>` : ''}${d ? '<b aria-label="Oynandı">✓</b>' : ''}</button>`;
+  }
+  /** Oyna ekranı: sıradaki altı oyun ya da seçilen konunun bütün oyunları; oyunun altında konusu yazar. */
+  static konudanSec(app, sinif){
+    const oo = OO_YASLAR.includes(sinif), sec = oo ? '' : app._oynaTema || '';
+    const L = sec ? getOutcomesByGrade(+sinif).filter((x) => x.code.split('.')[2] === sec).map((x) => ({ kod:x.code })) : BugunView.siradakiOyunlar(app, 6);
+    return `<div id="oyna-konu">${oo ? '' : `<div class="cip-sira" role="group" aria-label="Konu seçin">${TEMA.map(([k, ad]) => `<button class="sec-dugme" aria-pressed="${k === sec}" onclick="App._oynaTemaSec('${k}')">${ad}</button>`).join('')}</div>`}
+      <div class="oyun-izgara">${L.map((x) => this.kutu(app, x.kod, x.yas, '', true)).join('')}</div></div>`;
   }
   static #liste(app, el){
     const sel = app._oyunSinif || this.varsayilan(app), oo = OO_YASLAR.includes(sel);

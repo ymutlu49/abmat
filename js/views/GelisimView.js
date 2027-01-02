@@ -1,5 +1,5 @@
 /* ABMATO — GelisimView: Gelişim ekranı.
-   Üç soruya yanıt verir: neyi rahat yapıyor, neyde zorlandı, şimdi ne yapalım?
+   Üç soruya yanıt verir: şimdi ne yapalım, neyi rahat yapıyor, neyde zorlandı?
    Konunun durumu YolService.durum’dan, etkinliğinki velinin “nasıldı?” yanıtından gelir; geçmiş kapalı bölümlerde durur. */
 import { acilir, izgara, kutu, simge } from '../core/sade.js';
 import { KONU_ADI } from '../data/konu-adi.js';
@@ -65,11 +65,12 @@ export class GelisimView {
     const done = (c.completedActivities || []).filter((id) => app._repo.byId(id)), konular = this.#konular(c), oyunlar = this.#oyunlar(c, konular), F = app._adaptEng.getFeedback(), anx = app._anxInfo();
     const zor = this.#etkinlik(app, c, 'hard'), var_ = done.length || oyunlar.length;
     const rahat = var_ ? this.#obek(app, c, konular, 'rahat', this.#etkinlik(app, c, 'easy'), 'Kolay dediniz') : '', zorlu = var_ ? this.#obek(app, c, konular, 'zor', zor, 'Zor dediniz') : '', surer = this.#obek(app, c, konular, 'surer');
+    const simdi = var_ ? this.#simdi(app, app._repo.byId(app._adaptEng.yeniden().find((id) => zor.some((a) => a.id === id)))) : '';
     el.innerHTML = `
       <div class="baslik-satir"><h2>${var_ ? `${c.name && c.name !== 'Çocuğum' ? `${app._esc(c.name)} ile` : 'Birlikte'}: ${app._yapilan(c)}` : 'İlk etkinliğiniz sizi bekliyor'}</h2>${konular.length ? '<button class="baglanti" onclick="App._yolAc()">Harita →</button>' : ''}</div>
-      ${var_ ? `<div class="gel-ozet">${rahat}${zorlu}${this.#simdi(app, app._repo.byId(app._adaptEng.yeniden().find((id) => zor.some((a) => a.id === id))))}${surer}</div>` : `<button class="btn btn-primary gel-ilk" onclick="App.show('activities')">Etkinlik seç</button>`}
+      ${var_ ? `<div class="gel-ozet">${simdi}${rahat}${zorlu}${surer}</div>` : `<button class="btn btn-primary gel-ilk" onclick="App.show('activities')">Etkinlik seç</button>`}
       ${app._renderWeeklyRhythmCard(app._streakSvc.getWeeklyProgress())}
-      ${izgara([kutu('🧭', 'Öğrenme haritası', 'App._yolAc()'), kutu('🪜', 'Hangi basamakta?', 'App._basamakAc()'), kutu(anx.assessed ? anx.emoji : '📝', 'Matematikle aranız', 'App._openAnxAssessment()', anx.assessed ? anx.label : '8 soru · 2 dk')], 'gelisim')}
+      ${izgara([...(konular.length ? [] : [kutu('🧭', 'Öğrenme haritası', 'App._yolAc()')]), kutu('🪜', 'Hangi basamakta?', 'App._basamakAc()'), kutu(anx.assessed ? anx.emoji : '📝', 'Matematikle aranız', 'App._openAnxAssessment()', anx.assessed ? anx.label : '8 soru · 2 dk')], konular.length ? 'gelisim iki' : 'gelisim')}
       ${BasamakView.gelisim(app)}
       ${oyunlar.length ? acilir('🎲', 'Son oyunlar', izgara(oyunlar), { oz:' data-gecmis="oyun"' }) : ''}
       ${done.length ? acilir('🏡', 'Son etkinlikler', izgara(done.slice().reverse().slice(0, 6).map((id) => { const e = app._repo.byId(id); return kutu(e.emoji, e.title, `App._openActivity('${id}')`, [NASIL[F[id]?.difficulty], app._getNote(id) && '📝 not'].filter(Boolean).join(' · ')); })), { acik:!konular.length, oz:' data-gecmis="etkinlik"' })
